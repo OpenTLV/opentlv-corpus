@@ -14,6 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Recorded the `main` ruleset, the merge history, the verified security settings, and the decision not to enable CodeQL in the governance record. (#1)
 - Added pinned contributor tools and pre-commit checks for JSON syntax, duplicate keys, JSON formatting, JSON Schema meta-schema validation, YAML, Markdown, and REUSE licensing metadata, with the same checks in the `quality` and `workflow-analyzers` CI workflows. (#1)
 - Documented the repository scope and layout, how to develop and contribute, the licensing metadata, and the repository governance record. (#1)
 
