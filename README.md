@@ -1,2 +1,63 @@
-# opentlv-corpus
-A curated collection of TLV test vectors, reference samples, and malformed data for testing, validation, and fuzzing.
+<!--
+SPDX-FileCopyrightText: 2026 Marek Cingel
+SPDX-License-Identifier: MIT
+-->
+
+# OpenTLV Corpus
+
+OpenTLV Corpus will provide a curated collection of TLV test vectors,
+reference samples, and malformed data for testing, validation, and fuzzing,
+stored as JSON data and described by JSON Schema.
+
+This repository is being set up. It does not yet contain schemas or test
+vectors, and their format is not defined. The repository currently provides
+the contributor tooling that checks JSON syntax and formatting, JSON Schema
+documents against their meta-schemas, YAML, Markdown, and licensing
+metadata, with the same checks in continuous integration.
+
+## Repository layout
+
+| Path | Contents |
+| --- | --- |
+| `schemas/` | Reserved for JSON Schema documents, named `*.schema.json`. Each one is checked against the meta-schema it declares |
+| `vectors/` | Reserved for JSON test vectors and samples |
+| `docs/` | Contributor and maintainer documentation |
+| `LICENSES/` | License texts referenced by the SPDX metadata |
+| `.github/` | Workflows and Dependabot configuration |
+
+The repository holds data only. It has no runtime code, runner, or
+language-specific adapters, and the contributor tools are not runtime
+dependencies of any consumer.
+
+## Development
+
+The [development guide](docs/development.md) describes how to set up a clean
+checkout, install the pinned contributor tools, run the local quality
+checks, and update the tool pins. [Continuous integration](docs/ci.md)
+describes the hosted checks.
+
+## Contributing
+
+For a bug, proposal, or maintenance task, start with the
+[issue chooser](https://github.com/OpenTLV/opentlv-corpus/issues/new/choose).
+Follow the shared [contribution guidelines] for branch names, commit messages,
+pull requests, labels, and changelog entries. The [code of conduct] applies
+to project discussions and reviews.
+
+For usage questions, consult the [support guide].
+Report a suspected vulnerability privately through the [security policy].
+
+The [repository governance record](docs/governance.md) describes how changes
+reach `main` and which GitHub settings maintainers have verified.
+Notable changes are listed in the [changelog](CHANGELOG.md).
+
+## License
+
+OpenTLV Corpus is distributed under the [MIT License](LICENSE). Each file
+carries SPDX copyright and license metadata, as described in
+[licensing metadata](docs/licensing.md).
+
+[contribution guidelines]: https://github.com/OpenTLV/.github/blob/main/CONTRIBUTING.md
+[code of conduct]: https://github.com/OpenTLV/.github/blob/main/CODE_OF_CONDUCT.md
+[support guide]: https://github.com/OpenTLV/.github/blob/main/SUPPORT.md
+[security policy]: https://github.com/OpenTLV/opentlv-corpus/security/policy

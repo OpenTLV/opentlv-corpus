@@ -1,0 +1,12 @@
+# SPDX-FileCopyrightText: 2026 Marek Cingel
+# SPDX-License-Identifier: MIT
+
+# Normalize text files to LF in the repository and in working trees on
+# every platform, regardless of the local core.autocrlf setting.
+* text=auto eol=lf
+
+# JSON data and schemas are always text, even when Git's detection would
+# treat an unusual file as binary.
+*.json text eol=lf
+
+*.md diff=markdown
