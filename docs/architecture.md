@@ -1,0 +1,297 @@
+<!--
+SPDX-FileCopyrightText: 2026 Marek Cingel
+SPDX-License-Identifier: MIT
+-->
+
+# Corpus architecture
+
+This document defines what the OpenTLV Corpus contains, how its data is
+organized, and where its responsibilities end. It is the frame for the
+normative domain contracts, the universal test case contract, the JSON
+Schemas, and the integrity checks, which are specified separately. Where
+this document names a member or rule that another contract defines in
+detail, that contract is authoritative for the detail; this document is
+authoritative for the boundaries.
+
+The Corpus is a data repository. It holds reviewed reference data and the
+contracts that give that data a meaning. It contains no runtime, runner,
+transport, or adapter code, and it is useful on its own: any consumer in any
+language can read and apply its cases without OpenTLV Core, Probe, or
+TestLab.
+
+## Terms
+
+| Term | Meaning |
+| --- | --- |
+| Domain | A family of TLV formats with one normative contract, for example Fixed TLV. Each domain has its own directory |
+| Normative contract | The versioned, implementation-neutral definition of a domain's format and operations, against which expectations are justified |
+| Test case | One JSON document with one normative subject (a standard reference, a format configuration, and an input) and one or more assertions about it |
+| Assertion | One request applied to the case's subject, with the normative clauses it exercises and the expected result |
+| Check | One assertion as a consumer executes it, identified by `<case-id>/<assertion-key>` |
+| Collection | The set of case files of one kind. The conformance collection is every case file in the domain directories; it has no wrapper document |
+| Registry | The shared, non-executable record of registered identities: normative format editions, ID namespaces and their allocation, rejection reasons, capabilities, and eligible licenses |
+| Lifecycle log | The append-only record of lifecycle events, such as deprecation, invalidation, reinstatement, and revision, bound to case definition digests |
+| Consumer | Any tool that selects, executes, or evaluates cases. Probe is the OpenTLV consumer; others are possible |
+| Adapter | The code that drives one concrete implementation for a consumer. Adapters belong to TestLab or to the consumer's user, never to the Corpus |
+
+## Repository layout
+
+| Path | Contents | Kind |
+| --- | --- | --- |
+| `<domain>/README.md` | The normative contract of the domain, for example `fixed/README.md` | Normative contract |
+| `<domain>/cases/<case-id>.json` | One conformance test case per file. The file name is the case ID | Conformance data |
+| `schemas/` | The common versioned case schema, the domain payload schemas, and the registry and lifecycle log schemas, each named `*.schema.json` | Contract |
+| `registry.json` | The shared registry | Corpus metadata |
+| `lifecycle.json` | The append-only lifecycle log of conformance cases | Corpus metadata |
+| `fixtures/` | Examples and schema validation fixtures, with their own lifecycle log. Never conformance data | Contributor data |
+| `docs/` | Contributor and maintainer documentation, including this document | Documentation |
+
+Decisions:
+
+- **Domains are directories.** The first domain is `fixed/`. A domain
+  directory is created together with its normative contract, which can
+  precede the domain's schemas and first cases. It is never created empty or
+  without a contract, and its `cases/` directory appears with its first
+  case. A definition is generalized for several
+  domains only when a second domain needs it.
+- **One case per file.** Each case file is a complete, self-describing JSON
+  document. Reviews, history, and conflicts stay local to one case, and a
+  consumer needs no index to read the collection. No wrapper or manifest
+  file lists the cases; the files themselves are the collection.
+- **Cases live under `cases/`.** The domain README stays visible next to
+  a short directory listing, and case files are recognized by their path
+  alone.
+- **Paths follow the data.** A case file lives in the directory of the domain
+  that its `normative.standard.ref` names, and its file name is its `id`. The
+  checks reject a file whose path does not match its content. The path is an
+  organization of the data, not part of its identity: consumers select cases
+  by their normative content and informative tags, not by directory or by
+  the parts of the ID.
+- **One registry and one conformance lifecycle log** serve all domains, at
+  the repository root. Registered identities are global, so the place that
+  allocates them is shared. The lifecycle log is a separate file from the
+  registry because it only grows by appended events, while the registry
+  holds the current registered state.
+- **Fixtures are separate.** Fixtures use the reserved example namespace and
+  their own lifecycle log, and they can never refer to or modify a
+  conformance case. Removing or rewriting a fixture never affects the
+  conformance collection.
+
+The README layout table lists the same paths. Paths that have no content yet
+are reserved there.
+
+## Test case envelope
+
+Every case in every domain uses the same versioned envelope. A domain
+specializes only the domain-specific parts of the normative payload; it does
+not get its own case format or collection envelope.
+
+| Member | Shape defined by | Content |
+| --- | --- | --- |
+| `schema` | Common contract | The versioned identity of the case schema the document conforms to |
+| `id` | Common contract | The stable, global case ID, of the form `family.rules.serial` |
+| `normative.standard` | Common contract (`ref`, `rules`); values come from the registry | The registered normative contract and rule set the case is judged against |
+| `normative.configuration` | Domain contract | The format configuration of the subject, such as field widths and byte orders |
+| `normative.input` | Domain contract | The input of the subject, such as the octets to decode |
+| `normative.assertions[]` | Common contract | Assertions about the one subject, each with `key`, `request`, `clauses`, optional `requires`, and `expect` |
+| `normative.assertions[].request` | Common contract (`operation`, `strictness`, `view`); permitted values per domain | What the implementation is asked to do |
+| `normative.assertions[].expect` | Common contract (`result`, or `one_of` with `basis`; `outcome`, `reason`); the accepted logical result is defined by the domain contract | The expected result and its justification category |
+| `informative` | Common contract | Title, description, tags, related cases, oracle evidence, and provenance |
+
+The definition digest of a case covers `schema`, `id`, and `normative` only.
+Changes to `informative` or to formatting never change the digest; any
+change to `schema` or `normative` does. A changed digest does not by itself
+mean a new case ID. The lifecycle rules decide whether a revised definition
+keeps its ID, for example a reviewed correction of the same subject during
+0.x or a representation-only migration, or whether it needs a new ID. Each
+permitted revision is recorded with its old and new digests. The universal
+test case contract defines the exact member names, value formats, digest
+computation, revision rules, and versioning.
+
+Adding a domain therefore means adding a normative contract, a domain payload
+schema with its constraints on `configuration`, `input`, `request` values,
+and the accepted result, and registry entries. It never means a new envelope.
+
+## Component responsibilities
+
+| Component | Owns | Does not own |
+| --- | --- | --- |
+| Corpus | Reviewed reference data; normative domain contracts; the common case and collection schemas; stable identity and allocation; lifecycle; provenance and oracle evidence; the vocabulary of normative outcomes (`accept`, `reject`), rejection reasons, and capabilities; contributor-only integrity checks | Execution, transport, protocols, comparison code, reports, adapters, campaigns, interpretation of results |
+| Probe | Generic loading, selection, and applicability; the adapter protocol and transport; execution; comparison of observed and expected results; evaluation and reports | Case data or expectations; domain-specific logic; concrete library adapters |
+| TestLab | Concrete library adapters and their dependencies; campaigns that choose which cases run against which implementations; domain-specific integration and explicitly supplied domain policies; interpretation of results | Expectations; the case contract; changes to Probe's generic logic for a domain |
+| OpenTLV Core and other implementations | Their own behavior | Expectations. Their behavior is evidence about the implementation, not an oracle for the format |
+
+The Corpus defines what its data means. It does not define how Probe or
+TestLab implement their parts, and it does not depend on them: a consumer
+that follows the contract below can use the Corpus without either.
+
+## Consumer contract
+
+A consumer applies the cases in five steps. Each step names the information
+it uses, so that the boundary between the oracle and the implementation under
+test stays explicit.
+
+1. **Load.** Read the case files and the registry. A document with a schema
+   identity, normative contract, or edition that the consumer does not know
+   is not executed.
+2. **Select.** Choose cases by normative content (standard, rules, request)
+   and informative tags, and by lifecycle status projected from the
+   lifecycle log. Which states to select is consumer policy; the lifecycle
+   contract defines what each state means.
+3. **Decide applicability before execution.** Compare each assertion with the
+   capabilities and support that the adapter declares:
+   - If the adapter lacks a capability the assertion `requires`, the check
+     is not applicable.
+   - If the adapter does not support the normative contract, configuration,
+     operation, strictness, or view, the check is unsupported.
+   - Only applicable, supported checks are executed.
+4. **Execute oracle-blind.** The adapter receives only the subject and the
+   request:
+
+   | The adapter receives | The adapter never receives |
+   | --- | --- |
+   | The normative contract reference (`normative.standard`) | `expect` or any part of it |
+   | The format configuration (`normative.configuration`) | The case ID or the assertion key |
+   | The input (`normative.input`) | `clauses` |
+   | The assertion `request` | `requires` |
+   | | Anything in `informative` |
+
+   The adapter reports one observation: acceptance with the logical result
+   in the canonical representation of the domain, rejection with a reason
+   if the implementation provides one, an unsupported request that it could
+   only detect when executing, or an execution failure such as a crash, a
+   timeout, or a malformed response.
+5. **Evaluate.** Compare the observation with `expect`:
+   - The verdict depends on the outcome. A check passes only if the
+     implementation was executed and its observation matches the expected
+     result, or one of the alternatives of `one_of`.
+   - An expected acceptance also requires the observed logical result to
+     equal the expected one. Both are in the domain's canonical
+     representation, so equality is structural JSON equality and needs no
+     domain knowledge.
+   - For an expected rejection, the reason match is reported separately
+     from the verdict: exact, ancestor (category), mismatch, or unavailable.
+     The registry's dotted reason hierarchy defines the ancestors.
+
+The consumer keeps these results distinct:
+
+| Result | Meaning |
+| --- | --- |
+| Pass | Executed, and the observation matches the expectation |
+| Fail | Executed, and the observation contradicts the expectation, including an unexpected rejection or acceptance |
+| Not applicable | A required capability is not declared; not executed |
+| Unsupported | The case schema, contract, configuration, or request is not supported; not executed, or reported unsupported by the adapter |
+| Error | Execution failed, so no observation of the format behavior exists |
+
+Only a pass is a pass. Unknown, unsupported, not applicable, and failed
+execution never count as conformance, and a rejection is a format outcome,
+not an unsupported request or an execution failure. Each result is reported
+with its check ID and the case's definition digest, so that a report stays
+attributable to the exact definition it evaluated. Probe defines the report
+format.
+
+Because selection, applicability, execution, and comparison use only common
+members and canonical representations, Probe needs no branch for any domain.
+A domain whose behavior cannot be judged by structural equality must express
+that through its data constraints, such as a canonical form, or through a
+domain policy that TestLab supplies explicitly. It does not get special logic
+in Probe.
+
+## Oracle independence and provenance
+
+Every expectation has independent evidence, recorded in the case's
+`informative.oracle`:
+
+- **Sources.** The evidence comes from a specification, a published vector,
+  or an operation contract. It carries a rationale and a review record.
+- **Implementations corroborate.** Agreement between implementations,
+  including OpenTLV Core, can corroborate an expectation. It cannot establish
+  one, and the absence of agreement does not refute one.
+- **Discrepancies are reported, not absorbed.** When an implementation
+  disagrees with a justified expectation, the disagreement is tracked as a
+  separate issue. The expectation is not changed to match observed behavior.
+  It changes only through the lifecycle rules, with new evidence.
+- **Provenance.** `informative.provenance` records the origin, the authors,
+  and the SPDX license of every case. Migrated or imported cases also
+  record the source identity, revision, path, and original ID. Third-party
+  material needs a license that permits redistribution, as described in
+  [licensing metadata](licensing.md#third-party-material).
+
+The universal test case contract defines the oracle and provenance members
+and the review requirements.
+
+## Identity and lifecycle ownership
+
+- **Identity.** The Corpus allocates case IDs from registered namespaces. An
+  ID is permanently allocated when its case is merged and is never reused
+  for another subject. A merged conformance case never disappears. Moving a
+  case between collections is not deletion when its identity and definition
+  are preserved.
+- **Lifecycle.** The Corpus owns the lifecycle state of its cases. The state
+  is recorded only as appended events in `lifecycle.json`, never by editing
+  or removing a case. Consumers derive the current state from the log and
+  never change it.
+- **History.** Reports refer to a case ID together with its definition
+  digest. When a definition is revised or invalidated, consumers can tell
+  which historical `(case ID, digest)` pairs it affects. They annotate
+  earlier reports from the log instead of rewriting them.
+
+The universal test case contract defines the ID grammar, the states and
+events, the revision rules before and after the stable boundary, and the
+digest.
+
+## Data-only boundary and integrity checks
+
+The Corpus contains data, schemas, documentation, and contributor tool
+configuration. The contributor tools are pinned, run only in this repository
+and its CI, and are never a dependency of a consumer.
+
+Integrity is checked at three levels, all as contributor checks in this
+repository:
+
+| Level | Examples | Mechanism |
+| --- | --- | --- |
+| Document | Syntax, duplicate keys, formatting, schema validity of each case, registry, and log | Existing pinned tools: `check-json`, `pretty-format-json`, `check-jsonschema` |
+| Collection | Globally unique case IDs, assertion keys unique within their case (so check IDs are globally unique), paths that match content, references to registry entries, serial allocation, digests | Not expressible by a JSON Schema alone |
+| History | No deleted or reused IDs, no silent normative rewrites, an append-only lifecycle log, no repurposed registry identities, revision rules | Comparison of the proposed revision with its trusted base, such as the pull request base |
+
+History validation belongs in this repository's contributor checks and its
+required CI. Probe and other consumers do not enforce history; they use only
+published data and may verify digests. The collection and history checks are
+specified and verified in issue #8. They use existing pinned tools wherever
+possible. If an essential check cannot be expressed with them, the smallest
+contributor-only validation solution is proposed there for approval before
+it is implemented. Such a solution remains a contributor check and never
+becomes runtime, runner, or adapter code.
+
+A schema validates one snapshot. It cannot prove semantic correctness,
+identity preservation, or continuity between revisions, so passing the
+schema checks alone does not make data acceptable.
+
+## Kinds of data
+
+| Kind | Location | Purpose | Identity and lifecycle | Validity |
+| --- | --- | --- | --- | --- |
+| Conformance cases | `<domain>/cases/` | Normative assertions that consumers execute against implementations | Registered domain namespaces; the conformance lifecycle log; never deleted or reused | Must satisfy every document, collection, and history check |
+| Fixtures and examples | `fixtures/` | Examples of the contract, and positive and negative inputs that verify the schemas and integrity checks | The reserved example namespace and a separate fixture lifecycle log; no reference to conformance cases | Examples and positive fixtures are valid; negative fixtures are intentionally invalid. Never evidence of conformance |
+| External or imported reference data | None yet | Third-party vectors and datasets | See below | See below |
+
+External reference data is out of scope until a separate decision is approved.
+It can enter the Corpus in two ways:
+
+- **Imported as cases.** Each item is converted into a conformance case in
+  the common envelope, with a published-vector oracle, full provenance, and a
+  redistributable license. It is then a conformance case in every respect.
+- **Kept in its original form.** Data that keeps its upstream format is not
+  a case: it has no case ID and no lifecycle, and consumers cannot execute it
+  through this contract. Its location, licensing, and use need their own
+  approved decision.
+
+## Related contracts
+
+| Contract | Defines | Status |
+| --- | --- | --- |
+| Fixed TLV normative contract (`fixed/README.md`) | Fixed TLV format rules, configuration, decode semantics, logical result, and rejection reasons | Planned (#5) |
+| Universal test case contract | Member names, canonical representation, identity, digest, lifecycle, registry, and versioning | Planned (#6) |
+| JSON Schemas (`schemas/`) | The machine-readable case, domain payload, registry, and lifecycle log schemas | Planned (#7) |
+| Integrity checks | Collection and history checks, and their fixtures | Planned (#8) |
