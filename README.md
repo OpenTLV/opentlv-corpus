@@ -14,8 +14,11 @@ defines its data layout, the common test case envelope, the responsibilities
 of the Corpus and its consumers, and the oracle-blind consumer contract. The
 [Fixed TLV contract](fixed/README.md) defines the first domain: its wire
 format, format configuration, strict decode, logical result, and rejection
-reasons. The repository does not yet contain schemas or test cases, and the
-detailed case format is not defined. It currently provides the contributor tooling that
+reasons. The [universal test case contract](docs/test-case-contract.md)
+defines the case format, case and check identity, the definition digest,
+the lifecycle, revision, and versioning rules, and the shared registry. The
+repository does not yet contain schemas or test cases. It currently
+provides the contributor tooling that
 checks JSON syntax and formatting, JSON Schema documents against their
 meta-schemas, YAML, Markdown, and licensing metadata, with the same checks
 in continuous integration.
