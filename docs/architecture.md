@@ -292,6 +292,6 @@ It can enter the Corpus in two ways:
 | Contract | Defines | Status |
 | --- | --- | --- |
 | [Fixed TLV normative contract](../fixed/README.md) | Fixed TLV format rules, configuration, decode semantics, logical result, and rejection reasons | Draft edition 1 (#5) |
-| Universal test case contract | Member names, canonical representation, identity, digest, lifecycle, registry, and versioning | Planned (#6) |
+| [Universal test case contract](test-case-contract.md) | Member names, canonical representation, identity, digest, lifecycle, registry, and versioning | Draft version 1 (#6) |
 | JSON Schemas (`schemas/`) | The machine-readable case, domain payload, registry, and lifecycle log schemas | Planned (#7) |
 | Integrity checks | Collection and history checks, and their fixtures | Planned (#8) |

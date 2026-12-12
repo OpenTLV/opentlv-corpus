@@ -192,8 +192,8 @@ accepted result is compared by structural JSON equality, so two results are
 equal exactly when they list the same tags and values in the same order.
 
 This example states the normative part of a case with one assertion. The
-[universal test case contract](../docs/architecture.md#related-contracts)
-defines the other members of a case and the form of assertion keys.
+[universal test case contract](../docs/test-case-contract.md) defines the
+other members of a case and the form of assertion keys.
 
 ```json
 {
@@ -315,12 +315,13 @@ for little-endian. Input octets are spaced by field for reading.
 
 ## Registry entries
 
-The shared registry records these identities for edition 1. The universal
-test case contract (#6) defines the registry format and the case ID
-namespace of this domain.
+The shared registry records these identities for edition 1, in the
+[registry](../docs/test-case-contract.md#registry) format of the universal
+test case contract.
 
 | Kind | Entries |
 | --- | --- |
-| Normative contract edition | `urn:opentlv:corpus:standard:fixed:1` with the rule set `flat` |
+| Normative contract edition | `urn:opentlv:corpus:standard:fixed:1` with the rule set `flat`, the request `decode`, `strict`, `sequence`, and the clause IDs of this document |
+| Case ID namespace | `fixed.flat`, for conformance cases with the rule set `flat` |
 | Rejection reasons | `truncated`, `truncated.header`, `truncated.header.tag`, `truncated.header.length`, `truncated.value` |
 | Capabilities | None |
