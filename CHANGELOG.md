@@ -14,6 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Documented the Corpus architecture: domain directories with one test case per file, the common test case envelope, the shared registry and lifecycle log, the responsibilities of the Corpus, Probe, and TestLab, the oracle-blind consumer contract, oracle independence and provenance, lifecycle ownership, the data-only boundary, and the kinds of data the Corpus holds. (#4)
 - Completed the governance record with the verified issue forms and community policies, the GitHub Actions settings and fork approval policy, GitHub Verified status for every commit on `main`, the effective branch rules for `main`, and the decision to omit negative enforcement tests. (#13)
 - Recorded the `main` ruleset, the merge history, the verified security settings, and the decision not to enable CodeQL in the governance record. (#1)
 - Added pinned contributor tools and pre-commit checks for JSON syntax, duplicate keys, JSON formatting, JSON Schema meta-schema validation, YAML, Markdown, and REUSE licensing metadata, with the same checks in the `quality` and `workflow-analyzers` CI workflows. (#1)

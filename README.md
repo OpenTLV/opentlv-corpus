@@ -9,25 +9,32 @@ OpenTLV Corpus will provide a curated collection of TLV test vectors,
 reference samples, and malformed data for testing, validation, and fuzzing,
 stored as JSON data and described by JSON Schema.
 
-This repository is being set up. It does not yet contain schemas or test
-vectors, and their format is not defined. The repository currently provides
-the contributor tooling that checks JSON syntax and formatting, JSON Schema
-documents against their meta-schemas, YAML, Markdown, and licensing
-metadata, with the same checks in continuous integration.
+This repository is being set up. The [Corpus architecture](docs/architecture.md)
+defines its data layout, the common test case envelope, the responsibilities
+of the Corpus and its consumers, and the oracle-blind consumer contract. The
+repository does not yet contain schemas or test cases, and their detailed
+format is not defined. It currently provides the contributor tooling that
+checks JSON syntax and formatting, JSON Schema documents against their
+meta-schemas, YAML, Markdown, and licensing metadata, with the same checks
+in continuous integration.
 
 ## Repository layout
 
 | Path | Contents |
 | --- | --- |
+| `<domain>/` | Reserved for one directory per TLV domain, starting with `fixed/`: the domain's normative contract in `README.md` and one test case per file in `cases/` |
 | `schemas/` | Reserved for JSON Schema documents, named `*.schema.json`. Each one is checked against the meta-schema it declares |
-| `vectors/` | Reserved for JSON test vectors and samples |
+| `registry.json` | Reserved for the shared registry of normative formats, ID namespaces, rejection reasons, capabilities, and licenses |
+| `lifecycle.json` | Reserved for the append-only lifecycle log of conformance cases |
+| `fixtures/` | Reserved for examples and schema validation fixtures, which are never conformance data |
 | `docs/` | Contributor and maintainer documentation |
 | `LICENSES/` | License texts referenced by the SPDX metadata |
 | `.github/` | Workflows and Dependabot configuration |
 
 The repository holds data only. It has no runtime code, runner, or
 language-specific adapters, and the contributor tools are not runtime
-dependencies of any consumer.
+dependencies of any consumer. The [architecture](docs/architecture.md)
+describes these boundaries.
 
 ## Development
 
