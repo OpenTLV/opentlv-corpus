@@ -78,7 +78,7 @@ pre-commit run --all-files
 ```
 
 A clean checkout passes every check. Hooks for file types that the
-repository does not contain yet, such as JSON Schema documents, report
+repository does not contain, such as symbolic links, report
 `(no files to check)`.
 
 - pre-commit selects files that Git tracks. Stage new files with `git add`
@@ -111,7 +111,12 @@ results in the pull request, separately from the CI results.
 | `mixed-line-ending` | Text | Rejects files that mix line ending styles |
 | `check-json` | `*.json`, `.pymarkdown` | Rejects invalid JSON and objects with duplicate keys |
 | `pretty-format-json` | `*.json`, `.pymarkdown` | Rewrites the file in the [JSON format](#json-format) |
-| `check-jsonschema-metaschema` | `schemas/**/*.schema.json` | Rejects a schema that is not valid against the meta-schema of the draft it declares in `$schema` |
+| `check-jsonschema-metaschema` | `schemas/*.schema.json`, `tests/invalid/*.schema.json` | Rejects a schema that is not valid against the meta-schema of the draft it declares in `$schema` |
+| `case-schema` | Case files in `<domain>/cases/`, the example cases, and the case fixtures that must be valid against the case schema | Rejects a document that is invalid against `schemas/case-1.schema.json` |
+| `fixed-payload-schema` | Case files in `<domain>/cases/`, the example cases, and `tests/valid/fixed-1/` | Rejects a document that is invalid against `schemas/fixed-1.schema.json`. Fixed is the only registered domain, so it rejects a case of any other domain |
+| `registry-schema` | `registry.json`, `tests/valid/registry-1/` | Rejects a document that is invalid against `schemas/registry-1.schema.json` |
+| `lifecycle-schema` | `lifecycle.json`, `examples/lifecycle.json`, `tests/valid/lifecycle-1/` | Rejects a document that is invalid against `schemas/lifecycle-1.schema.json` |
+| `case-schema-invalid-fixtures`, `fixed-payload-schema-invalid-fixtures`, `registry-schema-invalid-fixtures`, `lifecycle-schema-invalid-fixtures` | `tests/invalid/<schema>/` | Rejects an invalid fixture that the schema accepts, with patterns evaluated as Python regular expressions. See the [fixtures](../tests/README.md#checks) |
 | `check-toml` | TOML | Rejects invalid TOML |
 | `yamllint` | YAML | Rejects syntax errors and style warnings |
 | `pymarkdown` | Markdown | Rejects Markdown style violations |
@@ -130,8 +135,12 @@ results in the pull request, separately from the CI results.
 The meta-schema check uses the `$schema` keyword of each schema. A schema
 without it is checked against the latest draft that the pinned
 `check-jsonschema` supports. The meta-schemas ship with the tool, so the
-check makes no network requests. It validates only the schemas themselves;
-no check validates data against a schema yet.
+check makes no network requests. The other schema hooks validate the
+registry, the lifecycle logs, the cases, and the fixtures against the
+schemas in `schemas/`. Each schema refers to no other file, so these checks
+also run offline. A schema checks one document; the rules it cannot express
+are listed in
+[what the schemas check](test-case-contract.md#what-the-schemas-check).
 
 ### Configuration choices
 
@@ -158,7 +167,7 @@ wheels. Do not edit `requirements-dev.txt` by hand.
 | --- | --- | --- |
 | [pre-commit] | 4.7.0 | Runs the hooks in `.pre-commit-config.yaml` |
 | [pre-commit-hooks] | 6.0.0 | File size, path case conflicts, merge conflict markers, broken symbolic links, private keys, byte order marks, whitespace, final newlines, line endings, JSON syntax and formatting, and TOML syntax |
-| [check-jsonschema] | 0.40.0 | JSON Schema documents against their meta-schemas |
+| [check-jsonschema] | 0.40.0 | JSON Schema documents against their meta-schemas, and the Corpus documents and fixtures against the schemas |
 | [yamllint] | 1.38.0 | YAML syntax and style, configured in `.yamllint.yaml` |
 | [pymarkdownlnt] | 0.9.42 | Markdown style, configured in `.pymarkdown` |
 | [REUSE] | 6.3.0 | SPDX copyright and license metadata, configured in file headers and `REUSE.toml` |

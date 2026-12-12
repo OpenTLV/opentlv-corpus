@@ -1,0 +1,145 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case:1",
+  "id": "example.case.900101",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:other:1",
+      "rules": "flat"
+    },
+    "configuration": {
+      "profile": "basic"
+    },
+    "input": {
+      "octets": "1001ab1001cd"
+    },
+    "assertions": [
+      {
+        "key": "decode",
+        "request": {
+          "operation": "decode",
+          "strictness": "strict",
+          "view": "sequence"
+        },
+        "clauses": [
+          "decode.accept"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "items": [
+              {
+                "tag": "10",
+                "value": "ab"
+              },
+              {
+                "tag": "10",
+                "value": "cd"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "key": "decode-first",
+        "request": {
+          "operation": "decode",
+          "strictness": "strict",
+          "view": "first"
+        },
+        "clauses": [
+          "decode.first",
+          "decode.first.trailing"
+        ],
+        "requires": [
+          "view-first"
+        ],
+        "expect": {
+          "one_of": [
+            {
+              "outcome": "accept",
+              "items": [
+                {
+                  "tag": "10",
+                  "value": "ab"
+                }
+              ]
+            },
+            {
+              "outcome": "reject",
+              "reason": "trailing"
+            }
+          ],
+          "basis": "implementation-defined"
+        }
+      },
+      {
+        "key": "decode-lenient",
+        "request": {
+          "operation": "decode",
+          "strictness": "lenient",
+          "view": "sequence"
+        },
+        "clauses": [
+          "decode.lenient"
+        ],
+        "requires": [
+          "lenient",
+          "view-first"
+        ],
+        "expect": {
+          "one_of": [
+            {
+              "outcome": "accept",
+              "items": [
+                {
+                  "tag": "10",
+                  "value": "ab"
+                },
+                {
+                  "tag": "10",
+                  "value": "cd"
+                }
+              ]
+            },
+            {
+              "outcome": "accept",
+              "items": [
+                {
+                  "tag": "10",
+                  "value": "abcd"
+                }
+              ]
+            }
+          ],
+          "basis": "permitted-alternatives"
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Hypothetical domain with several assertions and alternatives",
+    "description": "A structural fixture for the case schema only. Its edition, configuration, result members, clauses, capabilities, and reasons are hypothetical and not registered, so no payload schema accepts it.",
+    "tags": [
+      "alternatives",
+      "capability"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "Hypothetical: decode.first.trailing leaves the choice between returning the first element and rejecting the trailing octets to the implementation, and decode.lenient permits both merged and separate values.",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "example-author"
+        ],
+        "date": "2026-12-12"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "example-author"
+      ],
+      "license": "MIT"
+    }
+  }
+}

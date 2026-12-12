@@ -1,0 +1,70 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case:1",
+  "id": "example.case.900003",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:fixed:1",
+      "rules": "flat"
+    },
+    "configuration": {
+      "tag": {
+        "width": 1,
+        "byte_order": "big-endian"
+      },
+      "length": {
+        "width": 1,
+        "byte_order": "big-endian"
+      }
+    },
+    "input": {
+      "octets": "1001ab20"
+    },
+    "assertions": [
+      {
+        "key": "decode",
+        "request": {
+          "operation": "decode",
+          "strictness": "strict",
+          "view": "sequence"
+        },
+        "clauses": [
+          "decode.reject"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "reject",
+            "reason": "truncated.header.length"
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Input that ends inside a length field",
+    "tags": [
+      "truncated"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "One complete element, 10 01 ab, is followed by the complete tag 20 and no length octet, so the decode rejects with truncated.header.length (decode.reject).",
+      "review": {
+        "status": "peer-reviewed",
+        "reviewers": [
+          "example-reviewer"
+        ],
+        "date": "2026-12-12"
+      }
+    },
+    "provenance": {
+      "origin": "migrated",
+      "authors": [
+        "example-author"
+      ],
+      "license": "MIT",
+      "source": {
+        "identity": "https://example.org/fixed-tlv-data",
+        "revision": "v1.0.0"
+      }
+    }
+  }
+}
