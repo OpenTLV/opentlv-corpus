@@ -240,9 +240,10 @@ still be matched by category.
 | `truncated.header.length` | `truncated.header` | The input ends inside the length field |
 | `truncated.value` | `truncated` | The input ends inside the value |
 
-The verdict of a check depends only on the outcome. Whether the observed
-reason is exact, an ancestor, a mismatch, or unavailable is reported
-separately and never turns a pass into a failure.
+For an expected rejection, the verdict depends only on the outcome. Whether
+the observed reason is exact, an ancestor, a mismatch, or unavailable is
+reported separately and never turns a pass into a failure. An expected
+acceptance also requires the observed elements to equal the expected ones.
 
 ## Other results
 
@@ -268,11 +269,12 @@ input is never an implementation limit; it is `truncated.value`.
 An adapter that supports only some widths or byte orders declares that
 support, and assertions with other configurations are unsupported for it.
 
-Edition 1 registers no capabilities. Every Fixed decode assertion can run on
-any adapter that supports its configuration and request, so its
-assertions omit `requires`. Reporting rejection reasons is not a capability:
-an adapter that reports none still executes every assertion, and its reason
-match is unavailable.
+Edition 1 registers no capabilities, so Fixed decode assertions omit
+`requires`. An adapter executes every assertion whose configuration and
+request it supports, unless the input exceeds an implementation limit. Both
+exceptions are unsupported, as described above, never not applicable.
+Reporting rejection reasons is not a capability: an adapter that reports
+none still executes those assertions, and its reason match is unavailable.
 
 ## Not part of edition 1
 
