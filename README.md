@@ -18,7 +18,7 @@ reasons. The [universal test case contract](docs/test-case-contract.md)
 defines the case format, case and check identity, the definition digest,
 the lifecycle, revision, and versioning rules, and the shared registry. The
 JSON Schemas in `schemas/` encode these contracts, and the
-[fixtures](fixtures/README.md) show what they accept and reject. The
+[schema tests](tests/README.md) show what they accept and reject. The
 repository does not yet contain conformance test cases. Its contributor
 tooling checks JSON syntax and formatting, the JSON Schemas against their
 meta-schemas, the registry, lifecycle logs, cases, and fixtures against the
@@ -34,7 +34,8 @@ continuous integration.
 | `schemas/` | The versioned case, payload, registry, and lifecycle JSON Schemas, named `<name>-<version>.schema.json`. Each one is checked against the meta-schema it declares |
 | `registry.json` | The shared registry of normative formats, ID namespaces, rejection reasons, capabilities, and licenses |
 | `lifecycle.json` | The append-only lifecycle log of conformance cases |
-| `fixtures/` | The example collection and the schema validation fixtures, which are never conformance data |
+| [examples/](examples/README.md) | Complete illustrative cases in `examples/cases/` and their lifecycle log |
+| [tests/](tests/README.md) | Positive and negative fixtures for validating the Corpus schemas |
 | `docs/` | Contributor and maintainer documentation |
 | `LICENSES/` | License texts referenced by the SPDX metadata |
 | `.github/` | Workflows and Dependabot configuration |

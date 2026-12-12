@@ -1,8 +1,0 @@
-{
-  "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "Documents that lifecycle-1.schema.json rejects",
-  "description": "Validates exactly the documents that are invalid against schemas/lifecycle-1.schema.json, so that a check can show that every fixture in fixtures/invalid/lifecycle-1/ is rejected.",
-  "not": {
-    "$ref": "../../schemas/lifecycle-1.schema.json"
-  }
-}

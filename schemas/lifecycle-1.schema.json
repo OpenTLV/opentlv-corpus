@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "urn:opentlv:corpus:schema:lifecycle:1",
   "title": "OpenTLV Corpus lifecycle log, version 1",
-  "description": "A lifecycle log, lifecycle.json or fixtures/lifecycle.json, as defined by the universal test case contract (docs/test-case-contract.md). Sequence numbers, transitions, digest binding, replacements, the phase boundary, and the projection are collection and history rules, not schema rules.",
+  "description": "A lifecycle log, lifecycle.json or examples/lifecycle.json, as defined by the universal test case contract (docs/test-case-contract.md). Sequence numbers, transitions, digest binding, replacements, the phase boundary, and the projection are collection and history rules, not schema rules.",
   "type": "object",
   "required": [
     "schema",

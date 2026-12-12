@@ -386,8 +386,7 @@ its ID never names a different subject. Its file is never removed, and its
 definition changes only through a recorded [revision](#revision-and-phases).
 A case that should no longer be used is deprecated or invalidated through
 the [lifecycle](#lifecycle). Moving a case file is not deletion when its ID
-and definition are preserved; a conformance case never moves into the
-fixtures.
+and definition are preserved. A conformance case stays in its collection.
 
 This contract provides no removal path. If the Corpus were ever legally
 required to remove a case, that would need a separate, explicitly approved
@@ -401,7 +400,10 @@ are the collection; no wrapper, index, or manifest lists them.
 | Collection | Case files | Namespaces | Lifecycle log |
 | --- | --- | --- | --- |
 | Conformance | `<domain>/cases/<case-id>.json` | Registered `conformance` namespaces | `lifecycle.json` |
-| Example | `fixtures/cases/<case-id>.json`, as described in the [fixtures](../fixtures/README.md) | `example.case` | `fixtures/lifecycle.json` |
+| Example | `examples/cases/<case-id>.json`, as described in the [example collection](../examples/README.md) | `example.case` | `examples/lifecycle.json` |
+
+The [schema tests](../tests/README.md) keep their inputs outside both
+collections. These inputs consume no serials and have no lifecycle log.
 
 A case's domain directory is the directory of the normative contract that
 the registry records for its `standard.ref`. A case in one collection never
@@ -418,7 +420,7 @@ identity:
 | `urn:opentlv:corpus:schema:case:1` | `schemas/case-1.schema.json` | The common envelope and members of every case, with no reference to any domain |
 | `urn:opentlv:corpus:schema:fixed:1` | `schemas/fixed-1.schema.json` | The domain members of Fixed edition 1 cases: configuration, input, requests, and results |
 | `urn:opentlv:corpus:schema:registry:1` | `schemas/registry-1.schema.json` | `registry.json` |
-| `urn:opentlv:corpus:schema:lifecycle:1` | `schemas/lifecycle-1.schema.json` | `lifecycle.json` and `fixtures/lifecycle.json` |
+| `urn:opentlv:corpus:schema:lifecycle:1` | `schemas/lifecycle-1.schema.json` | `lifecycle.json` and `examples/lifecycle.json` |
 
 A case is validated against two schemas:
 
@@ -538,7 +540,7 @@ A lifecycle log is a JSON document with these members:
 | Member | Content |
 | --- | --- |
 | `schema` | `urn:opentlv:corpus:schema:lifecycle:1` |
-| `collection` | `conformance` in `lifecycle.json`, or `example` in `fixtures/lifecycle.json` |
+| `collection` | `conformance` in `lifecycle.json`, or `example` in `examples/lifecycle.json` |
 | `stable` | Only in the conformance log, and only from the [phase boundary](#phase-boundary) on |
 | `events` | The events, in order. Possibly empty |
 
@@ -823,16 +825,15 @@ with its trusted base, such as the pull request base:
 - Invalid cases do not change.
 - Schema files of frozen versions do not change.
 
-The fixtures are not subject to the history rules: they can be removed or
-rewritten. The example lifecycle log must still satisfy the collection
-rules against the fixture files.
+Example cases can be removed or rewritten. Their lifecycle log must still
+satisfy the collection rules against the files in `examples/cases/`.
 
 ## Examples
 
 These examples are informative. They use the reserved example namespace,
 so they are never conformance cases. The three cases, each with complete
 `informative` metadata, and the lifecycle log form the example collection
-in [`fixtures/`](../fixtures/README.md).
+in [`examples/`](../examples/README.md).
 
 ### Complete case
 
@@ -1129,7 +1130,7 @@ These decisions were open in #6 and are selected by this contract:
 | Phase boundary | `stable` in the conformance log, with the release and the last 0.x `seq`, added in a change without events | A date or a tag alone, which do not say which events precede the boundary |
 | Namespaces | `fixed.flat` for Fixed conformance cases and `example.case` for examples | A namespace per edition, which would put taxonomy into IDs |
 | Schema files | `schemas/<name>-<version>.schema.json` with the identity as `$id` | Network-resolvable URLs, which would make consumers depend on a host |
-| Fixtures and history | The fixture log satisfies the collection rules only | History rules for fixtures, which the architecture allows to be rewritten |
+| Examples and history | The example log satisfies the collection rules only | History rules for examples, which the architecture allows to be rewritten |
 
 ## Limitations
 

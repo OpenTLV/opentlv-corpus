@@ -3,34 +3,22 @@ SPDX-FileCopyrightText: 2026 Marek Cingel
 SPDX-License-Identifier: MIT
 -->
 
-# Fixtures
+# Schema tests
 
-This directory holds the examples of the
-[universal test case contract](../docs/test-case-contract.md) and the
-fixtures that show what each JSON Schema in `schemas/` accepts and rejects.
-Nothing here is conformance data: a consumer never executes a fixture as
-evidence of conformance, and no fixture refers to a conformance case.
+These fixtures show what each JSON Schema in `schemas/` accepts and
+rejects. The tests validate Corpus documents. Consumers execute and
+evaluate TLV implementations using cases in the domain directories.
 
 ## Layout
 
 | Path | Contents | Schemas |
 | --- | --- | --- |
-| `cases/<case-id>.json` | The example collection: the cases of the contract's [examples](../docs/test-case-contract.md#examples), in the reserved `example.case` namespace | Case and Fixed edition 1 payload |
-| `lifecycle.json` | The lifecycle log of the example collection | Lifecycle |
 | `valid/<schema>/` | Documents that the schema `schemas/<schema>.schema.json` accepts | That schema; see below |
 | `invalid/<schema>/` | Documents that the schema `schemas/<schema>.schema.json` rejects | That schema; see below |
 | `invalid/<schema>.schema.json` | A schema that accepts exactly the documents that `schemas/<schema>.schema.json` rejects | Draft 2020-12 meta-schema |
 
 `<schema>` is the file name of a schema without `.schema.json`, such as
 `case-1` or `fixed-1`.
-
-### Example collection
-
-`cases/` and `lifecycle.json` form the example collection. Its cases are
-complete, valid cases, and the registry's `example.case` namespace counts
-them in its highest allocated serial. The collection rules of the contract
-apply to it, and the history rules do not: examples can be rewritten or
-removed.
 
 ### Schema fixtures
 
@@ -55,17 +43,18 @@ names the defect, for example `width-nine.json`.
 
 ## Checks
 
-The pre-commit hooks validate every document here, together with
-`registry.json`, `lifecycle.json`, and the case files in the domain
-directories:
+The pre-commit hooks validate every document here, the
+[example collection](../examples/README.md), the registry, the conformance
+lifecycle log, and domain case files. Paths in this table start at the
+repository root.
 
 | Hook | Validates | Against |
 | --- | --- | --- |
-| `case-schema` | `<domain>/cases/`, `cases/`, `valid/case-1/`, `valid/fixed-1/`, `invalid/fixed-1/` | `schemas/case-1.schema.json` |
-| `fixed-payload-schema` | `<domain>/cases/`, `cases/`, `valid/fixed-1/` | `schemas/fixed-1.schema.json` |
-| `registry-schema` | `registry.json`, `valid/registry-1/` | `schemas/registry-1.schema.json` |
-| `lifecycle-schema` | `lifecycle.json`, `fixtures/lifecycle.json`, `valid/lifecycle-1/` | `schemas/lifecycle-1.schema.json` |
-| `*-invalid-fixtures` | `invalid/<schema>/` | `invalid/<schema>.schema.json` |
+| `case-schema` | `<domain>/cases/`, `examples/cases/`, `tests/valid/case-1/`, `tests/valid/fixed-1/`, `tests/invalid/fixed-1/` | `schemas/case-1.schema.json` |
+| `fixed-payload-schema` | `<domain>/cases/`, `examples/cases/`, `tests/valid/fixed-1/` | `schemas/fixed-1.schema.json` |
+| `registry-schema` | `registry.json`, `tests/valid/registry-1/` | `schemas/registry-1.schema.json` |
+| `lifecycle-schema` | `lifecycle.json`, `examples/lifecycle.json`, `tests/valid/lifecycle-1/` | `schemas/lifecycle-1.schema.json` |
+| `*-invalid-fixtures` | `tests/invalid/<schema>/` | `tests/invalid/<schema>.schema.json` |
 
 An `*-invalid-fixtures` hook validates each invalid fixture against a schema
 of the form `{"not": {"$ref": "../../schemas/<schema>.schema.json"}}`. The
@@ -82,13 +71,13 @@ the check. Selecting a payload schema through the registry's
 
 ## Adding a fixture
 
-1. Copy a valid document from `cases/` or `valid/<schema>/`, change exactly
+1. Copy a valid document from `examples/cases/` or `tests/valid/<schema>/`, change exactly
    one thing, and name the file after that change.
 2. Add its exact path to `REUSE.toml`.
 3. Confirm that the schema reports the intended defect, and only that one:
 
    ```sh
-   check-jsonschema --schemafile schemas/<schema>.schema.json fixtures/invalid/<schema>/<name>.json
+   check-jsonschema --schemafile schemas/<schema>.schema.json tests/invalid/<schema>/<name>.json
    ```
 
 4. Run the [local checks](../docs/development.md#run-the-local-checks).

@@ -1,8 +1,0 @@
-{
-  "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "Documents that case-1.schema.json rejects",
-  "description": "Validates exactly the documents that are invalid against schemas/case-1.schema.json, so that a check can show that every fixture in fixtures/invalid/case-1/ is rejected.",
-  "not": {
-    "$ref": "../../schemas/case-1.schema.json"
-  }
-}

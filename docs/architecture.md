@@ -43,7 +43,8 @@ TestLab.
 | `schemas/` | The common versioned case schema, the domain payload schemas, and the registry and lifecycle log schemas, each named `*.schema.json` | Contract |
 | `registry.json` | The shared registry | Corpus metadata |
 | `lifecycle.json` | The append-only lifecycle log of conformance cases | Corpus metadata |
-| `fixtures/` | Examples and schema validation fixtures, with their own lifecycle log. Never conformance data | Contributor data |
+| `examples/` | Complete illustrative cases in `cases/` and their own `lifecycle.json` | Documentation |
+| `tests/` | Positive and negative schema fixtures in `valid/` and `invalid/` | Contributor tests |
 | `docs/` | Contributor and maintainer documentation, including this document | Documentation |
 
 Decisions:
@@ -72,10 +73,10 @@ Decisions:
   allocates them is shared. The lifecycle log is a separate file from the
   registry because it only grows by appended events, while the registry
   holds the current registered state.
-- **Fixtures are separate.** Fixtures use the reserved example namespace and
-  their own lifecycle log, and they can never refer to or modify a
-  conformance case. Removing or rewriting a fixture never affects the
-  conformance collection.
+- **Example cases** use the reserved `example.case` namespace and their own
+  lifecycle log. Only the files in `examples/cases/` count toward that
+  namespace's allocation. Schema fixtures exercise individual validation
+  rules outside both collections.
 
 The README layout table lists the same paths. Paths that have no content yet
 are reserved there.
@@ -273,7 +274,8 @@ schema checks alone does not make data acceptable.
 | Kind | Location | Purpose | Identity and lifecycle | Validity |
 | --- | --- | --- | --- | --- |
 | Conformance cases | `<domain>/cases/` | Normative assertions that consumers execute against implementations | Registered domain namespaces; the conformance lifecycle log; never deleted or reused | Must satisfy every document, collection, and history check |
-| Fixtures and examples | `fixtures/` | Examples of the contract, and positive and negative inputs that verify the schemas and integrity checks | The reserved example namespace and a separate fixture lifecycle log; no reference to conformance cases | Examples and positive fixtures are valid; negative fixtures are intentionally invalid. Never evidence of conformance |
+| Example cases | `examples/cases/` | Illustrate the contract | Reserved example namespace and `examples/lifecycle.json` | Must satisfy document and collection rules |
+| Schema fixtures | `tests/valid/` and `tests/invalid/` | Exercise acceptance and rejection by each schema | Outside case allocation and lifecycle tracking | Each fixture has a specified validation outcome |
 | External or imported reference data | None yet | Third-party vectors and datasets | See below | See below |
 
 External reference data is out of scope until a separate decision is approved.
@@ -294,4 +296,4 @@ It can enter the Corpus in two ways:
 | [Fixed TLV normative contract](../fixed/README.md) | Fixed TLV format rules, configuration, decode semantics, logical result, and rejection reasons | Draft edition 1 (#5) |
 | [Universal test case contract](test-case-contract.md) | Member names, canonical representation, identity, digest, lifecycle, registry, and versioning | Draft version 1 (#6) |
 | JSON Schemas (`schemas/`) | The machine-readable case, domain payload, registry, and lifecycle log schemas | Draft version 1 (#7) |
-| Integrity checks | Collection and history checks, and their fixtures | Planned (#8) |
+| Integrity checks | Collection and history checks, with contributor tests under `tests/` | Planned (#8) |

@@ -71,54 +71,54 @@ repos:
         name: Check JSON Schemas against their meta-schemas
         entry: check-jsonschema --check-metaschema
         language: system
-        files: ^(schemas|fixtures/invalid)/[^/]+\.schema\.json$
+        files: ^(schemas|tests/invalid)/[^/]+\.schema\.json$
 
       # Corpus documents and schema fixtures against the versioned schemas.
       # Each *-invalid-fixtures hook validates against a schema that accepts
       # exactly the documents the named schema rejects, so it fails when an
       # invalid fixture is accepted. Those hooks use Python regular
       # expressions, which accept more than the default ECMA-262 ones, for
-      # example a final LF before $. See fixtures/README.md.
+      # example a final LF before $. See tests/README.md.
       - id: case-schema
         name: Validate cases against the case schema
         entry: check-jsonschema --schemafile schemas/case-1.schema.json
         language: system
-        files: ^([a-z]+/cases|fixtures/valid/(case|fixed)-1|fixtures/invalid/fixed-1)/[^/]+\.json$
+        files: ^([a-z]+/cases|tests/valid/(case|fixed)-1|tests/invalid/fixed-1)/[^/]+\.json$
       - id: case-schema-invalid-fixtures
         name: Check that invalid case fixtures fail the case schema
-        entry: check-jsonschema --regex-variant python --schemafile fixtures/invalid/case-1.schema.json
+        entry: check-jsonschema --regex-variant python --schemafile tests/invalid/case-1.schema.json
         language: system
-        files: ^fixtures/invalid/case-1/[^/]+\.json$
+        files: ^tests/invalid/case-1/[^/]+\.json$
       - id: fixed-payload-schema
         name: Validate Fixed TLV cases against the Fixed edition 1 payload schema
         entry: check-jsonschema --schemafile schemas/fixed-1.schema.json
         language: system
-        files: ^([a-z]+/cases|fixtures/valid/fixed-1)/[^/]+\.json$
+        files: ^([a-z]+/cases|tests/valid/fixed-1)/[^/]+\.json$
       - id: fixed-payload-schema-invalid-fixtures
         name: Check that invalid Fixed TLV fixtures fail the payload schema
-        entry: check-jsonschema --regex-variant python --schemafile fixtures/invalid/fixed-1.schema.json
+        entry: check-jsonschema --regex-variant python --schemafile tests/invalid/fixed-1.schema.json
         language: system
-        files: ^fixtures/invalid/fixed-1/[^/]+\.json$
+        files: ^tests/invalid/fixed-1/[^/]+\.json$
       - id: registry-schema
         name: Validate the registry against the registry schema
         entry: check-jsonschema --schemafile schemas/registry-1.schema.json
         language: system
-        files: ^(registry\.json|fixtures/valid/registry-1/[^/]+\.json)$
+        files: ^(registry\.json|tests/valid/registry-1/[^/]+\.json)$
       - id: registry-schema-invalid-fixtures
         name: Check that invalid registry fixtures fail the registry schema
-        entry: check-jsonschema --regex-variant python --schemafile fixtures/invalid/registry-1.schema.json
+        entry: check-jsonschema --regex-variant python --schemafile tests/invalid/registry-1.schema.json
         language: system
-        files: ^fixtures/invalid/registry-1/[^/]+\.json$
+        files: ^tests/invalid/registry-1/[^/]+\.json$
       - id: lifecycle-schema
         name: Validate lifecycle logs against the lifecycle schema
         entry: check-jsonschema --schemafile schemas/lifecycle-1.schema.json
         language: system
-        files: ^((fixtures/)?lifecycle\.json|fixtures/valid/lifecycle-1/[^/]+\.json)$
+        files: ^((examples/)?lifecycle\.json|tests/valid/lifecycle-1/[^/]+\.json)$
       - id: lifecycle-schema-invalid-fixtures
         name: Check that invalid lifecycle fixtures fail the lifecycle schema
-        entry: check-jsonschema --regex-variant python --schemafile fixtures/invalid/lifecycle-1.schema.json
+        entry: check-jsonschema --regex-variant python --schemafile tests/invalid/lifecycle-1.schema.json
         language: system
-        files: ^fixtures/invalid/lifecycle-1/[^/]+\.json$
+        files: ^tests/invalid/lifecycle-1/[^/]+\.json$
 
       # Other structured data
       - id: check-toml
