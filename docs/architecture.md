@@ -49,8 +49,10 @@ TestLab.
 Decisions:
 
 - **Domains are directories.** The first domain is `fixed/`. A domain
-  directory is created together with its normative contract and its first
-  data, never empty or in advance. A definition is generalized for several
+  directory is created together with its normative contract, which can
+  precede the domain's schemas and first cases. It is never created empty or
+  without a contract, and its `cases/` directory appears with its first
+  case. A definition is generalized for several
   domains only when a second domain needs it.
 - **One case per file.** Each case file is a complete, self-describing JSON
   document. Reviews, history, and conflicts stay local to one case, and a
@@ -97,9 +99,14 @@ not get its own case format or collection envelope.
 | `informative` | Common contract | Title, description, tags, related cases, oracle evidence, and provenance |
 
 The definition digest of a case covers `schema`, `id`, and `normative` only.
-Changes to `informative` or to formatting never change a case's identity;
-any change to `normative` does. The universal test case contract defines the
-exact member names, value formats, digest computation, and versioning.
+Changes to `informative` or to formatting never change the digest; any
+change to `schema` or `normative` does. A changed digest does not by itself
+mean a new case ID. The lifecycle rules decide whether a revised definition
+keeps its ID, for example a reviewed correction of the same subject during
+0.x or a representation-only migration, or whether it needs a new ID. Each
+permitted revision is recorded with its old and new digests. The universal
+test case contract defines the exact member names, value formats, digest
+computation, revision rules, and versioning.
 
 Adding a domain therefore means adding a normative contract, a domain payload
 schema with its constraints on `configuration`, `input`, `request` values,
@@ -245,7 +252,7 @@ repository:
 | Level | Examples | Mechanism |
 | --- | --- | --- |
 | Document | Syntax, duplicate keys, formatting, schema validity of each case, registry, and log | Existing pinned tools: `check-json`, `pretty-format-json`, `check-jsonschema` |
-| Collection | Global uniqueness of case IDs and assertion keys, paths that match content, references to registry entries, serial allocation, digests | Not expressible by a JSON Schema alone |
+| Collection | Globally unique case IDs, assertion keys unique within their case (so check IDs are globally unique), paths that match content, references to registry entries, serial allocation, digests | Not expressible by a JSON Schema alone |
 | History | No deleted or reused IDs, no silent normative rewrites, an append-only lifecycle log, no repurposed registry identities, revision rules | Comparison of the proposed revision with its trusted base, such as the pull request base |
 
 History validation belongs in this repository's contributor checks and its
