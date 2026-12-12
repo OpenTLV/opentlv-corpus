@@ -321,7 +321,7 @@ test case contract.
 
 | Kind | Entries |
 | --- | --- |
-| Normative contract edition | `urn:opentlv:corpus:standard:fixed:1` with the rule set `flat`, the request `decode`, `strict`, `sequence`, and the clause IDs of this document |
+| Normative contract edition | `urn:opentlv:corpus:standard:fixed:1` with the rule set `flat`, the request `decode`, `strict`, `sequence`, the clause IDs of this document, and the payload schema `urn:opentlv:corpus:schema:fixed:1` |
 | Case ID namespace | `fixed.flat`, for conformance cases with the rule set `flat` |
 | Rejection reasons | `truncated`, `truncated.header`, `truncated.header.tag`, `truncated.header.length`, `truncated.value` |
 | Capabilities | None |

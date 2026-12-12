@@ -104,8 +104,11 @@ this order:
 - **Stable keys.** Once a case is merged, each of its keys names the same
   assertion for as long as the case exists. Changing or removing an
   assertion is a normative change, governed by the
-  [revision rules](#revision-and-phases). A removed key is never reused in
-  that case.
+  [revision rules](#revision-and-phases). The `revise` event of a revision
+  that removes assertions lists their keys in `removed_keys`, and a key
+  listed there is never used again in that case. The lifecycle log
+  therefore holds every removed key, and a check needs no Git history to
+  find reuse.
 
 The order of the assertions carries no meaning, but it is part of the
 digest. A revision that adds an assertion appends it, and existing
@@ -126,8 +129,10 @@ A result is an object whose `outcome` is `accept` or `reject`:
   logical result that the domain contract defines, and no `reason`. For a
   Fixed decode, it is `{"outcome": "accept", "elements": [...]}`.
 - **Reject.** A rejected result has exactly `outcome` and `reason`. The
-  reason is a leaf reason that the edition registers: no registered reason
-  has it as its parent. A rejection carries no partial result.
+  reason is a leaf reason of the referenced edition: it is in the edition's
+  `reasons`, and no other reason in that list has it as its parent. A
+  reason registered for another edition never changes whether it is a leaf
+  for this one. A rejection carries no partial result.
 
 `one_of` is an array of at least two pairwise distinct results. It is
 permitted only when the domain contract states that more than one result is
@@ -305,8 +310,9 @@ domain-specific logic, and none of them yields a pass:
 | The implementation crashes, times out, or returns a malformed response | Error |
 
 - **Strict reading.** A consumer validates each document against the case
-  schema that its `schema` identity names and against the registry before
-  it uses any member. It never guesses the meaning of an unknown identity,
+  schema that its `schema` identity names, the payload schema that the
+  registry records for its edition, and the registry before it uses any
+  member. It never guesses the meaning of an unknown identity,
   member, or value, and it never executes a case it cannot fully validate.
 - **Informative content.** A consumer may display `informative` content or
   use its tags for selection, but never for applicability, execution, or
@@ -401,10 +407,27 @@ identity:
 
 | Identity | File | Validates |
 | --- | --- | --- |
-| `urn:opentlv:corpus:schema:case:1` | `schemas/case-1.schema.json` | Case documents, with the payload schema of their edition |
-| `urn:opentlv:corpus:schema:fixed:1` | `schemas/fixed-1.schema.json` | The Fixed edition 1 members: configuration, input, request, and results |
+| `urn:opentlv:corpus:schema:case:1` | `schemas/case-1.schema.json` | The common envelope and members of every case, with no reference to any domain |
+| `urn:opentlv:corpus:schema:fixed:1` | `schemas/fixed-1.schema.json` | The domain members of Fixed edition 1 cases: configuration, input, requests, and results |
 | `urn:opentlv:corpus:schema:registry:1` | `schemas/registry-1.schema.json` | `registry.json` |
 | `urn:opentlv:corpus:schema:lifecycle:1` | `schemas/lifecycle-1.schema.json` | `lifecycle.json` and `fixtures/lifecycle.json` |
+
+A case is validated against two schemas:
+
+- **Case schema.** The schema that `schema` names validates the envelope
+  and the common members. It requires `configuration` and `input` to be
+  objects and an accepted result to have `outcome`, and leaves their
+  domain members to the payload schema. It names no domain or edition.
+- **Payload schema.** The schema that the registry records as the
+  `payload_schema` of the case's `standard.ref` validates `configuration`,
+  `input`, each `request`, and each expected result, and closes them: it
+  permits no member that the domain contract does not define.
+
+A case is valid only if it is valid against both. Adding a domain or an
+edition therefore adds a payload schema and a registry entry. It changes
+neither the case schema nor the documents it accepts, so it needs no new
+case schema version. A payload schema is fixed with its edition: a change
+to it needs a new edition, as the domain contract defines.
 
 A domain's payload schema has the domain's name and edition number, so
 `urn:opentlv:corpus:standard:fixed:1` uses `fixed-1.schema.json`. The names
@@ -489,6 +512,7 @@ Each event has these members, in this order:
 | `case` | Yes | The case ID |
 | `digest` | Yes | The case's definition digest before the event |
 | `revised_digest` | For `revise` only | The case's definition digest after the revision |
+| `removed_keys` | For a `revise` that removes assertions only | The distinct keys of the removed assertions, in ascending order |
 | `replacement` | See the reasons below | The ID of the case that replaces this one |
 | `reason` | Yes | The reason code, from the table below |
 | `detail` | Yes | Nonempty text that explains the event |
@@ -566,7 +590,8 @@ conformance case is permitted when all of the following hold:
   something else.
 - The case is not invalid.
 - The change appends a `revise` event with the reason `correction`, the old
-  and new digests, and its review.
+  and new digests, the keys of any removed assertions in `removed_keys`,
+  and its review.
 - The pull request justifies the correction, and the changelog entry lists
   every changed case ID.
 
@@ -585,8 +610,11 @@ conformance lifecycle log:
 }
 ```
 
-`release` is that release's version, and `after_seq` is the `seq` of the
-last event before the boundary, or 0 if there is none. Events up to
+`release` is that release's version, 1.0.0 or higher, and `after_seq` is
+the `seq` of the last event before the boundary, or 0 if there is none. The
+change that adds `stable` appends no events, so `after_seq` equals the last
+`seq` of the log at that point, and every later event, including any
+`correction`, falls after the boundary. Events up to
 `after_seq` belong to the 0.x phase and remain valid; later events belong to
 the stable phase. Once added, `stable` never changes and is never removed.
 
@@ -634,7 +662,8 @@ Four versions are independent of each other:
 - **Registry additions are additive.** New editions, namespaces, reasons,
   capabilities, and licenses are validated against the registry, not
   enumerated in the case schema, so adding them needs no new case schema
-  version.
+  version. A new edition brings its own payload schema, selected through
+  the registry.
 - **New semantics are explicit.** A new kind of request, result, or member
   needs a new domain edition or a new case schema version. It never changes
   the meaning of a published definition.
@@ -651,7 +680,7 @@ campaigns, runner settings, or adapter configuration.
 | Member | Entries |
 | --- | --- |
 | `schema` | `urn:opentlv:corpus:schema:registry:1` |
-| `standards` | Each edition: `ref`, `title`, `contract` (the repository path of its normative contract), `rules`, `requests`, `clauses`, `reasons`, and `capabilities` |
+| `standards` | Each edition: `ref`, `title`, `contract` (the repository path of its normative contract), `payload_schema` (the identity of its payload schema), `rules`, `requests`, `clauses`, `reasons`, and `capabilities` |
 | `namespaces` | Each namespace: `id`, `collection`, `purpose`, `standards` (the permitted `ref` and `rules` pairs), `highest_serial`, and `status` (`open` or `closed`) |
 | `reasons` | Each rejection reason: `id`, `parent` (omitted for a root), and `description` |
 | `capabilities` | Each capability: `id` and `description` |
@@ -668,10 +697,16 @@ campaigns, runner settings, or adapter configuration.
   [licensing metadata](licensing.md#third-party-material).
 - **Edition entries.** `requests` lists the permitted request combinations
   and `clauses` the clause IDs, so that both can be validated without
-  reading the contract text. Both are fixed by the edition.
+  reading the contract text. An edition's `payload_schema`, `rules`,
+  `requests`, `clauses`, `reasons`, and `capabilities` are fixed by the
+  edition and never change once it is registered. A later edition can
+  register a child of an existing reason, for example
+  `truncated.value.payload`, without affecting the earlier edition, whose
+  leaves stay leaves. A new reason or capability for an existing edition
+  needs a new edition.
 - **Permanence.** No entry is ever removed. An entry's identity and meaning
-  never change: its ID, `parent`, `contract`, `rules`, `requests`,
-  `clauses`, a namespace's `collection` and `purpose`, and the meaning of a
+  never change: its ID, `parent`, `contract`, an edition's fixed lists
+  above, a namespace's `collection` and `purpose`, and the meaning of a
   reason or capability. Titles and descriptions may be clarified without
   changing the meaning. Lists that can grow, such as a namespace's
   `standards`, only grow.
@@ -692,9 +727,12 @@ Collection rules, for each snapshot:
   collection and permits its `standard`; its serial is at most the
   namespace's highest allocated serial.
 - `standard`, requests, clauses, capabilities, and reasons are registered
-  for the referenced edition; expected reasons are leaves.
+  for the referenced edition; expected reasons are leaves among that
+  edition's `reasons`.
 - Assertion keys are unique within each case, and no two assertions have the
   same request and `requires`.
+- No case has an assertion key that a `revise` event of that case lists in
+  `removed_keys`.
 - `related` IDs exist in the same collection and are not the case itself.
 - Review independence holds. A `peer-reviewed` oracle has a reviewer who
   is not an author of the case, and a `peer-reviewed` event a reviewer who
@@ -706,6 +744,8 @@ Collection rules, for each snapshot:
 - Each lifecycle log has contiguous `seq` values from 1, permitted
   transitions, bound digests, valid replacements, and a projection whose
   current digests equal the case files' digests.
+- In the conformance log, `stable.after_seq` is at most the last `seq`, and
+  no `correction` event has a greater `seq`.
 
 History rules, comparing a proposed revision of the conformance collection
 with its trusted base, such as the pull request base:
@@ -713,13 +753,22 @@ with its trusted base, such as the pull request base:
 - No case file is removed, and no ID changes its subject.
 - Every changed digest has a `revise` event appended in the same change,
   bound to the old and new digests. `correction` is permitted only before
-  the phase boundary; `migration` changes `schema`.
+  the phase boundary; `migration` changes `schema` and removes no
+  assertion.
+- The `removed_keys` of each new `revise` event are exactly the keys of the
+  base definition that the proposed definition no longer has.
 - Existing events are unchanged, new events follow the last `seq`, and
   `stable` never changes once present.
+- The change that adds `stable` appends no events, its `after_seq` equals
+  the last `seq` of the base log (0 if the base log is empty), its
+  `release` is 1.0.0 or higher, and no release tag of 1.0.0 or higher
+  precedes it.
 - New case IDs use exactly the next serials, and each namespace's
   `highest_serial` grows by the number of new cases. A closed namespace
   never changes.
-- No registry entry is removed or repurposed.
+- No registry entry is removed or repurposed, and no edition's
+  `payload_schema`, `rules`, `requests`, `clauses`, `reasons`, or
+  `capabilities` change.
 - Invalid cases do not change.
 - Schema files of frozen versions do not change.
 
@@ -916,6 +965,7 @@ allocated serial counts the three examples above.
       "ref": "urn:opentlv:corpus:standard:fixed:1",
       "title": "Fixed TLV, edition 1",
       "contract": "fixed/README.md",
+      "payload_schema": "urn:opentlv:corpus:schema:fixed:1",
       "rules": ["flat"],
       "requests": [{ "operation": "decode", "strictness": "strict", "view": "sequence" }],
       "clauses": [
@@ -1018,10 +1068,12 @@ These decisions were open in #6 and are selected by this contract:
 | Contributor identity | GitHub account logins | Names or email addresses, which cannot be compared reliably for review independence and expose personal data |
 | Schema version form | One integer per identity; every change that affects validity or meaning is a new version | Minor versions for additive members, which strict producers and closed objects cannot express safely |
 | Registered values | Validated against the registry, not enumerated in schemas | Enumerations in schemas, which would need a new schema version for every new reason, capability, or edition |
-| Edition entries | The registry lists each edition's requests and clause IDs | Clause IDs only in the contract text, which checks cannot read |
+| Edition entries | The registry lists each edition's requests and clause IDs, and an edition's lists never change | Clause IDs only in the contract text, which checks cannot read; a global leaf test, which a new child reason would break for earlier cases |
+| Payload schema selection | Through the registry's `payload_schema`; the case schema names no domain | A case schema that references each domain, which would need a new case schema version for every domain or edition |
+| Removed assertion keys | Listed in `removed_keys` of the `revise` event | Git history alone, which a comparison with the pull request base cannot see |
 | Invalid documents | Unsupported and reported as a Corpus defect | Error, which the architecture reserves for failed execution |
 | `revise` reasons | `correction` (0.x only) and `migration` (schema change only) | One `revise` reason, which could not tell an equivalent definition from a corrected one in historical results |
-| Phase boundary | `stable` in the conformance log, with the release and the last 0.x `seq` | A date or a tag alone, which do not say which events precede the boundary |
+| Phase boundary | `stable` in the conformance log, with the release and the last 0.x `seq`, added in a change without events | A date or a tag alone, which do not say which events precede the boundary |
 | Namespaces | `fixed.flat` for Fixed conformance cases and `example.case` for examples | A namespace per edition, which would put taxonomy into IDs |
 | Schema files | `schemas/<name>-<version>.schema.json` with the identity as `$id` | Network-resolvable URLs, which would make consumers depend on a host |
 | Fixtures and history | The fixture log satisfies the collection rules only | History rules for fixtures, which the architecture allows to be rewritten |
@@ -1034,9 +1086,8 @@ These decisions were open in #6 and are selected by this contract:
   evidence.
 - The JSON Schemas (#7) and the collection and history checks (#8) do not
   exist yet. Until they do, the rules are enforced by review.
-- The release version policy, the layout of `fixtures/`, and how the case
-  schema composes the payload schemas are decided in #7 and in the release
-  process.
+- The layout of `fixtures/` is decided in #7, and the release version
+  policy in the release process.
 - Only Fixed edition 1 strict decode exists. Encode, round trip, typed
   values, and lenient decoding are not defined, and no case can request
   them.
