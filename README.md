@@ -17,11 +17,13 @@ format, format configuration, strict decode, logical result, and rejection
 reasons. The [universal test case contract](docs/test-case-contract.md)
 defines the case format, case and check identity, the definition digest,
 the lifecycle, revision, and versioning rules, and the shared registry. The
-repository does not yet contain schemas or test cases. It currently
-provides the contributor tooling that
-checks JSON syntax and formatting, JSON Schema documents against their
-meta-schemas, YAML, Markdown, and licensing metadata, with the same checks
-in continuous integration.
+JSON Schemas in `schemas/` encode these contracts, and the
+[fixtures](fixtures/README.md) show what they accept and reject. The
+repository does not yet contain conformance test cases. Its contributor
+tooling checks JSON syntax and formatting, the JSON Schemas against their
+meta-schemas, the registry, lifecycle logs, cases, and fixtures against the
+schemas, YAML, Markdown, and licensing metadata, with the same checks in
+continuous integration.
 
 ## Repository layout
 
@@ -29,10 +31,10 @@ in continuous integration.
 | --- | --- |
 | `fixed/` | The Fixed TLV domain: its normative contract in `README.md`, and one test case per file in `cases/`, which is reserved |
 | `<domain>/` | Reserved for one directory per further TLV domain, with the same layout as `fixed/` |
-| `schemas/` | Reserved for JSON Schema documents, named `*.schema.json`. Each one is checked against the meta-schema it declares |
-| `registry.json` | Reserved for the shared registry of normative formats, ID namespaces, rejection reasons, capabilities, and licenses |
-| `lifecycle.json` | Reserved for the append-only lifecycle log of conformance cases |
-| `fixtures/` | Reserved for examples and schema validation fixtures, which are never conformance data |
+| `schemas/` | The versioned case, payload, registry, and lifecycle JSON Schemas, named `<name>-<version>.schema.json`. Each one is checked against the meta-schema it declares |
+| `registry.json` | The shared registry of normative formats, ID namespaces, rejection reasons, capabilities, and licenses |
+| `lifecycle.json` | The append-only lifecycle log of conformance cases |
+| `fixtures/` | The example collection and the schema validation fixtures, which are never conformance data |
 | `docs/` | Contributor and maintainer documentation |
 | `LICENSES/` | License texts referenced by the SPDX metadata |
 | `.github/` | Workflows and Dependabot configuration |

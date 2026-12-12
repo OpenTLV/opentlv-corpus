@@ -1,0 +1,59 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case:1",
+  "id": "example.case.000001",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:fixed:1",
+      "rules": "flat"
+    },
+    "configuration": {
+      "tag": {
+        "width": 2,
+        "byte_order": "little-endian"
+      },
+      "length": {
+        "width": 2,
+        "byte_order": "big-endian"
+      }
+    },
+    "input": {
+      "octets": "0000000034120001aa34120002bbcc"
+    },
+    "assertions": [
+      {
+        "key": "decode",
+        "request": {
+          "operation": "decode",
+          "strictness": "strict",
+          "view": "sequence"
+        },
+        "clauses": [
+          "sequence.layout",
+          "element.tag",
+          "element.length",
+          "element.value",
+          "representation.tag"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "elements": [
+              {
+                "tag": "0000",
+                "value": ""
+              },
+              {
+                "tag": "1234",
+                "value": "aa"
+              },
+              {
+                "tag": "1234",
+                "value": "bbcc"
+              }
+            ]
+          }
+        }
+      }
+    ]
+  }
+}

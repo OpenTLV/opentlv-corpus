@@ -1,0 +1,70 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case:1",
+  "id": "example.case.900004",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:fixed:1",
+      "rules": "flat"
+    },
+    "configuration": {
+      "tag": {
+        "width": 3,
+        "byte_order": "little-endian"
+      },
+      "length": {
+        "width": 3,
+        "byte_order": "little-endian"
+      }
+    },
+    "input": {
+      "octets": "a70000010000ff"
+    },
+    "assertions": [
+      {
+        "key": "decode",
+        "request": {
+          "operation": "decode",
+          "strictness": "strict",
+          "view": "sequence"
+        },
+        "clauses": [
+          "element.tag",
+          "element.length",
+          "representation.tag"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "reject",
+            "reason": "trailing"
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Three-octet little-endian fields",
+    "description": "Shows that the expected tag keeps its leading zero octets at the configured width.",
+    "tags": [
+      "byte-order",
+      "tag-width"
+    ],
+    "oracle": {
+      "kind": "specification",
+      "rationale": "The tag field a7 00 00 holds 0xa7 and the length field 01 00 00 holds 1 in little-endian order (element.tag, element.length). The tag is written with three octets, most significant first (representation.tag).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "example-author"
+        ],
+        "date": "2026-12-12"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "example-author"
+      ],
+      "license": "MIT"
+    }
+  }
+}

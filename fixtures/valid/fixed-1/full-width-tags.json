@@ -1,0 +1,90 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case:1",
+  "id": "example.case.900005",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:fixed:1",
+      "rules": "flat"
+    },
+    "configuration": {
+      "tag": {
+        "width": 8,
+        "byte_order": "big-endian"
+      },
+      "length": {
+        "width": 8,
+        "byte_order": "little-endian"
+      }
+    },
+    "input": {
+      "octets": "ffffffffffffffff01000000000000000000000000000000000000000000000000"
+    },
+    "assertions": [
+      {
+        "key": "decode",
+        "request": {
+          "operation": "decode",
+          "strictness": "strict",
+          "view": "sequence"
+        },
+        "clauses": [
+          "element.tag",
+          "element.length",
+          "representation.tag"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "elements": [
+              {
+                "tag": "ffffffffffffffff",
+                "value": "00"
+              },
+              {
+                "tag": "0000000000000000",
+                "value": ""
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "All-ones and zero eight-octet tags",
+    "tags": [
+      "tag-width",
+      "zero-tag"
+    ],
+    "oracle": {
+      "kind": "published-vector",
+      "rationale": "The first tag field holds 2^64 - 1 and the second 0 (element.tag); no tag value is reserved. The little-endian length fields hold 1 and 0 (element.length). Tags are written at their full width (representation.tag).",
+      "vector": {
+        "url": "https://example.org/fixed-tlv-vectors",
+        "revision": "2026-12-01",
+        "license": "MIT",
+        "item": "full-width-tags"
+      },
+      "review": {
+        "status": "peer-reviewed",
+        "reviewers": [
+          "example-reviewer"
+        ],
+        "date": "2026-12-12"
+      }
+    },
+    "provenance": {
+      "origin": "imported",
+      "authors": [
+        "example-author"
+      ],
+      "license": "MIT",
+      "source": {
+        "identity": "https://example.org/fixed-tlv-vectors",
+        "revision": "2026-12-01",
+        "path": "vectors/full-width.json",
+        "original_id": "full-width-tags"
+      }
+    }
+  }
+}

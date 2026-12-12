@@ -1,0 +1,45 @@
+{
+  "schema": "urn:opentlv:corpus:schema:lifecycle:1",
+  "collection": "conformance",
+  "stable": {
+    "release": "1.0.0",
+    "after_seq": 1,
+    "date": "2026-12-12"
+  },
+  "events": [
+    {
+      "seq": 1,
+      "event": "revise",
+      "case": "example.case.900020",
+      "digest": "sha256:b4970fc8a5bca4582827be2ca4f78d45882ba39417de345c53d6082ef1a375a8",
+      "revised_digest": "sha256:030c9b0c40242e6468454c31956de887ec1387abf5bb6524ded1acb5008823ad",
+      "reason": "correction",
+      "detail": "A reviewed correction before the phase boundary.",
+      "actor": "example-author",
+      "review": {
+        "status": "peer-reviewed",
+        "reviewers": [
+          "example-reviewer"
+        ],
+        "date": "2026-12-12"
+      }
+    },
+    {
+      "seq": 2,
+      "event": "revise",
+      "case": "example.case.900020",
+      "digest": "sha256:7b531db428498ea7b38d49884491d65de086dcb1f361be7671ba6e9a344029ce",
+      "revised_digest": "sha256:3bf9ff7335778c73dae93d68f2619dae40087636763c174005b64c933ba52cf3",
+      "reason": "migration",
+      "detail": "A migration after the phase boundary.",
+      "actor": "example-author",
+      "review": {
+        "status": "peer-reviewed",
+        "reviewers": [
+          "example-reviewer"
+        ],
+        "date": "2026-12-12"
+      }
+    }
+  ]
+}

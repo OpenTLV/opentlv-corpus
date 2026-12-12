@@ -1,0 +1,176 @@
+{
+  "schema": "urn:opentlv:corpus:schema:lifecycle:1",
+  "collection": "example",
+  "events": [
+    {
+      "seq": 1,
+      "event": "revise",
+      "case": "example.case.900010",
+      "digest": "sha256:842264820828ce3b83f47d027c1fc7fc768cb82fc8757c95d42ef30bbbe35aeb",
+      "revised_digest": "sha256:c90942c975ed6b846cd61df8e080dbf2c914535da9f1fb12605159b22beed55b",
+      "removed_keys": [
+        "decode-first"
+      ],
+      "reason": "correction",
+      "detail": "Remove an assertion about another subject.",
+      "actor": "example-author",
+      "review": {
+        "status": "peer-reviewed",
+        "reviewers": [
+          "example-reviewer"
+        ],
+        "date": "2026-12-12"
+      }
+    },
+    {
+      "seq": 2,
+      "event": "deprecate",
+      "case": "example.case.900011",
+      "digest": "sha256:21a86cefa5beedf33a1b51e1604ab6de94e933e5857296f2f4dcb03855cf5c49",
+      "replacement": "example.case.900010",
+      "reason": "superseded",
+      "detail": "Covered better by example.case.900010.",
+      "actor": "example-author",
+      "review": {
+        "status": "peer-reviewed",
+        "reviewers": [
+          "example-reviewer"
+        ],
+        "date": "2026-12-12"
+      }
+    },
+    {
+      "seq": 3,
+      "event": "reinstate",
+      "case": "example.case.900011",
+      "digest": "sha256:2257c814162fb706e0ed32445e830e233e515e7578419de1a3b25f8731d391fd",
+      "reason": "reconsidered",
+      "detail": "The deprecation no longer applies.",
+      "actor": "example-author",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "example-author"
+        ],
+        "date": "2026-12-12"
+      }
+    },
+    {
+      "seq": 4,
+      "event": "deprecate",
+      "case": "example.case.900012",
+      "digest": "sha256:35a4ef32f1c084ffeff76b735eee5df862a689986d584d38e7543269a01a390c",
+      "replacement": "example.case.900010",
+      "reason": "duplicate",
+      "detail": "Has the same purpose as example.case.900010.",
+      "actor": "example-author",
+      "review": {
+        "status": "peer-reviewed",
+        "reviewers": [
+          "example-reviewer"
+        ],
+        "date": "2026-12-12"
+      }
+    },
+    {
+      "seq": 5,
+      "event": "deprecate",
+      "case": "example.case.900013",
+      "digest": "sha256:dc52fb851cdf03d883e156cd8a423cf0e3f5530b7ba6205f0bd79889a6e23ccc",
+      "reason": "retired",
+      "detail": "No longer useful.",
+      "actor": "example-author",
+      "review": {
+        "status": "peer-reviewed",
+        "reviewers": [
+          "example-reviewer"
+        ],
+        "date": "2026-12-12"
+      }
+    },
+    {
+      "seq": 6,
+      "event": "invalidate",
+      "case": "example.case.900013",
+      "digest": "sha256:1274c802f33797a3493650daba375a17d8f26c7e8643db228b78119822a426a3",
+      "reason": "incorrect",
+      "detail": "The expected reason is wrong.",
+      "actor": "example-author",
+      "review": {
+        "status": "peer-reviewed",
+        "reviewers": [
+          "example-reviewer"
+        ],
+        "date": "2026-12-12"
+      }
+    },
+    {
+      "seq": 7,
+      "event": "invalidate",
+      "case": "example.case.900014",
+      "digest": "sha256:b405fea1b54d40e7abbbcba021f1eb0b5cb36224674ddb7a47f27853858c83a2",
+      "replacement": "example.case.900010",
+      "reason": "incorrect",
+      "detail": "The input is wrong; example.case.900010 tests the intended subject.",
+      "actor": "example-author",
+      "review": {
+        "status": "peer-reviewed",
+        "reviewers": [
+          "example-reviewer"
+        ],
+        "date": "2026-12-12"
+      }
+    },
+    {
+      "seq": 8,
+      "event": "invalidate",
+      "case": "example.case.900015",
+      "digest": "sha256:51e1a02c10e606efd0ffcee291ce600555727bb43b3efb692893064638740b96",
+      "replacement": "example.case.900010",
+      "reason": "superseded",
+      "detail": "Corrected by example.case.900010.",
+      "actor": "example-author",
+      "review": {
+        "status": "peer-reviewed",
+        "reviewers": [
+          "example-reviewer"
+        ],
+        "date": "2026-12-12"
+      },
+      "reference": "https://github.com/OpenTLV/opentlv-corpus/issues/7"
+    },
+    {
+      "seq": 9,
+      "event": "invalidate",
+      "case": "example.case.900016",
+      "digest": "sha256:7d5535f25c620756066010c9aedd4ca73094ac2300f07bb8ffbc91d53bc4078b",
+      "reason": "unjustified",
+      "detail": "The evidence does not establish the expectation.",
+      "actor": "example-author",
+      "review": {
+        "status": "peer-reviewed",
+        "reviewers": [
+          "example-reviewer"
+        ],
+        "date": "2026-12-12"
+      }
+    },
+    {
+      "seq": 10,
+      "event": "revise",
+      "case": "example.case.900010",
+      "digest": "sha256:b9beb04dacde1c1afad366b9220944a4222d9124bf52e6ef2e9b30ad517c9f24",
+      "revised_digest": "sha256:d6c596c7b7f47b4cb03efdea7d041c10fe31c68e1919e3864b620b8b46f5681d",
+      "reason": "migration",
+      "detail": "Move to a new case schema version.",
+      "actor": "example-author",
+      "review": {
+        "status": "peer-reviewed",
+        "reviewers": [
+          "example-reviewer"
+        ],
+        "date": "2026-12-12"
+      }
+    }
+  ]
+}

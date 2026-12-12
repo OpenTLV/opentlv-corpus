@@ -29,9 +29,10 @@ informative.
 Version 1 of this contract, with the case schema identity
 `urn:opentlv:corpus:schema:case:1`, is a draft until the initial Corpus data
 contract is frozen (#9). Until then it can change without a new version,
-because no conformance case uses it yet. The JSON Schemas that encode it are
-added in #7, and the collection and history checks that enforce the rules a
-schema cannot express are added in #8.
+because no conformance case uses it yet. The JSON Schemas in `schemas/`
+encode it, as described in [what the schemas check](#what-the-schemas-check),
+and the collection and history checks that enforce the rules a schema cannot
+express are added in #8.
 
 ## Case document
 
@@ -66,6 +67,11 @@ domain contract does not define makes the document invalid.
 A case has exactly one subject: one standard reference, one configuration,
 and one input. A different configuration or input is a different case.
 
+`standard.ref` has the form `urn:opentlv:corpus:standard:<domain>:<edition>`,
+where `<domain>` is the domain name, a lowercase word, and `<edition>` a
+positive integer without leading zeros. A rule set name, such as `flat`, has
+the grammar of the `rules` part of a case ID.
+
 ### Assertions
 
 Each element of `normative.assertions` is an object with these members, in
@@ -86,12 +92,14 @@ this order:
   `<case-id>/<assertion-key>`, for example `fixed.flat.000001/decode`.
   Because case IDs are globally unique and keys are unique within a case,
   check IDs are globally unique.
-- **Request.** Each of `operation`, `strictness`, and `view` is a string.
-  The combination must be one that the edition registers. The Fixed edition
-  1 registers only `decode`, `strict`, `sequence`.
+- **Request.** Each of `operation`, `strictness`, and `view` is a string
+  with the grammar of an assertion key. The combination must be one that the
+  edition registers. The Fixed edition 1 registers only `decode`, `strict`,
+  `sequence`.
 - **Clauses.** `clauses` is a nonempty array of distinct clause IDs that the
   referenced edition defines, such as `element.tag`. They name the rules
-  that justify the expectation. Their order carries no meaning.
+  that justify the expectation. Their order carries no meaning. A clause ID
+  has the grammar of a [reason ID](#registry).
 - **Requires.** `requires` is a nonempty array of distinct capability IDs
   that the edition registers. When the assertion needs no capability, the
   member is omitted; an empty array is not permitted. Its order carries no
@@ -393,7 +401,7 @@ are the collection; no wrapper, index, or manifest lists them.
 | Collection | Case files | Namespaces | Lifecycle log |
 | --- | --- | --- | --- |
 | Conformance | `<domain>/cases/<case-id>.json` | Registered `conformance` namespaces | `lifecycle.json` |
-| Example | Under `fixtures/`, in the layout that #7 defines | `example.case` | `fixtures/lifecycle.json` |
+| Example | `fixtures/cases/<case-id>.json`, as described in the [fixtures](../fixtures/README.md) | `example.case` | `fixtures/lifecycle.json` |
 
 A case's domain directory is the directory of the normative contract that
 the registry records for its `standard.ref`. A case in one collection never
@@ -435,6 +443,34 @@ A domain's payload schema has the domain's name and edition number, so
 Consumers resolve schema identities to these files in the same Corpus
 release and never fetch a schema over the network. The URNs are names, not
 locations.
+
+### What the schemas check
+
+The schemas use JSON Schema Draft 2020-12. Each one is self-contained: it
+refers only to its own definitions, never to another schema, so any
+validator can apply it offline without resolving identities. Each object is
+closed (`additionalProperties` is false), except the members that the case
+schema leaves to the payload schema.
+
+| Schema | Checks |
+| --- | --- |
+| Case | The four top-level members, the normative subject, and `informative`; the grammars of IDs, keys, clause, reason, and capability IDs, tags, contributor identities, dates, HTTPS URLs, SPDX identifiers, and titles; that `expect` has either `result`, or `one_of` with at least two distinct results and `basis`; that a rejected result has exactly `outcome` and a `reason`, and an accepted result no `reason`; that `vector` is present exactly for `published-vector`, and `source` exactly for `imported` and `migrated` |
+| Fixed edition 1 payload | `standard` of Fixed edition 1 with the rule set `flat`; the closed configuration with widths 1 through 8 and both byte orders; canonical lowercase octet strings; the single request `decode`, `strict`, `sequence`; one assertion, without `requires` and without `one_of`; the closed accepted result, with each tag exactly two digits per octet of the configured tag width; and a rejected result with a leaf reason of edition 1 |
+| Registry | Every member and entry of the [registry](#registry); payload schema identities, which never use the names `case`, `registry`, or `lifecycle`; contract paths of the form `<domain>/README.md`; namespace IDs; highest serials from 0 through 999999 |
+| Lifecycle | The members of the log and of each event; the reasons that each event permits, and when a `replacement` is required or not permitted; `revised_digest` exactly for `revise`; `removed_keys` only for a `correction`; `stable` only in the conformance log, with a release of 1.0.0 or higher without a pre-release |
+
+The payload schema applies to the whole case document, so that it can relate
+the configuration to the expected results, and leaves every member that the
+case schema defines to it. The Fixed edition 1 payload schema checks the
+standard itself, so it never accepts a case of another edition.
+
+A schema cannot express a rule that compares documents, revisions, or
+array elements, or that depends on the lexical form of the JSON text. Those
+rules are [integrity rules](#integrity-rules), checked in #8. In
+particular, no schema checks member order, ascending order, the uniqueness
+of assertion keys or registry IDs, case-insensitive identity comparison,
+duplicate member names, or numbers such as `2.0`, which a schema accepts as
+the integer 2.
 
 ## Definition digest
 
@@ -713,15 +749,23 @@ campaigns, runner settings, or adapter configuration.
 
 ## Integrity rules
 
-The JSON Schemas (#7) validate single documents. The following rules need
-the whole collection or a comparison with the previous revision, and are
-specified as contributor checks in #8. They never become runtime or runner
-code.
+The JSON Schemas validate single documents, as described in
+[what the schemas check](#what-the-schemas-check). The following rules need
+the whole collection, a comparison with the previous revision, or more than
+a schema can express, and are specified as contributor checks in #8. They
+never become runtime or runner code.
 
 Collection rules, for each snapshot:
 
-- Every case, the registry, and each lifecycle log validate against the
+- Every case validates against the case schema that its `schema` identity
+  names and the payload schema that the registry records for its
+  `standard.ref`. The registry and each lifecycle log validate against the
   schemas their `schema` identities name.
+- Each case file meets step 1 of the [definition digest](#definition-digest).
+  Its members follow the order of this contract, and its `tags` and
+  `related` are in ascending order, as are the `removed_keys` of each event.
+- Contributor identities are distinct within `authors` and within
+  `reviewers` when compared case-insensitively.
 - Each case file's path matches its collection, domain, and ID.
 - Case IDs are unique; each case's namespace is registered for its
   collection and permits its `standard`; its serial is at most the
@@ -740,7 +784,11 @@ Collection rules, for each snapshot:
   reviewer.
 - Every license in a case is eligible, and the case's license agrees with
   its REUSE metadata.
-- The registry's reasons form a hierarchy as defined above.
+- The registry's reasons form a hierarchy as defined above. Standard refs,
+  namespace IDs, reason IDs, capability IDs, and licenses are each unique
+  in the registry. An edition's `payload_schema` has the domain name and
+  edition number of its `ref`, and its `contract` is in that domain's
+  directory.
 - Each lifecycle log has contiguous `seq` values from 1, permitted
   transitions, bound digests, valid replacements, and a projection whose
   current digests equal the case files' digests.
@@ -779,7 +827,9 @@ rules against the fixture files.
 ## Examples
 
 These examples are informative. They use the reserved example namespace,
-so they are never conformance cases. #7 adds them as fixtures.
+so they are never conformance cases. The three cases, each with complete
+`informative` metadata, and the lifecycle log form the example collection
+in [`fixtures/`](../fixtures/README.md).
 
 ### Complete case
 
@@ -954,7 +1004,7 @@ A document with a duplicate member name, a number such as `1.0`, `NaN`, or
 
 ### Registry
 
-The registry starts with these entries. The example namespace's highest
+`registry.json` starts with these entries. The example namespace's highest
 allocated serial counts the three examples above.
 
 ```json
@@ -1084,10 +1134,9 @@ These decisions were open in #6 and are selected by this contract:
   they are consistent, such as that a peer reviewer is not an author, but
   not that a review took place; pull request review on GitHub is the
   evidence.
-- The JSON Schemas (#7) and the collection and history checks (#8) do not
-  exist yet. Until they do, the rules are enforced by review.
-- The layout of `fixtures/` is decided in #7, and the release version
-  policy in the release process.
+- The collection and history checks (#8) do not exist yet. Until they do,
+  the rules that the schemas cannot express are enforced by review.
+- The release process defines the release version policy.
 - Only Fixed edition 1 strict decode exists. Encode, round trip, typed
   values, and lenient decoding are not defined, and no case can request
   them.
