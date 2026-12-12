@@ -47,6 +47,7 @@
   },
   "$defs": {
     "case_id": {
+      "$ref": "#/$defs/no_lf",
       "description": "A case ID, family.rules.serial. The serial 000000 is reserved.",
       "type": "string",
       "pattern": "^[a-z][a-z0-9]{0,15}\\.[a-z][a-z0-9]{0,15}\\.[0-9]{6}$",
@@ -55,12 +56,14 @@
       }
     },
     "date": {
+      "$ref": "#/$defs/no_lf",
       "description": "A calendar date, YYYY-MM-DD.",
       "type": "string",
       "format": "date",
       "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
     },
     "digest": {
+      "$ref": "#/$defs/no_lf",
       "description": "A definition digest.",
       "type": "string",
       "pattern": "^sha256:[0-9a-f]{64}$"
@@ -312,8 +315,10 @@
       ]
     },
     "https_url": {
+      "$ref": "#/$defs/no_lf",
+      "description": "An HTTPS URL with a DNS host name and an optional port. The rest of the URL is not validated.",
       "type": "string",
-      "pattern": "^https://[^\\s/?#]+([/?#]\\S*)?$"
+      "pattern": "^https://[A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?(\\.[A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?)*(:[0-9]{1,5})?([/?#]\\S*)?$"
     },
     "identities": {
       "type": "array",
@@ -324,16 +329,25 @@
       }
     },
     "identity": {
+      "$ref": "#/$defs/no_lf",
       "description": "A contributor identity: a GitHub account login.",
       "type": "string",
       "maxLength": 39,
       "pattern": "^[A-Za-z0-9](-?[A-Za-z0-9])*$"
     },
     "key": {
+      "$ref": "#/$defs/no_lf",
       "description": "An assertion key, tag, or capability ID: 1 to 32 lowercase letters and digits, with single hyphens between them, starting with a letter.",
       "type": "string",
       "maxLength": 32,
       "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$"
+    },
+    "no_lf": {
+      "description": "A string without LF. Every pattern that ends in $ also refers to this, because some validators let $ match before a final LF.",
+      "not": {
+        "type": "string",
+        "pattern": "\\n"
+      }
     },
     "review": {
       "type": "object",
@@ -367,6 +381,7 @@
       ],
       "properties": {
         "release": {
+          "$ref": "#/$defs/no_lf",
           "type": "string",
           "pattern": "^[1-9][0-9]*\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$"
         },

@@ -62,19 +62,23 @@ directories:
 | Hook | Validates | Against |
 | --- | --- | --- |
 | `case-schema` | `<domain>/cases/`, `cases/`, `valid/case-1/`, `valid/fixed-1/`, `invalid/fixed-1/` | `schemas/case-1.schema.json` |
-| `fixed-payload-schema` | `fixed/cases/`, `cases/`, `valid/fixed-1/` | `schemas/fixed-1.schema.json` |
+| `fixed-payload-schema` | `<domain>/cases/`, `cases/`, `valid/fixed-1/` | `schemas/fixed-1.schema.json` |
 | `registry-schema` | `registry.json`, `valid/registry-1/` | `schemas/registry-1.schema.json` |
 | `lifecycle-schema` | `lifecycle.json`, `fixtures/lifecycle.json`, `valid/lifecycle-1/` | `schemas/lifecycle-1.schema.json` |
 | `*-invalid-fixtures` | `invalid/<schema>/` | `invalid/<schema>.schema.json` |
 
 An `*-invalid-fixtures` hook validates each invalid fixture against a schema
 of the form `{"not": {"$ref": "../../schemas/<schema>.schema.json"}}`. The
-hook fails when the named schema accepts any of the fixtures.
+hook fails when the named schema accepts any of the fixtures. It evaluates
+patterns as Python regular expressions, which accept more than the default
+ECMA-262 ones; for example, `$` also matches before a final LF. A fixture
+that these hooks reject is therefore rejected by both kinds of validator.
 
-`fixed-payload-schema` selects its files by path. Every case in
-`fixed/cases/` and `cases/` references Fixed edition 1. Selecting a payload
-schema through the registry's `payload_schema`, as the contract requires,
-is a collection check (#8).
+`fixed-payload-schema` selects its files by path and applies the Fixed
+edition 1 payload schema to every case file in a domain directory. Fixed is
+the only registered domain, so a case of any other domain or edition fails
+the check. Selecting a payload schema through the registry's
+`payload_schema`, as the contract requires, is a collection check (#8).
 
 ## Adding a fixture
 

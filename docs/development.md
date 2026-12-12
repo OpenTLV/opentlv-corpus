@@ -113,10 +113,10 @@ results in the pull request, separately from the CI results.
 | `pretty-format-json` | `*.json`, `.pymarkdown` | Rewrites the file in the [JSON format](#json-format) |
 | `check-jsonschema-metaschema` | `schemas/*.schema.json`, `fixtures/invalid/*.schema.json` | Rejects a schema that is not valid against the meta-schema of the draft it declares in `$schema` |
 | `case-schema` | Case files in `<domain>/cases/`, the example cases, and the case fixtures that must be valid against the case schema | Rejects a document that is invalid against `schemas/case-1.schema.json` |
-| `fixed-payload-schema` | `fixed/cases/`, the example cases, and `fixtures/valid/fixed-1/` | Rejects a document that is invalid against `schemas/fixed-1.schema.json` |
+| `fixed-payload-schema` | Case files in `<domain>/cases/`, the example cases, and `fixtures/valid/fixed-1/` | Rejects a document that is invalid against `schemas/fixed-1.schema.json`. Fixed is the only registered domain, so it rejects a case of any other domain |
 | `registry-schema` | `registry.json`, `fixtures/valid/registry-1/` | Rejects a document that is invalid against `schemas/registry-1.schema.json` |
 | `lifecycle-schema` | `lifecycle.json`, `fixtures/lifecycle.json`, `fixtures/valid/lifecycle-1/` | Rejects a document that is invalid against `schemas/lifecycle-1.schema.json` |
-| `case-schema-invalid-fixtures`, `fixed-payload-schema-invalid-fixtures`, `registry-schema-invalid-fixtures`, `lifecycle-schema-invalid-fixtures` | `fixtures/invalid/<schema>/` | Rejects an invalid fixture that the schema accepts. See the [fixtures](../fixtures/README.md#checks) |
+| `case-schema-invalid-fixtures`, `fixed-payload-schema-invalid-fixtures`, `registry-schema-invalid-fixtures`, `lifecycle-schema-invalid-fixtures` | `fixtures/invalid/<schema>/` | Rejects an invalid fixture that the schema accepts, with patterns evaluated as Python regular expressions. See the [fixtures](../fixtures/README.md#checks) |
 | `check-toml` | TOML | Rejects invalid TOML |
 | `yamllint` | YAML | Rejects syntax errors and style warnings |
 | `pymarkdown` | Markdown | Rejects Markdown style violations |

@@ -498,6 +498,13 @@
     }
   },
   "$defs": {
+    "no_lf": {
+      "description": "A string without LF. Every pattern that ends in $ also refers to this, because some validators let $ match before a final LF.",
+      "not": {
+        "type": "string",
+        "pattern": "\\n"
+      }
+    },
     "assertion": {
       "type": "object",
       "properties": {
@@ -545,6 +552,7 @@
       ],
       "properties": {
         "tag": {
+          "$ref": "#/$defs/no_lf",
           "description": "The tag as lowercase hexadecimal, most significant octet first, with two digits per octet of the configured tag width.",
           "type": "string",
           "pattern": "^([0-9a-f]{2}){1,8}$"
@@ -577,6 +585,7 @@
       "additionalProperties": false
     },
     "octets": {
+      "$ref": "#/$defs/no_lf",
       "description": "An octet string: lowercase hexadecimal with two digits per octet, in wire order.",
       "type": "string",
       "pattern": "^([0-9a-f]{2})*$"

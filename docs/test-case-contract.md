@@ -450,7 +450,10 @@ The schemas use JSON Schema Draft 2020-12. Each one is self-contained: it
 refers only to its own definitions, never to another schema, so any
 validator can apply it offline without resolving identities. Each object is
 closed (`additionalProperties` is false), except the members that the case
-schema leaves to the payload schema.
+schema leaves to the payload schema. A string with an anchored pattern also
+never contains an LF, because some validators let `$` match before a final
+LF. An HTTPS URL must have a DNS host name and may have a port; the rest of
+the URL is not validated.
 
 | Schema | Checks |
 | --- | --- |

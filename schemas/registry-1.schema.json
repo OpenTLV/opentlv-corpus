@@ -66,6 +66,7 @@
       "additionalProperties": false
     },
     "dotted_id": {
+      "$ref": "#/$defs/no_lf",
       "description": "A reason or clause ID: one or more dot-separated segments, each with the grammar of an assertion key.",
       "type": "string",
       "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*(\\.[a-z][a-z0-9]*(-[a-z0-9]+)*)*$",
@@ -74,6 +75,7 @@
       }
     },
     "key": {
+      "$ref": "#/$defs/no_lf",
       "description": "An assertion key, tag, or capability ID: 1 to 32 lowercase letters and digits, with single hyphens between them, starting with a letter.",
       "type": "string",
       "maxLength": 32,
@@ -92,6 +94,7 @@
       "additionalProperties": false
     },
     "line": {
+      "$ref": "#/$defs/no_lf",
       "description": "Nonempty text on one line, without control characters.",
       "type": "string",
       "pattern": "^[^\\u0000-\\u001f\\u007f]+$"
@@ -108,6 +111,7 @@
       ],
       "properties": {
         "id": {
+          "$ref": "#/$defs/no_lf",
           "description": "The namespace, family.rules.",
           "type": "string",
           "pattern": "^[a-z][a-z0-9]{0,15}\\.[a-z][a-z0-9]{0,15}$"
@@ -156,6 +160,13 @@
       },
       "additionalProperties": false
     },
+    "no_lf": {
+      "description": "A string without LF. Every pattern that ends in $ also refers to this, because some validators let $ match before a final LF.",
+      "not": {
+        "type": "string",
+        "pattern": "\\n"
+      }
+    },
     "reason": {
       "type": "object",
       "required": [
@@ -196,11 +207,13 @@
       "additionalProperties": false
     },
     "rules": {
+      "$ref": "#/$defs/no_lf",
       "description": "A rule set name, with the grammar of the rules part of a case ID.",
       "type": "string",
       "pattern": "^[a-z][a-z0-9]{0,15}$"
     },
     "spdx_id": {
+      "$ref": "#/$defs/no_lf",
       "description": "An SPDX license identifier.",
       "type": "string",
       "pattern": "^[A-Za-z0-9][A-Za-z0-9.+-]*$"
@@ -226,11 +239,13 @@
           "$ref": "#/$defs/line"
         },
         "contract": {
+          "$ref": "#/$defs/no_lf",
           "description": "The repository path of the normative contract, <domain>/README.md.",
           "type": "string",
           "pattern": "^[a-z]+/README\\.md$"
         },
         "payload_schema": {
+          "$ref": "#/$defs/no_lf",
           "description": "The identity of the payload schema. The names case, registry, and lifecycle are never domain names.",
           "type": "string",
           "pattern": "^urn:opentlv:corpus:schema:[a-z]+:[1-9][0-9]*$",
@@ -280,6 +295,7 @@
       "additionalProperties": false
     },
     "standard_ref": {
+      "$ref": "#/$defs/no_lf",
       "description": "A normative contract edition, urn:opentlv:corpus:standard:<domain>:<edition>.",
       "type": "string",
       "pattern": "^urn:opentlv:corpus:standard:[a-z]+:[1-9][0-9]*$"
