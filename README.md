@@ -12,8 +12,10 @@ stored as JSON data and described by JSON Schema.
 This repository is being set up. The [Corpus architecture](docs/architecture.md)
 defines its data layout, the common test case envelope, the responsibilities
 of the Corpus and its consumers, and the oracle-blind consumer contract. The
-repository does not yet contain schemas or test cases, and their detailed
-format is not defined. It currently provides the contributor tooling that
+[Fixed TLV contract](fixed/README.md) defines the first domain: its wire
+format, format configuration, strict decode, logical result, and rejection
+reasons. The repository does not yet contain schemas or test cases, and the
+detailed case format is not defined. It currently provides the contributor tooling that
 checks JSON syntax and formatting, JSON Schema documents against their
 meta-schemas, YAML, Markdown, and licensing metadata, with the same checks
 in continuous integration.
@@ -22,7 +24,8 @@ in continuous integration.
 
 | Path | Contents |
 | --- | --- |
-| `<domain>/` | Reserved for one directory per TLV domain, starting with `fixed/`: the domain's normative contract in `README.md` and one test case per file in `cases/` |
+| `fixed/` | The Fixed TLV domain: its normative contract in `README.md`, and one test case per file in `cases/`, which is reserved |
+| `<domain>/` | Reserved for one directory per further TLV domain, with the same layout as `fixed/` |
 | `schemas/` | Reserved for JSON Schema documents, named `*.schema.json`. Each one is checked against the meta-schema it declares |
 | `registry.json` | Reserved for the shared registry of normative formats, ID namespaces, rejection reasons, capabilities, and licenses |
 | `lifecycle.json` | Reserved for the append-only lifecycle log of conformance cases |
