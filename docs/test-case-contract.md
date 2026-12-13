@@ -27,12 +27,13 @@ document is normative except the [examples](#examples) and the parts marked
 informative.
 
 Version 1 of this contract, with the case schema identity
-`urn:opentlv:corpus:schema:case:1`, is a draft until the initial Corpus data
-contract is frozen (#9). Until then it can change without a new version,
-because no conformance case uses it yet. The JSON Schemas in `schemas/`
-encode it, as described in [what the schemas check](#what-the-schemas-check),
-and the [integrity checks](integrity.md) enforce the rules that a schema
-cannot express.
+`urn:opentlv:corpus:schema:case:1`, is frozen (#9), as recorded in the
+[contract freeze](contract-freeze.md). A change to which documents are
+valid or what they mean needs a new version, as described in
+[versioning](#versioning). The JSON Schemas in `schemas/` encode it, as
+described in [what the schemas check](#what-the-schemas-check), and the
+[integrity checks](integrity.md) enforce the rules that a schema cannot
+express.
 
 ## Case document
 
@@ -694,11 +695,12 @@ Four versions are independent of each other:
 | Corpus release | A published snapshot of the whole repository: data, schemas, registry, and logs | A release is prepared |
 | Consumer and protocol versions | Probe, its adapter protocol, and other consumers | Defined by those projects, not by the Corpus |
 
-- **Schema versions are immutable.** After the freeze (#9), a schema
-  version never changes in a way that changes which documents are valid or
-  what they mean. Every such change gets a new version, with a new identity
-  and file. A consumer supports an explicit set of schema versions and
-  treats every other version as unsupported.
+- **Schema versions are immutable.** Since the freeze (#9), the file of a
+  frozen schema version never changes. Every change to which documents are
+  valid or what they mean gets a new version, with a new identity and file.
+  A new version is frozen no later than the change in which a conformance
+  case or a release first uses it. A consumer supports an explicit set of
+  schema versions and treats every other version as unsupported.
 - **Schema versions are kept.** A schema version that any published release
   uses stays in `schemas/` in every later release.
 - **Registry additions are additive.** New editions, namespaces, reasons,

@@ -39,9 +39,9 @@ needs a new edition with a new `ref`. The earlier edition stays registered,
 and its cases keep referring to it. A clarification that changes none of
 these keeps the edition.
 
-Edition 1 is a draft until the initial Corpus data contract is frozen
-(#9). Until then it can change without a new edition, because no
-conformance case refers to it yet.
+Edition 1 is frozen (#9), together with its registry entry and its payload
+schema `urn:opentlv:corpus:schema:fixed:1`, as recorded in the
+[contract freeze](../docs/contract-freeze.md).
 
 ## Configuration
 

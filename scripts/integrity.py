@@ -43,9 +43,15 @@ VALIDATED_SCHEMAS = frozenset({
     "urn:opentlv:corpus:schema:fixed:1",
 })
 
-# Schema files whose version is frozen and never changes. The initial data
-# contract is frozen in #9; until then every schema is a draft.
-FROZEN_SCHEMAS = frozenset()
+# Schema files whose version is frozen and never changes or disappears. #9
+# froze the version 1 schemas of the initial data contract. A path is never
+# removed from this set; a later schema version is added once it is frozen.
+FROZEN_SCHEMAS = frozenset({
+    "schemas/case-1.schema.json",
+    "schemas/fixed-1.schema.json",
+    "schemas/lifecycle-1.schema.json",
+    "schemas/registry-1.schema.json",
+})
 
 REGISTRY_PATH = "registry.json"
 REUSE_PATH = "REUSE.toml"

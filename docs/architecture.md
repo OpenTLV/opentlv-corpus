@@ -293,7 +293,8 @@ It can enter the Corpus in two ways:
 
 | Contract | Defines | Status |
 | --- | --- | --- |
-| [Fixed TLV normative contract](../fixed/README.md) | Fixed TLV format rules, configuration, decode semantics, logical result, and rejection reasons | Draft edition 1 (#5) |
-| [Universal test case contract](test-case-contract.md) | Member names, canonical representation, identity, digest, lifecycle, registry, and versioning | Draft version 1 (#6) |
-| JSON Schemas (`schemas/`) | The machine-readable case, domain payload, registry, and lifecycle log schemas | Draft version 1 (#7) |
+| [Fixed TLV normative contract](../fixed/README.md) | Fixed TLV format rules, configuration, decode semantics, logical result, and rejection reasons | Edition 1 (#5), frozen (#9) |
+| [Universal test case contract](test-case-contract.md) | Member names, canonical representation, identity, digest, lifecycle, registry, and versioning | Version 1 (#6), frozen (#9) |
+| JSON Schemas (`schemas/`) | The machine-readable case, domain payload, registry, and lifecycle log schemas | Version 1 (#7), frozen (#9) |
 | [Integrity checks](integrity.md) | Collection and history checks, with contributor tests under `tests/` | Version 1 (#8) |
+| [Contract freeze](contract-freeze.md) | The review that froze the initial data contract, its evidence, and the follow-up scope | Record (#9) |

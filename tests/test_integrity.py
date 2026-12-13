@@ -1050,6 +1050,38 @@ class HistoryTests(unittest.TestCase):
         with_event.logs["conformance"]["stable"]["after_seq"] = 1
         self.assertHistory(base, with_event, "history.stable")
 
+    def test_phase_boundary_keeps_earlier_corrections(self):
+        # The correction is the last 0.x event, so it is at after_seq itself.
+        base = Tree()
+        base.append(make_event("deprecate", "test.flat.000002", base.digest("test.flat.000002"), "retired"))
+        before = base.digest("test.flat.000001")
+        base.case("test.flat.000001")["normative"]["assertions"][0]["clauses"] = ["element.value"]
+        base.append(make_event("revise", "test.flat.000001", before, "correction",
+                               revised_digest=base.digest("test.flat.000001")))
+        self.assertEqual(collection_codes(base)[0], set())
+
+        stable = base.copy()
+        stabilize(stable)
+        self.assertHistory(base, stable)
+
+        later = stable.copy()
+        later.append(make_event("reinstate", "test.flat.000002", later.digest("test.flat.000002"),
+                                "reconsidered"))
+        later.append(make_event("invalidate", "test.flat.000003", later.digest("test.flat.000003"),
+                                "superseded", replacement="test.flat.000001"))
+        self.assertHistory(stable, later)
+
+    def test_informative_edits_after_the_phase_boundary(self):
+        base = Tree()
+        base.append(make_event("deprecate", "test.flat.000002", base.digest("test.flat.000002"), "retired"))
+        stabilize(base)
+        head = base.copy()
+        for case_id in ("test.flat.000001", "test.flat.000002"):
+            informative = head.case(case_id)["informative"]
+            informative["title"] = "A clarified title"
+            informative["oracle"]["rationale"] = "A clarified rationale."
+        self.assertHistory(base, head)
+
     def test_stable_never_changes(self):
         base = Tree()
         stabilize(base)
@@ -1193,6 +1225,30 @@ class HistoryTests(unittest.TestCase):
         head.extra["schemas/case-1.schema.json"] = dump({"$id": CASE_SCHEMA, "title": "Changed"})
         self.assertHistory(base, head)
         self.assertHistory(base, head, "history.schema-frozen", frozen={"schemas/case-1.schema.json"})
+
+        removed = base.copy()
+        del removed.extra["schemas/fixed-1.schema.json"]
+        self.assertHistory(base, removed, "history.schema-frozen", frozen={"schemas/fixed-1.schema.json"})
+
+    def test_version_1_schemas_are_frozen(self):
+        # The frozen paths are read from the repository, like the example
+        # case files, so that a misspelled path cannot disable the rule.
+        root = Path(__file__).resolve().parents[1]
+        self.assertEqual(integrity.FROZEN_SCHEMAS, {
+            "schemas/case-1.schema.json", "schemas/fixed-1.schema.json",
+            "schemas/lifecycle-1.schema.json", "schemas/registry-1.schema.json",
+        })
+        for path in sorted(integrity.FROZEN_SCHEMAS):
+            with self.subTest(path=path):
+                name, version = Path(path).name.removesuffix(".schema.json").rsplit("-", 1)
+                schema = parse_json((root / path).read_bytes())
+                self.assertEqual(schema["$id"], f"urn:opentlv:corpus:schema:{name}:{version}")
+
+        base = Tree()
+        head = base.copy()
+        head.extra["schemas/case-1.schema.json"] = dump({"$id": CASE_SCHEMA, "title": "Changed"})
+        history = check_history(base.snapshot("base"), head.snapshot("head"))
+        self.assertIn("history.schema-frozen", history.codes())
 
     def test_unreadable_base_fails_closed(self):
         base = Tree()

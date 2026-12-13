@@ -153,7 +153,8 @@ test builds a synthetic snapshot in memory, with its own registry and the
 synthetic conformance namespace `test.flat`, and applies one change. The
 command-line tests create temporary Git repositories with an isolated Git
 configuration. No test reads or changes the Corpus collections, apart from
-reading the example case files to compare their digests with the contract.
+reading the example case files to compare their digests with the contract,
+and the frozen schema files to check their paths and identities.
 
 Run them alone with:
 
@@ -167,9 +168,12 @@ python -m unittest discover -s tests
   validate documents against the new schema, then add its identity to
   `VALIDATED_SCHEMAS` in the script. Until both exist, `check` reports
   `schema.unvalidated` or `case.schema`, so no case passes unvalidated.
-- **The schema freeze (#9).** Add the paths of the frozen schema files to
-  `FROZEN_SCHEMAS`. Until then, every schema is a draft and the
-  `history.schema-frozen` rule has nothing to compare.
+- **Frozen schemas.** `FROZEN_SCHEMAS` lists the schema files whose
+  version is frozen: since #9, the four version 1 schemas. A path is never
+  removed from it. A new schema version can change until it is frozen, at
+  the latest in the change that first lets a conformance case or a release
+  use it; that change adds its path. A test checks that each listed path
+  exists and has the identity of its file name.
 - **A new rule.** Add it to the script with a stable code, add positive and
   negative tests, and list it in the tables above.
 
@@ -187,5 +191,9 @@ python -m unittest discover -s tests
 - The release tag rule reads the tags in the local repository. A local run
   without the tags, such as a shallow clone, cannot detect a release tag
   that precedes the phase boundary. CI fetches every tag.
+- `FROZEN_SCHEMAS` is part of the script, and a pull request runs the
+  script of its own branch. A change that removes a path from the list and
+  edits that schema in the same pull request passes the check; only review
+  of the diff rejects it.
 - A manual run of the `Quality` workflow on a branch other than `main`
   compares it with its merge base with `main`, not with a pull request base.
