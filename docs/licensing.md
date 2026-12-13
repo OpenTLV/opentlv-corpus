@@ -47,9 +47,10 @@ SPDX-License-Identifier: MIT
 ## Files without comment syntax
 
 JSON has no comment syntax, so JSON files cannot carry a header.
-`REUSE.toml` covers such files, and files that a tool regenerates
-completely, such as the uv-generated `requirements-*.txt` locks. It lists
-each file by its exact path.
+`REUSE.toml` covers such files, files that a tool regenerates completely,
+such as the uv-generated `requirements-*.txt` locks, and the OpenPGP public
+key `docs/release-signing-key.asc`, which GnuPG exports without comments.
+It lists each file by its exact path.
 
 Do not add glob patterns to `REUSE.toml`. A pattern would attribute files
 to the listed holders before anyone has written them, and new files without

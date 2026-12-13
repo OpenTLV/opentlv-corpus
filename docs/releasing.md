@@ -103,7 +103,7 @@ it, so create and restrict `release` before the first dispatch with
 | --- | --- |
 | Release App | The organization release App installed on this repository, with its own App private key, and on no branch bypass list |
 | `release` environment | Deployment limited to the single **Branch** rule `main`, with no tag rules. Variables `RELEASE_APP_CLIENT_ID` and `RELEASE_SIGNING_FINGERPRINT`; secrets `RELEASE_APP_PRIVATE_KEY` and `RELEASE_SIGNING_KEY` |
-| Signing identity | The approved fingerprint, its owner and approval date, and the public key, retained independently of the tags it verifies |
+| Signing identity | The approved fingerprint, its owner and approval date, and the public key, retained independently of the tags it verifies. The current key is described in [signing key](#signing-key) |
 | Tag rulesets | `immutable-tags`: updates and deletions of all tags restricted, empty bypass list. `create-release-tags`: creation of `refs/tags/v*` restricted, only the release App as an **Always allow** bypass actor |
 | Allowed actions | `actions/create-github-app-token` at `f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc` (v3.4.0) added to the allowlist |
 | Default token | Remains read-only |
@@ -200,12 +200,25 @@ failed jobs** on the original run, which keeps its version and candidate,
 as the [retry rules] describe. Never create, move, or delete a release tag
 by hand.
 
+## Signing key
+
+Release tags are signed by a dedicated Ed25519 key with the fingerprint
+`A4642743004F1EBF5C8D3D8179737610B8DF0D4F`, owned by Marek Cingel and
+valid from 2026-12-13 until 2027-12-13. Its public key is
+[release-signing-key.asc](release-signing-key.asc). Compare the fingerprint
+with this page on protected `main`, not with files inside the release
+being checked. The [governance record](governance.md#publisher-configuration)
+records its approval and verification. When the key is rotated, this
+section keeps the earlier fingerprints and their validity periods, so that
+earlier tags can still be verified.
+
 ## Verify a release
 
 Run these commands in Bash from a clean checkout, with GnuPG, Python, jq,
 and an authenticated GitHub CLI. Set `version` and `candidate` from the
-release record, `public_key` to the independently retained public key, and
-`fingerprint` to the approved signing fingerprint.
+release record, `public_key` to a copy of the
+[public key](#signing-key) taken from protected `main`, and `fingerprint`
+to the approved signing fingerprint.
 
 ```sh
 set -euo pipefail

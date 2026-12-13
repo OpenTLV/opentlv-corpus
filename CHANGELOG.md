@@ -18,6 +18,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Published the release signing key and recorded the verified release App, `release` environment, tag rulesets and hosted release guard runs in the governance record. (#16)
 - Added a release workflow that publishes a signed tag and GitHub Release for the reviewed `main` commit only after Full CI passes on exactly that commit. The release guide explains how to rehearse, publish, retry and verify a release. (#16)
 - Added the `Full CI` workflow, which runs the `quality` and `workflow-analyzers` checks for one exact commit and records it as release candidate evidence. (#15)
 - Added `scripts/integrity.py`, which checks the rules that the schemas cannot express, such as IDs, registry references, lifecycle events and definition digests, and rejects deleted cases, rewritten history and reused IDs against the trusted base. (#8)

@@ -188,24 +188,89 @@ the [publisher settings](releasing.md#publisher-settings). Each is a
 settings or credentials change that a maintainer approves separately
 before it is made, and records here with its date and evidence.
 
-On 2026-12-13 at 21:05Z, unauthenticated requests to the
-[ruleset inventory including organization rules], the [environments],
-the [tags], and the [releases] returned HTTP 200. The only ruleset was
-`main-protection`, and the repository had no environment, tag, or release.
-The release App installation, environment variables and secrets, signing
-identity, and actions allowlist cannot be read without authentication.
+On 2026-12-13 at 21:05Z, before any setting was configured, unauthenticated
+requests to the [ruleset inventory including organization rules], the
+[environments], the [tags], and the [releases] returned HTTP 200. The only
+ruleset was `main-protection`, and the repository had no environment, tag,
+or release.
 
-| Setting | Status |
-| --- | --- |
-| Release App installed on this repository, with its own private key | Not configured |
-| `release` environment limited to `main`, with its variables and secrets | Not configured; no environment exists |
-| Approved signing fingerprint, owner, approval date, and public key | Not recorded |
-| `immutable-tags` and `create-release-tags` tag rulesets | Not configured |
-| `actions/create-github-app-token` at the pinned commit in the actions allowlist | Not verified |
+### Publisher configuration
 
-Until every setting is configured and verified, no release can be
-published. A Release workflow dispatch with `publish` off needs none of
-them.
+On 2026-12-13, the maintainer approved and configured the publisher. The
+settings below come from the maintainer's record of that configuration,
+except where the evidence column names a public API response.
+
+| Setting | Configuration | Evidence |
+| --- | --- | --- |
+| Release App | The organization release App `opentlv-release`, App ID `5832221`, installed on selected repositories only, including this one, with a private key for this repository | Maintainer record. The App is not public, so the [App API] returns HTTP 404 without authentication |
+| `release` environment | Deployment limited to the single **Branch** rule `main`, with no tag rules | The [release environment] reports one `branch_policy` protection rule, custom branch policies, and `can_admins_bypass: true`. Its [deployment branch policies] list one policy, the branch `main`. Created at 2026-12-13T21:26:29Z |
+| Environment variables | `RELEASE_APP_CLIENT_ID` and `RELEASE_SIGNING_FINGERPRINT` | Maintainer record. Variables require authentication to read |
+| Environment secrets | `RELEASE_APP_PRIVATE_KEY` and `RELEASE_SIGNING_KEY` | Maintainer record. Secrets cannot be read |
+| Signing identity | A dedicated Ed25519 primary key that signs, owned by Marek Cingel, created on 2026-12-13 and expiring on 2027-12-13, approved by the maintainer on 2026-12-13. Fingerprint `A4642743004F1EBF5C8D3D8179737610B8DF0D4F`. Public key: [release-signing-key.asc](release-signing-key.asc) | A local test signature verified in a public-only keyring; see [signing key verification](#signing-key-verification) |
+| `immutable-tags` ([ruleset 29433072]) | Active; all tags (`~ALL`), no exclusions; restricts updates and deletions; empty bypass list | The ruleset API reports the name, enforcement, conditions, and rules. Created at 2026-12-13T21:35:58Z. The maintainer verified the empty bypass list through the authenticated ruleset API |
+| `create-release-tags` ([ruleset 29433147]) | Active; `refs/tags/v*`, no exclusions; restricts creations; only the release App as an **Always allow** bypass actor | The ruleset API reports the name, enforcement, conditions, and rules. Created at 2026-12-13T21:37:49Z. The maintainer verified through the authenticated ruleset API that the release App is the only bypass actor, with **Always allow** |
+| Allowed actions | `actions/create-github-app-token` at `f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc` (v3.4.0) allowed | Maintainer record |
+| Default `GITHUB_TOKEN` permissions | Read-only | Unchanged; see [actions and dependency security](#actions-and-dependency-security) |
+
+On 2026-12-13 at 21:45Z, unauthenticated requests to the
+[ruleset inventory including organization rules] listed three active
+rulesets with the repository as their source: `main-protection`,
+`immutable-tags`, and `create-release-tags`. The [effective rules for main]
+still came only from ruleset 29331347. The [tags] and [releases] were
+empty. An unauthenticated response does not include ruleset bypass actors
+or environment variables and secrets. The maintainer read the bypass actors
+of both tag rulesets through the authenticated ruleset API; the environment
+variables and secrets rest on the maintainer's record. The environment
+reports `can_admins_bypass: true`, the setting that allows administrators
+to bypass its protection rules. GitHub documents that setting and the
+deployment branch restriction separately. Neither affects the tag
+rulesets.
+
+### Signing key verification
+
+On 2026-12-13, a test file was signed locally with the dedicated signing
+key and verified with GnuPG 2.4.8 in a new keyring that held only the
+exported public key and no secret key. The status output reported
+`VALIDSIG A4642743004F1EBF5C8D3D8179737610B8DF0D4F`, and a changed file
+failed verification. The key expires on 2027-12-13; rotate it before then
+as the [release policy] describes.
+
+The committed public key carries the user ID
+`Marek Cingel (OpenTLV/opentlv-corpus release signing)`, which the owner
+added to the key on 2026-12-13 so that the published key contains no email
+address. It was exported with only that user ID and its self-signature. A
+user ID does not change the fingerprint, so tags signed by the key in the
+`release` environment verify against this file. The same test signature
+verified against the committed file.
+
+### Hosted release guard evidence
+
+Both runs were dispatched by the maintainer on protected `main` at
+`b2b46fe4a93c016103b1173ecc7857d553757e37` with `publish` off:
+
+| Run | Dispatch | Result |
+| --- | --- | --- |
+| [Release run 49167451500] | `candidate-sha` that is not the dispatch commit | `candidate` failed at **Require the reviewed candidate on protected main**, `full-ci` was skipped, `release-gate` failed, `publish` was skipped |
+| [Release run 49167612322] | A version without a dated changelog section | `candidate` failed at **Prepare the release notes from the candidate**, `full-ci` was skipped, `release-gate` failed, `publish` was skipped |
+
+The run and job records, read without authentication on 2026-12-13, show
+the workflow `.github/workflows/release.yml`, the event
+`workflow_dispatch`, the branch `main`, the head SHA above, attempt 1, and
+the failed steps listed. The dispatch inputs are not part of the run
+record; they are the maintainer's record. No tag or release exists after
+either run.
+
+### Limits
+
+- The positive path, including the App token, the signed tag, the tag
+  rulesets, and the Release, has not run yet. The first rehearsal and
+  publication belong to #17.
+- No release tag was created, updated, or deleted to test the tag
+  rulesets, and no ordinary writer attempted to create a `v*` tag. The
+  rulesets are verified as configured, not by enforcement tests.
+- The App installation scope, the environment variables and secrets, and
+  the actions allowlist rest on the maintainer's record, not on an API
+  response.
 
 ## Licensing
 
@@ -226,6 +291,14 @@ their contributions. The repository contains no third-party material; see
 [environments]: https://api.github.com/repos/OpenTLV/opentlv-corpus/environments
 [tags]: https://api.github.com/repos/OpenTLV/opentlv-corpus/tags
 [releases]: https://api.github.com/repos/OpenTLV/opentlv-corpus/releases
+[release environment]: https://api.github.com/repos/OpenTLV/opentlv-corpus/environments/release
+[deployment branch policies]: https://api.github.com/repos/OpenTLV/opentlv-corpus/environments/release/deployment-branch-policies
+[App API]: https://api.github.com/apps/opentlv-release
+[ruleset 29433072]: https://github.com/OpenTLV/opentlv-corpus/rules/29433072
+[ruleset 29433147]: https://github.com/OpenTLV/opentlv-corpus/rules/29433147
+[Release run 49167451500]: https://github.com/OpenTLV/opentlv-corpus/actions/runs/49167451500
+[Release run 49167612322]: https://github.com/OpenTLV/opentlv-corpus/actions/runs/49167612322
+[release policy]: https://github.com/OpenTLV/.github/blob/main/docs/releases.md#signing-key-rotation
 [private vulnerability reporting]: https://api.github.com/repos/OpenTLV/opentlv-corpus/private-vulnerability-reporting
 [ruleset 29331347]: https://github.com/OpenTLV/opentlv-corpus/rules/29331347
 [Quality run]: https://github.com/OpenTLV/opentlv-corpus/actions/runs/48891957940
