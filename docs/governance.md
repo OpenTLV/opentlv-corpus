@@ -207,8 +207,8 @@ except where the evidence column names a public API response.
 | Environment variables | `RELEASE_APP_CLIENT_ID` and `RELEASE_SIGNING_FINGERPRINT` | Maintainer record. Variables require authentication to read |
 | Environment secrets | `RELEASE_APP_PRIVATE_KEY` and `RELEASE_SIGNING_KEY` | Maintainer record. Secrets cannot be read |
 | Signing identity | A dedicated Ed25519 primary key that signs, owned by Marek Cingel, created on 2026-12-13 and expiring on 2027-12-13, approved by the maintainer on 2026-12-13. Fingerprint `A4642743004F1EBF5C8D3D8179737610B8DF0D4F`. Public key: [release-signing-key.asc](release-signing-key.asc) | A local test signature verified in a public-only keyring; see [signing key verification](#signing-key-verification) |
-| `immutable-tags` ([ruleset 29433072]) | Active; all tags (`~ALL`), no exclusions; restricts updates and deletions; empty bypass list | The ruleset API reports the name, enforcement, conditions, and rules. Created at 2026-12-13T21:35:58Z. The empty bypass list is the maintainer's reading |
-| `create-release-tags` ([ruleset 29433147]) | Active; `refs/tags/v*`, no exclusions; restricts creations; only the release App as an **Always allow** bypass actor | The ruleset API reports the name, enforcement, conditions, and rules. Created at 2026-12-13T21:37:49Z. The bypass actor is the maintainer's reading |
+| `immutable-tags` ([ruleset 29433072]) | Active; all tags (`~ALL`), no exclusions; restricts updates and deletions; empty bypass list | The ruleset API reports the name, enforcement, conditions, and rules. Created at 2026-12-13T21:35:58Z. The maintainer verified the empty bypass list through the authenticated ruleset API |
+| `create-release-tags` ([ruleset 29433147]) | Active; `refs/tags/v*`, no exclusions; restricts creations; only the release App as an **Always allow** bypass actor | The ruleset API reports the name, enforcement, conditions, and rules. Created at 2026-12-13T21:37:49Z. The maintainer verified through the authenticated ruleset API that the release App is the only bypass actor, with **Always allow** |
 | Allowed actions | `actions/create-github-app-token` at `f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc` (v3.4.0) allowed | Maintainer record |
 | Default `GITHUB_TOKEN` permissions | Read-only | Unchanged; see [actions and dependency security](#actions-and-dependency-security) |
 
@@ -218,10 +218,13 @@ rulesets with the repository as their source: `main-protection`,
 `immutable-tags`, and `create-release-tags`. The [effective rules for main]
 still came only from ruleset 29331347. The [tags] and [releases] were
 empty. An unauthenticated response does not include ruleset bypass actors
-or environment variables and secrets, so those rest on the maintainer's
-reading. `can_admins_bypass: true` lets repository administrators deploy
-to `release` without meeting its branch rule. It does not let anyone bypass
-the tag rulesets.
+or environment variables and secrets. The maintainer read the bypass actors
+of both tag rulesets through the authenticated ruleset API; the environment
+variables and secrets rest on the maintainer's record. The environment
+reports `can_admins_bypass: true`, the setting that allows administrators
+to bypass its protection rules. GitHub documents that setting and the
+deployment branch restriction separately. Neither affects the tag
+rulesets.
 
 ### Signing key verification
 
@@ -265,9 +268,9 @@ either run.
 - No release tag was created, updated, or deleted to test the tag
   rulesets, and no ordinary writer attempted to create a `v*` tag. The
   rulesets are verified as configured, not by enforcement tests.
-- The App installation scope, the bypass lists, the environment variables
-  and secrets, and the actions allowlist were not read with an
-  authenticated account for this record.
+- The App installation scope, the environment variables and secrets, and
+  the actions allowlist rest on the maintainer's record, not on an API
+  response.
 
 ## Licensing
 
