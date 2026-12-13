@@ -171,8 +171,8 @@ and the release policy describes a
    tools=b1343866b5bd979dcb2abdb7f9712a75f3055ac7
    git fetch origin main
    test "$(git rev-parse origin/main)" = "${candidate:?Set the reviewed merge commit}"
-   git switch --detach "$candidate"
    test -z "$(git status --porcelain)"
+   git switch --detach "$candidate"
    mkdir -p build/release
    curl -fsSL "https://raw.githubusercontent.com/OpenTLV/.github/$tools/scripts/release_notes.py" \
      -o build/release/release_notes.py
@@ -236,6 +236,7 @@ Then compare the Release with the notes that the release tools pinned in
 the tagged `release.yml` prepare from the tagged changelog:
 
 ```sh
+test -z "$(git status --porcelain)"
 git switch --detach "$ref"
 tools=$(sed -n 's/^ *ref: \([0-9a-f]\{40\}\)$/\1/p' .github/workflows/release.yml | sort -u)
 test "$(printf '%s\n' "$tools" | wc -l)" = 1
