@@ -13,12 +13,13 @@ them locally.
 
 | Workflow | File | Triggers | Job (check name) | Checks |
 | --- | --- | --- | --- | --- |
-| Quality | `.github/workflows/quality.yml` | Pull requests targeting `main`, pushes to `main`, manual dispatch | `quality` | Installs the hash-locked contributor tools, runs `pip check`, runs every pre-commit hook on all files, and checks the conformance history against the trusted base |
-| Workflow analyzers | `.github/workflows/workflow-analyzers.yml` | Pull requests targeting `main`, pushes to `main`, manual dispatch | `workflow-analyzers` | Checks every workflow with actionlint, and every workflow and the Dependabot configuration with zizmor |
+| Quality | `.github/workflows/quality.yml` | Pull requests targeting `main`, pushes to `main`, manual dispatch, calls from Full CI | `quality` | Checks that the checkout is the commit of the run, installs the hash-locked contributor tools, runs `pip check`, runs every pre-commit hook on all files, and checks the conformance history against the trusted base |
+| Workflow analyzers | `.github/workflows/workflow-analyzers.yml` | Pull requests targeting `main`, pushes to `main`, manual dispatch, calls from Full CI | `workflow-analyzers` | Checks that the checkout is the commit of the run, checks every workflow with actionlint, and every workflow and the Dependabot configuration with zizmor |
+| Full CI | `.github/workflows/full-ci.yml` | Manual dispatch, calls from a workflow of this repository | `quality / quality`, `workflow-analyzers / workflow-analyzers`, `full-ci` | Runs the two workflows above for one exact revision, in that order and with the online zizmor audits, then requires both to pass and records the evidence; see [Full CI](#full-ci) |
 
-Both jobs run on GitHub-hosted Ubuntu 24.04 x86-64 runners with CPython
-3.11, the oldest release the contributor tools support. The push runs check
-the merged commit on `main`.
+Every job runs on a GitHub-hosted Ubuntu 24.04 x86-64 runner. The jobs that
+install the tools use CPython 3.11, the oldest release the contributor
+tools support. The push runs check the merged commit on `main`.
 
 ### Quality
 
@@ -58,8 +59,10 @@ release tags can be read. The base depends on the event:
 | `push` to `main` | The new `main` commit | `github.event.before`, the previous `main` commit | The base is not an ancestor of the new commit, as after a force push |
 | `workflow_dispatch` | The branch tip | The first parent on `main`; on another branch, its merge base with `main` | No base can be resolved |
 
-Any other event, or a base that does not resolve, fails the step, so the
-history rules are never skipped silently. The check compares every
+A called workflow sees the event of the run that calls it, so a
+[Full CI](#full-ci) run, and a release workflow that calls Full CI, use the
+`workflow_dispatch` row. Any other event, or a base that does not resolve,
+fails the step, so the history rules are never skipped silently. The check compares every
 conformance case, the registry, and the conformance log, not only the
 files that the change touches. The ruleset already requires `quality`, so
 the history check is required for every pull request.
@@ -86,22 +89,30 @@ zizmor --offline --strict-collection --collect=workflows,dependabot .
   disabled, so the result does not depend on tools preinstalled on the
   runner. The archive is downloaded from a fixed release URL, and the job
   fails before running it if its hash differs.
-- **zizmor offline.** Pull requests and manual runs use offline mode, so a
-  pull request run makes no GitHub API calls and needs no token.
-  `--strict-collection` fails the run when a workflow cannot be parsed.
-- **zizmor online.** Pushes to `main` run zizmor without `--offline`, with
-  the job's read-only `GITHUB_TOKEN`. This adds the audits that query
-  GitHub, such as `impostor-commit` and `ref-version-mismatch`, which reject
-  a pinned commit outside the action's repository or a version comment that
-  does not match the pinned commit.
+- **zizmor offline.** Pull requests and manual runs of this workflow use
+  offline mode, so a pull request run makes no GitHub API calls and needs no
+  token. `--strict-collection` fails the run when a workflow cannot be
+  parsed.
+- **zizmor online.** Pushes to `main`, and Full CI through the `online`
+  input of the call, run zizmor without `--offline`, with the job's
+  read-only `GITHUB_TOKEN`. This adds the audits that query GitHub, such as
+  `impostor-commit` and `ref-version-mismatch`, which reject a pinned commit
+  outside the action's repository or a version comment that does not match
+  the pinned commit.
 - **Thresholds.** Both tools fail on any finding at their default settings.
-  No option, configuration file, or `continue-on-error` weakens them, and
-  there are no suppressions.
+  No option, configuration file, or `continue-on-error` weakens them. The
+  only suppressions are the ones listed in [suppressions](#suppressions).
+
+#### Suppressions
 
 Fix a finding instead of suppressing it. If an exception is unavoidable,
 use an inline `# zizmor: ignore[<rule>]` comment on the affected line, never
 a configuration file or a whole-rule ignore. Record the rationale next to
-the comment and in this document.
+the comment and in this table.
+
+| Location | Rule | Rationale |
+| --- | --- | --- |
+| The two `uses:` lines of `.github/workflows/full-ci.yml` | `self-repository` | zizmor asks for the `$/` syntax for a reusable workflow of the same repository, and actionlint 1.7.12 rejects that syntax. Both syntaxes load the called workflow from the caller's commit, so `./` runs the same code. Revisit the exception when updating actionlint |
 
 #### Running the analyzers locally
 
@@ -133,6 +144,96 @@ ignored by Git.
   updates; review them as described in
   [Dependabot updates](development.md#dependabot-updates).
 
+## Full CI
+
+Full CI validates one exact revision with every check of the repository
+and records evidence that a release can use. It adds no check of its own:
+it calls the `Quality` and `Workflow analyzers` workflows as reusable
+workflows, so pull requests and release candidates run the same checks.
+
+### Trigger and candidate
+
+- **Manual dispatch.** In **Actions → Full CI → Run workflow**, select the
+  branch. The candidate is the branch tip when the run starts. A later push
+  to the branch does not change it.
+- **Call.** A workflow of this repository, such as a release workflow, calls
+  `./.github/workflows/full-ci.yml`. The candidate is the commit of the
+  calling run, and the `candidate-sha` output of the call returns it.
+
+The candidate is `github.sha` of the run. Every job checks out that commit
+and fails if the checkout differs, so no job validates another revision.
+Full CI does not run on pull requests or pushes, which run the same jobs as
+the required checks, or on a schedule, for which the
+[history check](#history-check) defines no trusted base.
+
+### Jobs
+
+| Order | Job | Runs | Validates |
+| --- | --- | --- | --- |
+| 1 | `quality / quality` | `quality.yml` | Every pre-commit hook on all files: the schemas against their meta-schemas; every case, the registry, and both lifecycle logs against their schemas; the positive and negative schema fixtures; the [collection rules](integrity.md#collection-rules), including lifecycle transitions, the projection, and definition digests; the integrity tests; and the JSON, YAML, Markdown, and REUSE checks. Then the [history rules](integrity.md#history-rules) against the trusted base: the first parent on `main`, or the merge base with `main` on another branch |
+| 2 | `workflow-analyzers / workflow-analyzers` | `workflow-analyzers.yml` with `online: true`, only after `quality` passes | actionlint, and zizmor with the online audits |
+| 3 | `full-ci` | After both, whatever their result | Fails unless both succeeded, then records the evidence |
+
+The required quality gate runs first. A failure there skips the analyzers,
+and a failed or skipped job makes `full-ci` fail. A cancelled run has no
+successful `full-ci` job. Full CI only reads the candidate: its token is
+read-only, the checkout keeps no credentials, and a hook that would change
+a file fails the job instead.
+
+### Evidence
+
+After both jobs succeed, the `full-ci` job writes this table to the run
+summary:
+
+| Field | Value |
+| --- | --- |
+| Repository | `OpenTLV/opentlv-corpus` |
+| Candidate SHA | The full commit SHA that every job validated |
+| Ref | The ref of the run, such as `refs/heads/main` |
+| Main candidate | `yes` when the ref is `refs/heads/main`, otherwise `no` |
+| Event | The event of the run; a call reports the caller's event |
+| Workflow | The workflow of the run and its ref: Full CI when dispatched, the caller when called |
+| Run | The run URL and attempt |
+| `quality`, `workflow-analyzers` | `success` |
+
+A run qualifies a candidate for release only when every condition holds.
+Check them in the run record, not only in the summary:
+
+1. The run belongs to this repository, and its workflow is Full CI or a
+   workflow of this repository that calls Full CI.
+2. Its head SHA is the candidate SHA, and its `full-ci` job concluded
+   `success` in the attempt that you record.
+3. Its ref is `refs/heads/main`.
+
+A pull request run, a run of `Quality` or `Workflow analyzers` alone, a run
+for another commit or branch, and a run without a successful `full-ci` job
+do not qualify the candidate. A run on another branch is a preview only.
+With the GitHub CLI, read the record with:
+
+```sh
+gh run view <run-id> --repo OpenTLV/opentlv-corpus \
+  --json url,attempt,event,headBranch,headSha,workflowName,conclusion,jobs
+```
+
+A release workflow calls Full CI in its own run for the commit it was
+dispatched on, and publishes only when the call succeeded and its
+`candidate-sha` output equals that commit.
+
+### Running Full CI locally
+
+In the activated contributor virtual environment, run the local checks and
+the history check, then the analyzers as described in
+[running the analyzers locally](#running-the-analyzers-locally):
+
+```sh
+pre-commit run --all-files --show-diff-on-failure
+git fetch origin
+python scripts/integrity.py history --base origin/main
+```
+
+A local run is not release evidence. Only a hosted run of the candidate
+qualifies it.
+
 ## Check names
 
 The job names `quality` and `workflow-analyzers` are the check names that
@@ -141,6 +242,12 @@ breaks any ruleset that requires it. Before renaming a required job, change
 the ruleset in the same pull request, or the pull request cannot merge. The
 [governance record](governance.md#merging-to-main) lists the checks that
 the `main` ruleset requires.
+
+Full CI reports the called jobs as `quality / quality` and
+`workflow-analyzers / workflow-analyzers`, and its own job as `full-ci`.
+Full CI does not run on pull requests, so no ruleset requires these names.
+A release workflow identifies the `full-ci` job by name; rename it only
+together with that workflow.
 
 ## Failure propagation
 
@@ -154,6 +261,11 @@ the `main` ruleset requires.
   match the pinned hash. actionlint fails when it reports an error or cannot
   parse a workflow, and zizmor when it reports a finding or, with
   `--strict-collection`, cannot collect a workflow.
+- Every job that checks out the repository fails when the checkout is not
+  the commit of the run.
+- In Full CI, the `full-ci` job runs after any result of the other jobs and
+  fails unless both succeeded, because GitHub does not fail a workflow for
+  a skipped job.
 
 ## Security controls
 
@@ -161,12 +273,13 @@ the `main` ruleset requires.
 | --- | --- |
 | Token permissions | `contents: read` at the workflow level; no job requests more |
 | Checkout credentials | `persist-credentials: false`, so later steps cannot use the token |
-| Checked-out commit | `ref: ${{ github.sha }}`, the exact commit of the run. The `quality` job fetches the full history and tags for the [history check](#history-check) |
+| Checked-out commit | `ref: ${{ github.sha }}`, the exact commit of the run, verified after the checkout. The `quality` job fetches the full history and tags for the [history check](#history-check) |
 | Action pins | Every action pinned to a full commit SHA, with the release tag in a comment; see [action pins](#action-pins) |
 | Triggers | `pull_request` runs contributor code without secrets or write access, including from forks; `pull_request_target` and `workflow_run` are not used |
-| Secrets | No workflow uses a secret. The online zizmor step uses only the read-only `GITHUB_TOKEN`, on pushes to `main` |
-| Timeouts | Ten minutes per job |
-| Concurrency | A new push to a pull request cancels its older runs. Pushes to `main` and manual runs keep their own runs |
+| Secrets | No workflow uses a secret. The online zizmor step uses only the read-only `GITHUB_TOKEN`, on pushes to `main` and in Full CI |
+| Reusable workflows | Full CI calls only workflows of this repository, which run from the same commit; it passes no secrets |
+| Timeouts | Ten minutes per job; two minutes for `full-ci` |
+| Concurrency | Each workflow names its own concurrency group, because a called workflow sees the caller's workflow name and run ID. A new push to a pull request cancels its older runs. Pushes to `main`, manual runs, and Full CI keep their own runs |
 | Runners and caches | GitHub-hosted ephemeral runners with no dependency cache |
 
 Keep these controls when changing a workflow. Never expose secrets or a
@@ -199,7 +312,12 @@ git ls-remote https://github.com/actions/checkout refs/tags/v7.0.1
 - A pull request runs the workflows from its own branch, so a change to a
   workflow can weaken the check that the same pull request reports. Review
   workflow changes in the pull request diff.
-- No full CI, release workflow, or publication credentials exist yet.
+- Full CI compares the candidate with one trusted base. The earlier commits
+  on `main` were compared with their own bases by their push runs.
+- The Full CI evidence is the run record and its summary. GitHub deletes
+  run logs after the repository's retention period, so record the evidence
+  of a release with the release.
+- No release workflow or publication credentials exist yet.
 
 [actionlint]: https://github.com/rhysd/actionlint
 [actionlint release]: https://github.com/rhysd/actionlint/releases/tag/v1.7.12

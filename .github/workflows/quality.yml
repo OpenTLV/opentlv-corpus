@@ -3,7 +3,8 @@
 
 # Quality gate for pull requests and for each push to main. Runs every
 # pre-commit hook with the hash-locked contributor tools. The job name
-# `quality` is the stable required check name. See docs/ci.md.
+# `quality` is the stable required check name. Full CI calls this workflow
+# as its first job. See docs/ci.md.
 name: Quality
 
 on:
@@ -12,14 +13,17 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  workflow_call:
 
 permissions:
   contents: read
 
 # A new push to a pull request cancels its older run. Runs for pushes to main
-# and manual runs are never cancelled, so each merge to main is checked.
+# and manual runs are never cancelled, so each merge to main is checked. A
+# called workflow sees the caller's github.workflow, so the group names this
+# workflow literally.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  group: quality-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 defaults:
@@ -39,6 +43,12 @@ jobs:
           ref: ${{ github.sha }}
           fetch-depth: 0
           persist-credentials: false
+      - name: Require the commit of the run
+        run: |
+          [[ "$(git rev-parse HEAD)" == "$GITHUB_SHA" ]] || {
+            echo "::error::The checked-out commit is not $GITHUB_SHA"
+            exit 1
+          }
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
         with:
           python-version: '3.11'
