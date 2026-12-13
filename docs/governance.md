@@ -180,6 +180,33 @@ repository gains executable code or a language that CodeQL supports. If
 CodeQL is enabled later, use default setup and do not add a CodeQL workflow
 file while default setup is enabled.
 
+## Releases
+
+The [release process](releasing.md) publishes signed, immutable `v*` tags
+of commits on `main` through the Release workflow only. Publication needs
+the [publisher settings](releasing.md#publisher-settings). Each is a
+settings or credentials change that a maintainer approves separately
+before it is made, and records here with its date and evidence.
+
+On 2026-12-13 at 21:05Z, unauthenticated requests to the
+[ruleset inventory including organization rules], the [environments],
+the [tags], and the [releases] returned HTTP 200. The only ruleset was
+`main-protection`, and the repository had no environment, tag, or release.
+The release App installation, environment variables and secrets, signing
+identity, and actions allowlist cannot be read without authentication.
+
+| Setting | Status |
+| --- | --- |
+| Release App installed on this repository, with its own private key | Not configured |
+| `release` environment limited to `main`, with its variables and secrets | Not configured; no environment exists |
+| Approved signing fingerprint, owner, approval date, and public key | Not recorded |
+| `immutable-tags` and `create-release-tags` tag rulesets | Not configured |
+| `actions/create-github-app-token` at the pinned commit in the actions allowlist | Not verified |
+
+Until every setting is configured and verified, no release can be
+published. A Release workflow dispatch with `publish` off needs none of
+them.
+
 ## Licensing
 
 The repository is distributed under the [MIT License](../LICENSE) with the
@@ -196,6 +223,9 @@ their contributions. The repository contains no third-party material; see
 [repository labels]: https://github.com/OpenTLV/opentlv-corpus/labels
 [ruleset inventory including organization rules]: https://api.github.com/repos/OpenTLV/opentlv-corpus/rulesets?includes_parents=true
 [effective rules for main]: https://api.github.com/repos/OpenTLV/opentlv-corpus/rules/branches/main
+[environments]: https://api.github.com/repos/OpenTLV/opentlv-corpus/environments
+[tags]: https://api.github.com/repos/OpenTLV/opentlv-corpus/tags
+[releases]: https://api.github.com/repos/OpenTLV/opentlv-corpus/releases
 [private vulnerability reporting]: https://api.github.com/repos/OpenTLV/opentlv-corpus/private-vulnerability-reporting
 [ruleset 29331347]: https://github.com/OpenTLV/opentlv-corpus/rules/29331347
 [Quality run]: https://github.com/OpenTLV/opentlv-corpus/actions/runs/48891957940

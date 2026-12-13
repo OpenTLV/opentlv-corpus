@@ -16,6 +16,7 @@ them locally.
 | Quality | `.github/workflows/quality.yml` | Pull requests targeting `main`, pushes to `main`, manual dispatch, calls from Full CI | `quality` | Checks that the checkout is the commit of the run, installs the hash-locked contributor tools, runs `pip check`, runs every pre-commit hook on all files, and checks the conformance history against the trusted base |
 | Workflow analyzers | `.github/workflows/workflow-analyzers.yml` | Pull requests targeting `main`, pushes to `main`, manual dispatch, calls from Full CI | `workflow-analyzers` | Checks that the checkout is the commit of the run, checks every workflow with actionlint, and every workflow and the Dependabot configuration with zizmor |
 | Full CI | `.github/workflows/full-ci.yml` | Manual dispatch, calls from a workflow of this repository | `quality / quality`, `workflow-analyzers / workflow-analyzers`, `full-ci` | Runs the two workflows above for one exact revision, in that order and with the online zizmor audits, then requires both to pass and records the evidence; see [Full CI](#full-ci) |
+| Release | `.github/workflows/release.yml` | Manual dispatch on `main` | `candidate`, Full CI, `release-gate`, `publish` | Requires the reviewed candidate, runs Full CI for it, fails unless Full CI validated that commit, and only with `publish` signs the tag and publishes the Release; see [releasing](releasing.md#release-workflow) |
 
 Every job runs on a GitHub-hosted Ubuntu 24.04 x86-64 runner. The jobs that
 install the tools use CPython 3.11, the oldest release the contributor
@@ -112,7 +113,7 @@ the comment and in this table.
 
 | Location | Rule | Rationale |
 | --- | --- | --- |
-| The two `uses:` lines of `.github/workflows/full-ci.yml` | `self-repository` | zizmor asks for the `$/` syntax for a reusable workflow of the same repository, and actionlint 1.7.12 rejects that syntax. Both syntaxes load the called workflow from the caller's commit, so `./` runs the same code. Revisit the exception when updating actionlint |
+| The two `uses:` lines of `.github/workflows/full-ci.yml`, and the `uses:` line of the `full-ci` job in `.github/workflows/release.yml` | `self-repository` | zizmor asks for the `$/` syntax for a reusable workflow of the same repository, and actionlint 1.7.12 rejects that syntax. Both syntaxes load the called workflow from the caller's commit, so `./` runs the same code. Revisit the exception when updating actionlint |
 
 #### Running the analyzers locally
 
@@ -215,9 +216,9 @@ gh run view <run-id> --repo OpenTLV/opentlv-corpus \
   --json url,attempt,event,headBranch,headSha,workflowName,conclusion,jobs
 ```
 
-A release workflow calls Full CI in its own run for the commit it was
-dispatched on, and publishes only when the call succeeded and its
-`candidate-sha` output equals that commit.
+The [Release workflow](releasing.md#release-workflow) calls Full CI in its
+own run for the commit it was dispatched on, and publishes only when the
+call succeeded and its `candidate-sha` output equals that commit.
 
 ### Running Full CI locally
 
@@ -246,8 +247,12 @@ the `main` ruleset requires.
 Full CI reports the called jobs as `quality / quality` and
 `workflow-analyzers / workflow-analyzers`, and its own job as `full-ci`.
 Full CI does not run on pull requests, so no ruleset requires these names.
-A release workflow identifies the `full-ci` job by name; rename it only
-together with that workflow.
+The Release workflow reads the `candidate-sha` output of the `full-ci`
+job; rename the job or the output only together with that workflow. The
+Release workflow reports its own jobs as `candidate`, `release-gate`, and
+`publish`, and the called Full CI jobs as `full-ci / quality / quality`,
+`full-ci / workflow-analyzers / workflow-analyzers`, and
+`full-ci / full-ci`.
 
 ## Failure propagation
 
@@ -271,15 +276,16 @@ together with that workflow.
 
 | Control | Setting |
 | --- | --- |
-| Token permissions | `contents: read` at the workflow level; no job requests more |
+| Token permissions | `contents: read` at the workflow level; no job requests more. The Release `publish` job writes with a release App token, not the workflow token |
 | Checkout credentials | `persist-credentials: false`, so later steps cannot use the token |
 | Checked-out commit | `ref: ${{ github.sha }}`, the exact commit of the run, verified after the checkout. The `quality` job fetches the full history and tags for the [history check](#history-check) |
 | Action pins | Every action pinned to a full commit SHA, with the release tag in a comment; see [action pins](#action-pins) |
 | Triggers | `pull_request` runs contributor code without secrets or write access, including from forks; `pull_request_target` and `workflow_run` are not used |
-| Secrets | No workflow uses a secret. The online zizmor step uses only the read-only `GITHUB_TOKEN`, on pushes to `main` and in Full CI |
-| Reusable workflows | Full CI calls only workflows of this repository, which run from the same commit; it passes no secrets |
-| Timeouts | Ten minutes per job; two minutes for `full-ci` |
-| Concurrency | Each workflow names its own concurrency group, because a called workflow sees the caller's workflow name and run ID. A new push to a pull request cancels its older runs. Pushes to `main`, manual runs, and Full CI keep their own runs |
+| Secrets | Only the `publish` job of the Release workflow uses secrets, from the `release` environment, which must be limited to `main`; see [publisher settings](releasing.md#publisher-settings). No other job and no pull request run can read them. The online zizmor step uses only the read-only `GITHUB_TOKEN`, on pushes to `main` and in Full CI |
+| Reusable workflows | Full CI and the Release workflow call only workflows of this repository, which run from the same commit; they pass no secrets |
+| External code | The Release workflow runs the release tools of OpenTLV/.github from a checkout pinned to a full commit SHA; see [update the release tools](releasing.md#update-the-release-tools) |
+| Timeouts | Ten minutes per job; two minutes for `full-ci` and `release-gate`, five for `candidate` |
+| Concurrency | Each workflow names its own concurrency group, because a called workflow sees the caller's workflow name and run ID. A new push to a pull request cancels its older runs. Pushes to `main`, manual runs, Full CI, and Release runs keep their own runs. Release publication runs in the single `release-publication` group and is never cancelled |
 | Runners and caches | GitHub-hosted ephemeral runners with no dependency cache |
 
 Keep these controls when changing a workflow. Never expose secrets or a
@@ -291,10 +297,12 @@ token with write access to a job that runs pull request code.
 | --- | --- | --- |
 | `actions/checkout` | v7.0.1 | `3d3c42e5aac5ba805825da76410c181273ba90b1` |
 | `actions/setup-python` | v7.1.0 | `6d4fd22b20465ccc0f7354476588e8df7c9ca0e0` |
+| `actions/create-github-app-token` | v3.4.0 | `f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc` |
 
-On 2026-12-11, `git ls-remote` showed that each release tag points to the
-listed commit. To update an action, by hand or in a Dependabot pull request,
-review its release notes, verify that the new tag resolves to the commit
+On 2026-12-11 for the first two actions, and on 2026-12-13 for all three,
+`git ls-remote` showed that each release tag points to the listed commit.
+To update an action, by hand or in a Dependabot pull request, review its
+release notes, verify that the new tag resolves to the commit
 you pin, then update the SHA and the version comment in every workflow and
 this table together:
 
@@ -317,7 +325,9 @@ git ls-remote https://github.com/actions/checkout refs/tags/v7.0.1
 - The Full CI evidence is the run record and its summary. GitHub deletes
   run logs after the repository's retention period, so record the evidence
   of a release with the release.
-- No release workflow or publication credentials exist yet.
+- The Release workflow is not exercised by pull requests. Its guard is
+  tested by dispatches with `publish` off; see
+  [rehearse without publishing](releasing.md#rehearse-without-publishing).
 
 [actionlint]: https://github.com/rhysd/actionlint
 [actionlint release]: https://github.com/rhysd/actionlint/releases/tag/v1.7.12

@@ -245,6 +245,9 @@ ecosystems:
 Dependabot security updates are a repository setting, not part of this file.
 The actionlint release in the workflow analyzers is not covered; update it
 as described in [updating the analyzers](ci.md#updating-the-analyzers).
+Neither is the OpenTLV/.github commit that the release workflow checks out;
+update it as described in
+[updating the release tools](releasing.md#update-the-release-tools).
 
 A Dependabot pull request is a proposal. Dependabot regenerates or edits the
 hash-locked files with its own tools, so its result can differ from the
