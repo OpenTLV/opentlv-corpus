@@ -199,9 +199,9 @@ def collection_codes(tree, validated=integrity.VALIDATED_SCHEMAS):
     return set(report.codes()), report
 
 
-def history_codes(base, head, tags=(), frozen=frozenset(), validated=integrity.VALIDATED_SCHEMAS):
+def history_codes(base, head, tags=(), validated=integrity.VALIDATED_SCHEMAS):
     collection, _ = check_snapshot(head.snapshot("head"), validated)
-    history = check_history(base.snapshot("base"), head.snapshot("head"), tags, frozen)
+    history = check_history(base.snapshot("base"), head.snapshot("head"), tags)
     findings = collection.findings + history.findings
     return {finding.code for finding in findings}, "\n".join(map(str, findings))
 
@@ -1050,6 +1050,38 @@ class HistoryTests(unittest.TestCase):
         with_event.logs["conformance"]["stable"]["after_seq"] = 1
         self.assertHistory(base, with_event, "history.stable")
 
+    def test_phase_boundary_keeps_earlier_corrections(self):
+        # The correction is the last 0.x event, so it is at after_seq itself.
+        base = Tree()
+        base.append(make_event("deprecate", "test.flat.000002", base.digest("test.flat.000002"), "retired"))
+        before = base.digest("test.flat.000001")
+        base.case("test.flat.000001")["normative"]["assertions"][0]["clauses"] = ["element.value"]
+        base.append(make_event("revise", "test.flat.000001", before, "correction",
+                               revised_digest=base.digest("test.flat.000001")))
+        self.assertEqual(collection_codes(base)[0], set())
+
+        stable = base.copy()
+        stabilize(stable)
+        self.assertHistory(base, stable)
+
+        later = stable.copy()
+        later.append(make_event("reinstate", "test.flat.000002", later.digest("test.flat.000002"),
+                                "reconsidered"))
+        later.append(make_event("invalidate", "test.flat.000003", later.digest("test.flat.000003"),
+                                "superseded", replacement="test.flat.000001"))
+        self.assertHistory(stable, later)
+
+    def test_informative_edits_after_the_phase_boundary(self):
+        base = Tree()
+        base.append(make_event("deprecate", "test.flat.000002", base.digest("test.flat.000002"), "retired"))
+        stabilize(base)
+        head = base.copy()
+        for case_id in ("test.flat.000001", "test.flat.000002"):
+            informative = head.case(case_id)["informative"]
+            informative["title"] = "A clarified title"
+            informative["oracle"]["rationale"] = "A clarified rationale."
+        self.assertHistory(base, head)
+
     def test_stable_never_changes(self):
         base = Tree()
         stabilize(base)
@@ -1187,12 +1219,45 @@ class HistoryTests(unittest.TestCase):
         head.case("test.flat.000001")["informative"]["title"] = "Renamed"
         self.assertHistory(base, head, "history.invalid-changed")
 
-    def test_frozen_schemas(self):
+    def test_compatible_schema_changes(self):
+        # A schema file can change without a new identity: the history rules
+        # never compare schema bytes, and no definition digest depends on them.
         base = Tree()
         head = base.copy()
-        head.extra["schemas/case-1.schema.json"] = dump({"$id": CASE_SCHEMA, "title": "Changed"})
+        head.extra["schemas/case-1.schema.json"] = dump(
+            {"$id": CASE_SCHEMA, "description": "A clarified description."})
+        head.extra["schemas/fixed-1.schema.json"] = json.dumps(
+            {"$id": FIXED_SCHEMA}, separators=(",", ":")).encode()
         self.assertHistory(base, head)
-        self.assertHistory(base, head, "history.schema-frozen", frozen={"schemas/case-1.schema.json"})
+        for case_id in ("test.flat.000001", "test.flat.000002", "test.flat.000003"):
+            self.assertEqual(head.digest(case_id), base.digest(case_id))
+
+    def test_schema_changes_keep_the_data_guarantees(self):
+        base = Tree()
+        base.append(make_event("deprecate", "test.flat.000003", base.digest("test.flat.000003"), "retired"))
+        schema_edit = base.copy()
+        schema_edit.extra["schemas/case-1.schema.json"] = dump({"$id": CASE_SCHEMA, "title": "Edited"})
+
+        subject = schema_edit.copy()
+        subject.case("test.flat.000001")["normative"]["input"]["octets"] = "0101ab"
+        self.assertHistory(base, subject, "history.unrecorded-revision")
+
+        deleted = schema_edit.copy()
+        del deleted.cases[deleted.path("test.flat.000002")]
+        self.assertHistory(base, deleted, "history.deleted")
+
+        repurposed = schema_edit.copy()
+        repurposed.namespace("test.flat")["purpose"] = "Another purpose"
+        repurposed.registry["standards"][0]["reasons"].remove("truncated.header")
+        self.assertHistory(base, repurposed, "history.registry-changed")
+
+        tampered = schema_edit.copy()
+        tampered.logs["conformance"]["events"][0]["detail"] = "A rewritten detail."
+        self.assertHistory(base, tampered, "history.log")
+
+        removed = schema_edit.copy()
+        del removed.extra["schemas/fixed-1.schema.json"]
+        self.assertHistory(base, removed, "schema.identity")
 
     def test_unreadable_base_fails_closed(self):
         base = Tree()

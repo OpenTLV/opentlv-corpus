@@ -39,9 +39,12 @@ needs a new edition with a new `ref`. The earlier edition stays registered,
 and its cases keep referring to it. A clarification that changes none of
 these keeps the edition.
 
-Edition 1 is a draft until the initial Corpus data contract is frozen
-(#9). Until then it can change without a new edition, because no
-conformance case refers to it yet.
+Edition 1 is the approved implementation baseline (#9), as the
+[contract approval](../docs/contract-approval.md) records. Its registry
+entry never changes. Its payload schema,
+`urn:opentlv:corpus:schema:fixed:1`, can receive compatible corrections, as
+[schema compatibility](../docs/test-case-contract.md#schema-compatibility)
+defines; an incompatible change needs a new edition.
 
 ## Configuration
 

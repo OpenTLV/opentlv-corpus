@@ -27,12 +27,13 @@ document is normative except the [examples](#examples) and the parts marked
 informative.
 
 Version 1 of this contract, with the case schema identity
-`urn:opentlv:corpus:schema:case:1`, is a draft until the initial Corpus data
-contract is frozen (#9). Until then it can change without a new version,
-because no conformance case uses it yet. The JSON Schemas in `schemas/`
-encode it, as described in [what the schemas check](#what-the-schemas-check),
-and the [integrity checks](integrity.md) enforce the rules that a schema
-cannot express.
+`urn:opentlv:corpus:schema:case:1`, is the approved implementation baseline
+(#9), as the [contract approval](contract-approval.md) records. It changes
+only under the [compatibility rules](#schema-compatibility). The JSON
+Schemas in `schemas/` encode it, as
+described in [what the schemas check](#what-the-schemas-check), and the
+[integrity checks](integrity.md) enforce the rules that a schema cannot
+express.
 
 ## Case document
 
@@ -436,8 +437,9 @@ A case is validated against two schemas:
 A case is valid only if it is valid against both. Adding a domain or an
 edition therefore adds a payload schema and a registry entry. It changes
 neither the case schema nor the documents it accepts, so it needs no new
-case schema version. A payload schema is fixed with its edition: a change
-to it needs a new edition, as the domain contract defines.
+case schema version. A compatible correction of a payload schema keeps its
+identity. The identity carries the edition number, so an incompatible
+change needs a new edition, as the domain contract defines.
 
 A domain's payload schema has the domain's name and edition number, so
 `urn:opentlv:corpus:standard:fixed:1` uses `fixed-1.schema.json`. The names
@@ -617,9 +619,10 @@ that migrations alone link to it.
 
 ## Revision and phases
 
-Released Corpus snapshots are permanent: a release tag is never moved or
-deleted, and a revision changes only later releases. A historical result
-can always be reproduced with the release it was produced from.
+Released Corpus snapshots are permanent: a [release](#releases) tag is
+never moved, deleted, or rewritten, and a revision changes only later
+releases. A historical result can always be reproduced with the release it
+was produced from.
 
 ### Before the phase boundary (0.x)
 
@@ -685,22 +688,79 @@ never migrated.
 
 ## Versioning
 
-Four versions are independent of each other:
+These identities and versions are independent of each other:
 
-| Version | Identifies | Changes when |
+| Identity or version | Identifies | Changes when |
 | --- | --- | --- |
-| Case schema version | The structure and meaning of case documents, such as `urn:opentlv:corpus:schema:case:1` | The set of valid documents or the meaning of any member changes |
-| Domain edition | A normative contract, such as `urn:opentlv:corpus:standard:fixed:1` | The domain contract says so, as in [Fixed TLV editions](../fixed/README.md#identity-and-editions) |
-| Corpus release | A published snapshot of the whole repository: data, schemas, registry, and logs | A release is prepared |
+| Corpus release | An immutable snapshot of the whole repository: schema files, cases, registry, lifecycle logs, and documentation | A release is published |
+| Schema identity | The format and meaning of one kind of document, such as `urn:opentlv:corpus:schema:case:1`, not a file revision | An incompatible change, as defined in [schema compatibility](#schema-compatibility) |
+| Domain edition | A normative contract, such as `urn:opentlv:corpus:standard:fixed:1` | Its normative semantics change, as in [Fixed TLV editions](../fixed/README.md#identity-and-editions) |
+| Case and check identity, definition digest | One subject and its assertions, and its exact definition | As [identity](#identity), the [digest](#definition-digest), and the [revision rules](#revision-and-phases) define |
 | Consumer and protocol versions | Probe, its adapter protocol, and other consumers | Defined by those projects, not by the Corpus |
 
-- **Schema versions are immutable.** After the freeze (#9), a schema
-  version never changes in a way that changes which documents are valid or
-  what they mean. Every such change gets a new version, with a new identity
-  and file. A consumer supports an explicit set of schema versions and
-  treats every other version as unsupported.
-- **Schema versions are kept.** A schema version that any published release
-  uses stays in `schemas/` in every later release.
+None of them implies another. A new schema identity or edition needs no
+particular release version, a release need not change any schema, and the
+[phase boundary](#phase-boundary) changes neither schemas nor editions.
+
+### Releases
+
+A Corpus release is the signed Git release tag of a commit on `main`. The
+tag covers everything in that commit, and it is never moved, deleted, or
+rewritten. Release versions follow Semantic Versioning, with the 0.x policy
+that the release process defines. The release process, its tag enforcement,
+and its publication are defined separately.
+
+### Schema compatibility
+
+A schema identity names a data format and its meaning, not the bytes of a
+file. A change to a schema file keeps the identity when it is compatible,
+judged against the contract, the documents that were valid before, and
+consumer behavior:
+
+- **Contract.** It changes no rule of the contract, or it makes the schema
+  enforce a rule that the contract already states.
+- **Earlier documents.** Every document that the contract permits and that
+  the earlier file accepted is still accepted, with the same meaning. Every
+  case, registry, and log in the collection stays valid.
+- **Consumers.** Every existing consumer that supports the identity keeps
+  working: it accepts every document that the new file accepts, and reaches
+  the same applicability, execution, and verdict for every document that
+  both files accept. Being optional does not make a member compatible.
+  Every object is closed, so a strict consumer rejects a member it does not
+  know.
+
+Every other change to which documents are valid or what they mean needs a
+new schema identity, with a new file. A change to the normative semantics of
+a domain needs a new domain edition, which brings its own payload schema.
+
+| Change | Classification | Consequence |
+| --- | --- | --- |
+| Formatting, or a clarified `title` or `description` of a schema | Compatible | Same identity; no digest or case ID changes |
+| Rejecting documents that the contract already forbids, such as an ID that ends in an LF | Compatible, if every document in the collection stays valid | Same identity |
+| Accepting documents that the contract permits but the file wrongly rejected | Compatible, if existing consumers accept them, as the contract requires | Same identity |
+| A new member, even an optional `informative` one | Compatible only if every existing consumer accepts it. Strict consumers reject unknown members of closed objects, so it is normally incompatible | Normally a new schema identity |
+| A new required member, a renamed member, a new value format, or a new meaning of an existing value | Incompatible | New schema identity; cases move to it by [migration](#migrations) |
+| A different expected result, rule, request, or reason of a domain | Incompatible | New domain edition |
+| A new edition, namespace, reason, capability, or license | No schema change | Registry addition |
+
+- **Digests.** The definition digest covers the `schema` identity, not the
+  schema file. A compatible change to a schema file therefore changes no
+  digest and no case ID. A case that moves to a new schema identity gets a
+  new digest, recorded as a `migration`.
+- **Retention.** A schema version that a case, the registry, or a log in
+  the collection uses, or that a published release uses, stays in
+  `schemas/`. An identity is never reused for another format or meaning.
+- **Review.** No check decides compatibility. A pull request that changes a
+  schema file classifies the change and justifies the classification, and
+  its changelog entry names the schema identity. The schema hooks and the
+  collection rules validate every document against the changed file, and
+  the history rules keep protecting cases, the registry, and the logs.
+- **Baseline.** Version 1 is the approved implementation baseline for Probe
+  and TestLab (#9). Until the first release, integration evidence can refine
+  it in place. Each refinement is classified by these rules; no tool
+  increments a version automatically.
+- **Supported identities.** A consumer supports an explicit set of schema
+  identities and treats every other identity as unsupported.
 - **Registry additions are additive.** New editions, namespaces, reasons,
   capabilities, and licenses are validated against the registry, not
   enumerated in the case schema, so adding them needs no new case schema
@@ -710,8 +770,8 @@ Four versions are independent of each other:
   needs a new domain edition or a new case schema version. It never changes
   the meaning of a published definition.
 - **Releases do not decide compatibility.** Whether a consumer can use a
-  case depends on its schema version and edition, not on the release
-  version. The release process defines the release version numbers.
+  case depends on its schema identity and edition, not on the release
+  version.
 
 ## Registry
 
@@ -824,7 +884,6 @@ with its trusted base, such as the pull request base:
   `payload_schema`, `rules`, `requests`, `clauses`, `reasons`, or
   `capabilities` change.
 - Invalid cases do not change.
-- Schema files of frozen versions do not change.
 
 Example cases can be removed or rewritten. Their lifecycle log must still
 satisfy the collection rules against the files in `examples/cases/`.
@@ -1121,7 +1180,8 @@ These decisions were open in #6 and are selected by this contract:
 | --- | --- | --- |
 | Redundant assertions | No two assertions with the same request and `requires`; one assertion per Fixed edition 1 case | Repeated identical checks, which would count the same behavior twice |
 | Contributor identity | GitHub account logins | Names or email addresses, which cannot be compared reliably for review independence and expose personal data |
-| Schema version form | One integer per identity; every change that affects validity or meaning is a new version | Minor versions for additive members, which strict producers and closed objects cannot express safely |
+| Schema version form | One integer per identity; a compatible correction or extension keeps the identity, and every incompatible change gets a new one (#9) | Minor versions for additive members, which strict producers and closed objects cannot express safely |
+| Schema compatibility | Reviewed for each change against the contract, earlier documents, and consumer behavior (#9) | A byte-for-byte freeze of schema files, which turns editorial and compatible validation fixes into new identities and migrations; an automated compatibility check, which cannot judge meaning |
 | Registered values | Validated against the registry, not enumerated in schemas | Enumerations in schemas, which would need a new schema version for every new reason, capability, or edition |
 | Edition entries | The registry lists each edition's requests and clause IDs, and an edition's lists never change | Clause IDs only in the contract text, which checks cannot read; a global leaf test, which a new child reason would break for earlier cases |
 | Payload schema selection | Through the registry's `payload_schema`; the case schema names no domain | A case schema that references each domain, which would need a new case schema version for every domain or edition |

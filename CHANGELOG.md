@@ -12,6 +12,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Approved version 1 of the universal test case contract, edition 1 of the Fixed TLV contract, and the version 1 case, Fixed payload, registry, and lifecycle schemas as the implementation baseline. The contract now separates signed Git release snapshots, Corpus SemVer, schema identities, domain editions, and case identity and digests, and lets compatible schema changes keep their identity instead of freezing schema files byte for byte. `docs/contract-approval.md` records the review, its evidence, the Fixed TLV variations of the common model, the decisions that need review, and the follow-up scope. (#9)
+
 ### Added
 
 - Added `scripts/integrity.py`, a standard-library contributor check for the integrity rules that the schemas cannot express: the lexical and member order rules, unique IDs and assertion keys, registry references and leaf reasons, serial allocation, review independence, licenses and REUSE agreement, lifecycle transitions and projection, and the definition digest, verified against the contract's digest vectors. A pre-commit hook checks the collections, and the required `quality` job compares the conformance collection, registry, and log with the trusted base to reject deletion, unrecorded revisions, log tampering, lowered or skipped allocation, registry repurposing, and phase boundary violations. The checks are documented in `docs/integrity.md` and tested with synthetic snapshots in `tests/test_integrity.py`. (#8)
