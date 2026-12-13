@@ -12,6 +12,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-13
+
+### Changed
+
+- Promoted `0.1.0-rc.1` to stable without changes. (#17)
+
 ## [0.1.0-rc.1] - 2026-12-13
 
 ### Changed
@@ -33,5 +39,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Added pinned contributor tools and pre-commit checks for JSON, JSON Schema, YAML, Markdown and REUSE metadata, with the same checks in CI. (#1)
 - Documented the repository scope and layout, development, licensing and governance. (#1)
 
-[Unreleased]: https://github.com/OpenTLV/opentlv-corpus/compare/v0.1.0-rc.1...HEAD
+[Unreleased]: https://github.com/OpenTLV/opentlv-corpus/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/OpenTLV/opentlv-corpus/compare/v0.1.0-rc.1...v0.1.0
 [0.1.0-rc.1]: https://github.com/OpenTLV/opentlv-corpus/releases/tag/v0.1.0-rc.1
