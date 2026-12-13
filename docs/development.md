@@ -10,9 +10,11 @@ checks and a ready pull request. It applies only to OpenTLV/opentlv-corpus.
 The shared [contribution guidelines] define branch names, commit messages,
 pull requests, labels, and changelog entries for every OpenTLV repository.
 
-The repository holds JSON data and JSON Schema documents only. Python is
-needed only to run the pinned contributor tools; nothing in the repository
-is Python code, and the tools are not dependencies of the corpus.
+The repository holds JSON data and JSON Schema documents, and one
+contributor check, [`scripts/integrity.py`](integrity.md), with its tests.
+Python is needed only to run the pinned contributor tools and that check,
+which uses only the Python standard library. Neither is a dependency of
+the corpus or of any consumer.
 
 ## Prerequisites
 
@@ -91,7 +93,16 @@ repository does not contain, such as symbolic links, report
   `pre-commit run check-json --all-files`.
 
 Before opening a pull request, also run `git diff --check origin/main` to
-find whitespace errors that the change introduces. On a pull request, the
+find whitespace errors that the change introduces, and check the history
+rules against the current `main`:
+
+```sh
+git fetch origin
+python scripts/integrity.py history --base origin/main
+```
+
+The [integrity checks](integrity.md) describe both commands and their
+findings. On a pull request, the
 `Quality` workflow runs the same checks; see
 [continuous integration](ci.md). Record the checks you ran locally and their
 results in the pull request, separately from the CI results.
@@ -117,6 +128,8 @@ results in the pull request, separately from the CI results.
 | `registry-schema` | `registry.json`, `tests/valid/registry-1/` | Rejects a document that is invalid against `schemas/registry-1.schema.json` |
 | `lifecycle-schema` | `lifecycle.json`, `examples/lifecycle.json`, `tests/valid/lifecycle-1/` | Rejects a document that is invalid against `schemas/lifecycle-1.schema.json` |
 | `case-schema-invalid-fixtures`, `fixed-payload-schema-invalid-fixtures`, `registry-schema-invalid-fixtures`, `lifecycle-schema-invalid-fixtures` | `tests/invalid/<schema>/` | Rejects an invalid fixture that the schema accepts, with patterns evaluated as Python regular expressions. See the [fixtures](../tests/README.md#checks) |
+| `integrity` | Whole repository | Rejects a working tree that breaks a [collection rule](integrity.md#collection-rules), such as a duplicate ID, an unregistered reference, a wrong member order, or a lifecycle log whose projection does not match the case files |
+| `integrity-tests` | Whole repository | Fails when a test in `tests/test_integrity.py` fails |
 | `check-toml` | TOML | Rejects invalid TOML |
 | `yamllint` | YAML | Rejects syntax errors and style warnings |
 | `pymarkdown` | Markdown | Rejects Markdown style violations |
@@ -140,7 +153,8 @@ registry, the lifecycle logs, the cases, and the fixtures against the
 schemas in `schemas/`. Each schema refers to no other file, so these checks
 also run offline. A schema checks one document; the rules it cannot express
 are listed in
-[what the schemas check](test-case-contract.md#what-the-schemas-check).
+[what the schemas check](test-case-contract.md#what-the-schemas-check), and
+the [integrity checks](integrity.md) enforce them.
 
 ### Configuration choices
 

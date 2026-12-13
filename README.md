@@ -22,8 +22,9 @@ JSON Schemas in `schemas/` encode these contracts, and the
 repository does not yet contain conformance test cases. Its contributor
 tooling checks JSON syntax and formatting, the JSON Schemas against their
 meta-schemas, the registry, lifecycle logs, cases, and fixtures against the
-schemas, YAML, Markdown, and licensing metadata, with the same checks in
-continuous integration.
+schemas, the collection and history [integrity rules](docs/integrity.md),
+YAML, Markdown, and licensing metadata, with the same checks in continuous
+integration.
 
 ## Repository layout
 
@@ -35,14 +36,15 @@ continuous integration.
 | `registry.json` | The shared registry of normative formats, ID namespaces, rejection reasons, capabilities, and licenses |
 | `lifecycle.json` | The append-only lifecycle log of conformance cases |
 | [examples/](examples/README.md) | Complete illustrative cases in `examples/cases/` and their lifecycle log |
-| [tests/](tests/README.md) | Positive and negative fixtures for validating the Corpus schemas |
+| [tests/](tests/README.md) | Positive and negative fixtures for validating the Corpus schemas, and the tests of the integrity checks |
+| `scripts/` | `integrity.py`, the contributor check of the [integrity rules](docs/integrity.md) |
 | `docs/` | Contributor and maintainer documentation |
 | `LICENSES/` | License texts referenced by the SPDX metadata |
 | `.github/` | Workflows and Dependabot configuration |
 
-The repository holds data only. It has no runtime code, runner, or
-language-specific adapters, and the contributor tools are not runtime
-dependencies of any consumer. The [architecture](docs/architecture.md)
+The repository holds data and contributor checks only. It has no runtime
+code, runner, or language-specific adapters, and the contributor tools and
+`scripts/integrity.py` are not runtime dependencies of any consumer. The [architecture](docs/architecture.md)
 describes these boundaries.
 
 ## Development

@@ -6,8 +6,10 @@ SPDX-License-Identifier: MIT
 # Schema tests
 
 These fixtures show what each JSON Schema in `schemas/` accepts and
-rejects. The tests validate Corpus documents. Consumers execute and
-evaluate TLV implementations using cases in the domain directories.
+rejects, and `test_integrity.py` tests the
+[integrity checks](../docs/integrity.md). The tests validate Corpus
+documents. Consumers execute and evaluate TLV implementations using cases in
+the domain directories.
 
 ## Layout
 
@@ -16,6 +18,7 @@ evaluate TLV implementations using cases in the domain directories.
 | `valid/<schema>/` | Documents that the schema `schemas/<schema>.schema.json` accepts | That schema; see below |
 | `invalid/<schema>/` | Documents that the schema `schemas/<schema>.schema.json` rejects | That schema; see below |
 | `invalid/<schema>.schema.json` | A schema that accepts exactly the documents that `schemas/<schema>.schema.json` rejects | Draft 2020-12 meta-schema |
+| `test_integrity.py` | Tests of `scripts/integrity.py`, run by the `integrity-tests` hook | None; see [tests](../docs/integrity.md#tests) |
 
 `<schema>` is the file name of a schema without `.schema.json`, such as
 `case-1` or `fixed-1`.
@@ -66,8 +69,10 @@ that these hooks reject is therefore rejected by both kinds of validator.
 `fixed-payload-schema` selects its files by path and applies the Fixed
 edition 1 payload schema to every case file in a domain directory. Fixed is
 the only registered domain, so a case of any other domain or edition fails
-the check. Selecting a payload schema through the registry's
-`payload_schema`, as the contract requires, is a collection check (#8).
+the check. The `integrity` hook requires that the registry's
+`payload_schema` of every edition is one that a hook validates, so a case of
+a new edition fails until its payload schema has a hook; see
+[maintaining the check](../docs/integrity.md#maintaining-the-check).
 
 ## Adding a fixture
 
@@ -87,5 +92,6 @@ the check. Selecting a payload schema through the registry's
 - An invalid fixture shows that the schema rejects the document, not why.
   The review in step 3 is the evidence that the intended rule rejects it.
 - A schema checks one document. The rules that need several documents, the
-  member order, or the lexical form of a value are checks of #8, listed in
-  [what the schemas check](../docs/test-case-contract.md#what-the-schemas-check).
+  member order, or the lexical form of a value are
+  [integrity checks](../docs/integrity.md), tested in `test_integrity.py`
+  with synthetic snapshots rather than fixture files.

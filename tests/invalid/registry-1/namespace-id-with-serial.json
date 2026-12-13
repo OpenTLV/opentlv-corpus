@@ -44,7 +44,7 @@
   ],
   "namespaces": [
     {
-      "id": "fixed.flat.000001",
+      "id": "fixed.flat",
       "collection": "conformance",
       "purpose": "Fixed TLV cases with the flat rule set",
       "standards": [
@@ -57,7 +57,7 @@
       "status": "open"
     },
     {
-      "id": "example.case",
+      "id": "example.case.900001",
       "collection": "example",
       "purpose": "Examples and fixtures. Never conformance data",
       "standards": [
