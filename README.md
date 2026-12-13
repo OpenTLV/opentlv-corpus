@@ -54,7 +54,8 @@ describes these boundaries.
 The [development guide](docs/development.md) describes how to set up a clean
 checkout, install the pinned contributor tools, run the local quality
 checks, and update the tool pins. [Continuous integration](docs/ci.md)
-describes the hosted checks.
+describes the hosted checks, and [releasing](docs/releasing.md) describes
+what a release contains and how it is validated, published, and verified.
 
 ## Contributing
 
