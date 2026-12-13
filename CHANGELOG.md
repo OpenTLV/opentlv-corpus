@@ -12,6 +12,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.0-rc.1] - 2026-12-13
+
 ### Changed
 
 - Approved version 1 of the universal test case contract, edition 1 of the Fixed TLV contract, and the version 1 schemas as the implementation baseline. Compatible schema changes now keep their identity instead of freezing schema files, and `docs/contract-approval.md` records the review and its evidence. (#9)
@@ -31,4 +33,5 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Added pinned contributor tools and pre-commit checks for JSON, JSON Schema, YAML, Markdown and REUSE metadata, with the same checks in CI. (#1)
 - Documented the repository scope and layout, development, licensing and governance. (#1)
 
-[Unreleased]: https://github.com/OpenTLV/opentlv-corpus/commits/main
+[Unreleased]: https://github.com/OpenTLV/opentlv-corpus/compare/v0.1.0-rc.1...HEAD
+[0.1.0-rc.1]: https://github.com/OpenTLV/opentlv-corpus/releases/tag/v0.1.0-rc.1
