@@ -19,9 +19,9 @@ defines the case format, case and check identity, the definition digest,
 the lifecycle, revision, and versioning rules, and the shared registry. The
 JSON Schemas in `schemas/` encode these contracts, and the
 [schema tests](tests/README.md) show what they accept and reject. These
-version 1 contracts and schemas are frozen, as the
-[contract freeze](docs/contract-freeze.md) records. The repository does not
-yet contain conformance test cases. Its contributor
+version 1 contracts and schemas are the approved implementation baseline,
+as the [contract approval](docs/contract-approval.md) records. The
+repository does not yet contain conformance test cases. Its contributor
 tooling checks JSON syntax and formatting, the JSON Schemas against their
 meta-schemas, the registry, lifecycle logs, cases, and fixtures against the
 schemas, the collection and history [integrity rules](docs/integrity.md),

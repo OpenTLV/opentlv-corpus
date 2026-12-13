@@ -121,7 +121,6 @@ conformance log, whatever files the change touches.
 | A closed namespace never changes or allocates | `history.namespace-closed` |
 | No registry entry is removed; editions keep their contract, payload schema, rules, requests, clauses, reasons, and capabilities; namespaces keep their collection and purpose, and their standards only grow; reasons keep their parent | `history.registry-removed`, `history.registry-changed` |
 | An invalid case does not change; layout changes are permitted | `history.invalid-changed` |
-| Schema files of frozen versions do not change | `history.schema-frozen` |
 
 Example cases may be rewritten or removed, so the history rules do not
 apply to the example collection.
@@ -153,8 +152,7 @@ test builds a synthetic snapshot in memory, with its own registry and the
 synthetic conformance namespace `test.flat`, and applies one change. The
 command-line tests create temporary Git repositories with an isolated Git
 configuration. No test reads or changes the Corpus collections, apart from
-reading the example case files to compare their digests with the contract,
-and the frozen schema files to check their paths and identities.
+reading the example case files to compare their digests with the contract.
 
 Run them alone with:
 
@@ -168,12 +166,13 @@ python -m unittest discover -s tests
   validate documents against the new schema, then add its identity to
   `VALIDATED_SCHEMAS` in the script. Until both exist, `check` reports
   `schema.unvalidated` or `case.schema`, so no case passes unvalidated.
-- **Frozen schemas.** `FROZEN_SCHEMAS` lists the schema files whose
-  version is frozen: since #9, the four version 1 schemas. A path is never
-  removed from it. A new schema version can change until it is frozen, at
-  the latest in the change that first lets a conformance case or a release
-  use it; that change adds its path. A test checks that each listed path
-  exists and has the identity of its file name.
+- **A schema change.** The checks never compare schema files between
+  revisions. Whether a change keeps its identity is a review decision, as
+  [schema compatibility](test-case-contract.md#schema-compatibility)
+  defines. The schema hooks and `check` validate every document against the
+  changed file, so a change that invalidates a case, the registry, or a log
+  fails, and `case.schema` and `schema.identity` fail when a schema that a
+  document uses is missing.
 - **A new rule.** Add it to the script with a stable code, add positive and
   negative tests, and list it in the tables above.
 
@@ -191,9 +190,7 @@ python -m unittest discover -s tests
 - The release tag rule reads the tags in the local repository. A local run
   without the tags, such as a shallow clone, cannot detect a release tag
   that precedes the phase boundary. CI fetches every tag.
-- `FROZEN_SCHEMAS` is part of the script, and a pull request runs the
-  script of its own branch. A change that removes a path from the list and
-  edits that schema in the same pull request passes the check; only review
-  of the diff rejects it.
+- The checks cannot decide whether a schema change is compatible. Review
+  of the classification that the pull request states decides it.
 - A manual run of the `Quality` workflow on a branch other than `main`
   compares it with its merge base with `main`, not with a pull request base.

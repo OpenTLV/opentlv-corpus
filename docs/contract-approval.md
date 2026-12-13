@@ -3,44 +3,73 @@ SPDX-FileCopyrightText: 2026 Marek Cingel
 SPDX-License-Identifier: MIT
 -->
 
-# Contract freeze
+# Contract approval
 
-This record describes the review that froze the initial Corpus data
-contract (#9): what is frozen, what stays possible, the evidence for each
-reviewed area, the Fixed TLV variations of the common model, and the
-follow-up scope. The review covered the results of #4 through #8 together,
-on `main` at `5b90b4821ecb656b72eab3cd38056c81b7ddd0b6`, whose `quality`
-run passed on 2026-12-13. It found no freeze blocker.
+This record describes the review that approved the initial Corpus data
+contract (#9). The approved contract is the implementation baseline for
+Probe and TestLab. It is not a byte-for-byte freeze of the schema files:
+they change under the [compatibility rules](test-case-contract.md#schema-compatibility).
+The review covered the results of #4 through #8 together, on `main` at
+`5b90b4821ecb656b72eab3cd38056c81b7ddd0b6`, whose `quality` run passed on
+2026-12-13. It found no approval blocker.
 
-## Frozen identities
+## Approved baseline
 
-| Identity | Defined by | Enforced by |
+| Identity | Defined by | Changes |
 | --- | --- | --- |
-| `urn:opentlv:corpus:schema:case:1` | `schemas/case-1.schema.json` and the [universal test case contract](test-case-contract.md) | `history.schema-frozen` |
-| `urn:opentlv:corpus:schema:fixed:1` | `schemas/fixed-1.schema.json` | `history.schema-frozen` |
-| `urn:opentlv:corpus:schema:registry:1` | `schemas/registry-1.schema.json` | `history.schema-frozen` |
-| `urn:opentlv:corpus:schema:lifecycle:1` | `schemas/lifecycle-1.schema.json` | `history.schema-frozen` |
-| `urn:opentlv:corpus:standard:fixed:1` | The [Fixed TLV contract](../fixed/README.md) and its `registry.json` entry | `history.registry-changed`, `history.registry-removed` |
+| `urn:opentlv:corpus:schema:case:1` | `schemas/case-1.schema.json` and the [universal test case contract](test-case-contract.md) | Compatible changes keep the identity; others need a new one |
+| `urn:opentlv:corpus:schema:fixed:1` | `schemas/fixed-1.schema.json` | Compatible corrections keep the identity; others need a new edition |
+| `urn:opentlv:corpus:schema:registry:1` | `schemas/registry-1.schema.json` | Compatible changes keep the identity; others need a new one |
+| `urn:opentlv:corpus:schema:lifecycle:1` | `schemas/lifecycle-1.schema.json` | Compatible changes keep the identity; others need a new one |
+| `urn:opentlv:corpus:standard:fixed:1` | The [Fixed TLV contract](../fixed/README.md) and its `registry.json` entry | The registry entry never changes; changed semantics need a new edition |
 
-A frozen schema file never changes, not even its layout or a description.
-A frozen edition keeps its registry entry, clause IDs, requests, reasons,
-and capabilities. The contract texts may still be clarified in ways that
-change no rule. Any other change needs a new schema version or a new
-edition, as [versioning](test-case-contract.md#versioning) and
-[Fixed TLV editions](../fixed/README.md#identity-and-editions) define.
+## Compatibility decision
+
+[Versioning](test-case-contract.md#versioning) keeps these apart:
+
+- **Releases.** A Corpus release is a signed Git release tag that covers
+  the schema files, cases, registry, lifecycle logs, and documentation of
+  its commit. Release versions follow Semantic Versioning with the 0.x
+  policy, and tags are never moved or rewritten.
+- **Schema identities.** An identity names a format and its meaning, not a
+  file revision. Formatting, descriptions, and compatible validation fixes
+  keep it, and keep every digest and case ID. Incompatible changes need a
+  new identity, and changed domain semantics a new edition.
+- **Cases.** Case IDs, check IDs, and definition digests follow the
+  identity and revision rules, independently of schema files and releases.
+  The phase boundary is independent of schema versions.
+
+The decision replaces the byte-for-byte schema freeze that #6 through #8
+anticipated. No mechanism compares schema file bytes. Every other
+registry, case, digest, and lifecycle check is unchanged.
+
+These decisions need review, because no check can make them:
+
+- Whether a schema file change is compatible, with the justification that
+  its pull request states.
+- Whether a change to a domain contract is a clarification or needs a new
+  edition.
+- Whether a `correction` keeps the subject and purpose of its case, and a
+  `migration` its meaning.
+- Whether the evidence establishes an expectation, and whether a recorded
+  review took place.
 
 ## What stays possible
 
+- **Compatible schema changes.** Formatting, descriptions, and compatible
+  validation fixes, without a new identity, digest, or case ID.
 - **Informative changes.** `informative` and the file layout can change in
   every phase for active and deprecated cases, because they are outside the
   definition digest.
 - **Registry additions.** New editions, namespaces, reasons, capabilities,
   and licenses, and clarified titles and descriptions.
-- **New versions and domains.** A new case schema version, or a new domain
-  or edition with its own payload schema, without changing the frozen
-  files.
+- **New versions and domains.** A new schema identity, or a new domain or
+  edition with its own payload schema.
 - **Revisions.** Reviewed `correction` revisions until the phase boundary,
   and `migration` revisions in every phase.
+- **Refinement before release.** Integration evidence from Probe and
+  TestLab can refine the baseline until the first release, under the same
+  rules and without automatic version increments.
 
 Invalid cases are the exception: they never change, including
 `informative`. The review kept this rule because the state is terminal,
@@ -61,9 +90,9 @@ file keeps every historical report of the case reproducible.
 | Identity and namespaces | Grammar, next-serial allocation, no deletion, no reuse, closed namespaces | `history.allocation`, `history.deleted`, `history.namespace-closed` |
 | Lifecycle | Four events with their transitions, reasons, and replacements; digest-bound events; deterministic projection | `lifecycle.*`; the tests of every transition |
 | Phase boundary | Events up to `after_seq`, including corrections, stay valid; no correction after it | `history.stable`, `lifecycle.stable`; `test_phase_boundary_keeps_earlier_corrections` |
-| Stable phase | Meaning changes need a new case; informative changes and migrations stay possible | `test_correction_after_the_phase_boundary`, `test_informative_edits_after_the_phase_boundary`, `test_migration` |
+| Stable phase | Case definitions change only by migration; informative changes stay possible | `test_correction_after_the_phase_boundary`, `test_informative_edits_after_the_phase_boundary`, `test_migration` |
 | Consumer boundary | Oracle-blind execution; unknown or invalid data is unsupported and never passes | [Consumer contract](architecture.md#consumer-contract), [consumer behavior](test-case-contract.md#consumer-behavior) |
-| Compatibility | Schema versions are kept and frozen; release tags are permanent | `history.schema-frozen`; `test_version_1_schemas_are_frozen` |
+| Compatibility | Compatible schema edits pass and change no digest; with a schema edit, subject changes, deletion, registry repurposing, and log tampering still fail, and a missing schema that a document uses fails | `test_compatible_schema_changes`, `test_schema_changes_keep_the_data_guarantees` |
 | Validation fixtures | 9 positive and 174 negative schema fixtures, and 3 example cases | Schema hooks; [schema tests](../tests/README.md) |
 
 ## Fixed TLV variations
@@ -90,6 +119,7 @@ adapter, external dataset, or release was added.
 
 ## Limitations
 
+- No check decides whether a schema change is compatible; review does.
 - The schemas were validated only with `check-jsonschema`. Their patterns
   are ECMA-262 compatible, but no other validator was run. A validator that
   treats `format` as an annotation accepts impossible review dates such as
@@ -107,8 +137,8 @@ adapter, external dataset, or release was added.
   oracle, and the next serials.
 - **Future operations.** Encode, round trip, other views, or lenient decoding
   need a new Fixed edition with its own payload schema and registry entry,
-  not a new case schema version.
-- **Release readiness.** The release process, its version policy, and the
-  first release that publishes the version 1 schemas are not defined yet.
+  not a new case schema identity.
+- **Release readiness.** Issues #14 through #17 cover release publication
+  and tag enforcement.
 - **Hardening.** Reserving the non-domain directory names, and validating
   the fixtures with a second JSON Schema implementation.

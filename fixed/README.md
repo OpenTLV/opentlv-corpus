@@ -39,9 +39,12 @@ needs a new edition with a new `ref`. The earlier edition stays registered,
 and its cases keep referring to it. A clarification that changes none of
 these keeps the edition.
 
-Edition 1 is frozen (#9), together with its registry entry and its payload
-schema `urn:opentlv:corpus:schema:fixed:1`, as recorded in the
-[contract freeze](../docs/contract-freeze.md).
+Edition 1 is the approved implementation baseline (#9), as the
+[contract approval](../docs/contract-approval.md) records. Its registry
+entry never changes. Its payload schema,
+`urn:opentlv:corpus:schema:fixed:1`, can receive compatible corrections, as
+[schema compatibility](../docs/test-case-contract.md#schema-compatibility)
+defines; an incompatible change needs a new edition.
 
 ## Configuration
 

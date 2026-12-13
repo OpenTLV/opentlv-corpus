@@ -43,16 +43,6 @@ VALIDATED_SCHEMAS = frozenset({
     "urn:opentlv:corpus:schema:fixed:1",
 })
 
-# Schema files whose version is frozen and never changes or disappears. #9
-# froze the version 1 schemas of the initial data contract. A path is never
-# removed from this set; a later schema version is added once it is frozen.
-FROZEN_SCHEMAS = frozenset({
-    "schemas/case-1.schema.json",
-    "schemas/fixed-1.schema.json",
-    "schemas/lifecycle-1.schema.json",
-    "schemas/registry-1.schema.json",
-})
-
 REGISTRY_PATH = "registry.json"
 REUSE_PATH = "REUSE.toml"
 LOGS = {"conformance": "lifecycle.json", "example": "examples/lifecycle.json"}
@@ -875,7 +865,7 @@ def request_key(request):
 
 # History rules
 
-def check_history(base, head, base_release_tags=(), frozen_schemas=FROZEN_SCHEMAS):
+def check_history(base, head, base_release_tags=()):
     """Compare the conformance collection of head with its trusted base."""
     report = Report()
     base_report = Report()
@@ -890,14 +880,14 @@ def check_history(base, head, base_release_tags=(), frozen_schemas=FROZEN_SCHEMA
         report.findings.sort()
         return report
     try:
-        compare(old, new, report, base_release_tags, frozen_schemas)
+        compare(old, new, report, base_release_tags)
     except (KeyError, TypeError, AttributeError, IndexError, ValueError) as error:
         report.error("(history)", "history.structure", f"the revisions cannot be compared ({error!r}); fix the collection findings first")
     report.findings.sort()
     return report
 
 
-def compare(old, new, report, base_release_tags, frozen_schemas):
+def compare(old, new, report, base_release_tags):
     old_cases, new_cases = old.by_id("conformance"), new.by_id("conformance")
     old_log, new_log = old.logs["conformance"], new.logs["conformance"]
     log_path = LOGS["conformance"]
@@ -992,10 +982,6 @@ def compare(old, new, report, base_release_tags, frozen_schemas):
         report.error(REGISTRY_PATH, "history.allocation", f"new cases use the unregistered namespace {namespace_id}")
 
     compare_registry(old_registry, new_registry, report)
-
-    for schema_path in sorted(frozen_schemas):
-        if old.snapshot.files.get(schema_path) != new.snapshot.files.get(schema_path):
-            report.error(schema_path, "history.schema-frozen", "the schema of a frozen version changed or was removed")
 
 
 def compare_registry(old, new, report):

@@ -14,7 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- Froze version 1 of the universal test case contract, edition 1 of the Fixed TLV contract, and the version 1 case, Fixed payload, registry, and lifecycle schemas. The history check now rejects any change to or removal of the frozen schema files, and `docs/contract-freeze.md` records the review, its evidence, the Fixed TLV variations of the common model, the limitations, and the follow-up scope. (#9)
+- Approved version 1 of the universal test case contract, edition 1 of the Fixed TLV contract, and the version 1 case, Fixed payload, registry, and lifecycle schemas as the implementation baseline. The contract now separates signed Git release snapshots, Corpus SemVer, schema identities, domain editions, and case identity and digests, and lets compatible schema changes keep their identity instead of freezing schema files byte for byte. `docs/contract-approval.md` records the review, its evidence, the Fixed TLV variations of the common model, the decisions that need review, and the follow-up scope. (#9)
 
 ### Added
 
