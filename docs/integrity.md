@@ -192,5 +192,6 @@ python -m unittest discover -s tests
   that precedes the phase boundary. CI fetches every tag.
 - The checks cannot decide whether a schema change is compatible. Review
   of the classification that the pull request states decides it.
-- A manual run of the `Quality` workflow on a branch other than `main`
-  compares it with its merge base with `main`, not with a pull request base.
+- A manual run of the `Quality` or `Full CI` workflow on a branch other
+  than `main` compares it with its merge base with `main`, not with a pull
+  request base.
