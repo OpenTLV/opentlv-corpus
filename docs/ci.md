@@ -13,7 +13,7 @@ them locally.
 
 | Workflow | File | Triggers | Job (check name) | Checks |
 | --- | --- | --- | --- | --- |
-| Quality | `.github/workflows/quality.yml` | Pull requests targeting `main`, pushes to `main`, manual dispatch | `quality` | Installs the hash-locked contributor tools, runs `pip check`, and runs every pre-commit hook on all files |
+| Quality | `.github/workflows/quality.yml` | Pull requests targeting `main`, pushes to `main`, manual dispatch | `quality` | Installs the hash-locked contributor tools, runs `pip check`, runs every pre-commit hook on all files, and checks the conformance history against the trusted base |
 | Workflow analyzers | `.github/workflows/workflow-analyzers.yml` | Pull requests targeting `main`, pushes to `main`, manual dispatch | `workflow-analyzers` | Checks every workflow with actionlint, and every workflow and the Dependabot configuration with zizmor |
 
 Both jobs run on GitHub-hosted Ubuntu 24.04 x86-64 runners with CPython
@@ -33,10 +33,36 @@ python -m pip check
 pre-commit run --all-files --show-diff-on-failure
 ```
 
-Every hook is a `language: system` hook that runs a tool from the lock, so
+Every hook is a `language: system` hook that runs a tool from the lock or
+`scripts/integrity.py`, which uses only the Python standard library, so
 the job downloads only the locked wheels from PyPI. A hook that modifies a
 file fails the job, and `--show-diff-on-failure` prints the change it would
 make.
+
+### History check
+
+After the hooks, the `quality` job runs the
+[history rules](integrity.md#history-rules) against the trusted base of the
+run:
+
+```sh
+python scripts/integrity.py history --base "$base"
+```
+
+The checkout fetches the full history and every tag, so the base and the
+release tags can be read. The base depends on the event:
+
+| Event | Checked-out commit | Trusted base | The step fails when |
+| --- | --- | --- | --- |
+| `pull_request` | The merge of the pull request head into `main` | The merge commit's first parent: the `main` commit that the pull request merges into | The commit's second parent is not the pull request head, or the base is not on `main` |
+| `push` to `main` | The new `main` commit | `github.event.before`, the previous `main` commit | The base is not an ancestor of the new commit, as after a force push |
+| `workflow_dispatch` | The branch tip | The first parent on `main`; on another branch, its merge base with `main` | No base can be resolved |
+
+Any other event, or a base that does not resolve, fails the step, so the
+history rules are never skipped silently. The check compares every
+conformance case, the registry, and the conformance log, not only the
+files that the change touches. The ruleset already requires `quality`, so
+the history check is required for every pull request.
 
 ### Workflow analyzers
 
@@ -135,7 +161,7 @@ the `main` ruleset requires.
 | --- | --- |
 | Token permissions | `contents: read` at the workflow level; no job requests more |
 | Checkout credentials | `persist-credentials: false`, so later steps cannot use the token |
-| Checked-out commit | `ref: ${{ github.sha }}`, the exact commit of the run |
+| Checked-out commit | `ref: ${{ github.sha }}`, the exact commit of the run. The `quality` job fetches the full history and tags for the [history check](#history-check) |
 | Action pins | Every action pinned to a full commit SHA, with the release tag in a comment; see [action pins](#action-pins) |
 | Triggers | `pull_request` runs contributor code without secrets or write access, including from forks; `pull_request_target` and `workflow_run` are not used |
 | Secrets | No workflow uses a secret. The online zizmor step uses only the read-only `GITHUB_TOKEN`, on pushes to `main` |

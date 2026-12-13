@@ -32,9 +32,12 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
+      # The full history and tags let the history check read the trusted
+      # base and the release tags.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           ref: ${{ github.sha }}
+          fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
         with:
@@ -49,3 +52,43 @@ jobs:
         run: |
           . .venv/bin/activate
           pre-commit run --all-files --show-diff-on-failure
+      # Compares the checked-out commit with its trusted base and fails when
+      # the base cannot be resolved. See docs/ci.md#history-check.
+      - name: Check history against the trusted base
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          PUSH_BEFORE: ${{ github.event.before }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          . .venv/bin/activate
+          fail() {
+            echo "::error::$1"
+            exit 1
+          }
+          case "$EVENT_NAME" in
+            pull_request)
+              # The checked-out commit merges the pull request head into
+              # main; its first parent is the main commit it merges into.
+              [[ "$(git rev-parse --verify 'HEAD^2')" == "$PR_HEAD" ]] ||
+                fail "The checked-out commit does not merge the pull request head $PR_HEAD"
+              base=$(git rev-parse --verify 'HEAD^1') || fail "The merge commit has no first parent"
+              git merge-base --is-ancestor "$base" origin/main ||
+                fail "The pull request base $base is not on main"
+              ;;
+            push)
+              base=$PUSH_BEFORE
+              git merge-base --is-ancestor "$base" HEAD ||
+                fail "The previous main commit $base is not an ancestor of the pushed commit"
+              ;;
+            workflow_dispatch)
+              if git merge-base --is-ancestor HEAD origin/main; then
+                base=$(git rev-parse --verify 'HEAD^1') || fail "The commit has no first parent"
+              else
+                base=$(git merge-base HEAD origin/main) || fail "The branch has no merge base with main"
+              fi
+              ;;
+            *)
+              fail "No trusted base is defined for the $EVENT_NAME event"
+              ;;
+          esac
+          python scripts/integrity.py history --base "$base"

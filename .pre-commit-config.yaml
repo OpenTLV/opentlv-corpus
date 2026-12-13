@@ -120,6 +120,23 @@ repos:
         language: system
         files: ^tests/invalid/lifecycle-1/[^/]+\.json$
 
+      # Integrity rules that a schema cannot express: the collection rules
+      # of the whole snapshot, and the tests of the check. The history rules
+      # need a trusted base revision, so CI runs them after these hooks. See
+      # docs/integrity.md.
+      - id: integrity
+        name: Check the collection integrity rules
+        entry: python scripts/integrity.py check
+        language: system
+        pass_filenames: false
+        always_run: true
+      - id: integrity-tests
+        name: Test the integrity checks
+        entry: python -m unittest discover -s tests
+        language: system
+        pass_filenames: false
+        always_run: true
+
       # Other structured data
       - id: check-toml
         name: Check TOML syntax

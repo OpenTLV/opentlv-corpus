@@ -1,0 +1,1241 @@
+# SPDX-FileCopyrightText: 2026 Marek Cingel
+# SPDX-License-Identifier: MIT
+
+"""Test the collection, history, and digest checks of scripts/integrity.py.
+
+Each test builds a synthetic repository snapshot in memory, or a temporary
+Git repository, so no test reads or changes the Corpus collections. The
+synthetic conformance namespace test.flat is registered only in these
+snapshots.
+"""
+
+import copy
+import json
+import os
+from pathlib import Path
+import subprocess
+import tempfile
+import unittest
+import unittest.mock
+
+from scripts import integrity
+from scripts.integrity import (
+    CASE_SCHEMA, DocumentError, Snapshot, canonical, check_history,
+    check_snapshot, definition_digest, parse_json,
+)
+
+
+FIXED = "urn:opentlv:corpus:standard:fixed:1"
+FIXED_SCHEMA = "urn:opentlv:corpus:schema:fixed:1"
+CASE_SCHEMA_2 = "urn:opentlv:corpus:schema:case:2"
+SEQUENCE = {"operation": "decode", "strictness": "strict", "view": "sequence"}
+FIRST = {"operation": "decode", "strictness": "strict", "view": "first"}
+REVIEW = {"status": "peer-reviewed", "reviewers": ["example-reviewer"], "date": "2026-12-13"}
+SELF_REVIEW = {"status": "self-reviewed", "reviewers": ["example-author"], "date": "2026-12-13"}
+
+
+def make_case(case_id, octets="0101aa", reason=None, title="A synthetic case"):
+    if reason:
+        result = {"outcome": "reject", "reason": reason}
+    else:
+        result = {"outcome": "accept", "elements": [{"tag": "01", "value": "aa"}]}
+    return {
+        "schema": CASE_SCHEMA,
+        "id": case_id,
+        "normative": {
+            "standard": {"ref": FIXED, "rules": "flat"},
+            "configuration": {
+                "tag": {"width": 1, "byte_order": "big-endian"},
+                "length": {"width": 1, "byte_order": "big-endian"},
+            },
+            "input": {"octets": octets},
+            "assertions": [{
+                "key": "decode",
+                "request": dict(SEQUENCE),
+                "clauses": ["element.tag", "element.value"],
+                "expect": {"result": result},
+            }],
+        },
+        "informative": {
+            "title": title,
+            "tags": ["sample"],
+            "oracle": {
+                "kind": "specification",
+                "rationale": "The expectation follows from the format rules.",
+                "review": copy.deepcopy(REVIEW),
+            },
+            "provenance": {"origin": "authored", "authors": ["example-author"], "license": "MIT"},
+        },
+    }
+
+
+def first_view(assertion, key="decode-first"):
+    """A copy of an assertion that requests the first view."""
+    return {"key": key, "request": dict(FIRST), "clauses": list(assertion["clauses"]),
+            "requires": ["view-first"], "expect": copy.deepcopy(assertion["expect"])}
+
+
+def make_registry():
+    return {
+        "schema": "urn:opentlv:corpus:schema:registry:1",
+        "standards": [{
+            "ref": FIXED,
+            "title": "Fixed TLV, edition 1",
+            "contract": "fixed/README.md",
+            "payload_schema": FIXED_SCHEMA,
+            "rules": ["flat"],
+            "requests": [dict(SEQUENCE), dict(FIRST)],
+            "clauses": ["element.tag", "element.value", "decode.reject"],
+            "reasons": ["truncated", "truncated.header", "truncated.value"],
+            "capabilities": ["view-first"],
+        }],
+        "namespaces": [
+            {"id": "test.flat", "collection": "conformance", "purpose": "Synthetic conformance cases",
+             "standards": [{"ref": FIXED, "rules": "flat"}], "highest_serial": 3, "status": "open"},
+            {"id": "example.case", "collection": "example", "purpose": "Synthetic examples",
+             "standards": [{"ref": FIXED, "rules": "flat"}], "highest_serial": 1, "status": "open"},
+        ],
+        "reasons": [
+            {"id": "truncated", "description": "The input ends inside an element"},
+            {"id": "truncated.header", "parent": "truncated", "description": "The input ends inside a header"},
+            {"id": "truncated.value", "parent": "truncated", "description": "The input ends inside the value"},
+        ],
+        "capabilities": [{"id": "view-first", "description": "Decodes the first element only"}],
+        "licenses": [{"id": "MIT"}, {"id": "Apache-2.0"}],
+    }
+
+
+def make_event(kind, case, digest, reason, actor="example-author", review=REVIEW, **members):
+    event = {"seq": 0, "event": kind, "case": case, "digest": digest}
+    for name in ("revised_digest", "removed_keys", "replacement"):
+        if name in members:
+            event[name] = members[name]
+    event.update({"reason": reason, "detail": "A synthetic event.", "actor": actor,
+                  "review": copy.deepcopy(review)})
+    return event
+
+
+def dump(value):
+    return (json.dumps(value, indent=2, ensure_ascii=False) + "\n").encode("utf-8")
+
+
+class Tree:
+    """A synthetic repository snapshot, built from Python values."""
+
+    def __init__(self):
+        self.registry = make_registry()
+        self.logs = {
+            "conformance": {"schema": "urn:opentlv:corpus:schema:lifecycle:1",
+                            "collection": "conformance", "events": []},
+            "example": {"schema": "urn:opentlv:corpus:schema:lifecycle:1",
+                        "collection": "example", "events": []},
+        }
+        self.cases = {}
+        self.raw = {}
+        self.licenses = {}
+        self.extra = {
+            "fixed/README.md": b"# Fixed TLV\n",
+            "schemas/case-1.schema.json": dump({"$id": CASE_SCHEMA}),
+            "schemas/fixed-1.schema.json": dump({"$id": FIXED_SCHEMA}),
+        }
+        self.add(make_case("test.flat.000001"))
+        self.add(make_case("test.flat.000002", octets="0102aa", reason="truncated.value"))
+        self.add(make_case("test.flat.000003", octets="0201bb", title="Another synthetic case"))
+        self.add(make_case("example.case.000001"))
+
+    def add(self, document, domain="fixed"):
+        case_id = document["id"]
+        if case_id.startswith("example."):
+            path = f"examples/cases/{case_id}.json"
+        else:
+            path = f"{domain}/cases/{case_id}.json"
+        self.cases[path] = document
+        return path
+
+    def path(self, case_id):
+        return next(path for path, document in self.cases.items() if document["id"] == case_id)
+
+    def case(self, case_id):
+        return self.cases[self.path(case_id)]
+
+    def digest(self, case_id):
+        return definition_digest(self.case(case_id))
+
+    def append(self, event, collection="conformance"):
+        events = self.logs[collection]["events"]
+        event["seq"] = len(events) + 1
+        events.append(event)
+        return event
+
+    def namespace(self, namespace_id):
+        return next(entry for entry in self.registry["namespaces"] if entry["id"] == namespace_id)
+
+    def files(self):
+        files = dict(self.extra)
+        files["registry.json"] = dump(self.registry)
+        files["lifecycle.json"] = dump(self.logs["conformance"])
+        files["examples/lifecycle.json"] = dump(self.logs["example"])
+        for path, document in self.cases.items():
+            files[path] = dump(document)
+        reuse = ["version = 1"]
+        for path in sorted(self.cases):
+            license_id = self.licenses.get(path, "MIT")
+            if license_id is not None:
+                reuse += ["", "[[annotations]]", f"path = [{json.dumps(path)}]",
+                          f"SPDX-License-Identifier = {json.dumps(license_id)}"]
+        files["REUSE.toml"] = ("\n".join(reuse) + "\n").encode()
+        files.update(self.raw)
+        return {path: data for path, data in files.items() if data is not None}
+
+    def snapshot(self, label="snapshot"):
+        return Snapshot.from_files(self.files(), label)
+
+    def copy(self):
+        return copy.deepcopy(self)
+
+
+def collection_codes(tree, validated=integrity.VALIDATED_SCHEMAS):
+    report, _ = check_snapshot(tree.snapshot(), validated)
+    return set(report.codes()), report
+
+
+def history_codes(base, head, tags=(), frozen=frozenset(), validated=integrity.VALIDATED_SCHEMAS):
+    collection, _ = check_snapshot(head.snapshot("head"), validated)
+    history = check_history(base.snapshot("base"), head.snapshot("head"), tags, frozen)
+    findings = collection.findings + history.findings
+    return {finding.code for finding in findings}, "\n".join(map(str, findings))
+
+
+# The complete case of the contract's digest vectors.
+COMPLETE_CASE = {
+    "schema": "urn:opentlv:corpus:schema:case:1",
+    "id": "example.case.000001",
+    "normative": {
+        "standard": {"ref": FIXED, "rules": "flat"},
+        "configuration": {
+            "tag": {"width": 2, "byte_order": "little-endian"},
+            "length": {"width": 2, "byte_order": "big-endian"},
+        },
+        "input": {"octets": "0000000034120001aa34120002bbcc"},
+        "assertions": [{
+            "key": "decode",
+            "request": dict(SEQUENCE),
+            "clauses": ["sequence.layout", "element.tag", "element.length", "element.value",
+                        "representation.tag"],
+            "expect": {"result": {"outcome": "accept", "elements": [
+                {"tag": "0000", "value": ""},
+                {"tag": "1234", "value": "aa"},
+                {"tag": "1234", "value": "bbcc"},
+            ]}},
+        }],
+    },
+    "informative": {
+        "title": "Zero, empty, and repeated tags with independent byte orders",
+        "tags": ["byte-order", "empty-value", "repeated-tag", "zero-tag"],
+        "oracle": {"kind": "specification", "rationale": "See the contract.",
+                   "review": {"status": "peer-reviewed", "reviewers": ["example-reviewer"],
+                              "date": "2026-12-12"}},
+        "provenance": {"origin": "authored", "authors": ["example-author"], "license": "MIT"},
+    },
+}
+COMPLETE_DIGEST = "sha256:d9b1d4f77ae609c1ceea8e298c9ebc2818bb70b788bd15b83cfb82269d33febe"
+
+
+class DigestTests(unittest.TestCase):
+    """The definition digest and its canonical JSON form."""
+
+    def digest_of(self, document):
+        return definition_digest(parse_json(dump(document)))
+
+    def test_contract_vectors(self):
+        self.assertEqual(self.digest_of(COMPLETE_CASE), COMPLETE_DIGEST)
+
+        informative = copy.deepcopy(COMPLETE_CASE)
+        informative["informative"]["title"] = "Another title"
+        informative["informative"]["tags"].append("zz-added")
+        self.assertEqual(self.digest_of(informative), COMPLETE_DIGEST)
+
+        reordered = dict(reversed(list(COMPLETE_CASE.items())))
+        text = json.dumps(reordered, separators=(",", ":")).encode()
+        self.assertEqual(definition_digest(parse_json(text)), COMPLETE_DIGEST)
+
+        clause_removed = copy.deepcopy(COMPLETE_CASE)
+        clause_removed["normative"]["assertions"][0]["clauses"].remove("representation.tag")
+        self.assertEqual(self.digest_of(clause_removed),
+                         "sha256:3709db8a51e8ef7ebcc3a14be0bfb4845fe77ce71efcfb54b3dd63c2ed177f2d")
+
+        subject = copy.deepcopy(COMPLETE_CASE)
+        subject["normative"]["input"]["octets"] = "0000000034120001aa34120002bbcd"
+        subject["normative"]["assertions"][0]["expect"]["result"]["elements"][2]["value"] = "bbcd"
+        self.assertEqual(self.digest_of(subject),
+                         "sha256:e2b7955c2fc270d74d2657d4541657ad37228cfb0b76532d39ad35a355d8d4e9")
+
+    def test_example_case_files_match_contract_vectors(self):
+        root = Path(__file__).resolve().parents[1] / "examples" / "cases"
+        expected = {
+            "example.case.000001": COMPLETE_DIGEST,
+            "example.case.000002": "sha256:0ee7d06e6e6200492a9756e47f6d579c07c595036a3d5eb3f55a48f68960138b",
+            "example.case.000003": "sha256:18cb32c903251a2020432e4adecd12b8d856b8f7502fe78514b1ec678ef906fe",
+        }
+        for case_id, digest in expected.items():
+            with self.subTest(case_id):
+                path = root / f"{case_id}.json"
+                self.assertEqual(definition_digest(parse_json(path.read_bytes())), digest)
+
+    def test_canonical_form(self):
+        # Original interoperability examples of the RFC 8785 rules. Each
+        # expected form was also produced by an independent JCS
+        # implementation; see docs/integrity.md.
+        vectors = {
+            # Names sort by UTF-16 code units: U+1D11E (D834 DD1E) sorts
+            # before U+FF21, unlike in code point order.
+            '{"\\uff21":"fullwidth A","\\ud834\\udd1e":"G clef","\\u00e9":"e acute","a":"a",'
+            '"B":"B","\\n":"newline","":"empty","aa":"aa"}':
+                '{"":"empty","\\n":"newline","B":"B","a":"a","aa":"aa","\u00e9":"e acute",'
+                '"\U0001d11e":"G clef","\uff21":"fullwidth A"}',
+            # Only ", \, and U+0000 through U+001F are escaped, with short
+            # forms where JSON has them; / and U+007F and above are literal.
+            '{"text":"\\u0000\\u0007\\b\\t\\n\\u000b\\f\\r\\u001f \\"\\\\\\/\\u007f\\u0080'
+            '\\u2028\\u20ac\\ud83d\\ude00"}':
+                '{"text":"\\u0000\\u0007\\b\\t\\n\\u000b\\f\\r\\u001f \\"\\\\/\x7f\x80'
+                '\u2028\u20ac\U0001f600"}',
+            '{"z":[null,true,false,0,9007199254740991,-9007199254740991],'
+            '"nested":{"b":{},"a":[]}}':
+                '{"nested":{"a":[],"b":{}},"z":[null,true,false,0,9007199254740991,'
+                '-9007199254740991]}',
+            '{\n  "name": "Ada",\n  "address": "1 Example Road",\n  "city": "Example City",\n'
+            '  "zip": "00000",\n  "state": "EX"\n}\n':
+                '{"address":"1 Example Road","city":"Example City","name":"Ada","state":"EX",'
+                '"zip":"00000"}',
+        }
+        for text, expected in vectors.items():
+            with self.subTest(expected):
+                self.assertEqual(canonical(parse_json(text.encode("utf-8"))), expected)
+
+    def test_minus_zero(self):
+        self.assertEqual(canonical(parse_json(b"[-0]", allow_minus_zero=True)), "[0]")
+        with self.assertRaises(DocumentError) as raised:
+            parse_json(b"[-0]")
+        self.assertEqual(raised.exception.code, "json.number")
+
+    def test_rejected_documents(self):
+        rejected = {
+            b'{"a":1,"a":2}': "json.duplicate-member",
+            b'{"a":{"b":1,"b":1}}': "json.duplicate-member",
+            b'[1.0]': "json.number",
+            b'[2.5]': "json.number",
+            b'[1e2]': "json.number",
+            b'[NaN]': "json.number",
+            b'[Infinity]': "json.number",
+            b'[-Infinity]': "json.number",
+            b'[9007199254740992]': "json.number",
+            b'[-9007199254740992]': "json.number",
+            b'["\\ud800"]': "json.string",
+            b'{"\\udc00":1}': "json.string",
+            b'\xef\xbb\xbf{}': "json.encoding",
+            b'["\xff"]': "json.encoding",
+            b'{"a":1} x': "json.syntax",
+            b'{"a":1,}': "json.syntax",
+        }
+        for data, code in rejected.items():
+            with self.subTest(data):
+                with self.assertRaises(DocumentError) as raised:
+                    parse_json(data)
+                self.assertEqual(raised.exception.code, code)
+
+    def test_boundary_integers_are_accepted(self):
+        self.assertEqual(parse_json(b"[9007199254740991,-9007199254740991]"),
+                         [9007199254740991, -9007199254740991])
+
+
+class CollectionTests(unittest.TestCase):
+    """The collection rules of one snapshot."""
+
+    def assertCodes(self, tree, *codes, validated=integrity.VALIDATED_SCHEMAS):
+        found, report = collection_codes(tree, validated)
+        message = "\n".join(map(str, report.findings))
+        for code in codes:
+            self.assertIn(code, found, message)
+        if not codes:
+            self.assertEqual(found, set(), message)
+
+    def test_valid_snapshot(self):
+        self.assertCodes(Tree())
+
+    def test_lexical_rules(self):
+        cases = {
+            b'{"schema": "x", "schema": "y"}\n': "json.duplicate-member",
+            b'{"width": 2.0}\n': "json.number",
+            b'{"width": NaN}\n': "json.number",
+        }
+        for data, code in cases.items():
+            with self.subTest(code=code, data=data):
+                tree = Tree()
+                tree.raw[tree.path("test.flat.000001")] = data
+                self.assertCodes(tree, code)
+
+    def test_member_order(self):
+        tree = Tree()
+        case = tree.case("test.flat.000001")
+        informative = case.pop("informative")
+        normative = case.pop("normative")
+        case["informative"], case["normative"] = informative, normative
+        self.assertCodes(tree, "case.member-order")
+
+        tree = Tree()
+        review = tree.case("test.flat.000001")["informative"]["oracle"]["review"]
+        review["date"] = review.pop("status")  # move status after date
+        review["status"] = review.pop("date")
+        review["date"] = "2026-12-13"
+        self.assertCodes(tree, "case.member-order")
+
+    def test_ascending_order(self):
+        tree = Tree()
+        tree.case("test.flat.000001")["informative"]["tags"] = ["zero", "alpha"]
+        self.assertCodes(tree, "order.ascending")
+        tree = Tree()
+        tree.case("test.flat.000001")["informative"]["tags"] = ["alpha", "alpha"]
+        self.assertCodes(tree, "order.ascending")
+
+    def test_duplicate_case_id(self):
+        tree = Tree()
+        tree.add(make_case("test.flat.000001"), domain="other")
+        self.assertCodes(tree, "case.duplicate-id", "case.path")
+
+    def test_path_must_match_id_and_domain(self):
+        tree = Tree()
+        path = tree.path("test.flat.000003")
+        document = tree.cases.pop(path)
+        tree.cases["fixed/cases/test.flat.000004.json"] = document
+        tree.licenses["fixed/cases/test.flat.000004.json"] = "MIT"
+        self.assertCodes(tree, "case.path")
+
+        tree = Tree()
+        document = tree.cases.pop(tree.path("test.flat.000003"))
+        tree.add(document, domain="other")
+        self.assertCodes(tree, "case.path")
+
+    def test_namespace_and_allocation(self):
+        tree = Tree()
+        tree.add(make_case("test.flat.000004"))
+        self.assertCodes(tree, "case.serial")
+
+        tree = Tree()
+        tree.add(make_case("test.other.000001"))
+        self.assertCodes(tree, "case.namespace")
+
+        tree = Tree()
+        tree.add(make_case("example.case.000001"), domain="fixed")
+        tree.cases["fixed/cases/example.case.000001.json"] = tree.cases.pop(
+            "examples/cases/example.case.000001.json")
+        self.assertCodes(tree, "case.namespace")
+
+        tree = Tree()
+        tree.namespace("test.flat")["standards"] = [{"ref": FIXED, "rules": "nested"}]
+        self.assertCodes(tree, "case.namespace", "registry.namespace")
+
+    def test_registered_references(self):
+        mutations = {
+            "case.standard": lambda n, a: n["standard"].update(ref="urn:opentlv:corpus:standard:fixed:9"),
+            "case.request": lambda n, a: a["request"].update(view="last"),
+            "case.clause": lambda n, a: a["clauses"].append("element.unknown"),
+            "case.capability": lambda n, a: a.update(requires=["view-last"]),
+            "case.reason": lambda n, a: a["expect"].update(result={"outcome": "reject", "reason": "truncated"}),
+        }
+        for code, mutate in mutations.items():
+            with self.subTest(code):
+                tree = Tree()
+                normative = tree.case("test.flat.000002")["normative"]
+                mutate(normative, normative["assertions"][0])
+                self.assertCodes(tree, code)
+
+        tree = Tree()
+        tree.case("test.flat.000002")["normative"]["standard"]["rules"] = "nested"
+        self.assertCodes(tree, "case.standard", "case.namespace")
+
+        tree = Tree()
+        assertion = tree.case("test.flat.000002")["normative"]["assertions"][0]
+        assertion["expect"]["result"]["reason"] = "truncated.unknown"
+        self.assertCodes(tree, "case.reason")
+
+    def test_leaf_reasons_are_per_edition(self):
+        # A child registered for a later edition does not change the leaves
+        # of edition 1.
+        tree = Tree()
+        tree.registry["reasons"].append({"id": "truncated.value.payload", "parent": "truncated.value",
+                                         "description": "The input ends inside the payload"})
+        self.assertCodes(tree)
+
+    def test_assertion_keys_and_redundancy(self):
+        tree = Tree()
+        assertions = tree.case("test.flat.000001")["normative"]["assertions"]
+        assertions.append(first_view(assertions[0], key="decode"))
+        self.assertCodes(tree, "case.duplicate-key")
+
+        tree = Tree()
+        assertions = tree.case("test.flat.000001")["normative"]["assertions"]
+        second = copy.deepcopy(assertions[0])
+        second["key"] = "decode-again"
+        assertions.append(second)
+        self.assertCodes(tree, "case.redundant-assertion")
+
+        tree = Tree()
+        assertions = tree.case("test.flat.000001")["normative"]["assertions"]
+        assertions.append(first_view(assertions[0]))
+        self.assertCodes(tree)
+
+    def test_removed_key_is_never_reused(self):
+        tree = Tree()
+        before = tree.digest("test.flat.000001")
+        assertions = tree.case("test.flat.000001")["normative"]["assertions"]
+        assertions[0]["key"] = "decode-all"
+        tree.append(make_event("revise", "test.flat.000001", before, "correction",
+                               revised_digest=tree.digest("test.flat.000001"),
+                               removed_keys=["decode"]))
+        self.assertCodes(tree)
+        assertions.append(first_view(assertions[0], key="decode"))
+        tree.logs["conformance"]["events"][0]["revised_digest"] = tree.digest("test.flat.000001")
+        self.assertCodes(tree, "case.removed-key")
+
+    def test_related_cases(self):
+        for related, code in ((["test.flat.000001"], "case.related"),
+                              (["test.flat.000009"], "case.related"),
+                              (["example.case.000001"], "case.related"),
+                              (["test.flat.000003", "test.flat.000002"], "order.ascending")):
+            with self.subTest(related):
+                tree = Tree()
+                informative = tree.case("test.flat.000001")["informative"]
+                informative["related"] = related
+                informative["oracle"] = informative.pop("oracle")
+                informative["provenance"] = informative.pop("provenance")
+                self.assertCodes(tree, code)
+        tree = Tree()
+        informative = tree.case("test.flat.000001")["informative"]
+        informative["related"] = ["test.flat.000002", "test.flat.000003"]
+        informative["oracle"] = informative.pop("oracle")
+        informative["provenance"] = informative.pop("provenance")
+        self.assertCodes(tree)
+
+    def test_contributor_identities_and_review_independence(self):
+        tree = Tree()
+        tree.case("test.flat.000001")["informative"]["provenance"]["authors"] = ["Example-Author", "example-author"]
+        self.assertCodes(tree, "case.identity")
+
+        tree = Tree()
+        tree.case("test.flat.000001")["informative"]["oracle"]["review"]["reviewers"] = ["EXAMPLE-AUTHOR"]
+        self.assertCodes(tree, "case.review")
+
+        tree = Tree()
+        tree.case("test.flat.000001")["informative"]["oracle"]["review"]["status"] = "self-reviewed"
+        self.assertCodes(tree, "case.review")
+
+        tree = Tree()
+        tree.case("test.flat.000001")["informative"]["oracle"]["review"] = copy.deepcopy(SELF_REVIEW)
+        self.assertCodes(tree)
+
+    def test_licenses(self):
+        tree = Tree()
+        tree.case("test.flat.000001")["informative"]["provenance"]["license"] = "GPL-3.0-only"
+        tree.licenses[tree.path("test.flat.000001")] = "GPL-3.0-only"
+        self.assertCodes(tree, "case.license")
+
+        tree = Tree()
+        tree.licenses[tree.path("test.flat.000001")] = "Apache-2.0"
+        self.assertCodes(tree, "case.reuse")
+
+        tree = Tree()
+        tree.licenses[tree.path("test.flat.000001")] = None
+        self.assertCodes(tree, "case.reuse")
+
+    def test_schema_identities(self):
+        tree = Tree()
+        tree.case("test.flat.000001")["schema"] = CASE_SCHEMA_2
+        self.assertCodes(tree, "case.schema")
+
+        tree = Tree()
+        tree.case("test.flat.000001")["schema"] = CASE_SCHEMA_2
+        tree.extra["schemas/case-2.schema.json"] = dump({"$id": CASE_SCHEMA_2})
+        self.assertCodes(tree, "case.schema")
+        self.assertCodes(tree, validated=integrity.VALIDATED_SCHEMAS | {CASE_SCHEMA_2})
+
+    def test_registry_rules(self):
+        def duplicate_namespace(registry):
+            registry["namespaces"].append(copy.deepcopy(registry["namespaces"][0]))
+
+        def missing_parent(registry):
+            registry["reasons"].append({"id": "short.value", "parent": "short", "description": "x"})
+
+        def wrong_parent(registry):
+            registry["reasons"][2]["parent"] = "truncated.header"
+
+        def missing_ancestor(registry):
+            registry["standards"][0]["reasons"].remove("truncated")
+
+        def payload_schema(registry):
+            registry["standards"][0]["payload_schema"] = "urn:opentlv:corpus:schema:fixed:2"
+
+        def contract(registry):
+            registry["standards"][0]["contract"] = "other/README.md"
+
+        def capability(registry):
+            registry["standards"][0]["capabilities"].append("view-last")
+
+        def license_twice(registry):
+            registry["licenses"].append({"id": "MIT"})
+
+        mutations = {
+            "duplicate namespace": (duplicate_namespace, "registry.duplicate"),
+            "duplicate license": (license_twice, "registry.duplicate"),
+            "missing parent": (missing_parent, "registry.reason-parent"),
+            "wrong parent": (wrong_parent, "registry.reason-parent"),
+            "missing ancestor": (missing_ancestor, "registry.reason"),
+            "payload schema": (payload_schema, "registry.payload-schema"),
+            "contract": (contract, "registry.contract"),
+            "capability": (capability, "registry.capability"),
+        }
+        for name, (mutate, code) in mutations.items():
+            with self.subTest(name):
+                tree = Tree()
+                mutate(tree.registry)
+                self.assertCodes(tree, code)
+
+    def test_new_edition_needs_a_validating_hook(self):
+        tree = Tree()
+        edition = copy.deepcopy(tree.registry["standards"][0])
+        edition["ref"] = "urn:opentlv:corpus:standard:fixed:2"
+        edition["payload_schema"] = "urn:opentlv:corpus:schema:fixed:2"
+        tree.registry["standards"].append(edition)
+        tree.extra["schemas/fixed-2.schema.json"] = dump({"$id": "urn:opentlv:corpus:schema:fixed:2"})
+        self.assertCodes(tree, "schema.unvalidated")
+
+    def test_fixtures_never_name_conformance_cases(self):
+        tree = Tree()
+        tree.extra["tests/valid/case-1/fixture.json"] = dump({"id": "example.case.900001"})
+        self.assertCodes(tree)
+        tree.extra["tests/valid/case-1/fixture.json"] = dump({"id": "test.flat.000001"})
+        self.assertCodes(tree, "fixture.conformance-reference")
+
+    def test_example_log_never_names_conformance_cases(self):
+        tree = Tree()
+        tree.append(make_event("deprecate", "test.flat.000001", tree.digest("test.flat.000001"),
+                               "retired"), collection="example")
+        self.assertCodes(tree, "lifecycle.case")
+
+        tree = Tree()
+        tree.append(make_event("deprecate", "example.case.000001", tree.digest("example.case.000001"),
+                               "superseded", replacement="test.flat.000001"), collection="example")
+        self.assertCodes(tree, "lifecycle.replacement")
+
+
+class LifecycleTests(unittest.TestCase):
+    """Lifecycle logs and their projection."""
+
+    def codes(self, tree):
+        found, report = collection_codes(tree)
+        return found, "\n".join(map(str, report.findings))
+
+    def test_all_transitions(self):
+        tree = Tree()
+        one, two, three = (tree.digest(f"test.flat.00000{n}") for n in (1, 2, 3))
+        tree.append(make_event("deprecate", "test.flat.000001", one, "superseded", replacement="test.flat.000003"))
+        tree.append(make_event("reinstate", "test.flat.000001", one, "reconsidered"))
+        tree.append(make_event("deprecate", "test.flat.000001", one, "duplicate", replacement="test.flat.000003"))
+        tree.append(make_event("invalidate", "test.flat.000001", one, "incorrect"))
+        tree.append(make_event("deprecate", "test.flat.000002", two, "retired"))
+        tree.append(make_event("invalidate", "test.flat.000002", two, "superseded", replacement="test.flat.000003"))
+        tree.case("test.flat.000003")["normative"]["assertions"][0]["clauses"] = ["element.tag"]
+        revised = tree.digest("test.flat.000003")
+        tree.append(make_event("revise", "test.flat.000003", three, "correction", revised_digest=revised))
+        found, message = self.codes(tree)
+        self.assertEqual(found, set(), message)
+
+        report = integrity.Report()
+        corpus = integrity.Corpus(tree.snapshot(), report)
+        projections = integrity.project(tree.logs["conformance"]["events"], corpus.by_id("conformance"),
+                                        "lifecycle.json", report)
+        self.assertEqual(projections["test.flat.000001"].state, "invalid")
+        self.assertIsNone(projections["test.flat.000001"].replacement)
+        self.assertEqual(projections["test.flat.000002"].replacement, "test.flat.000003")
+        self.assertEqual(projections["test.flat.000003"].state, "active")
+        self.assertEqual(projections["test.flat.000003"].revisions, [(three, "correction")])
+
+    def test_forbidden_transitions(self):
+        def reinstate_active(tree, d):
+            tree.append(make_event("reinstate", "test.flat.000001", d, "reconsidered"))
+
+        def deprecate_twice(tree, d):
+            tree.append(make_event("deprecate", "test.flat.000001", d, "retired"))
+            tree.append(make_event("deprecate", "test.flat.000001", d, "retired"))
+
+        def reinstate_invalid(tree, d):
+            tree.append(make_event("invalidate", "test.flat.000001", d, "incorrect"))
+            tree.append(make_event("reinstate", "test.flat.000001", d, "reconsidered"))
+
+        def revise_invalid(tree, d):
+            tree.append(make_event("invalidate", "test.flat.000001", d, "unjustified"))
+            tree.append(make_event("revise", "test.flat.000001", d, "correction", revised_digest="sha256:" + "0" * 64))
+
+        def invalidate_invalid(tree, d):
+            tree.append(make_event("invalidate", "test.flat.000001", d, "incorrect"))
+            tree.append(make_event("invalidate", "test.flat.000001", d, "incorrect"))
+
+        for mutate in (reinstate_active, deprecate_twice, reinstate_invalid, revise_invalid, invalidate_invalid):
+            with self.subTest(mutate.__name__):
+                tree = Tree()
+                mutate(tree, tree.digest("test.flat.000001"))
+                found, message = self.codes(tree)
+                self.assertIn("lifecycle.transition", found, message)
+
+    def test_digest_binding(self):
+        tree = Tree()
+        tree.append(make_event("deprecate", "test.flat.000001", "sha256:" + "1" * 64, "retired"))
+        found, message = self.codes(tree)
+        self.assertIn("lifecycle.digest", found, message)
+
+        tree = Tree()
+        digest = tree.digest("test.flat.000001")
+        tree.append(make_event("deprecate", "test.flat.000001", digest, "retired"))
+        tree.append(make_event("reinstate", "test.flat.000001", "sha256:" + "1" * 64, "reconsidered"))
+        found, message = self.codes(tree)
+        self.assertIn("lifecycle.digest", found, message)
+
+        tree = Tree()
+        tree.case("test.flat.000001")["normative"]["input"]["octets"] = "0101ab"
+        tree.case("test.flat.000001")["normative"]["assertions"][0]["expect"]["result"]["elements"][0]["value"] = "ab"
+        digest = definition_digest(make_case("test.flat.000001"))
+        tree.append(make_event("deprecate", "test.flat.000001", digest, "retired"))
+        found, message = self.codes(tree)
+        self.assertIn("lifecycle.digest", found, message)
+
+        tree = Tree()
+        digest = tree.digest("test.flat.000001")
+        tree.append(make_event("revise", "test.flat.000001", digest, "correction", revised_digest=digest))
+        found, message = self.codes(tree)
+        self.assertIn("lifecycle.digest", found, message)
+
+    def test_sequence_and_members(self):
+        tree = Tree()
+        tree.append(make_event("deprecate", "test.flat.000001", tree.digest("test.flat.000001"), "retired"))
+        tree.logs["conformance"]["events"][0]["seq"] = 2
+        found, message = self.codes(tree)
+        self.assertIn("lifecycle.seq", found, message)
+
+        tree = Tree()
+        event = tree.append(make_event("deprecate", "test.flat.000001", tree.digest("test.flat.000001"), "retired"))
+        event["seq"] = event.pop("seq")
+        found, message = self.codes(tree)
+        self.assertIn("lifecycle.member-order", found, message)
+
+        tree = Tree()
+        tree.logs["conformance"]["collection"] = "example"
+        found, message = self.codes(tree)
+        self.assertIn("lifecycle.collection", found, message)
+
+        tree = Tree()
+        tree.append(make_event("deprecate", "test.flat.000009", "sha256:" + "1" * 64, "retired"))
+        found, message = self.codes(tree)
+        self.assertIn("lifecycle.case", found, message)
+
+    def test_event_review_independence(self):
+        tree = Tree()
+        tree.append(make_event("deprecate", "test.flat.000001", tree.digest("test.flat.000001"), "retired",
+                               review={"status": "peer-reviewed", "reviewers": ["Example-Author"],
+                                       "date": "2026-12-13"}))
+        found, message = self.codes(tree)
+        self.assertIn("lifecycle.review", found, message)
+
+        tree = Tree()
+        tree.append(make_event("deprecate", "test.flat.000001", tree.digest("test.flat.000001"), "retired",
+                               review={"status": "self-reviewed", "reviewers": ["example-reviewer"],
+                                       "date": "2026-12-13"}))
+        found, message = self.codes(tree)
+        self.assertIn("lifecycle.review", found, message)
+
+        tree = Tree()
+        tree.append(make_event("deprecate", "test.flat.000001", tree.digest("test.flat.000001"), "retired",
+                               review=SELF_REVIEW))
+        found, message = self.codes(tree)
+        self.assertEqual(found, set(), message)
+
+    def test_replacements(self):
+        tree = Tree()
+        one = tree.digest("test.flat.000001")
+        tree.append(make_event("deprecate", "test.flat.000001", one, "superseded", replacement="test.flat.000001"))
+        found, message = self.codes(tree)
+        self.assertIn("lifecycle.replacement", found, message)
+
+        tree = Tree()
+        tree.append(make_event("deprecate", "test.flat.000001", tree.digest("test.flat.000001"), "superseded",
+                               replacement="test.flat.000009"))
+        found, message = self.codes(tree)
+        self.assertIn("lifecycle.replacement", found, message)
+
+    def test_replacement_cycles(self):
+        # A cycle needs a replacement that is not active, so the log rules
+        # reject the event that would close it.
+        tree = Tree()
+        one, three = tree.digest("test.flat.000001"), tree.digest("test.flat.000003")
+        tree.append(make_event("deprecate", "test.flat.000001", one, "superseded", replacement="test.flat.000003"))
+        tree.append(make_event("deprecate", "test.flat.000003", three, "superseded", replacement="test.flat.000001"))
+        found, message = self.codes(tree)
+        self.assertIn("lifecycle.replacement", found, message)
+        self.assertIn("lifecycle.cycle", found, message)
+
+        projections = {
+            "a": integrity.Projection(replacement="b"),
+            "b": integrity.Projection(replacement="c"),
+            "c": integrity.Projection(replacement="a"),
+            "d": integrity.Projection(replacement="b"),
+        }
+        self.assertEqual(integrity.replacement_cycle(projections, "a"), ["a", "b", "c", "a"])
+        self.assertIsNone(integrity.replacement_cycle(projections, "d"))
+
+    def test_phase_boundary(self):
+        tree = Tree()
+        one = tree.digest("test.flat.000001")
+        tree.append(make_event("deprecate", "test.flat.000001", one, "retired"))
+        tree.logs["conformance"]["stable"] = {"release": "1.0.0", "after_seq": 1}
+        tree.logs["conformance"]["events"] = tree.logs["conformance"].pop("events")
+        found, message = self.codes(tree)
+        self.assertEqual(found, set(), message)
+
+        tree.logs["conformance"]["stable"]["after_seq"] = 2
+        found, message = self.codes(tree)
+        self.assertIn("lifecycle.stable", found, message)
+
+        tree = Tree()
+        tree.logs["conformance"]["stable"] = {"release": "1.0.0", "after_seq": 0}
+        tree.logs["conformance"]["events"] = tree.logs["conformance"].pop("events")
+        before = tree.digest("test.flat.000003")
+        tree.case("test.flat.000003")["normative"]["assertions"][0]["clauses"] = ["element.tag"]
+        tree.append(make_event("revise", "test.flat.000003", before, "correction",
+                               revised_digest=tree.digest("test.flat.000003")))
+        found, message = self.codes(tree)
+        self.assertIn("lifecycle.stable", found, message)
+
+    def test_removed_keys_order(self):
+        tree = Tree()
+        before = tree.digest("test.flat.000001")
+        assertions = tree.case("test.flat.000001")["normative"]["assertions"]
+        assertions[0]["key"] = "decode-all"
+        tree.append(make_event("revise", "test.flat.000001", before, "correction",
+                               revised_digest=tree.digest("test.flat.000001"),
+                               removed_keys=["first", "decode"]))
+        found, message = self.codes(tree)
+        self.assertIn("order.ascending", found, message)
+
+
+def stabilize(tree, release="1.0.0"):
+    log = tree.logs["conformance"]
+    events = log.pop("events")
+    log["stable"] = {"release": release, "after_seq": len(events)}
+    log["events"] = events
+
+
+class HistoryTests(unittest.TestCase):
+    """The history rules between a trusted base and a proposed revision."""
+
+    def assertHistory(self, base, head, *codes, **options):
+        found, message = history_codes(base, head, **options)
+        for code in codes:
+            self.assertIn(code, found, message)
+        if not codes:
+            self.assertEqual(found, set(), message)
+
+    def test_unchanged(self):
+        self.assertHistory(Tree(), Tree())
+
+    def test_permitted_informative_and_layout_edits(self):
+        base = Tree()
+        head = base.copy()
+        informative = head.case("test.flat.000001")["informative"]
+        informative["title"] = "A clarified title"
+        informative["description"] = "A new description."
+        informative["tags"] = informative.pop("tags")
+        informative["oracle"] = informative.pop("oracle")
+        informative["provenance"] = informative.pop("provenance")
+        path = head.path("test.flat.000002")
+        head.raw[path] = json.dumps(head.case("test.flat.000002"), separators=(",", ":")).encode()
+        self.assertHistory(base, head)
+
+    def test_deletion(self):
+        base = Tree()
+        head = base.copy()
+        del head.cases[head.path("test.flat.000002")]
+        self.assertHistory(base, head, "history.deleted")
+
+    def test_moved_case_is_not_deletion_but_must_match_its_domain(self):
+        base = Tree()
+        head = base.copy()
+        head.add(head.cases.pop(head.path("test.flat.000002")), domain="other")
+        found, message = history_codes(base, head)
+        self.assertNotIn("history.deleted", found, message)
+        self.assertIn("case.path", found, message)
+
+    def test_silent_normative_edit(self):
+        base = Tree()
+        head = base.copy()
+        head.case("test.flat.000001")["normative"]["assertions"][0]["clauses"].append("decode.reject")
+        self.assertHistory(base, head, "history.unrecorded-revision")
+
+    def test_id_reuse_for_another_subject(self):
+        base = Tree()
+        head = base.copy()
+        path = head.path("test.flat.000001")
+        head.cases[path] = make_case("test.flat.000001", octets="0300", reason="truncated.value")
+        self.assertHistory(base, head, "history.unrecorded-revision")
+
+    def test_correction_before_the_phase_boundary(self):
+        base = Tree()
+        head = base.copy()
+        before = head.digest("test.flat.000001")
+        head.case("test.flat.000001")["normative"]["assertions"][0]["clauses"] = ["element.value"]
+        head.append(make_event("revise", "test.flat.000001", before, "correction",
+                               revised_digest=head.digest("test.flat.000001")))
+        self.assertHistory(base, head)
+
+    def test_correction_that_removes_an_assertion(self):
+        base = Tree()
+        assertions = base.case("test.flat.000001")["normative"]["assertions"]
+        assertions.append(first_view(assertions[0]))
+        head = base.copy()
+        before = head.digest("test.flat.000001")
+        head.case("test.flat.000001")["normative"]["assertions"].pop()
+        revised = head.digest("test.flat.000001")
+        correct = head.copy()
+        correct.append(make_event("revise", "test.flat.000001", before, "correction",
+                                  revised_digest=revised, removed_keys=["decode-first"]))
+        self.assertHistory(base, correct)
+        unlisted = head.copy()
+        unlisted.append(make_event("revise", "test.flat.000001", before, "correction", revised_digest=revised))
+        self.assertHistory(base, unlisted, "history.removed-keys")
+        wrong = head.copy()
+        wrong.append(make_event("revise", "test.flat.000001", before, "correction",
+                                revised_digest=revised, removed_keys=["decode"]))
+        self.assertHistory(base, wrong, "history.removed-keys")
+
+    def test_correction_after_the_phase_boundary(self):
+        base = Tree()
+        stabilize(base)
+        head = base.copy()
+        before = head.digest("test.flat.000001")
+        head.case("test.flat.000001")["normative"]["assertions"][0]["clauses"] = ["element.value"]
+        head.append(make_event("revise", "test.flat.000001", before, "correction",
+                               revised_digest=head.digest("test.flat.000001")))
+        self.assertHistory(base, head, "lifecycle.stable")
+
+    def test_migration(self):
+        validated = integrity.VALIDATED_SCHEMAS | {CASE_SCHEMA_2}
+        for stable in (False, True):
+            with self.subTest(stable=stable):
+                base = Tree()
+                base.extra["schemas/case-2.schema.json"] = dump({"$id": CASE_SCHEMA_2})
+                if stable:
+                    stabilize(base)
+                head = base.copy()
+                before = head.digest("test.flat.000001")
+                head.case("test.flat.000001")["schema"] = CASE_SCHEMA_2
+                head.append(make_event("revise", "test.flat.000001", before, "migration",
+                                       revised_digest=head.digest("test.flat.000001")))
+                self.assertHistory(base, head, validated=validated)
+
+    def test_migration_must_change_schema(self):
+        base = Tree()
+        head = base.copy()
+        before = head.digest("test.flat.000001")
+        head.case("test.flat.000001")["normative"]["assertions"][0]["clauses"] = ["element.value"]
+        head.append(make_event("revise", "test.flat.000001", before, "migration",
+                               revised_digest=head.digest("test.flat.000001")))
+        self.assertHistory(base, head, "history.migration")
+
+    def test_log_tampering(self):
+        base = Tree()
+        one = base.digest("test.flat.000001")
+        base.append(make_event("deprecate", "test.flat.000001", one, "retired"))
+        base.append(make_event("reinstate", "test.flat.000001", one, "reconsidered"))
+
+        edited = base.copy()
+        edited.logs["conformance"]["events"][0]["detail"] = "A rewritten detail."
+        self.assertHistory(base, edited, "history.log")
+
+        removed = base.copy()
+        removed.logs["conformance"]["events"] = []
+        self.assertHistory(base, removed, "history.log")
+
+        reordered = base.copy()
+        events = reordered.logs["conformance"]["events"]
+        events.reverse()
+        for seq, event in enumerate(events, 1):
+            event["seq"] = seq
+        self.assertHistory(base, reordered, "history.log")
+
+        appended = base.copy()
+        appended.append(make_event("deprecate", "test.flat.000001", one, "retired"))
+        self.assertHistory(base, appended)
+
+    def test_adding_the_phase_boundary(self):
+        base = Tree()
+        base.append(make_event("deprecate", "test.flat.000001", base.digest("test.flat.000001"), "retired"))
+
+        head = base.copy()
+        stabilize(head)
+        self.assertHistory(base, head)
+        self.assertHistory(base, head, "history.stable", tags=("v1.0.0",))
+
+        wrong = base.copy()
+        stabilize(wrong)
+        wrong.logs["conformance"]["stable"]["after_seq"] = 0
+        self.assertHistory(base, wrong, "history.stable")
+
+        with_event = base.copy()
+        with_event.append(make_event("reinstate", "test.flat.000001", base.digest("test.flat.000001"),
+                                     "reconsidered"))
+        stabilize(with_event)
+        with_event.logs["conformance"]["stable"]["after_seq"] = 1
+        self.assertHistory(base, with_event, "history.stable")
+
+    def test_stable_never_changes(self):
+        base = Tree()
+        stabilize(base)
+        changed = base.copy()
+        changed.logs["conformance"]["stable"]["release"] = "2.0.0"
+        self.assertHistory(base, changed, "history.stable")
+        removed = base.copy()
+        del removed.logs["conformance"]["stable"]
+        self.assertHistory(base, removed, "history.stable")
+
+    def test_allocation(self):
+        base = Tree()
+        head = base.copy()
+        head.add(make_case("test.flat.000004"))
+        head.add(make_case("test.flat.000005"))
+        head.namespace("test.flat")["highest_serial"] = 5
+        self.assertHistory(base, head)
+
+        skipped = base.copy()
+        skipped.add(make_case("test.flat.000005"))
+        skipped.namespace("test.flat")["highest_serial"] = 5
+        self.assertHistory(base, skipped, "history.allocation")
+
+        not_raised = base.copy()
+        not_raised.add(make_case("test.flat.000004"))
+        self.assertHistory(base, not_raised, "history.allocation", "case.serial")
+
+        # Serial 4 was allocated before, so a new case never takes it.
+        gap = Tree()
+        gap.namespace("test.flat")["highest_serial"] = 4
+        reused = gap.copy()
+        reused.add(make_case("test.flat.000004"))
+        reused.namespace("test.flat")["highest_serial"] = 5
+        self.assertHistory(gap, reused, "history.allocation")
+
+        raised_without_cases = base.copy()
+        raised_without_cases.namespace("test.flat")["highest_serial"] = 4
+        self.assertHistory(base, raised_without_cases, "history.allocation")
+
+        lowered = base.copy()
+        lowered.namespace("test.flat")["highest_serial"] = 2
+        self.assertHistory(base, lowered, "history.allocation", "case.serial")
+
+    def test_examples_can_be_rewritten(self):
+        base = Tree()
+        head = base.copy()
+        del head.cases[head.path("example.case.000001")]
+        head.namespace("example.case")["highest_serial"] = 1
+        self.assertHistory(base, head)
+
+    def test_closed_namespace(self):
+        base = Tree()
+        base.namespace("test.flat")["status"] = "closed"
+
+        reopened = base.copy()
+        reopened.namespace("test.flat")["status"] = "open"
+        self.assertHistory(base, reopened, "history.namespace-closed")
+
+        allocated = base.copy()
+        allocated.add(make_case("test.flat.000004"))
+        allocated.namespace("test.flat")["highest_serial"] = 4
+        self.assertHistory(base, allocated, "history.namespace-closed")
+
+        closing = Tree()
+        closed = closing.copy()
+        closed.namespace("test.flat")["status"] = "closed"
+        self.assertHistory(closing, closed)
+
+    def test_registry_permanence(self):
+        def remove_standard(registry):
+            registry["standards"].clear()
+
+        def change_clauses(registry):
+            registry["standards"][0]["clauses"].append("element.layout")
+
+        def remove_namespace(registry):
+            del registry["namespaces"][1]
+
+        def repurpose_namespace(registry):
+            registry["namespaces"][0]["purpose"] = "Something else"
+
+        def move_namespace(registry):
+            registry["namespaces"][0]["collection"] = "example"
+
+        def shrink_standards(registry):
+            registry["namespaces"][0]["standards"] = []
+
+        def remove_reason(registry):
+            registry["reasons"].pop()
+
+        def reparent_reason(registry):
+            registry["reasons"][2]["parent"] = "truncated.header"
+
+        def remove_license(registry):
+            registry["licenses"].pop()
+
+        def remove_capability(registry):
+            registry["capabilities"].clear()
+
+        mutations = {
+            remove_standard: "history.registry-removed",
+            change_clauses: "history.registry-changed",
+            remove_namespace: "history.registry-removed",
+            repurpose_namespace: "history.registry-changed",
+            move_namespace: "history.registry-changed",
+            shrink_standards: "history.registry-changed",
+            remove_reason: "history.registry-removed",
+            reparent_reason: "history.registry-changed",
+            remove_license: "history.registry-removed",
+            remove_capability: "history.registry-removed",
+        }
+        for mutate, code in mutations.items():
+            with self.subTest(mutate.__name__):
+                base = Tree()
+                head = base.copy()
+                mutate(head.registry)
+                found, message = history_codes(base, head)
+                self.assertIn(code, found, message)
+
+    def test_registry_clarifications_and_additions(self):
+        base = Tree()
+        head = base.copy()
+        head.registry["standards"][0]["title"] = "Fixed TLV, first edition"
+        head.registry["reasons"][0]["description"] = "The input ends early"
+        head.registry["licenses"].append({"id": "BSD-2-Clause"})
+        head.registry["namespaces"].append({
+            "id": "test.nested", "collection": "conformance", "purpose": "More synthetic cases",
+            "standards": [{"ref": FIXED, "rules": "flat"}], "highest_serial": 0, "status": "open"})
+        self.assertHistory(base, head)
+
+    def test_invalid_cases_never_change(self):
+        base = Tree()
+        base.append(make_event("invalidate", "test.flat.000001", base.digest("test.flat.000001"), "incorrect"))
+        head = base.copy()
+        head.case("test.flat.000001")["informative"]["title"] = "Renamed"
+        self.assertHistory(base, head, "history.invalid-changed")
+
+    def test_frozen_schemas(self):
+        base = Tree()
+        head = base.copy()
+        head.extra["schemas/case-1.schema.json"] = dump({"$id": CASE_SCHEMA, "title": "Changed"})
+        self.assertHistory(base, head)
+        self.assertHistory(base, head, "history.schema-frozen", frozen={"schemas/case-1.schema.json"})
+
+    def test_unreadable_base_fails_closed(self):
+        base = Tree()
+        base.raw["lifecycle.json"] = b"{"
+        self.assertHistory(base, Tree(), "history.base")
+        base = Tree()
+        base.raw["registry.json"] = None
+        self.assertHistory(base, Tree(), "history.base")
+
+
+class GitTests(unittest.TestCase):
+    """The command line, reading revisions from a temporary Git repository."""
+
+    def setUp(self):
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        self.root = Path(temporary.name)
+        # An isolated Git configuration, independent of the contributor's.
+        environment = {key: value for key, value in os.environ.items() if not key.startswith("GIT_")}
+        environment.update(GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_NOSYSTEM="1",
+                           GIT_AUTHOR_NAME="Test", GIT_AUTHOR_EMAIL="test@example.invalid",
+                           GIT_COMMITTER_NAME="Test", GIT_COMMITTER_EMAIL="test@example.invalid")
+        self.environment = environment
+        patcher = unittest.mock.patch.dict(os.environ, environment, clear=True)
+        patcher.start()
+        self.addCleanup(patcher.stop)
+        self.git("init", "--quiet", "--initial-branch=main")
+
+    def git(self, *args):
+        return subprocess.run(("git", *args), cwd=self.root, check=True, capture_output=True,
+                              env=self.environment).stdout.decode().strip()
+
+    def write(self, tree):
+        for path, data in tree.files().items():
+            target = self.root / path
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(data)
+
+    def commit(self, tree, message="Commit"):
+        self.write(tree)
+        self.git("add", "--all")
+        self.git("commit", "--quiet", "--allow-empty", "-m", message)
+        return self.git("rev-parse", "HEAD")
+
+    def run_main(self, *args):
+        with unittest.mock.patch("sys.stdout"), unittest.mock.patch("sys.stderr"):
+            return integrity.main(["--root", str(self.root), *args])
+
+    def test_check_and_history(self):
+        base = Tree()
+        first = self.commit(base)
+        self.assertEqual(self.run_main("check"), 0)
+        self.assertEqual(self.run_main("history", "--base", "HEAD"), 0)
+
+        head = base.copy()
+        head.case("test.flat.000001")["normative"]["input"]["octets"] = "0101ab"
+        self.write(head)
+        # Only the history check sees an edit that no event records.
+        self.assertEqual(self.run_main("check"), 0)
+        self.assertEqual(self.run_main("history", "--base", "HEAD"), 1)
+
+        second = self.commit(head)
+        self.assertEqual(self.run_main("history", "--base", first, "--head", second), 1)
+        self.assertEqual(self.run_main("history", "--base", second, "--head", second), 0)
+
+    def test_revision_snapshot_matches_worktree(self):
+        tree = Tree()
+        commit = self.commit(tree)
+        from_git = Snapshot.from_revision(self.root, commit)
+        from_worktree = Snapshot.from_worktree(self.root)
+        self.assertEqual(from_git.files, from_worktree.files)
+        self.assertEqual(from_git.paths, from_worktree.paths)
+        self.assertEqual(from_git.label, commit)
+
+    def test_unresolvable_base_fails(self):
+        self.commit(Tree())
+        for base in ("missing-branch", "0" * 40, "--all", ""):
+            with self.subTest(base=base):
+                self.assertEqual(self.run_main("history", f"--base={base}"), 2)
+
+    def test_release_tags(self):
+        first = self.commit(Tree())
+        self.git("tag", "v0.9.0")
+        self.git("tag", "v1.0.0-rc.1")
+        self.assertEqual(integrity.release_tags(self.root, first), [])
+        self.git("tag", "1.2.3")
+        self.assertEqual(integrity.release_tags(self.root, first), ["1.2.3"])
+
+    def test_digest_command(self):
+        path = self.root / "case.json"
+        path.write_bytes(dump(COMPLETE_CASE))
+        with unittest.mock.patch("builtins.print") as printed:
+            self.assertEqual(integrity.main(["digest", str(path)]), 0)
+        self.assertIn(COMPLETE_DIGEST, printed.call_args.args[0])
+        path.write_bytes(b'{"a": 1.5}')
+        with unittest.mock.patch("builtins.print"):
+            self.assertEqual(integrity.main(["digest", str(path)]), 1)
+
+
+
+if __name__ == "__main__":
+    unittest.main()

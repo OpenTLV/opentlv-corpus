@@ -253,17 +253,17 @@ repository:
 | Level | Examples | Mechanism |
 | --- | --- | --- |
 | Document | Syntax, duplicate keys, formatting, schema validity of each case, registry, and log | Existing pinned tools: `check-json`, `pretty-format-json`, `check-jsonschema` |
-| Collection | Globally unique case IDs, assertion keys unique within their case (so check IDs are globally unique), paths that match content, references to registry entries, serial allocation, digests | Not expressible by a JSON Schema alone |
-| History | No deleted or reused IDs, no silent normative rewrites, an append-only lifecycle log, no repurposed registry identities, revision rules | Comparison of the proposed revision with its trusted base, such as the pull request base |
+| Collection | Globally unique case IDs, assertion keys unique within their case (so check IDs are globally unique), paths that match content, references to registry entries, serial allocation, digests | `scripts/integrity.py check`, run by pre-commit |
+| History | No deleted or reused IDs, no silent normative rewrites, an append-only lifecycle log, no repurposed registry identities, revision rules | `scripts/integrity.py history`, which compares the proposed revision with its trusted base, such as the pull request base, in the required `quality` job |
 
 History validation belongs in this repository's contributor checks and its
 required CI. Probe and other consumers do not enforce history; they use only
-published data and may verify digests. The collection and history checks are
-specified and verified in issue #8. They use existing pinned tools wherever
-possible. If an essential check cannot be expressed with them, the smallest
-contributor-only validation solution is proposed there for approval before
-it is implemented. Such a solution remains a contributor check and never
-becomes runtime, runner, or adapter code.
+published data and may verify digests. The existing pinned tools cannot
+express the collection and history checks, so #8 approved the smallest
+contributor-only solution: `scripts/integrity.py`, which uses only the
+Python standard library and Git. It remains a contributor check and never
+becomes runtime, runner, or adapter code. The
+[integrity checks](integrity.md) describe it.
 
 A schema validates one snapshot. It cannot prove semantic correctness,
 identity preservation, or continuity between revisions, so passing the
@@ -296,4 +296,4 @@ It can enter the Corpus in two ways:
 | [Fixed TLV normative contract](../fixed/README.md) | Fixed TLV format rules, configuration, decode semantics, logical result, and rejection reasons | Draft edition 1 (#5) |
 | [Universal test case contract](test-case-contract.md) | Member names, canonical representation, identity, digest, lifecycle, registry, and versioning | Draft version 1 (#6) |
 | JSON Schemas (`schemas/`) | The machine-readable case, domain payload, registry, and lifecycle log schemas | Draft version 1 (#7) |
-| Integrity checks | Collection and history checks, with contributor tests under `tests/` | Planned (#8) |
+| [Integrity checks](integrity.md) | Collection and history checks, with contributor tests under `tests/` | Version 1 (#8) |

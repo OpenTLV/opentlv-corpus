@@ -31,8 +31,8 @@ Version 1 of this contract, with the case schema identity
 contract is frozen (#9). Until then it can change without a new version,
 because no conformance case uses it yet. The JSON Schemas in `schemas/`
 encode it, as described in [what the schemas check](#what-the-schemas-check),
-and the collection and history checks that enforce the rules a schema cannot
-express are added in #8.
+and the [integrity checks](integrity.md) enforce the rules that a schema
+cannot express.
 
 ## Case document
 
@@ -471,7 +471,8 @@ standard itself, so it never accepts a case of another edition.
 
 A schema cannot express a rule that compares documents, revisions, or
 array elements, or that depends on the lexical form of the JSON text. Those
-rules are [integrity rules](#integrity-rules), checked in #8. In
+rules are [integrity rules](#integrity-rules), which the
+[integrity checks](integrity.md) enforce. In
 particular, no schema checks member order, ascending order, the uniqueness
 of assertion keys or registry IDs, case-insensitive identity comparison,
 duplicate member names, or numbers such as `2.0`, which a schema accepts as
@@ -757,8 +758,8 @@ campaigns, runner settings, or adapter configuration.
 The JSON Schemas validate single documents, as described in
 [what the schemas check](#what-the-schemas-check). The following rules need
 the whole collection, a comparison with the previous revision, or more than
-a schema can express, and are specified as contributor checks in #8. They
-never become runtime or runner code.
+a schema can express. The contributor [integrity checks](integrity.md)
+enforce them; they never become runtime or runner code.
 
 Collection rules, for each snapshot:
 
@@ -1138,8 +1139,10 @@ These decisions were open in #6 and are selected by this contract:
   they are consistent, such as that a peer reviewer is not an author, but
   not that a review took place; pull request review on GitHub is the
   evidence.
-- The collection and history checks (#8) do not exist yet. Until they do,
-  the rules that the schemas cannot express are enforced by review.
+- The integrity checks verify what the data records, not whether a
+  correction keeps the subject and purpose of its case or whether the
+  evidence establishes an expectation. Review decides both; see the
+  [limitations of the checks](integrity.md#limitations).
 - The release process defines the release version policy.
 - Only Fixed edition 1 strict decode exists. Encode, round trip, typed
   values, and lenient decoding are not defined, and no case can request
