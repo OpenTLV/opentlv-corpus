@@ -722,10 +722,12 @@ consumer behavior:
 - **Earlier documents.** Every document that the contract permits and that
   the earlier file accepted is still accepted, with the same meaning. Every
   case, registry, and log in the collection stays valid.
-- **Consumers.** A consumer that supports the identity reaches the same
-  applicability, execution, and verdict for every document that both files
-  accept, and needs no new logic for a document that only the new file
-  accepts.
+- **Consumers.** Every existing consumer that supports the identity keeps
+  working: it accepts every document that the new file accepts, and reaches
+  the same applicability, execution, and verdict for every document that
+  both files accept. Being optional does not make a member compatible.
+  Every object is closed, so a strict consumer rejects a member it does not
+  know.
 
 Every other change to which documents are valid or what they mean needs a
 new schema identity, with a new file. A change to the normative semantics of
@@ -735,8 +737,8 @@ a domain needs a new domain edition, which brings its own payload schema.
 | --- | --- | --- |
 | Formatting, or a clarified `title` or `description` of a schema | Compatible | Same identity; no digest or case ID changes |
 | Rejecting documents that the contract already forbids, such as an ID that ends in an LF | Compatible, if every document in the collection stays valid | Same identity |
-| Accepting documents that the contract permits but the file wrongly rejected | Compatible | Same identity |
-| An optional `informative` member that never affects applicability, execution, or the verdict, defined in this contract | Compatible | Same identity |
+| Accepting documents that the contract permits but the file wrongly rejected | Compatible, if existing consumers accept them, as the contract requires | Same identity |
+| A new member, even an optional `informative` one | Compatible only if every existing consumer accepts it. Strict consumers reject unknown members of closed objects, so it is normally incompatible | Normally a new schema identity |
 | A new required member, a renamed member, a new value format, or a new meaning of an existing value | Incompatible | New schema identity; cases move to it by [migration](#migrations) |
 | A different expected result, rule, request, or reason of a domain | Incompatible | New domain edition |
 | A new edition, namespace, reason, capability, or license | No schema change | Registry addition |

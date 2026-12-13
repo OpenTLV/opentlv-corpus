@@ -46,7 +46,9 @@ registry, case, digest, and lifecycle check is unchanged.
 These decisions need review, because no check can make them:
 
 - Whether a schema file change is compatible, with the justification that
-  its pull request states.
+  its pull request states. This includes whether every existing consumer
+  still accepts what the changed file accepts. A new member, even an
+  optional one, normally fails this test, because objects are closed.
 - Whether a change to a domain contract is a clarification or needs a new
   edition.
 - Whether a `correction` keeps the subject and purpose of its case, and a
