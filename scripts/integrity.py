@@ -56,6 +56,8 @@ SCHEMA_ID = re.compile(r"urn:opentlv:corpus:schema:([a-z]+):([1-9][0-9]*)")
 STANDARD_REF = re.compile(r"urn:opentlv:corpus:standard:([a-z]+):([1-9][0-9]*)")
 CONFORMANCE_FILE = re.compile(r"(?!examples/)([a-z]+)/cases/(.+)")
 EXAMPLE_FILE = re.compile(r"examples/cases/(.+)")
+# The only case files that the schema hooks select: <dir>/cases/<name>.json.
+CASE_FILE = re.compile(r"[a-z]+/cases/[^/]+\.json")
 RELEASE_TAG = re.compile(r"v?(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)")
 
 # Member order defined by the contract, by object kind. Domain members, such
@@ -367,6 +369,9 @@ class Corpus:
             if collection is None:
                 continue
             self.case_files.append(path)
+            if not CASE_FILE.fullmatch(path):
+                report.error(path, "case.path", "a cases directory holds only <case-id>.json files directly; the schema hooks do not validate this file")
+                continue
             document = self._load(path)
             if document is None:
                 continue
@@ -910,6 +915,25 @@ def compare(old, new, report, base_release_tags, frozen_schemas):
         if base_release_tags:
             report.error(log_path, "history.stable", f"a release tag of 1.0.0 or higher precedes the phase boundary: {', '.join(base_release_tags)}")
 
+    # The first event of a case that the base log does not name is bound to
+    # the case's definition in the base, or, for a new case, in the head.
+    # Only the base and the head are known definitions, so a revise event
+    # needs a definition change between them.
+    named = {event["case"] for event in old_events}
+    first = {}
+    for event in appended:
+        first.setdefault(event["case"], event)
+    for case_id, event in sorted(first.items()):
+        if case_id in named:
+            continue
+        known = old_cases.get(case_id) or new_cases.get(case_id)
+        if known is not None and event["digest"] != known.digest:
+            origin = "base" if case_id in old_cases else "head"
+            report.error(log_path, "history.digest", f"event {event['seq']} ({event['event']} {case_id}): digest {event['digest']} is not the case's {origin} definition {known.digest}")
+    for case_id in sorted(set(new_cases) - set(old_cases)):
+        if any(event["event"] == "revise" and event["case"] == case_id for event in appended):
+            report.error(log_path, "history.revision", f"the case {case_id} is new in this change, so it has no earlier definition to revise")
+
     # Cases: no deletion, recorded revisions, invalid cases unchanged.
     old_states = project(old_events, old_cases, log_path, Report(), old_log.get("stable"))
     for case_id, case in sorted(old_cases.items()):
@@ -920,10 +944,12 @@ def compare(old, new, report, base_release_tags, frozen_schemas):
         if old_states[case_id].state == "invalid" and canonical(current.document) != canonical(case.document):
             report.error(current.path, "history.invalid-changed", f"the invalid case {case_id} changed; invalid cases never change")
             continue
-        if current.digest == case.digest:
-            continue
         revisions = [event for event in appended
                      if event["event"] == "revise" and event["case"] == case_id]
+        if current.digest == case.digest:
+            if revisions:
+                report.error(log_path, "history.revision", f"the change records a revision of {case_id}, but its definition {case.digest} is unchanged")
+            continue
         if not revisions:
             report.error(current.path, "history.unrecorded-revision", f"the definition of {case_id} changed from {case.digest} to {current.digest} without a revise event")
             continue

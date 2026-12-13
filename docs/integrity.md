@@ -83,7 +83,7 @@ the schema hooks.
 | The member order of the case envelope, `normative`, `standard`, assertions, requests, expectations, `informative`, `oracle`, `vector`, `review`, `provenance`, `source`, events, and `stable`. Domain members, such as the Fixed configuration, have no defined order | `case.member-order`, `lifecycle.member-order` |
 | `tags`, `related`, and each event's `removed_keys` are distinct and ascending | `order.ascending` |
 | Authors and reviewers are distinct, ignoring case | `case.identity`, `lifecycle.identity` |
-| The file path matches the collection, the domain directory of the registry contract, and the ID | `case.path` |
+| The file path matches the collection, the domain directory of the registry contract, and the ID. A cases directory holds only `<case-id>.json` files directly, because the schema hooks select only those; a file in a subdirectory or with another name is rejected rather than ignored | `case.path` |
 | Case IDs are unique across both collections | `case.duplicate-id` |
 | The namespace is registered for the collection and permits the standard; the serial is at most the highest allocated serial | `case.namespace`, `case.serial` |
 | The standard, rule set, requests, clauses, and capabilities are registered for the edition; expected reasons are leaves among the edition's reasons | `case.standard`, `case.request`, `case.clause`, `case.capability`, `case.reason` |
@@ -111,6 +111,8 @@ conformance log, whatever files the change touches.
 | The base revision resolves and its registry, conformance log, and conformance cases can be read | `history.base`, exit status 2 |
 | No conformance case is removed. A case may move only if its path still matches its domain | `history.deleted` |
 | A changed definition digest has a `revise` event appended in the same change. The projection binds it to the old and new digests | `history.unrecorded-revision` |
+| The first event of a case that the base log does not name is bound to the case's definition in the base, or, for a case added in the change, in the head. Without this, the first event could claim any earlier definition | `history.digest` |
+| A `revise` event needs a definition change between the base and the head: a case whose digest is unchanged, or a case added in the change, has no revision to record | `history.revision` |
 | The `removed_keys` of the new `revise` events are exactly the assertion keys that the change removes | `history.removed-keys` |
 | A revision recorded only as `migration` changes `schema` and removes no assertion | `history.migration` |
 | Existing events are unchanged and new events are appended; the log's collection is unchanged | `history.log` |

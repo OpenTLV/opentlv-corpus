@@ -608,6 +608,22 @@ class CollectionTests(unittest.TestCase):
         tree.extra["schemas/fixed-2.schema.json"] = dump({"$id": "urn:opentlv:corpus:schema:fixed:2"})
         self.assertCodes(tree, "schema.unvalidated")
 
+    def test_case_files_are_directly_in_the_cases_directory(self):
+        # The schema hooks select only files directly in a cases directory,
+        # so any other file there would escape schema validation.
+        for path, case_id in (("fixed/cases/nested/test.flat.000004.json", "test.flat.000004"),
+                              ("examples/cases/nested/example.case.000002.json", "example.case.000002"),
+                              ("fixed/cases/test.flat.000004.JSON", "test.flat.000004"),
+                              ("fixed/cases/test.flat.000004", "test.flat.000004")):
+            with self.subTest(path):
+                tree = Tree()
+                tree.namespace("test.flat")["highest_serial"] = 4
+                tree.namespace("example.case")["highest_serial"] = 2
+                tree.raw[path] = dump(make_case(case_id))
+                tree.licenses[path] = "MIT"
+                tree.cases[path] = make_case(case_id)
+                self.assertCodes(tree, "case.path")
+
     def test_fixtures_never_name_conformance_cases(self):
         tree = Tree()
         tree.extra["tests/valid/case-1/fixture.json"] = dump({"id": "example.case.900001"})
@@ -913,6 +929,46 @@ class HistoryTests(unittest.TestCase):
         wrong.append(make_event("revise", "test.flat.000001", before, "correction",
                                 revised_digest=revised, removed_keys=["decode"]))
         self.assertHistory(base, wrong, "history.removed-keys")
+
+    def test_first_event_binds_to_the_base_definition(self):
+        base = Tree()
+        head = base.copy()
+        head.case("test.flat.000001")["normative"]["assertions"][0]["clauses"] = ["element.value"]
+        head.append(make_event("revise", "test.flat.000001", "sha256:" + "1" * 64, "correction",
+                               revised_digest=head.digest("test.flat.000001")))
+        self.assertHistory(base, head, "history.digest")
+
+    def test_revision_without_a_definition_change(self):
+        base = Tree()
+        digest = base.digest("test.flat.000001")
+
+        fabricated = base.copy()
+        fabricated.append(make_event("revise", "test.flat.000001", "sha256:" + "1" * 64, "migration",
+                                     revised_digest=digest))
+        self.assertHistory(base, fabricated, "history.digest", "history.revision")
+
+        round_trip = base.copy()
+        round_trip.append(make_event("revise", "test.flat.000001", digest, "correction",
+                                     revised_digest="sha256:" + "1" * 64))
+        round_trip.append(make_event("revise", "test.flat.000001", "sha256:" + "1" * 64, "correction",
+                                     revised_digest=digest))
+        self.assertHistory(base, round_trip, "history.revision")
+
+    def test_new_case_has_no_earlier_definition(self):
+        base = Tree()
+        head = base.copy()
+        head.add(make_case("test.flat.000004"))
+        head.namespace("test.flat")["highest_serial"] = 4
+        digest = head.digest("test.flat.000004")
+
+        fabricated = head.copy()
+        fabricated.append(make_event("revise", "test.flat.000004", "sha256:" + "1" * 64, "correction",
+                                     revised_digest=digest))
+        self.assertHistory(base, fabricated, "history.digest", "history.revision")
+
+        deprecated = head.copy()
+        deprecated.append(make_event("deprecate", "test.flat.000004", digest, "retired"))
+        self.assertHistory(base, deprecated)
 
     def test_correction_after_the_phase_boundary(self):
         base = Tree()
