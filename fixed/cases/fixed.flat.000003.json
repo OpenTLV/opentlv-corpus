@@ -1,0 +1,85 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case:1",
+  "id": "fixed.flat.000003",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:fixed:1",
+      "rules": "flat"
+    },
+    "configuration": {
+      "tag": {
+        "width": 2,
+        "byte_order": "big-endian"
+      },
+      "length": {
+        "width": 2,
+        "byte_order": "big-endian"
+      }
+    },
+    "input": {
+      "octets": "01020002aabb03040001cc05060003ddeeff"
+    },
+    "assertions": [
+      {
+        "key": "decode",
+        "request": {
+          "operation": "decode",
+          "strictness": "strict",
+          "view": "sequence"
+        },
+        "clauses": [
+          "element.tag",
+          "element.length",
+          "sequence.layout",
+          "decode.subject",
+          "decode.accept"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "elements": [
+              {
+                "tag": "0102",
+                "value": "aabb"
+              },
+              {
+                "tag": "0304",
+                "value": "cc"
+              },
+              {
+                "tag": "0506",
+                "value": "ddeeff"
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Three elements with two-octet big-endian fields",
+    "description": "Three consecutive elements with distinct tags and values of 2, 1, and 3 octets. Each field has two distinct octets, so a little-endian reading gives a different result.",
+    "tags": [
+      "byte-order",
+      "multiple-elements"
+    ],
+    "oracle": {
+      "kind": "specification",
+      "rationale": "The decode reads the whole input as one sequence, not as a single element (decode.subject). With big-endian two-octet tag and length fields (element.tag, element.length), the input is three complete elements placed directly one after another (sequence.layout): tag 0x0102 with length 2 and value aa bb, tag 0x0304 with length 1 and value cc, and tag 0x0506 with length 3 and value dd ee ff. The input is exactly their concatenation, so the decode accepts it and lists the three elements in input order (decode.accept). Informatively, a little-endian reading of the first length field 00 02 would give 512, which exceeds the remaining input.",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-15"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

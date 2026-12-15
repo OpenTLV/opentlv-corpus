@@ -1,0 +1,77 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case:1",
+  "id": "fixed.flat.000011",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:fixed:1",
+      "rules": "flat"
+    },
+    "configuration": {
+      "tag": {
+        "width": 8,
+        "byte_order": "little-endian"
+      },
+      "length": {
+        "width": 2,
+        "byte_order": "big-endian"
+      }
+    },
+    "input": {
+      "octets": "efcdab896745230100015a"
+    },
+    "assertions": [
+      {
+        "key": "decode",
+        "request": {
+          "operation": "decode",
+          "strictness": "strict",
+          "view": "sequence"
+        },
+        "clauses": [
+          "configuration.tag",
+          "configuration.length",
+          "element.tag",
+          "element.length",
+          "representation.tag"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "elements": [
+              {
+                "tag": "0123456789abcdef",
+                "value": "5a"
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Eight-octet little-endian tag with a two-octet big-endian length",
+    "description": "A 64-bit tag with a leading zero octet, which the result keeps.",
+    "tags": [
+      "byte-order",
+      "single-element"
+    ],
+    "oracle": {
+      "kind": "specification",
+      "rationale": "The tag field is eight octets in little-endian order and the length field two octets in big-endian order (configuration.tag, configuration.length). The tag field ef cd ab 89 67 45 23 01 holds 0x0123456789abcdef (element.tag), and the length field 00 01 holds 1 (element.length), so the value is 5a and the input is one complete element. The tag is written most significant octet first with exactly sixteen digits, keeping the leading zero, as 0123456789abcdef (representation.tag). Informatively, a big-endian reading of the tag field would give efcdab8967452301, and a little-endian reading of the length field would give 256, which exceeds the remaining input.",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-15"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

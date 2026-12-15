@@ -1,0 +1,70 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case:1",
+  "id": "fixed.flat.000016",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:fixed:1",
+      "rules": "flat"
+    },
+    "configuration": {
+      "tag": {
+        "width": 1,
+        "byte_order": "big-endian"
+      },
+      "length": {
+        "width": 1,
+        "byte_order": "big-endian"
+      }
+    },
+    "input": {
+      "octets": "1001ab3002cd"
+    },
+    "assertions": [
+      {
+        "key": "decode",
+        "request": {
+          "operation": "decode",
+          "strictness": "strict",
+          "view": "sequence"
+        },
+        "clauses": [
+          "element.value",
+          "sequence.layout",
+          "decode.subject",
+          "decode.reject",
+          "representation.result"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "reject",
+            "reason": "truncated.value"
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Partial value after a complete element",
+    "tags": [
+      "truncated-value"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "The decode reads the whole input as one sequence (decode.subject). With one-octet fields, it starts with one complete element: tag 10, length 1, and value ab. The next element starts directly after it (sequence.layout) with the tag 30 and the length 2, but only one value octet, cd, remains, and the value must be exactly two octets (element.value). The input therefore ends after a complete header with fewer value octets left than the length declares, and the decode rejects it with truncated.value (decode.reject). A rejection carries no elements, so the complete first element is not part of the result (representation.result).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-15"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

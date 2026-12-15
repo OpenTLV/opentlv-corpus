@@ -1,0 +1,77 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case:1",
+  "id": "fixed.flat.000010",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:fixed:1",
+      "rules": "flat"
+    },
+    "configuration": {
+      "tag": {
+        "width": 4,
+        "byte_order": "little-endian"
+      },
+      "length": {
+        "width": 8,
+        "byte_order": "little-endian"
+      }
+    },
+    "input": {
+      "octets": "785634120200000000000000beef"
+    },
+    "assertions": [
+      {
+        "key": "decode",
+        "request": {
+          "operation": "decode",
+          "strictness": "strict",
+          "view": "sequence"
+        },
+        "clauses": [
+          "configuration.tag",
+          "configuration.length",
+          "element.tag",
+          "element.length",
+          "representation.tag"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "elements": [
+              {
+                "tag": "12345678",
+                "value": "beef"
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Four-octet tag and eight-octet length fields, both little-endian",
+    "description": "Different field widths with the same byte order. Reading either field in big-endian order gives a different result.",
+    "tags": [
+      "byte-order",
+      "single-element"
+    ],
+    "oracle": {
+      "kind": "specification",
+      "rationale": "The tag field is four octets and the length field eight, both little-endian (configuration.tag, configuration.length). The tag field 78 56 34 12 holds 0x12345678 (element.tag), and the length field 02 00 00 00 00 00 00 00 holds 2 (element.length), so the value is be ef and the input is one complete element. The tag is written most significant octet first with eight digits as 12345678 (representation.tag). Informatively, a big-endian reading of the tag field would give 78563412, and a big-endian reading of the length field would give 2^57, which exceeds the remaining input.",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-15"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

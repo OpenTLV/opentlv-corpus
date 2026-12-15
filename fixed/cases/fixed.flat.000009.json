@@ -1,0 +1,77 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case:1",
+  "id": "fixed.flat.000009",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:fixed:1",
+      "rules": "flat"
+    },
+    "configuration": {
+      "tag": {
+        "width": 2,
+        "byte_order": "big-endian"
+      },
+      "length": {
+        "width": 2,
+        "byte_order": "little-endian"
+      }
+    },
+    "input": {
+      "octets": "12340300aabbcc"
+    },
+    "assertions": [
+      {
+        "key": "decode",
+        "request": {
+          "operation": "decode",
+          "strictness": "strict",
+          "view": "sequence"
+        },
+        "clauses": [
+          "configuration.tag",
+          "configuration.length",
+          "element.tag",
+          "element.length",
+          "representation.tag"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "elements": [
+              {
+                "tag": "1234",
+                "value": "aabbcc"
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Big-endian tag field with a little-endian length field",
+    "description": "Two-octet fields with different byte orders. Reading either field in the other byte order gives a different result.",
+    "tags": [
+      "byte-order",
+      "single-element"
+    ],
+    "oracle": {
+      "kind": "specification",
+      "rationale": "The configuration selects the byte orders of the tag and length fields independently (configuration.tag, configuration.length). The big-endian tag field 12 34 holds 0x1234 (element.tag), and the little-endian length field 03 00 holds 3 (element.length), so the value is aa bb cc and the input is one complete element. The tag is written most significant octet first as 1234 (representation.tag). Informatively, a little-endian reading of the tag field would give 3412, and a big-endian reading of the length field would give 768, which exceeds the remaining input.",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-15"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

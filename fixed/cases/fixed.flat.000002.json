@@ -1,0 +1,77 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case:1",
+  "id": "fixed.flat.000002",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:fixed:1",
+      "rules": "flat"
+    },
+    "configuration": {
+      "tag": {
+        "width": 1,
+        "byte_order": "big-endian"
+      },
+      "length": {
+        "width": 1,
+        "byte_order": "big-endian"
+      }
+    },
+    "input": {
+      "octets": "2a03a1b2c3"
+    },
+    "assertions": [
+      {
+        "key": "decode",
+        "request": {
+          "operation": "decode",
+          "strictness": "strict",
+          "view": "sequence"
+        },
+        "clauses": [
+          "element.layout",
+          "element.tag",
+          "element.length",
+          "element.value",
+          "decode.accept",
+          "representation.octets",
+          "representation.result"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "elements": [
+              {
+                "tag": "2a",
+                "value": "a1b2c3"
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "One element with a three-octet value",
+    "tags": [
+      "single-element"
+    ],
+    "oracle": {
+      "kind": "specification",
+      "rationale": "The input is a one-octet tag field 2a, a one-octet length field 03, and three value octets a1 b2 c3, with no other octets before, between, or after them (element.layout). The tag is 0x2a (element.tag) and the length is 3 (element.length), so the value is exactly a1 b2 c3 (element.value). The input is exactly one complete element, so the decode accepts it (decode.accept). The result lists that one element, with the value as lowercase hexadecimal in wire order (representation.octets, representation.result).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-15"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}
