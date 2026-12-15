@@ -1,0 +1,82 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case:1",
+  "id": "fixed.flat.000046",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:fixed:1",
+      "rules": "flat"
+    },
+    "configuration": {
+      "tag": {
+        "width": 1,
+        "byte_order": "little-endian"
+      },
+      "length": {
+        "width": 7,
+        "byte_order": "little-endian"
+      }
+    },
+    "input": {
+      "octets": "a7060000000000000000ff0200ff"
+    },
+    "assertions": [
+      {
+        "key": "decode",
+        "request": {
+          "operation": "decode",
+          "strictness": "strict",
+          "view": "sequence"
+        },
+        "clauses": [
+          "configuration.tag",
+          "configuration.length",
+          "element.tag",
+          "element.length",
+          "element.value",
+          "decode.accept",
+          "representation.tag"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "elements": [
+              {
+                "tag": "a7",
+                "value": "0000ff0200ff"
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Opaque value with a 1-octet little-endian tag and a 7-octet little-endian length",
+    "tags": [
+      "byte-order-spelling",
+      "configuration-matrix",
+      "opaque-value"
+    ],
+    "related": [
+      "fixed.flat.000044"
+    ],
+    "oracle": {
+      "kind": "specification",
+      "rationale": "The little-endian tag field a7 has the full-width hexadecimal representation a7. The little-endian length field 06000000000000 declares six octets. The remaining six octets form one opaque value, 0000ff0200ff, which completes the element at the end of the input.",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-15"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

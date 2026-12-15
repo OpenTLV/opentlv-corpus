@@ -12,10 +12,9 @@ first test execution. It is informative. The contract defines the rules, and
 each case states its own expectation and evidence; this document changes
 neither and selects nothing for a consumer.
 
-The cases below are the initial set of the Fixed TLV corpus (#29), authored
-in #31. They cover the basic scenarios of strict sequence decoding before
-the full configuration matrix (#32). The final coverage audit (#30) extends
-this document.
+The first 18 cases form the initial execution snapshot. Cases 19 through
+274 exercise the configuration matrix, and cases 275 through 282 exercise
+tag boundaries and malformed input. All serials below belong to `fixed.flat`.
 
 ## Initial cases
 
@@ -136,20 +135,45 @@ A consumer can test its digest computation and lifecycle projection against
 them. They are never conformance data: the `example.case` namespace belongs
 to the example collection, and its results are never conformance evidence.
 
-## Limitations
+## Configuration matrix
 
-The initial cases deliberately leave these to the configuration matrix
-(#32) and the coverage audit (#30):
+Cases `fixed.flat.000019` through `fixed.flat.000274` each exercise one
+configuration spelling with a single complete element. For each tag width
+from 1 through 8, the length width runs from 1 through 8. Each pair of
+widths has four consecutive cases in BE/BE, BE/LE, LE/BE, LE/LE order
+(tag first). Select the matrix by the `configuration-matrix` tag.
 
-- Field widths of 3, 5, 6, and 7 octets, and most pairs of widths.
-- Both byte-order spellings of a one-octet field. The initial cases spell
-  every one-octet field big-endian.
-- Tag boundaries such as all-ones tags, and declared lengths up to
-  2^64 − 1 that exceed the remaining input.
-- Values that resemble elements, and truncation after more than one
-  complete element.
-- Spelling coverage out of 256 configurations and behavior coverage out of
-  225 interpretations, which the audit reports separately.
+The expected tag retains its full width, including a leading zero in every
+multi-octet tag. Reversing any multi-octet tag changes the integer.
+The length is six in every case. Reversing any multi-octet length makes
+it exceed the remaining six octets. The expected value is the literal
+`0000ff0200ff`, including both zero and all-ones octets. Although these
+bytes themselves form two elements in a one-octet tag and length format,
+`element.value` requires the entire value to be returned verbatim.
+
+The 256 spellings represent 225 wire interpretations. With multi-octet
+fields on both sides, 196 spellings each have their own interpretation.
+Exactly one single-octet field gives 28 pairs, and two single-octet fields
+give one group of four. Each member of a pair or quartet carries the
+`byte-order-spelling` tag and links to every peer in `informative.related`.
+Within each group, the input, request and expected result are identical.
+Each spelling has its own check ID for execution.
+
+## Boundary and malformed inputs
+
+| Case serial | Wire condition | Expected strict decode |
+| --- | --- | --- |
+| 275 | Four eight-octet little-endian tags with empty values | Accept 0, 2^63 − 1, 2^63 and 2^64 − 1 in order, each as 16 hexadecimal digits |
+| 276 | Two complete elements, then one octet of a two-octet tag | Reject with `truncated.header.tag` |
+| 277 | Same prefix, then a complete tag and one octet of a two-octet length | Reject with `truncated.header.length` |
+| 278 | Same prefix, then a complete header declaring two octets and only one value octet | Reject with `truncated.value` |
+| 279 | Eight-octet BE length of 2^32 | Reject with `truncated.value` |
+| 280 | Eight-octet LE length of 2^63 | Reject with `truncated.value` |
+| 281, 282 | Eight-octet length of 2^64 − 1, BE and LE respectively | Reject with `truncated.value` |
+
+Cases 279 through 282 each contain just 11 input octets. Comparing the
+declared length with the one remaining octet establishes the rejection.
+The cases require no value allocation proportional to the declared length.
 
 [Probe #16]: https://github.com/OpenTLV/opentlv-probe/issues/16
 [TestLab #21]: https://github.com/OpenTLV/opentlv-testlab/issues/21

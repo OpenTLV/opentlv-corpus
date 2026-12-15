@@ -1,0 +1,89 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case:1",
+  "id": "fixed.flat.000275",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:fixed:1",
+      "rules": "flat"
+    },
+    "configuration": {
+      "tag": {
+        "width": 8,
+        "byte_order": "little-endian"
+      },
+      "length": {
+        "width": 2,
+        "byte_order": "big-endian"
+      }
+    },
+    "input": {
+      "octets": "00000000000000000000ffffffffffffff7f000000000000000000800000ffffffffffffffff0000"
+    },
+    "assertions": [
+      {
+        "key": "decode",
+        "request": {
+          "operation": "decode",
+          "strictness": "strict",
+          "view": "sequence"
+        },
+        "clauses": [
+          "element.tag",
+          "element.length",
+          "sequence.layout",
+          "decode.accept",
+          "representation.tag"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "elements": [
+              {
+                "tag": "0000000000000000",
+                "value": ""
+              },
+              {
+                "tag": "7fffffffffffffff",
+                "value": ""
+              },
+              {
+                "tag": "8000000000000000",
+                "value": ""
+              },
+              {
+                "tag": "ffffffffffffffff",
+                "value": ""
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Zero, signed-boundary neighbors and all-ones eight-octet tags",
+    "tags": [
+      "multiple-elements",
+      "tag-boundary",
+      "zero-length"
+    ],
+    "oracle": {
+      "kind": "specification",
+      "rationale": "Each eight-octet little-endian tag is followed by 0000, so its value is empty. Reading the tags as unsigned integers gives 0, 2^63 - 1, 2^63 and 2^64 - 1 in sequence. All four elements are complete, including the zero tag. Each canonical tag retains all sixteen hex digits.",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-15"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}
