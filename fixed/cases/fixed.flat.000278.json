@@ -54,7 +54,11 @@
       "kind": "operation-contract",
       "rationale": "The first two headers declare lengths 1 and 0, and the first value is aa. The third header declares two value octets and only ff remains. Strict decode therefore rejects the whole input with truncated.value.",
       "review": {
-        "reviewers": []
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-15"
       }
     },
     "provenance": {

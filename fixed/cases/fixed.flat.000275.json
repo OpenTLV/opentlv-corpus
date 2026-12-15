@@ -71,7 +71,11 @@
       "kind": "specification",
       "rationale": "Each eight-octet little-endian tag is followed by 0000, so its value is empty. Reading the tags as unsigned integers gives 0, 2^63 - 1, 2^63 and 2^64 - 1 in sequence. All four elements are complete, including the zero tag. Each canonical tag retains all sixteen hex digits.",
       "review": {
-        "reviewers": []
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-15"
       }
     },
     "provenance": {

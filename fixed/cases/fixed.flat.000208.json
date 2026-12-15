@@ -60,7 +60,11 @@
       "kind": "specification",
       "rationale": "The big-endian tag field 00123456789a has the full-width hexadecimal representation 00123456789a. The little-endian length field 0600000000000000 declares six octets. The remaining six octets form one opaque value, 0000ff0200ff, which completes the element at the end of the input.",
       "review": {
-        "reviewers": []
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-15"
       }
     },
     "provenance": {

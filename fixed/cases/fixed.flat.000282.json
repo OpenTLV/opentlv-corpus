@@ -51,7 +51,11 @@
       "kind": "operation-contract",
       "rationale": "After tag 002a the eight-octet little-endian field ffffffffffffffff declares 18446744073709551615 octets. Only one octet follows the complete header, so the exact unsigned length exceeds the remaining input. The required leaf reason is truncated.value.",
       "review": {
-        "reviewers": []
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-15"
       }
     },
     "provenance": {

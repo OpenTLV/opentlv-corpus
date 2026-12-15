@@ -54,7 +54,11 @@
       "kind": "operation-contract",
       "rationale": "The first two headers declare lengths 1 and 0, and the first value is aa. The third tag is complete, but only one of the two length octets remains. Strict decode therefore rejects the whole input with truncated.header.length.",
       "review": {
-        "reviewers": []
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-15"
       }
     },
     "provenance": {
