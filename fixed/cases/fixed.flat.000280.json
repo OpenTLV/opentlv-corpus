@@ -1,0 +1,65 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case:1",
+  "id": "fixed.flat.000280",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:fixed:1",
+      "rules": "flat"
+    },
+    "configuration": {
+      "tag": {
+        "width": 2,
+        "byte_order": "big-endian"
+      },
+      "length": {
+        "width": 8,
+        "byte_order": "little-endian"
+      }
+    },
+    "input": {
+      "octets": "002a0000000000000080ff"
+    },
+    "assertions": [
+      {
+        "key": "decode",
+        "request": {
+          "operation": "decode",
+          "strictness": "strict",
+          "view": "sequence"
+        },
+        "clauses": [
+          "configuration.length",
+          "element.length",
+          "decode.reject"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "reject",
+            "reason": "truncated.value"
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "An eight-octet little-endian length of 9223372036854775808 with one value octet",
+    "tags": [
+      "declared-length",
+      "truncated-value"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "After tag 002a the eight-octet little-endian field 0000000000000080 declares 9223372036854775808 octets. Only one octet follows the complete header, so the exact unsigned length exceeds the remaining input. The required leaf reason is truncated.value.",
+      "review": {
+        "reviewers": []
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

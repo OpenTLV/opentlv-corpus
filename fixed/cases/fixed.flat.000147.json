@@ -1,0 +1,78 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case:1",
+  "id": "fixed.flat.000147",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:fixed:1",
+      "rules": "flat"
+    },
+    "configuration": {
+      "tag": {
+        "width": 5,
+        "byte_order": "big-endian"
+      },
+      "length": {
+        "width": 1,
+        "byte_order": "big-endian"
+      }
+    },
+    "input": {
+      "octets": "0012345678060000ff0200ff"
+    },
+    "assertions": [
+      {
+        "key": "decode",
+        "request": {
+          "operation": "decode",
+          "strictness": "strict",
+          "view": "sequence"
+        },
+        "clauses": [
+          "configuration.tag",
+          "configuration.length",
+          "element.tag",
+          "element.length",
+          "element.value",
+          "decode.accept",
+          "representation.tag"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "elements": [
+              {
+                "tag": "0012345678",
+                "value": "0000ff0200ff"
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Opaque value with a 5-octet big-endian tag and a 1-octet big-endian length",
+    "tags": [
+      "byte-order-spelling",
+      "configuration-matrix",
+      "opaque-value"
+    ],
+    "related": [
+      "fixed.flat.000148"
+    ],
+    "oracle": {
+      "kind": "specification",
+      "rationale": "The big-endian tag field 0012345678 has the full-width hexadecimal representation 0012345678. The big-endian length field 06 declares six octets. The remaining six octets form one opaque value, 0000ff0200ff, which completes the element at the end of the input.",
+      "review": {
+        "reviewers": []
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

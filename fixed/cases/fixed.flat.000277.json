@@ -1,0 +1,68 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case:1",
+  "id": "fixed.flat.000277",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:fixed:1",
+      "rules": "flat"
+    },
+    "configuration": {
+      "tag": {
+        "width": 2,
+        "byte_order": "little-endian"
+      },
+      "length": {
+        "width": 2,
+        "byte_order": "big-endian"
+      }
+    },
+    "input": {
+      "octets": "01000001aa02000000030000"
+    },
+    "assertions": [
+      {
+        "key": "decode",
+        "request": {
+          "operation": "decode",
+          "strictness": "strict",
+          "view": "sequence"
+        },
+        "clauses": [
+          "element.layout",
+          "element.length",
+          "sequence.layout",
+          "decode.subject",
+          "decode.reject",
+          "representation.result"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "reject",
+            "reason": "truncated.header.length"
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Two complete elements followed by truncated.header.length",
+    "tags": [
+      "multiple-elements",
+      "truncation"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "The first two headers declare lengths 1 and 0, and the first value is aa. The third tag is complete, but only one of the two length octets remains. Strict decode therefore rejects the whole input with truncated.header.length.",
+      "review": {
+        "reviewers": []
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

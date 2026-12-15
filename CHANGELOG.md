@@ -14,6 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Added 256 Fixed TLV cases covering all configuration spellings and eight cases covering unsigned tag boundaries, truncation after two complete elements, and declared lengths through 2^64 − 1. (#32)
 - Added the first 18 reviewed Fixed TLV conformance cases, `fixed.flat.000001` to `fixed.flat.000018`, for empty input, single and multiple elements, repeated tags, empty values, independent tag and length byte orders, and truncation in the tag, length and value. `docs/fixed-coverage.md` maps them to the contract clauses and defines the initial snapshot for the first Probe and TestLab test execution. (#31)
 
 ### Changed

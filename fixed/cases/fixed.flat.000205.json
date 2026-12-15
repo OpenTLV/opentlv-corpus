@@ -1,0 +1,74 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case:1",
+  "id": "fixed.flat.000205",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:fixed:1",
+      "rules": "flat"
+    },
+    "configuration": {
+      "tag": {
+        "width": 6,
+        "byte_order": "little-endian"
+      },
+      "length": {
+        "width": 7,
+        "byte_order": "big-endian"
+      }
+    },
+    "input": {
+      "octets": "9a7856341200000000000000060000ff0200ff"
+    },
+    "assertions": [
+      {
+        "key": "decode",
+        "request": {
+          "operation": "decode",
+          "strictness": "strict",
+          "view": "sequence"
+        },
+        "clauses": [
+          "configuration.tag",
+          "configuration.length",
+          "element.tag",
+          "element.length",
+          "element.value",
+          "decode.accept",
+          "representation.tag"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "elements": [
+              {
+                "tag": "00123456789a",
+                "value": "0000ff0200ff"
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Opaque value with a 6-octet little-endian tag and a 7-octet big-endian length",
+    "tags": [
+      "configuration-matrix",
+      "opaque-value"
+    ],
+    "oracle": {
+      "kind": "specification",
+      "rationale": "The little-endian tag field 9a7856341200 has the full-width hexadecimal representation 00123456789a. The big-endian length field 00000000000006 declares six octets. The remaining six octets form one opaque value, 0000ff0200ff, which completes the element at the end of the input.",
+      "review": {
+        "reviewers": []
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}
