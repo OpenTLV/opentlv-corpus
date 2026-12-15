@@ -1,0 +1,86 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case:1",
+  "id": "fixed.flat.000004",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:fixed:1",
+      "rules": "flat"
+    },
+    "configuration": {
+      "tag": {
+        "width": 1,
+        "byte_order": "big-endian"
+      },
+      "length": {
+        "width": 1,
+        "byte_order": "big-endian"
+      }
+    },
+    "input": {
+      "octets": "1001aa1001bb2001cc1001dd"
+    },
+    "assertions": [
+      {
+        "key": "decode",
+        "request": {
+          "operation": "decode",
+          "strictness": "strict",
+          "view": "sequence"
+        },
+        "clauses": [
+          "sequence.layout",
+          "decode.accept",
+          "representation.result"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "elements": [
+              {
+                "tag": "10",
+                "value": "aa"
+              },
+              {
+                "tag": "10",
+                "value": "bb"
+              },
+              {
+                "tag": "20",
+                "value": "cc"
+              },
+              {
+                "tag": "10",
+                "value": "dd"
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Repeated tags, consecutive and separated, keep their order",
+    "tags": [
+      "multiple-elements",
+      "repeated-tag"
+    ],
+    "oracle": {
+      "kind": "specification",
+      "rationale": "With one-octet fields, the input is four complete elements, each with length 1: tag 10 with value aa, tag 10 with value bb, tag 20 with value cc, and tag 10 with value dd. Tags can repeat, consecutively or not, and the order of the elements is significant (sequence.layout). The decode accepts the input and lists every element in input order (decode.accept), so each occurrence of tag 10 is a separate entry with its own value (representation.result).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-15"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

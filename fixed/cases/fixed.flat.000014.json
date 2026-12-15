@@ -1,0 +1,68 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case:1",
+  "id": "fixed.flat.000014",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:fixed:1",
+      "rules": "flat"
+    },
+    "configuration": {
+      "tag": {
+        "width": 1,
+        "byte_order": "big-endian"
+      },
+      "length": {
+        "width": 1,
+        "byte_order": "big-endian"
+      }
+    },
+    "input": {
+      "octets": "1001ab20"
+    },
+    "assertions": [
+      {
+        "key": "decode",
+        "request": {
+          "operation": "decode",
+          "strictness": "strict",
+          "view": "sequence"
+        },
+        "clauses": [
+          "element.layout",
+          "sequence.layout",
+          "decode.reject"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "reject",
+            "reason": "truncated.header.length"
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Tag field without a length field after a complete element",
+    "tags": [
+      "truncated-length"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "With one-octet fields, the input starts with one complete element: tag 10, length 1, and value ab. The next element starts directly after it (sequence.layout) with the complete tag field 20, and no octet of its length field remains (element.layout). The input therefore ends after a complete tag with fewer than the length width octets left, and the decode rejects it with truncated.header.length (decode.reject).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-15"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

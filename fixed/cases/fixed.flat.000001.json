@@ -1,0 +1,69 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case:1",
+  "id": "fixed.flat.000001",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:fixed:1",
+      "rules": "flat"
+    },
+    "configuration": {
+      "tag": {
+        "width": 1,
+        "byte_order": "big-endian"
+      },
+      "length": {
+        "width": 1,
+        "byte_order": "big-endian"
+      }
+    },
+    "input": {
+      "octets": ""
+    },
+    "assertions": [
+      {
+        "key": "decode",
+        "request": {
+          "operation": "decode",
+          "strictness": "strict",
+          "view": "sequence"
+        },
+        "clauses": [
+          "sequence.empty",
+          "decode.accept",
+          "representation.result"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "elements": []
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Empty input is the empty sequence",
+    "description": "An input of zero octets with one-octet tag and length fields.",
+    "tags": [
+      "empty-input"
+    ],
+    "oracle": {
+      "kind": "specification",
+      "rationale": "The input has zero octets. The empty sequence has no elements and occupies zero octets (sequence.empty), and the decode accepts an empty input as the empty sequence (decode.accept). The accepted result therefore lists no elements (representation.result).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-15"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

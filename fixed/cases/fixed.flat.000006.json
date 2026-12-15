@@ -1,0 +1,83 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case:1",
+  "id": "fixed.flat.000006",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:fixed:1",
+      "rules": "flat"
+    },
+    "configuration": {
+      "tag": {
+        "width": 1,
+        "byte_order": "big-endian"
+      },
+      "length": {
+        "width": 1,
+        "byte_order": "big-endian"
+      }
+    },
+    "input": {
+      "octets": "01000202eeff0300"
+    },
+    "assertions": [
+      {
+        "key": "decode",
+        "request": {
+          "operation": "decode",
+          "strictness": "strict",
+          "view": "sequence"
+        },
+        "clauses": [
+          "element.value",
+          "sequence.layout",
+          "decode.accept",
+          "representation.octets"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "elements": [
+              {
+                "tag": "01",
+                "value": ""
+              },
+              {
+                "tag": "02",
+                "value": "eeff"
+              },
+              {
+                "tag": "03",
+                "value": ""
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Empty values at the start and the end of a sequence",
+    "tags": [
+      "empty-value",
+      "multiple-elements"
+    ],
+    "oracle": {
+      "kind": "specification",
+      "rationale": "With one-octet fields, the input is three complete elements placed directly one after another (sequence.layout): tag 01 with length 0, tag 02 with length 2 and value ee ff, and tag 03 with length 0. A length of zero gives an empty value that occupies no octets (element.value), so the second element starts directly after the header of the first, and the input ends directly after the header of the last. The decode accepts the input with all three elements (decode.accept), and each empty value is the empty octet string (representation.octets).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-15"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

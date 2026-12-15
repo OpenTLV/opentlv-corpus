@@ -20,19 +20,20 @@ the lifecycle, revision, and versioning rules, and the shared registry. The
 JSON Schemas in `schemas/` encode these contracts, and the
 [schema tests](tests/README.md) show what they accept and reject. These
 version 1 contracts and schemas are the approved implementation baseline,
-as the [contract approval](docs/contract-approval.md) records. The
-repository does not yet contain conformance test cases. Its contributor
-tooling checks JSON syntax and formatting, the JSON Schemas against their
-meta-schemas, the registry, lifecycle logs, cases, and fixtures against the
-schemas, the collection and history [integrity rules](docs/integrity.md),
-YAML, Markdown, and licensing metadata, with the same checks in continuous
-integration.
+as the [contract approval](docs/contract-approval.md) records. The first
+reviewed Fixed TLV conformance cases are in `fixed/cases/`, and
+[Fixed TLV coverage](docs/fixed-coverage.md) lists the rules and scenarios
+they cover. The contributor tooling checks JSON syntax and formatting, the
+JSON Schemas against their meta-schemas, the registry, lifecycle logs,
+cases, and fixtures against the schemas, the collection and history
+[integrity rules](docs/integrity.md), YAML, Markdown, and licensing
+metadata, with the same checks in continuous integration.
 
 ## Repository layout
 
 | Path | Contents |
 | --- | --- |
-| `fixed/` | The Fixed TLV domain: its normative contract in `README.md`, and one test case per file in `cases/`, which is reserved |
+| `fixed/` | The Fixed TLV domain: its normative contract in `README.md`, and one conformance test case per file in `cases/` |
 | `<domain>/` | Reserved for one directory per further TLV domain, with the same layout as `fixed/` |
 | `schemas/` | The versioned case, payload, registry, and lifecycle JSON Schemas, named `<name>-<version>.schema.json`. Each one is checked against the meta-schema it declares |
 | `registry.json` | The shared registry of normative formats, ID namespaces, rejection reasons, capabilities, and licenses |

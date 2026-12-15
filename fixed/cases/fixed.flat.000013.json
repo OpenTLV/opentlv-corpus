@@ -1,0 +1,70 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case:1",
+  "id": "fixed.flat.000013",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:fixed:1",
+      "rules": "flat"
+    },
+    "configuration": {
+      "tag": {
+        "width": 2,
+        "byte_order": "big-endian"
+      },
+      "length": {
+        "width": 1,
+        "byte_order": "big-endian"
+      }
+    },
+    "input": {
+      "octets": "123401ab56"
+    },
+    "assertions": [
+      {
+        "key": "decode",
+        "request": {
+          "operation": "decode",
+          "strictness": "strict",
+          "view": "sequence"
+        },
+        "clauses": [
+          "element.layout",
+          "sequence.layout",
+          "decode.subject",
+          "decode.reject",
+          "representation.result"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "reject",
+            "reason": "truncated.header.tag"
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Partial tag field after a complete element",
+    "tags": [
+      "truncated-tag"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "The decode reads the whole input as one sequence (decode.subject). It starts with one complete element: the tag field 12 34, the length field 01, and the value ab (element.layout). The next element starts directly after it (sequence.layout), and only one of its two tag field octets, 56, remains. The input therefore ends with at least one but fewer than the tag width octets left at the start of an element, and the decode rejects it with truncated.header.tag (decode.reject). A rejection carries no elements, so the complete first element is not part of the result (representation.result).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-15"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

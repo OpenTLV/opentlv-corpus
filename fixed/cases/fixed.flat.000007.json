@@ -1,0 +1,84 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case:1",
+  "id": "fixed.flat.000007",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:fixed:1",
+      "rules": "flat"
+    },
+    "configuration": {
+      "tag": {
+        "width": 1,
+        "byte_order": "big-endian"
+      },
+      "length": {
+        "width": 1,
+        "byte_order": "big-endian"
+      }
+    },
+    "input": {
+      "octets": "1001aa00002001bb"
+    },
+    "assertions": [
+      {
+        "key": "decode",
+        "request": {
+          "operation": "decode",
+          "strictness": "strict",
+          "view": "sequence"
+        },
+        "clauses": [
+          "element.tag",
+          "element.value",
+          "sequence.layout",
+          "decode.accept"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "elements": [
+              {
+                "tag": "10",
+                "value": "aa"
+              },
+              {
+                "tag": "00",
+                "value": ""
+              },
+              {
+                "tag": "20",
+                "value": "bb"
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "A zero tag with an empty value is an element, not a terminator",
+    "tags": [
+      "empty-value",
+      "multiple-elements",
+      "zero-tag"
+    ],
+    "oracle": {
+      "kind": "specification",
+      "rationale": "With one-octet fields, the input is three complete elements: tag 10 with value aa, tag 00 with length 0, and tag 20 with value bb. Tag zero is valid and has no special meaning (element.tag), and its length of zero gives an empty value (element.value). A sequence has no terminator, so the octets 00 00 are an element and the next element follows them (sequence.layout). The decode accepts the input and lists all three elements in input order (decode.accept).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-15"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}
