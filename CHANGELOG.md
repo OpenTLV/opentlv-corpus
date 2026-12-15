@@ -12,6 +12,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Aligned the architecture document with the approved responsibilities: it distinguishes a test execution configuration from a test execution, drops the separate campaign concept, defers custom domain policies, and states that the Corpus owns its data and the digest computation while consumers verify digests independently. The normative contracts, schemas, and case format are unchanged. (#33)
+
 ## [0.1.0] - 2026-12-13
 
 ### Changed
