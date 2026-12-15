@@ -5,16 +5,32 @@ SPDX-License-Identifier: MIT
 
 # Fixed TLV coverage
 
-This document records which rules of the
-[Fixed TLV contract](../fixed/README.md), edition 1, the conformance cases in
-`fixed/cases/` exercise, and which cases form the initial snapshot for the
-first test execution. It is informative. The contract defines the rules, and
-each case states its own expectation and evidence; this document changes
-neither and selects nothing for a consumer.
+## Final dataset
 
-The first 18 cases form the initial execution snapshot. Cases 19 through
-274 exercise the configuration matrix, and cases 275 through 282 exercise
-tag boundaries and malformed input. All serials below belong to `fixed.flat`.
+The [pinned corpus revision] is `9979244b61c6ee5d2e6c5c00ad4c82c651b00d6d`,
+the merge of #37. Its 282 active cases cover [Fixed TLV edition 1](../fixed/README.md)
+under the `flat` rules. All serials below belong to `fixed.flat`. Each case
+has one check named `<case ID>/decode`, requesting strict sequence decoding.
+
+| Selection at the pin | Cases and checks | Expected accept | Expected reject |
+| --- | ---: | ---: | ---: |
+| Initial snapshot cases, 1–18 | 18 | 11 | 7 |
+| Configuration matrix, 19–274 | 256 | 256 | 0 |
+| Boundary and malformed inputs, 275–282 | 8 | 1 | 7 |
+| Total | 282 | 268 | 14 |
+
+The audit matched each filename to its case ID and found 282 distinct case IDs,
+check IDs and [definition digests](test-case-contract.md#definition-digest).
+The registry high-water mark is 282. The conformance lifecycle log has no
+events, so all IDs from `fixed.flat.000001` through `fixed.flat.000282`
+are active with the definitions at this pin. All 282 cases record a
+self-reviewed oracle. Examples and schema fixtures are outside this selection.
+
+The [configuration matrix](#configuration-matrix) covers **256/256 configuration
+spellings** and **225/225 distinct data interpretations**. These counts describe
+the case definitions. Execution evidence requires a recorded outcome for each
+check and adapter at its selected revision. A result for one spelling supplies
+no execution evidence for its peers.
 
 ## Initial cases
 
@@ -80,25 +96,25 @@ cover all four pairs of tag and length byte orders:
 
 ## Clause matrix
 
-Each clause of edition 1 is cited by at least one case, in the `clauses` of
-its assertion:
+All 14 registered clauses of edition 1 appear in the assertions at the pin.
+The table gives the serials that explicitly cite each clause.
 
-| Clause | Cases |
-| --- | --- |
-| `configuration.tag` | `fixed.flat.000008` to `fixed.flat.000011` |
-| `configuration.length` | `fixed.flat.000008` to `fixed.flat.000011`, `fixed.flat.000018` |
-| `element.layout` | `fixed.flat.000002`, `fixed.flat.000012` to `fixed.flat.000015` |
-| `element.tag` | `fixed.flat.000002`, `fixed.flat.000003`, `fixed.flat.000007` to `fixed.flat.000011` |
-| `element.length` | `fixed.flat.000002`, `fixed.flat.000003`, `fixed.flat.000005`, `fixed.flat.000008` to `fixed.flat.000011`, `fixed.flat.000017`, `fixed.flat.000018` |
-| `element.value` | `fixed.flat.000002`, `fixed.flat.000005` to `fixed.flat.000007`, `fixed.flat.000016`, `fixed.flat.000017` |
-| `sequence.layout` | `fixed.flat.000003`, `fixed.flat.000004`, `fixed.flat.000006`, `fixed.flat.000007`, `fixed.flat.000013`, `fixed.flat.000014`, `fixed.flat.000016` |
-| `sequence.empty` | `fixed.flat.000001` |
-| `decode.subject` | `fixed.flat.000003`, `fixed.flat.000013`, `fixed.flat.000016` |
-| `decode.accept` | `fixed.flat.000001` to `fixed.flat.000007` |
-| `decode.reject` | `fixed.flat.000012` to `fixed.flat.000018` |
-| `representation.octets` | `fixed.flat.000002`, `fixed.flat.000005`, `fixed.flat.000006` |
-| `representation.tag` | `fixed.flat.000008` to `fixed.flat.000011` |
-| `representation.result` | `fixed.flat.000001`, `fixed.flat.000002`, `fixed.flat.000004`, `fixed.flat.000013`, `fixed.flat.000016` |
+| Clause | Initial cases | Matrix and boundary cases |
+| --- | --- | --- |
+| `configuration.tag` | 8–11 | 19–274 |
+| `configuration.length` | 8–11, 18 | 19–274, 279–282 |
+| `element.layout` | 2, 12–15 | 276–278 |
+| `element.tag` | 2–3, 7–11 | 19–275 |
+| `element.length` | 2–3, 5, 8–11, 17–18 | 19–282 |
+| `element.value` | 2, 5–7, 16–17 | 19–274 |
+| `sequence.layout` | 3–4, 6–7, 13–14, 16 | 275–278 |
+| `sequence.empty` | 1 | — |
+| `decode.subject` | 3, 13, 16 | 276–278 |
+| `decode.accept` | 1–7 | 19–275 |
+| `decode.reject` | 12–18 | 276–282 |
+| `representation.octets` | 2, 5–6 | — |
+| `representation.tag` | 8–11 | 19–275 |
+| `representation.result` | 1–2, 4, 13, 16 | 276–278 |
 
 A case cites the clauses that justify its expectation, not every clause
 that a decoder applies. For example, every accepted case relies on
@@ -151,13 +167,44 @@ it exceed the remaining six octets. The expected value is the literal
 bytes themselves form two elements in a one-octet tag and length format,
 `element.value` requires the entire value to be returned verbatim.
 
-The 256 spellings represent 225 wire interpretations. With multi-octet
-fields on both sides, 196 spellings each have their own interpretation.
-Exactly one single-octet field gives 28 pairs, and two single-octet fields
-give one group of four. Each member of a pair or quartet carries the
-`byte-order-spelling` tag and links to every peer in `informative.related`.
-Within each group, the input, request and expected result are identical.
-Each spelling has its own check ID for execution.
+Each field has 16 spellings (eight widths in two orders) and 15 data
+interpretations (one single-octet interpretation and 14 multi-octet ones).
+The audit enumerated the 16 × 16 spelling combinations and matched each
+to exactly one matrix case using its normative configuration.
+
+Rows below identify the tag interpretation and columns identify the length
+interpretation. The number gives the width in octets. B and L mean big- and
+little-endian. At width 1 the two orders share a cell. Within a cell,
+serials are in tag order first, then length order, with BE before LE.
+For example, cases 23 and 25 share a two-octet BE length and differ only
+in the spelling of their one-octet tag.
+
+| Tag / length | 1 | 2B | 2L | 3B | 3L | 4B | 4L | 5B | 5L | 6B | 6L | 7B | 7L | 8B | 8L |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | 19, 20, 21, 22 | 23, 25 | 24, 26 | 27, 29 | 28, 30 | 31, 33 | 32, 34 | 35, 37 | 36, 38 | 39, 41 | 40, 42 | 43, 45 | 44, 46 | 47, 49 | 48, 50 |
+| 2B | 51, 52 | 55 | 56 | 59 | 60 | 63 | 64 | 67 | 68 | 71 | 72 | 75 | 76 | 79 | 80 |
+| 2L | 53, 54 | 57 | 58 | 61 | 62 | 65 | 66 | 69 | 70 | 73 | 74 | 77 | 78 | 81 | 82 |
+| 3B | 83, 84 | 87 | 88 | 91 | 92 | 95 | 96 | 99 | 100 | 103 | 104 | 107 | 108 | 111 | 112 |
+| 3L | 85, 86 | 89 | 90 | 93 | 94 | 97 | 98 | 101 | 102 | 105 | 106 | 109 | 110 | 113 | 114 |
+| 4B | 115, 116 | 119 | 120 | 123 | 124 | 127 | 128 | 131 | 132 | 135 | 136 | 139 | 140 | 143 | 144 |
+| 4L | 117, 118 | 121 | 122 | 125 | 126 | 129 | 130 | 133 | 134 | 137 | 138 | 141 | 142 | 145 | 146 |
+| 5B | 147, 148 | 151 | 152 | 155 | 156 | 159 | 160 | 163 | 164 | 167 | 168 | 171 | 172 | 175 | 176 |
+| 5L | 149, 150 | 153 | 154 | 157 | 158 | 161 | 162 | 165 | 166 | 169 | 170 | 173 | 174 | 177 | 178 |
+| 6B | 179, 180 | 183 | 184 | 187 | 188 | 191 | 192 | 195 | 196 | 199 | 200 | 203 | 204 | 207 | 208 |
+| 6L | 181, 182 | 185 | 186 | 189 | 190 | 193 | 194 | 197 | 198 | 201 | 202 | 205 | 206 | 209 | 210 |
+| 7B | 211, 212 | 215 | 216 | 219 | 220 | 223 | 224 | 227 | 228 | 231 | 232 | 235 | 236 | 239 | 240 |
+| 7L | 213, 214 | 217 | 218 | 221 | 222 | 225 | 226 | 229 | 230 | 233 | 234 | 237 | 238 | 241 | 242 |
+| 8B | 243, 244 | 247 | 248 | 251 | 252 | 255 | 256 | 259 | 260 | 263 | 264 | 267 | 268 | 271 | 272 |
+| 8L | 245, 246 | 249 | 250 | 253 | 254 | 257 | 258 | 261 | 262 | 265 | 266 | 269 | 270 | 273 | 274 |
+
+The 15 × 15 cells contain 196 singletons, 28 pairs and one quartet.
+To check the links, the audit grouped the cases by configuration with byte
+order ignored only at width 1. For each member, `informative.related`
+matched the sorted list of every other ID in its cell. There are 56 directed
+links in the pairs and 12 in the quartet. Exactly those 60 cases carry
+`byte-order-spelling`. All members of each cell have identical input octets,
+requests and expected results, including the complete four-way comparison
+for cases 19–22.
 
 ## Boundary and malformed inputs
 
@@ -175,5 +222,28 @@ Cases 279 through 282 each contain just 11 input octets. Comparing the
 declared length with the one remaining octet establishes the rejection.
 The cases require no value allocation proportional to the declared length.
 
+## Validation and limits
+
+For each expected acceptance, the audit reconstructed the input from the
+listed elements using the configured tag width, value length and field
+orders, and compared the resulting octets with the case input. For each
+expected rejection, the position of the first incomplete field gave the
+leaf reason. Three inputs end inside a tag, three inside a length and
+eight inside a value.
+
+The matrix samples one complete element per spelling. Empty and repeated
+elements, malformed inputs and extreme unsigned values are sampled in
+specific configurations. Large declared lengths exercise rejection with
+short inputs. Successfully decoding a value of that size, implementation
+resource limits and other operations are outside the evidence at this pin.
+
+The [collection and history checks](integrity.md) validate identities and
+lifecycle integrity. The history comparison from the initial snapshot to
+the final pin reported zero findings. The pinned revision also passed
+[Quality] and [Workflow analyzers] on GitHub.
+
+[pinned corpus revision]: https://github.com/OpenTLV/opentlv-corpus/tree/9979244b61c6ee5d2e6c5c00ad4c82c651b00d6d
+[Quality]: https://github.com/OpenTLV/opentlv-corpus/actions/runs/49593593796
+[Workflow analyzers]: https://github.com/OpenTLV/opentlv-corpus/actions/runs/49593593851
 [Probe #16]: https://github.com/OpenTLV/opentlv-probe/issues/16
 [TestLab #21]: https://github.com/OpenTLV/opentlv-testlab/issues/21
