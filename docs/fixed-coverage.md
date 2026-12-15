@@ -111,10 +111,13 @@ matters cite it.
 The initial snapshot for the first test execution, [Probe #16] with stub
 adapters and [TestLab #21] with the native OpenTLV adapter, is:
 
-- **Revision.** The first Corpus release that contains these cases,
-  identified by its signed tag and the commit it names, as
-  [verify a release](releasing.md#verify-a-release) describes. A test
-  execution configuration pins that tag and commit, never a branch.
+- **Revision.** The reviewed merge commit of #35 on `main`,
+  `07e8541618ca216a83d4c7d995eadf5e58291cbb`. A test execution
+  configuration pins this full commit SHA, not a branch or a release tag.
+  The snapshot is the content of that commit; later commits can add or
+  revise cases without changing it. No Corpus release is published for
+  this snapshot: the next release follows once the integrated Corpus,
+  Probe, and TestLab solution is verified as a whole.
 - **Selection.** Every active conformance case: `fixed.flat.000001` through
   `fixed.flat.000018`, with the 18 checks `fixed.flat.000001/decode`
   through `fixed.flat.000018/decode`. The conformance lifecycle log has no
@@ -128,7 +131,7 @@ adapters and [TestLab #21] with the native OpenTLV adapter, is:
 
 The [digest vectors](test-case-contract.md#digest-vectors) and the
 [example collection](../examples/README.md), with its
-[lifecycle log](../examples/lifecycle.json), are part of the same revision.
+[lifecycle log](../examples/lifecycle.json), are part of the same commit.
 A consumer can test its digest computation and lifecycle projection against
 them. They are never conformance data: the `example.case` namespace belongs
 to the example collection, and its results are never conformance evidence.
