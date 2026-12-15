@@ -30,9 +30,12 @@ TestLab.
 | Check | One assertion as a consumer executes it, identified by `<case-id>/<assertion-key>` |
 | Collection | The set of case files of one kind. The conformance collection is every case file in the domain directories; it has no wrapper document |
 | Registry | The shared, non-executable record of registered identities: normative format editions, ID namespaces and their allocation, rejection reasons, capabilities, and eligible licenses |
+| Definition digest | The hash that identifies the exact definition of a case. The Corpus defines how it is computed; consumers recompute it independently to verify a case |
 | Lifecycle log | The append-only record of lifecycle events, such as deprecation, invalidation, reinstatement, and revision, bound to case definition digests |
 | Consumer | Any tool that selects, executes, or evaluates cases. Probe is the OpenTLV consumer; others are possible |
 | Adapter | The code that drives one concrete implementation for a consumer. Adapters belong to TestLab or to the consumer's user, never to the Corpus |
+| Test execution configuration | The pinned, reviewable settings of a test execution: the Corpus revision, the consumer and adapter revisions, the implementations under test, and the case selection. It is not a format configuration of a case. TestLab owns the OpenTLV configurations; the Corpus defines none |
+| Test execution | One run of a consumer under a test execution configuration. It selects, executes, and evaluates checks against the implementations and produces a report. The Corpus supplies its data but neither runs nor records it |
 
 ## Repository layout
 
@@ -117,20 +120,29 @@ and the accepted result, and registry entries. It never means a new envelope.
 
 | Component | Owns | Does not own |
 | --- | --- | --- |
-| Corpus | Reviewed reference data; normative domain contracts; the common case and collection schemas; stable identity and allocation; lifecycle; provenance and oracle evidence; the vocabulary of normative outcomes (`accept`, `reject`), rejection reasons, and capabilities; contributor-only integrity checks | Execution, transport, protocols, comparison code, reports, adapters, campaigns, interpretation of results |
-| Probe | Generic loading, selection, and applicability; the adapter protocol and transport; execution; comparison of observed and expected results; evaluation and reports | Case data or expectations; domain-specific logic; concrete library adapters |
-| TestLab | Concrete library adapters and their dependencies; campaigns that choose which cases run against which implementations; domain-specific integration and explicitly supplied domain policies; interpretation of results | Expectations; the case contract; changes to Probe's generic logic for a domain |
+| Corpus | Reviewed reference data; normative domain contracts; the common case and collection schemas; stable identity and allocation; lifecycle; the computation of the definition digest and its published vectors; provenance and oracle evidence; the vocabulary of normative outcomes (`accept`, `reject`), rejection reasons, and capabilities; contributor-only integrity checks | Execution, transport, protocols, comparison code, reports, adapters, test execution configurations, test executions, interpretation of results |
+| Probe | Generic loading, selection, and applicability; independent digest verification; the adapter protocol and transport; execution; comparison of observed and expected results; evaluation and reports | Case data, expectations, or the digest computation; domain-specific logic; concrete library adapters |
+| TestLab | Concrete library adapters and their dependencies; dependency pins; test execution configurations that choose which Corpus revision, cases, and implementations a test execution uses; hosted integration and its evidence; investigation of findings | Expectations; the case contract; changes to Probe's generic logic for a domain |
 | OpenTLV Core and other implementations | Their own behavior | Expectations. Their behavior is evidence about the implementation, not an oracle for the format |
 
 The Corpus defines what its data means. It does not define how Probe or
 TestLab implement their parts, and it does not depend on them: a consumer
 that follows the contract below can use the Corpus without either.
 
+The Corpus owns its data and defines how the definition digest is computed.
+The universal test case contract specifies the computation and publishes
+digest vectors. A consumer verifies digests with its own implementation of
+that computation; it never imports or runs the Corpus contributor tools.
+
+A test execution configuration, kept outside the Corpus, decides which Corpus
+revision, cases, and implementations a test execution uses. Corpus data never
+names a test execution configuration or groups test executions.
+
 ## Consumer contract
 
-A consumer applies the cases in five steps. Each step names the information
-it uses, so that the boundary between the oracle and the implementation under
-test stays explicit.
+In a test execution, a consumer applies the cases in five steps. Each step
+names the information it uses, so that the boundary between the oracle and
+the implementation under test stays explicit.
 
 1. **Load.** Read the case files and the registry. A document with a schema
    identity, normative contract, or edition that the consumer does not know
@@ -194,9 +206,9 @@ format.
 Because selection, applicability, execution, and comparison use only common
 members and canonical representations, Probe needs no branch for any domain.
 A domain whose behavior cannot be judged by structural equality must express
-that through its data constraints, such as a canonical form, or through a
-domain policy that TestLab supplies explicitly. It does not get special logic
-in Probe.
+that through its data constraints, such as a canonical form. It does not get
+special logic in Probe. Custom domain policies that change how results are
+judged are deferred; introducing one needs a separate approved decision.
 
 ## Oracle independence and provenance
 
@@ -258,7 +270,8 @@ repository:
 
 History validation belongs in this repository's contributor checks and its
 required CI. Probe and other consumers do not enforce history; they use only
-published data and may verify digests. The existing pinned tools cannot
+published data and may verify digests with their own implementation of the
+published computation. The existing pinned tools cannot
 express the collection and history checks, so #8 approved the smallest
 contributor-only solution: `scripts/integrity.py`, which uses only the
 Python standard library and Git. It remains a contributor check and never
