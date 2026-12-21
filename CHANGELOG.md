@@ -12,6 +12,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-21
+
 ### Added
 
 - Documented the pinned 282-case Fixed TLV dataset and mapped all 256 configuration spellings to their 225 data interpretations, with case IDs, clause coverage and audit results. (#30)
@@ -49,6 +51,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Added pinned contributor tools and pre-commit checks for JSON, JSON Schema, YAML, Markdown and REUSE metadata, with the same checks in CI. (#1)
 - Documented the repository scope and layout, development, licensing and governance. (#1)
 
-[Unreleased]: https://github.com/OpenTLV/opentlv-corpus/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/OpenTLV/opentlv-corpus/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/OpenTLV/opentlv-corpus/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/OpenTLV/opentlv-corpus/compare/v0.1.0-rc.1...v0.1.0
 [0.1.0-rc.1]: https://github.com/OpenTLV/opentlv-corpus/releases/tag/v0.1.0-rc.1
