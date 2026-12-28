@@ -21,7 +21,7 @@ import unittest.mock
 
 from scripts import integrity
 from scripts.integrity import (
-    CASE_SCHEMA, VALIDATED_SCHEMAS, DocumentError, Snapshot, canonical,
+    CASE_SCHEMA, COMPLETE_INPUT, VALIDATED_SCHEMAS, DocumentError, Snapshot, canonical,
     check_history, check_snapshot, definition_digest, parse_json,
 )
 
@@ -36,6 +36,8 @@ FIXED_4 = "urn:opentlv:corpus:standard:fixed:4"
 FIXED_4_SCHEMA = "urn:opentlv:corpus:schema:fixed:4"
 FIXED_5 = "urn:opentlv:corpus:standard:fixed:5"
 FIXED_5_SCHEMA = "urn:opentlv:corpus:schema:fixed:5"
+FIXED_6 = "urn:opentlv:corpus:standard:fixed:6"
+FIXED_6_SCHEMA = "urn:opentlv:corpus:schema:fixed:6"
 CASE_SCHEMA_2 = "urn:opentlv:corpus:schema:case:2"
 SEQUENCE = {"operation": "decode", "strictness": "strict", "view": "sequence"}
 FIRST = {"operation": "decode", "strictness": "strict", "view": "first"}
@@ -82,7 +84,7 @@ def make_case(case_id, octets="0101aa", reason=None, title="A synthetic case"):
 
 
 def lookup(view, strictness="strict"):
-    """A lookup request of Fixed edition 2, or of edition 5 with valid-input."""
+    """A lookup request of Fixed edition 2, 5, or 6."""
     return {"operation": "lookup", "strictness": strictness, "view": view}
 
 
@@ -299,6 +301,7 @@ class DigestTests(unittest.TestCase):
             "example.case.000007": "sha256:3cdd22d3415856194fd376e4225109458cb11f6eb98c8adcf5a5b05ebc10e683",
             "example.case.000008": "sha256:606a0547c4cb0d2b213a748a77fa9d09c95e31f697364e3923899a7654a53ee7",
             "example.case.000009": "sha256:44ac2e84ff7690cb9e4aac75b6b11bb4967593a19c6789803b592f4862f4598f",
+            "example.case.000010": "sha256:8b124c0e0a23cbe8667b5d9cc73d1515221728c1aeff4fab4cb82d3f0177690f",
         }
         for case_id, digest in expected.items():
             with self.subTest(case_id):
@@ -625,10 +628,10 @@ class CollectionTests(unittest.TestCase):
     def test_new_edition_needs_a_validating_hook(self):
         tree = Tree()
         edition = copy.deepcopy(tree.registry["standards"][0])
-        edition["ref"] = "urn:opentlv:corpus:standard:fixed:6"
-        edition["payload_schema"] = "urn:opentlv:corpus:schema:fixed:6"
+        edition["ref"] = "urn:opentlv:corpus:standard:fixed:7"
+        edition["payload_schema"] = "urn:opentlv:corpus:schema:fixed:7"
         tree.registry["standards"].append(edition)
-        tree.extra["schemas/fixed-6.schema.json"] = dump({"$id": "urn:opentlv:corpus:schema:fixed:6"})
+        tree.extra["schemas/fixed-7.schema.json"] = dump({"$id": "urn:opentlv:corpus:schema:fixed:7"})
         self.assertCodes(tree, "schema.unvalidated")
 
     def test_every_registered_edition_has_a_payload_branch(self):
@@ -644,6 +647,13 @@ class CollectionTests(unittest.TestCase):
         listed = selection["properties"]["normative"]["properties"]["standard"]["properties"]["ref"]["enum"]
         self.assertEqual(sorted(listed), sorted(registered))
         self.assertLessEqual(set(registered.values()), VALIDATED_SCHEMAS)
+
+    def test_every_registered_valid_input_request_has_an_input_check(self):
+        root = Path(__file__).resolve().parents[1]
+        registry = parse_json((root / "registry.json").read_bytes())
+        guaranteed = {(entry["ref"], request["strictness"]) for entry in registry["standards"]
+                      for request in entry["requests"] if request["strictness"] == "valid-input"}
+        self.assertEqual(guaranteed, set(COMPLETE_INPUT))
 
     def test_lookup_and_decode_belong_to_different_editions(self):
         def lookup_tree():
@@ -913,6 +923,90 @@ class CollectionTests(unittest.TestCase):
         tree, _ = self.valid_input_tree()
         self.assertEqual(tree.case("test.flat.000002")["normative"]["input"]["octets"], "0102aa")
         self.assertCodes(tree)
+
+    def all_occurrences_tree(self, octets="1001ab1001cd1001ab", tag="10", requests=("strict", "valid-input"),
+                             result=None, tag_width=1):
+        """A tree with one case of edition 6, by default with both requests."""
+        tree = Tree()
+        tree.registry["standards"].append({
+            "ref": FIXED_6,
+            "title": "Fixed TLV, edition 6",
+            "contract": "fixed/README.md",
+            "payload_schema": FIXED_6_SCHEMA,
+            "rules": ["flat"],
+            "requests": [lookup("all", strictness) for strictness in ("strict", "valid-input")],
+            "clauses": ["lookup.all"],
+            "reasons": ["truncated", "truncated.value"],
+            "capabilities": [],
+        })
+        tree.extra["schemas/fixed-6.schema.json"] = dump({"$id": FIXED_6_SCHEMA})
+        namespace = tree.namespace("test.flat")
+        namespace["standards"].append({"ref": FIXED_6, "rules": "flat"})
+        namespace["highest_serial"] = 4
+        case = make_case("test.flat.000004")
+        case["normative"].update(
+            standard={"ref": FIXED_6, "rules": "flat"},
+            configuration={"tag": {"width": tag_width, "byte_order": "big-endian"},
+                           "length": {"width": 1, "byte_order": "big-endian"}},
+            input={"octets": octets, "tag": tag},
+            assertions=[{"key": f"lookup-all-{strictness}", "request": lookup("all", strictness),
+                         "clauses": ["lookup.all"],
+                         "expect": {"result": copy.deepcopy(result) or {"outcome": "accept", "selected": ["ab", "cd", "ab"]}}}
+                        for strictness in requests],
+        )
+        tree.add(case)
+        return tree, case["normative"]
+
+    def test_all_occurrences_requests_are_independent(self):
+        for requests in (("strict",), ("valid-input",), ("strict", "valid-input"), ("valid-input", "strict")):
+            with self.subTest(requests):
+                self.assertCodes(self.all_occurrences_tree(requests=requests)[0])
+
+        mutations = {
+            "single-value view": ("case.request", lambda a: a.update(request=lookup("first"))),
+            "decode request": ("case.request", lambda a: a.update(request=dict(SEQUENCE))),
+            "clause of another edition": ("case.clause", lambda a: a.update(clauses=["representation.selected"])),
+            "reason that is not a leaf": ("case.reason", lambda a: a["expect"].update(result={"outcome": "reject", "reason": "truncated"})),
+            "same request twice": ("case.redundant-assertion", lambda a: a.update(request=lookup("all", "valid-input"))),
+        }
+        for name, (code, mutate) in mutations.items():
+            with self.subTest(name):
+                tree, normative = self.all_occurrences_tree()
+                mutate(normative["assertions"][0])
+                self.assertCodes(tree, code)
+
+        # The editions with single-value views do not permit the view all.
+        for strictness in ("strict", "valid-input"):
+            with self.subTest("edition 5", strictness=strictness):
+                tree, normative = self.valid_input_tree()
+                normative["assertions"][0]["request"] = lookup("all", strictness)
+                self.assertCodes(tree, "case.request")
+
+    def test_all_occurrences_guarantee_applies_to_the_valid_input_request(self):
+        # Except in the last two inputs, a complete occurrence of the queried
+        # tag comes before the incomplete element.
+        inputs = {
+            "value missing after two matches": ("1001ab1001cd2002ee", "10", 1, 6),
+            "last occurrence incomplete": ("1001ab1001cd1002ab", "10", 1, 6),
+            "length missing after a match": ("1001ab20", "10", 1, 3),
+            "tag incomplete after two matches": ("123401cd123401ab12", "1234", 2, 8),
+            "absent tag": ("1001ab2002cd", "30", 1, 3),
+            "only an incomplete element": ("1001", "10", 1, 0),
+        }
+        rejected = {"outcome": "reject", "reason": "truncated.value"}
+        accepted = {"outcome": "accept", "selected": ["ab", "cd"]}
+        for name, (octets, tag, width, offset) in inputs.items():
+            with self.subTest(name, requests="strict"):
+                self.assertCodes(self.all_occurrences_tree(octets, tag, ("strict",), rejected, width)[0])
+            # A strict assertion beside it, or any expectation, changes nothing.
+            for requests in (("valid-input",), ("strict", "valid-input"), ("valid-input", "strict")):
+                for result in (rejected, accepted):
+                    with self.subTest(name, requests=requests, outcome=result["outcome"]):
+                        tree, _ = self.all_occurrences_tree(octets, tag, requests, result, width)
+                        codes, report = collection_codes(tree)
+                        self.assertEqual(codes, {"case.incomplete-input"}, "\n".join(map(str, report.findings)))
+                        self.assertEqual(len(report.findings), 1)
+                        self.assertIn(f"at offset {offset}", report.findings[0].message)
 
     def test_unreadable_valid_input_is_reported(self):
         mutations = {

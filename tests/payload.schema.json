@@ -25,7 +25,8 @@
                 "urn:opentlv:corpus:standard:fixed:2",
                 "urn:opentlv:corpus:standard:fixed:3",
                 "urn:opentlv:corpus:standard:fixed:4",
-                "urn:opentlv:corpus:standard:fixed:5"
+                "urn:opentlv:corpus:standard:fixed:5",
+                "urn:opentlv:corpus:standard:fixed:6"
               ]
             }
           }
@@ -132,6 +133,26 @@
       },
       "then": {
         "$ref": "../schemas/fixed-5.schema.json"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "normative": {
+            "properties": {
+              "standard": {
+                "properties": {
+                  "ref": {
+                    "const": "urn:opentlv:corpus:standard:fixed:6"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "$ref": "../schemas/fixed-6.schema.json"
       }
     }
   ]

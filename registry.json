@@ -237,6 +237,57 @@
       ],
       "reasons": [],
       "capabilities": []
+    },
+    {
+      "ref": "urn:opentlv:corpus:standard:fixed:6",
+      "title": "Fixed TLV, edition 6: all-occurrences lookup",
+      "contract": "fixed/README.md",
+      "payload_schema": "urn:opentlv:corpus:schema:fixed:6",
+      "rules": [
+        "flat"
+      ],
+      "requests": [
+        {
+          "operation": "lookup",
+          "strictness": "strict",
+          "view": "all"
+        },
+        {
+          "operation": "lookup",
+          "strictness": "valid-input",
+          "view": "all"
+        }
+      ],
+      "clauses": [
+        "configuration.tag",
+        "configuration.length",
+        "element.layout",
+        "element.tag",
+        "element.length",
+        "element.value",
+        "sequence.layout",
+        "sequence.empty",
+        "valid-input.guarantee",
+        "valid-input.accept-all",
+        "lookup.subject",
+        "lookup.match",
+        "lookup.accept",
+        "lookup.absent",
+        "lookup.reject",
+        "lookup.all",
+        "representation.octets",
+        "representation.tag",
+        "representation.query",
+        "representation.selected-all"
+      ],
+      "reasons": [
+        "truncated",
+        "truncated.header",
+        "truncated.header.tag",
+        "truncated.header.length",
+        "truncated.value"
+      ],
+      "capabilities": []
     }
   ],
   "namespaces": [
@@ -263,6 +314,10 @@
         },
         {
           "ref": "urn:opentlv:corpus:standard:fixed:5",
+          "rules": "flat"
+        },
+        {
+          "ref": "urn:opentlv:corpus:standard:fixed:6",
           "rules": "flat"
         }
       ],
@@ -293,9 +348,13 @@
         {
           "ref": "urn:opentlv:corpus:standard:fixed:5",
           "rules": "flat"
+        },
+        {
+          "ref": "urn:opentlv:corpus:standard:fixed:6",
+          "rules": "flat"
         }
       ],
-      "highest_serial": 9,
+      "highest_serial": 10,
       "status": "open"
     }
   ],

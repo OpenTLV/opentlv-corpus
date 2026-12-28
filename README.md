@@ -32,8 +32,8 @@ tag on input that the Corpus guarantees to be complete, for Fixed TLV edition
 [valid-input lookup compatibility](docs/valid-input-lookup-compatibility.md)
 records how consumers handle it and how its results are reported separately. The
 [all-occurrences lookup contract](fixed/all-occurrences-lookup.md) defines
-lookup of every occurrence of a tag, for a later Fixed TLV edition, which is not
-registered yet. The
+lookup of every occurrence of a tag, for Fixed TLV edition 6, which has no
+conformance cases yet. The
 [universal test case contract](docs/test-case-contract.md)
 defines the case format, case and check identity, the definition digest,
 the lifecycle, revision, and versioning rules, and the shared registry. The

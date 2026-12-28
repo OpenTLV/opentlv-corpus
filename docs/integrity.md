@@ -88,7 +88,7 @@ the schema hooks.
 | The namespace is registered for the collection and permits the standard; the serial is at most the highest allocated serial | `case.namespace`, `case.serial` |
 | The standard, rule set, requests, clauses, and capabilities are registered for the edition; expected reasons are leaves among the edition's reasons | `case.standard`, `case.request`, `case.clause`, `case.capability`, `case.reason` |
 | Assertion keys are unique; no two assertions have the same request and `requires`; no key that a `revise` event removed is used again | `case.duplicate-key`, `case.redundant-assertion`, `case.removed-key` |
-| The input of a case is a complete sequence when its edition guarantees that, as [Fixed edition 5](../fixed/valid-input-lookup.md#the-guarantee) does. The whole input is read from the configuration and the octets alone, so an earlier occurrence of the queried tag, or an expectation that names it, changes nothing | `case.incomplete-input` |
+| The input of a case is a complete sequence when one of its requests guarantees that, as the `valid-input` requests of [Fixed editions 5 and 6](../fixed/valid-input-lookup.md#the-guarantee) do. A case with only `strict` requests can have an incomplete input. The whole input is read from the configuration and the octets alone, so an earlier occurrence of the queried tag, or an expectation that names it, changes nothing | `case.incomplete-input` |
 | `related` IDs are other cases of the same collection | `case.related` |
 | Review independence of oracles and events | `case.review`, `lifecycle.review` |
 | Case and vector licenses are eligible, and the case license equals the license of its exact path in `REUSE.toml` | `case.license`, `case.reuse` |
@@ -152,10 +152,11 @@ redistribution terms were not confirmed.
 test builds a synthetic snapshot in memory, with its own registry and the
 synthetic conformance namespace `test.flat`, and applies one change. The
 command-line tests create temporary Git repositories with an isolated Git
-configuration. No test changes the Corpus collections, and only two read
+configuration. No test changes the Corpus collections, and only three read
 Corpus data: one compares the digests of the example case files with the
-contract, and one compares the editions in `registry.json` with those that
-`tests/payload.schema.json` and `VALIDATED_SCHEMAS` cover.
+contract, one compares the editions in `registry.json` with those that
+`tests/payload.schema.json` and `VALIDATED_SCHEMAS` cover, and one compares
+the `valid-input` requests in `registry.json` with `COMPLETE_INPUT`.
 
 Run them alone with:
 
@@ -170,10 +171,10 @@ python -m unittest discover -s tests
   branch in `tests/payload.schema.json`, then add its identity to
   `VALIDATED_SCHEMAS` in the script. Until both exist, `check` reports
   `schema.unvalidated` or `case.schema`, so no case passes unvalidated.
-- **An edition that guarantees a property of its input.** Add a function that
+- **A request that guarantees a property of its input.** Add a function that
   decides the property to the script. For a complete input, `COMPLETE_INPUT`
-  names the edition and its function. Without an entry, only review verifies
-  the guarantee.
+  names the edition, the strictness of the request, and the function. A test
+  fails while a registered `valid-input` request has no entry.
 - **A schema change.** The checks never compare schema files between
   revisions. Whether a change keeps its identity is a review decision, as
   [schema compatibility](test-case-contract.md#schema-compatibility)

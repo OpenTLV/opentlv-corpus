@@ -17,7 +17,10 @@ and the other is a valid case whose sequence the format rejects.
 [round trips](../fixed/round-trip.md) of edition 4, one in each direction.
 `example.case.000009` requests the
 [valid-input lookup](../fixed/valid-input-lookup.md) of edition 5 for the same
-subject as `example.case.000004`. The
+subject as `example.case.000004`.
+`example.case.000010` requests the
+[all-occurrences lookup](../fixed/all-occurrences-lookup.md) of edition 6, both
+strict and on valid input. The
 [example lifecycle log](lifecycle.json) shows a revision and a deprecation.
 
 The registry counts these cases in the namespace's highest allocated

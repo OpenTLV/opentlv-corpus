@@ -6,8 +6,8 @@ SPDX-License-Identifier: MIT
 # Fixed TLV all-occurrences lookup contract
 
 This document is the normative contract of the keyed lookup that returns every
-occurrence of a tag in the Fixed TLV domain. It defines one further edition of
-the [Fixed TLV contract](README.md) with two independent requests: one in which
+occurrence of a tag in the Fixed TLV domain. It defines edition 6 of the
+[Fixed TLV contract](README.md) with two independent requests: one in which
 the implementation decides whether the input is complete, and one in which the
 Corpus guarantees it. The edition matches tags exactly as the
 [keyed lookup](keyed-lookup.md) of edition 2 and the
@@ -23,19 +23,15 @@ informative.
 
 | Member | Value |
 | --- | --- |
-| `normative.standard.ref` | `urn:opentlv:corpus:standard:fixed:<edition>`, with the number assigned at registration |
+| `normative.standard.ref` | `urn:opentlv:corpus:standard:fixed:6` |
 | `normative.standard.rules` | `flat`, with the same meaning as in edition 1 |
-| Payload schema | `urn:opentlv:corpus:schema:fixed:<edition>`, with the same number |
+| Payload schema | `urn:opentlv:corpus:schema:fixed:6` |
 
-This document calls it the all-occurrences lookup edition. It is defined here
-(#96) but not registered. Its payload schema and registry entry follow in #97.
-Until then, no case can request a lookup of all occurrences, and this contract
-can still change.
-
-An edition number is
-[assigned in order of registration](../docs/strict-encoding-compatibility.md#later-editions),
-and none is reserved. The next free number is 6. Nothing else in this contract
-depends on the number.
+This document also calls it the all-occurrences lookup edition. It is defined
+here (#96) and registered (#97). Its requests, clauses, reasons, and
+capabilities therefore [never change](../docs/test-case-contract.md#registry).
+The registry names `fixed/README.md`, the entry point of the domain, as its
+contract; that document refers to this one for edition 6.
 
 ### Rules taken from other editions
 
@@ -152,9 +148,10 @@ domain includes the empty input, empty values, and repeated tags.
   by the [steps of edition 5](valid-input-lookup.md#verifying-the-guarantee),
   without the implementation under test, and up to the end of the input. The
   oracle rationale states the elements or their boundaries. The payload schema
-  cannot decide whether the octets are complete. An integrity check that decides
-  it from the configuration and the octets, for each case with this request, is
-  part of the registration (#97).
+  cannot decide whether the octets are complete. For each case with this
+  request, the [integrity check](../docs/integrity.md#collection-rules) decides
+  it from the configuration and the octets alone, and reports an incomplete
+  input as `case.incomplete-input`.
 - **Not verified at execution.** Consumers and adapters rely on the guarantee.
   An adapter never checks the input.
 - **An unexpected rejection fails.** The rejection reasons of the edition belong
@@ -419,13 +416,13 @@ The last column applies to an implementation that supports the request:
 ### Case fragment
 
 This fragment states the normative part of a case for the seventh complete
-input, with both requests. `<edition>` stands for the number that the
-registration assigns.
+input, with both requests. The example case `example.case.000010` in
+[`examples/cases/`](../examples/README.md) is the complete case.
 
 ```json
 {
   "normative": {
-    "standard": { "ref": "urn:opentlv:corpus:standard:fixed:<edition>", "rules": "flat" },
+    "standard": { "ref": "urn:opentlv:corpus:standard:fixed:6", "rules": "flat" },
     "configuration": {
       "tag": { "width": 1, "byte_order": "big-endian" },
       "length": { "width": 1, "byte_order": "big-endian" }
@@ -462,4 +459,4 @@ This section is informative.
 | Incomplete input after matches | Rejection without values | A rejection that lists the earlier values, which would make the result depend on how far an implementation reads and would hide a partial success |
 | Order | Wire order is required | An unordered view, which would need another comparison than structural equality and would hide reordering |
 | Repeated native calls | Permitted if the implementation finds each occurrence and provides the position | Only a single call that returns all values, which would exclude interfaces with a native "find next"; filtering an iteration over all elements, which would test the adapter |
-| Edition number | Assigned at registration | A reserved number, which would make editions wait for each other |
+| Edition number | 6, assigned at registration in order | A reserved number, which would make editions wait for each other |

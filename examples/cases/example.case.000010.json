@@ -1,0 +1,102 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case:1",
+  "id": "example.case.000010",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:fixed:6",
+      "rules": "flat"
+    },
+    "configuration": {
+      "tag": {
+        "width": 1,
+        "byte_order": "big-endian"
+      },
+      "length": {
+        "width": 1,
+        "byte_order": "big-endian"
+      }
+    },
+    "input": {
+      "octets": "1001ab1001cd1001ab",
+      "tag": "10"
+    },
+    "assertions": [
+      {
+        "key": "lookup-all-strict",
+        "request": {
+          "operation": "lookup",
+          "strictness": "strict",
+          "view": "all"
+        },
+        "clauses": [
+          "lookup.accept",
+          "lookup.match",
+          "lookup.all",
+          "representation.selected-all"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "selected": [
+              "ab",
+              "cd",
+              "ab"
+            ]
+          }
+        }
+      },
+      {
+        "key": "lookup-all-valid-input",
+        "request": {
+          "operation": "lookup",
+          "strictness": "valid-input",
+          "view": "all"
+        },
+        "clauses": [
+          "valid-input.accept-all",
+          "lookup.match",
+          "lookup.all",
+          "representation.selected-all"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "selected": [
+              "ab",
+              "cd",
+              "ab"
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Lookup of every occurrence of a repeated tag, strict and on valid input",
+    "description": "A lookup that drops the middle value or a repeated value fails. The two checks are independent: an adapter can declare either request without the other.",
+    "tags": [
+      "all-occurrences",
+      "keyed-lookup",
+      "repeated-tag",
+      "valid-input"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "From offset 0, the input is exactly three complete elements with tag 0x10: the value ab at offsets 0 to 2, the value cd at offsets 3 to 5, and the value ab at offsets 6 to 8, where the input ends. The strict request therefore accepts the input (lookup.accept). The guarantee of the valid-input request holds, so it accepts the input too (valid-input.accept-all). The queried tag equals the tag of every element (lookup.match). Both requests select all three occurrences in wire order, and the value ab twice (lookup.all). The result holds one entry for each occurrence (representation.selected-all).",
+      "review": {
+        "status": "peer-reviewed",
+        "reviewers": [
+          "example-reviewer"
+        ],
+        "date": "2026-12-28"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "example-author"
+      ],
+      "license": "MIT"
+    }
+  }
+}
