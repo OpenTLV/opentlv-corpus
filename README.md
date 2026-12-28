@@ -26,6 +26,9 @@ how consumers handle it and how encode results are reported separately. The
 encode→decode round trips for Fixed TLV edition 4, and
 [round-trip compatibility](docs/round-trip-compatibility.md) records how
 consumers handle them and how each direction is reported separately. The
+[valid-input lookup contract](fixed/valid-input-lookup.md) defines lookup by
+tag on input that the Corpus guarantees to be complete, for a later Fixed TLV
+edition, which is not registered yet. The
 [universal test case contract](docs/test-case-contract.md)
 defines the case format, case and check identity, the definition digest,
 the lifecycle, revision, and versioning rules, and the shared registry. The

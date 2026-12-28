@@ -1309,6 +1309,8 @@ These decisions were open in #6 and are selected by this contract:
   [strict encoding](../fixed/strict-encoding.md) of Fixed edition 3, and the
   [round trips](../fixed/round-trip.md) of Fixed edition 4 exist. Typed values
   and lenient operations are not defined, and no case can request them.
+  [Lookup on guaranteed valid input](../fixed/valid-input-lookup.md) is defined,
+  but no case can request it until its edition is registered.
 - No schema or check compares the expectations of one case with each other or
   with its input, for example that every lookup view rejects an incomplete
   input, that an encode expects a rejection exactly when a field cannot
