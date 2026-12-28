@@ -313,6 +313,7 @@ It can enter the Corpus in two ways:
 | [Keyed lookup compatibility](keyed-lookup-compatibility.md) | How edition 2 fits the common contract, Probe protocol 1, and its reports, how lookup and decode results are reported separately, and the follow-ups | Record (#57, #59) |
 | [Strict encoding compatibility](strict-encoding-compatibility.md) | How edition 3 fits the common contract and Probe protocol 1, how encode results are reported separately, the follow-ups, and how later editions relate to it | Record (#67, #69) |
 | [Strict encoding coverage](strict-encoding-coverage.md) | The edition 3 cases: pinned revision, targets, exclusions, limits, and reviews | Record (#68, #69) |
+| [Round-trip coverage](round-trip-coverage.md) | The edition 4 cases: targets in each direction, standalone counterparts, exclusions, limits, and review | Record (#81) |
 | [Universal test case contract](test-case-contract.md) | Member names, canonical representation, identity, digest, lifecycle, registry, compatibility, and versioning | Version 1 (#6), approved (#9) |
 | JSON Schemas (`schemas/`) | The machine-readable case, domain payload, registry, and lifecycle log schemas | Version 1 (#7), approved (#9) |
 | [Integrity checks](integrity.md) | Collection and history checks, with contributor tests under `tests/` | Version 1 (#8) |

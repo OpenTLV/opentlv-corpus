@@ -1,0 +1,80 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case:1",
+  "id": "fixed.flat.000599",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:fixed:4",
+      "rules": "flat"
+    },
+    "configuration": {
+      "tag": {
+        "width": 2,
+        "byte_order": "big-endian"
+      },
+      "length": {
+        "width": 2,
+        "byte_order": "little-endian"
+      }
+    },
+    "input": {
+      "octets": "12340300aabbcc"
+    },
+    "assertions": [
+      {
+        "key": "decode-encode",
+        "request": {
+          "operation": "decode-encode",
+          "strictness": "strict",
+          "view": "sequence"
+        },
+        "clauses": [
+          "configuration.tag",
+          "configuration.length",
+          "element.layout",
+          "round-trip.steps",
+          "decode-encode.subject",
+          "decode-encode.result",
+          "round-trip.intermediate"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "octets": "12340300aabbcc"
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Decode→encode round trip of one element with a 2-octet big-endian tag and a 2-octet little-endian length",
+    "description": "Both fields have the same width and opposite byte orders. An error that both steps share for the tag cancels out here, and only standalone checks show it.",
+    "tags": [
+      "byte-order",
+      "round-trip",
+      "single-element"
+    ],
+    "related": [
+      "fixed.flat.000009",
+      "fixed.flat.000517",
+      "fixed.flat.000661"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "The tag field is 2-octet big-endian (configuration.tag) and the length field 2-octet little-endian (configuration.length). The input is one element with the tag field 1234, the length field 0300 and the 3 value octets that the length states, and it ends at octet 7, the end of the input, so the input is in the domain (decode-encode.subject). Both steps use this one configuration (round-trip.steps). The two fields and the value are adjacent, in this order (element.layout). The encode step receives the sequence that the decode step returned (round-trip.intermediate). The result therefore equals the 7 input octets (decode-encode.result).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-28"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

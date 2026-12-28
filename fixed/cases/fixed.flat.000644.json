@@ -1,0 +1,77 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case:1",
+  "id": "fixed.flat.000644",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:fixed:4",
+      "rules": "flat"
+    },
+    "configuration": {
+      "tag": {
+        "width": 1,
+        "byte_order": "big-endian"
+      },
+      "length": {
+        "width": 1,
+        "byte_order": "big-endian"
+      }
+    },
+    "input": {
+      "elements": []
+    },
+    "assertions": [
+      {
+        "key": "encode-decode",
+        "request": {
+          "operation": "encode-decode",
+          "strictness": "strict",
+          "view": "sequence"
+        },
+        "clauses": [
+          "sequence.empty",
+          "encode-decode.subject",
+          "encode-decode.result",
+          "round-trip.intermediate",
+          "representation.sequence"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "elements": []
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Encode→decode round trip of the empty sequence with 1-octet fields",
+    "description": "The result is an empty success. It differs from a rejection and from a missing result.",
+    "tags": [
+      "empty-input",
+      "round-trip"
+    ],
+    "related": [
+      "fixed.flat.000001",
+      "fixed.flat.000500",
+      "fixed.flat.000582"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "The input lists no element (representation.sequence), and the empty sequence is always representable, so it is in the domain (encode-decode.subject). Its encoding has no octets (sequence.empty), and the decode step receives this empty result (round-trip.intermediate). The result is present and is the empty sequence, like the input (encode-decode.result).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-28"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

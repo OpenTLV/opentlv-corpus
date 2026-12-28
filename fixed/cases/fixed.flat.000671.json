@@ -1,0 +1,115 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case:1",
+  "id": "fixed.flat.000671",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:fixed:4",
+      "rules": "flat"
+    },
+    "configuration": {
+      "tag": {
+        "width": 5,
+        "byte_order": "little-endian"
+      },
+      "length": {
+        "width": 1,
+        "byte_order": "big-endian"
+      }
+    },
+    "input": {
+      "elements": [
+        {
+          "tag": "0000000000",
+          "value": "01"
+        },
+        {
+          "tag": "7fffffffff",
+          "value": "02"
+        },
+        {
+          "tag": "8000000000",
+          "value": "03"
+        },
+        {
+          "tag": "ffffffffff",
+          "value": "04"
+        }
+      ]
+    },
+    "assertions": [
+      {
+        "key": "encode-decode",
+        "request": {
+          "operation": "encode-decode",
+          "strictness": "strict",
+          "view": "sequence"
+        },
+        "clauses": [
+          "configuration.tag",
+          "configuration.length",
+          "element.tag",
+          "encode-decode.subject",
+          "encode-decode.result",
+          "round-trip.order",
+          "round-trip.intermediate",
+          "representation.tag"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "elements": [
+              {
+                "tag": "0000000000",
+                "value": "01"
+              },
+              {
+                "tag": "7fffffffff",
+                "value": "02"
+              },
+              {
+                "tag": "8000000000",
+                "value": "03"
+              },
+              {
+                "tag": "ffffffffff",
+                "value": "04"
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Encode→decode round trip of the boundary tags of a 5-octet little-endian field",
+    "description": "The tags are 0, 2^39 - 1, 2^39 and 2^40 - 1, the greatest tag that the field can hold. A type between the steps that cannot hold them changes the result.",
+    "tags": [
+      "multiple-elements",
+      "round-trip",
+      "tag-boundary"
+    ],
+    "related": [
+      "fixed.flat.000306",
+      "fixed.flat.000527",
+      "fixed.flat.000609"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "The tag field is 5-octet little-endian (configuration.tag) and the length field one-octet (configuration.length). The tags are the integers 0x0000000000, 0x7fffffffff, 0x8000000000 and 0xffffffffff, and every value has one octet. No tag is greater than 2^40 - 1 and no length greater than 2^8 - 1, so the input is in the domain (encode-decode.subject). Zero and all ones are ordinary tags (element.tag). Each tag in the input and the result has all digits of its field, most significant octet first (representation.tag). The decode step receives the octets that the encode step returned (round-trip.intermediate), and all four elements keep their positions (round-trip.order). The result therefore equals the input sequence in every tag and value (encode-decode.result).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-28"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

@@ -1,0 +1,104 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case:1",
+  "id": "fixed.flat.000680",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:fixed:4",
+      "rules": "flat"
+    },
+    "configuration": {
+      "tag": {
+        "width": 1,
+        "byte_order": "big-endian"
+      },
+      "length": {
+        "width": 1,
+        "byte_order": "big-endian"
+      }
+    },
+    "input": {
+      "elements": [
+        {
+          "tag": "01",
+          "value": "aa"
+        },
+        {
+          "tag": "02",
+          "value": "bb"
+        },
+        {
+          "tag": "01",
+          "value": "aa"
+        }
+      ]
+    },
+    "assertions": [
+      {
+        "key": "encode-decode",
+        "request": {
+          "operation": "encode-decode",
+          "strictness": "strict",
+          "view": "sequence"
+        },
+        "clauses": [
+          "configuration.tag",
+          "configuration.length",
+          "encode-decode.subject",
+          "encode-decode.result",
+          "round-trip.order",
+          "round-trip.intermediate"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "elements": [
+              {
+                "tag": "01",
+                "value": "aa"
+              },
+              {
+                "tag": "02",
+                "value": "bb"
+              },
+              {
+                "tag": "01",
+                "value": "aa"
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Encode→decode round trip of separated equal elements",
+    "description": "The first and last element are equal, and both survive.",
+    "tags": [
+      "multiple-elements",
+      "repeated-tag",
+      "round-trip"
+    ],
+    "related": [
+      "fixed.flat.000536",
+      "fixed.flat.000618"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "The tag field is one-octet (configuration.tag) and the length field one-octet (configuration.length). The tags are the integers 0x01, 0x02 and 0x01, and every value has one octet. No tag is greater than 2^8 - 1 and no length greater than 2^8 - 1, so the input is in the domain (encode-decode.subject). The decode step receives the octets that the encode step returned (round-trip.intermediate), and all three elements keep their positions (round-trip.order). The result therefore equals the input sequence in every tag and value (encode-decode.result).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-28"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}
