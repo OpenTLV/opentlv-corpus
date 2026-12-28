@@ -1254,9 +1254,11 @@ These decisions were open in #6 and are selected by this contract:
   [limitations of the checks](integrity.md#limitations).
 - The release process defines the release version policy.
 - Only the strict decode of Fixed edition 1 and the strict
-  [keyed lookup](../fixed/keyed-lookup.md) of Fixed edition 2 exist. Encode,
-  round trip, typed values, and lenient operations are not defined, and no
-  case can request them.
+  [keyed lookup](../fixed/keyed-lookup.md) of Fixed edition 2 exist. Round
+  trip, typed values, and lenient operations are not defined, and no case can
+  request them. [Strict encoding](../fixed/strict-encoding.md) is defined for
+  Fixed edition 3, but no case can request it until that edition is
+  registered.
 - No schema or check compares the expectations of one case with each other or
   with its input, for example that every lookup view rejects an incomplete
   input. Review of the oracle decides that.

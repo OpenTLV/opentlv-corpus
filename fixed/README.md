@@ -52,6 +52,10 @@ This document defines edition 1. The
 edition 1. The registry names this document as the contract of both editions,
 because it is the entry point of the domain.
 
+The [strict encoding contract](strict-encoding.md) defines edition 3, which
+adds encoding of a complete sequence as a separate operation. It is not
+registered yet and changes nothing in editions 1 and 2.
+
 ## Configuration
 
 A format configuration selects the tag and length fields. Every element of
@@ -292,7 +296,8 @@ an implementation's behavior for them is outside this contract.
 
 - Operations other than decode, such as encode or round trip, and views
   other than `sequence`. The [keyed lookup contract](keyed-lookup.md) defines
-  lookup by tag for edition 2.
+  lookup by tag for edition 2, and the
+  [strict encoding contract](strict-encoding.md) defines encode for edition 3.
 - Interpretation of values, such as nested elements, constructed tags,
   typed values, or character strings. A value that resembles an element is
   still opaque octets.
