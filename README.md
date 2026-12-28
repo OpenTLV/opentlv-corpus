@@ -14,7 +14,9 @@ defines its data layout, the common test case envelope, the responsibilities
 of the Corpus and its consumers, and the oracle-blind consumer contract. The
 [Fixed TLV contract](fixed/README.md) defines the first domain: its wire
 format, format configuration, strict decode, logical result, and rejection
-reasons. The [universal test case contract](docs/test-case-contract.md)
+reasons. The [keyed lookup contract](fixed/keyed-lookup.md) defines lookup by
+tag for Fixed TLV edition 2, which is not registered yet. The
+[universal test case contract](docs/test-case-contract.md)
 defines the case format, case and check identity, the definition digest,
 the lifecycle, revision, and versioning rules, and the shared registry. The
 JSON Schemas in `schemas/` encode these contracts, and the

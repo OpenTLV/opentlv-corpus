@@ -14,6 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Defined keyed lookup for Fixed TLV edition 2 in `fixed/keyed-lookup.md`: the queried tag, selected value or absence, rejections, the `first`, `last` and `any` occurrence views, applicability, and what a lookup can show about repeated tags and wire order. Edition 2 is not registered yet, and edition 1 and its cases are unchanged. (#56)
 - Documented the final pinned 410-case Fixed TLV dataset in `docs/fixed-coverage.md` with its counts, clause and target coverage and limits, and recorded separately that all 410 checks passed in a local Probe run with the native OpenTLV adapter. (#47)
 - Recorded the review of the 410-case Fixed TLV collection in `docs/fixed-coverage.md`: expectations, equivalence groups, identities, definition digests and history were checked against edition 1 without discrepancies. (#46)
 - Added 79 rejected Fixed TLV cases, `fixed.flat.000332` to `fixed.flat.000410`, that meet the rejected-input coverage targets R1 to R7: incomplete tag and length fields at every width, values one octet short, and declared lengths that test the highest octet, the top bit and the largest value of the length field. (#45)

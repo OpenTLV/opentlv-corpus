@@ -1206,6 +1206,7 @@ These decisions were open in #6 and are selected by this contract:
 - The release process defines the release version policy.
 - Only Fixed edition 1 strict decode exists. Encode, round trip, typed
   values, and lenient decoding are not defined, and no case can request
-  them.
+  them. [Keyed lookup](../fixed/keyed-lookup.md) is defined for Fixed
+  edition 2, but no case can request it until that edition is registered.
 
 [RFC 8785]: https://www.rfc-editor.org/rfc/rfc8785
