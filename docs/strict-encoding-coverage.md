@@ -7,12 +7,29 @@ SPDX-License-Identifier: MIT
 
 This document describes the conformance cases for
 [Fixed TLV edition 3](../fixed/strict-encoding.md), strict sequence encoding
-(#68): what they cover, what they leave out and why, and how they were
+(#68, #69): what they cover, what they leave out and why, and how they were
 reviewed. [Fixed TLV coverage](fixed-coverage.md) describes the strict decode
 cases of edition 1, and [keyed lookup coverage](keyed-lookup-coverage.md) the
 lookup cases of edition 2. The three are counted separately.
 
 ## Dataset
+
+The [pinned corpus revision] is `370dffda529c8dffac68032422f9560e34b1ec8f`,
+the merge of #77. It fixes both the cases and the contract that they test:
+
+| Member | Value at the pin |
+| --- | --- |
+| Normative edition | `urn:opentlv:corpus:standard:fixed:3`, rule set `flat` |
+| Contract | [`fixed/strict-encoding.md`][pinned contract] |
+| Payload schema | `urn:opentlv:corpus:schema:fixed:3` |
+| Request | `encode`, `strict`, `sequence` |
+| Encode cases | 82 active cases with 82 checks |
+| All conformance cases | 581 active cases with 759 checks: 410 decode, 267 lookup, and 82 encode |
+| Highest serial of `fixed.flat` | 581 |
+
+[Quality] and [Workflow analyzers] passed on GitHub at this revision. A
+statement about encode results names this edition and the Corpus revision
+that was run.
 
 Cases `fixed.flat.000500` to `fixed.flat.000581` are the edition 3 cases. All
 serials below belong to `fixed.flat`. Each case has one configuration, one
@@ -26,13 +43,8 @@ sequence, and one check named `<case ID>/encode`, which requests `encode`,
 | Reject, `unrepresentable.length` | 6 |
 | Total | 82 |
 
-With them, the collection has 581 active conformance cases with 759 checks:
-410 decode checks, 267 lookup checks, and 82 encode checks. All 19 clauses of
-edition 3 are cited. The longest value has 258 octets, and the longest
-expected encoding has 771.
-
-No revision is pinned here. #69 reviews the dataset independently and records
-its pin.
+All 19 clauses of edition 3 are cited. The longest value has 258 octets, and
+the longest expected encoding has 771.
 
 ## Targets
 
@@ -128,6 +140,10 @@ the reason match is reported separately.
   [implementation limit](../fixed/strict-encoding.md#invalid-documents-rejections-and-other-results)
   as unsupported. The rejection of such a tag is then untested, neither a
   pass nor a failure.
+- **Tag byte order of some interfaces.** An interface can take the tag as
+  octets in wire order instead of an integer. The adapter then arranges them,
+  so a pass shows that the encoder kept them, not that it applied the
+  configured tag byte order.
 - **Other operations.** Passing all 82 checks establishes conformance with
   these encode checks only. It says nothing about decoding, lookup, or round
   trips, and results of those operations do not count here.
@@ -159,6 +175,34 @@ widening a field that overflows; skipping an element that does not fit; and
 partial success. These encoders are not an oracle and are not part of the
 repository.
 
+### Second review
+
+The pinned dataset was reviewed again in #69. The scripts were written anew
+from the contract, without the code of the first review, and are not part of
+the repository.
+
+| Area | Result |
+| --- | --- |
+| Expected octets | A new encoder, which writes each field octet by octet, derived the expected result of all 82 checks. A strict decode of the 62 expected encodings gave the original sequences |
+| Rejections | All 20 rejections and their reasons follow from `encode.reject`: 14 name the tag and 6 the length, including the three cases with two fields that do not fit |
+| Width and byte order | All 15 tag and all 15 length interpretations occur. Exchanged byte orders, and one fixed order for either field, are detected |
+| Order and repeated tags | Sorting, grouping equal tags, keeping one value for each tag, and merging equal elements are detected |
+| Input form | Every tag has its only permitted form, and no input states a length or wire octets |
+| Related decode cases | The 54 cases with a `related` decode case have the same configuration, octets, and elements as that case |
+| Fault detection | 27 encoders with one deliberate error each fail at least one check. Errors that the first review does not list include rejecting a repeated tag, an empty value, the empty sequence, a tag with the highest bit set, or a length above 127 or of 255 |
+| Identities and digests | The 581 serials are contiguous and equal the registry high-water mark. The 581 definition digests, computed separately, are distinct |
+| History | From the pin of the [keyed lookup cases](keyed-lookup-coverage.md#dataset) to this pin, the history check has no findings. #68 changed no existing case, contract, or schema, and only the high-water mark in the registry. The lifecycle log has no events |
+
+The review found no wrong expectation and no missing target. It added one
+limit, the tag byte order of some interfaces, to
+[what the cases cannot show](#what-the-cases-cannot-show).
+
 The oracle records are `self-reviewed`, because their only reviewer is the
-author of the cases. The review checked the definitions. It is not execution
-evidence.
+author of the cases. The second review recalculated the expectations, but it
+is not an approval by another person, so the records keep this status. Both
+reviews checked the definitions. They are not execution evidence.
+
+[pinned corpus revision]: https://github.com/OpenTLV/opentlv-corpus/tree/370dffda529c8dffac68032422f9560e34b1ec8f
+[pinned contract]: https://github.com/OpenTLV/opentlv-corpus/blob/370dffda529c8dffac68032422f9560e34b1ec8f/fixed/strict-encoding.md
+[Quality]: https://github.com/OpenTLV/opentlv-corpus/actions/runs/52357227902
+[Workflow analyzers]: https://github.com/OpenTLV/opentlv-corpus/actions/runs/52357227877
