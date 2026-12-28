@@ -256,8 +256,9 @@ Meeting the targets does not mean that every possible input is tested:
   elements and the largest input has 771 octets. Larger declared lengths are
   tested only as rejections of short inputs.
 - Implementation resource limits, encoding, round trips, keyed lookup and
-  lenient decoding are outside this dataset. Keyed lookup is proposed in #48,
-  strict encoding in #51 and round trips in #52.
+  lenient decoding are outside this dataset. Keyed lookup has its own edition
+  and [cases](keyed-lookup-coverage.md). Strict encoding is proposed in #51
+  and round trips in #52.
 
 ## Valid-input extension
 

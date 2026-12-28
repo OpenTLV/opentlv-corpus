@@ -13,6 +13,22 @@ edition 1. The two are counted separately.
 
 ## Dataset
 
+The [pinned corpus revision] is `ce52c807c41fd7b0b9d6ad01575b60ae6d67d034`,
+the merge of #62. It fixes both the cases and the contract that they test:
+
+| Member | Value at the pin |
+| --- | --- |
+| Normative edition | `urn:opentlv:corpus:standard:fixed:2`, rule set `flat` |
+| Contract | [`fixed/keyed-lookup.md`][pinned contract] |
+| Payload schema | `urn:opentlv:corpus:schema:fixed:2` |
+| Requests | `lookup`, `strict`, and `first`, `last`, or `any` |
+| Lookup cases | 77 active cases with 231 checks |
+| All conformance cases | 487 active cases with 641 checks, of which 410 are the decode checks of edition 1 |
+
+[Quality] and [Workflow analyzers] passed on GitHub at this revision. A
+statement about lookup results names this edition, the view, and the Corpus
+revision that was run.
+
 Cases `fixed.flat.000411` to `fixed.flat.000487` are the edition 2 cases. All
 serials below belong to `fixed.flat`. Each case has one configuration, input,
 and queried tag, and three checks: `lookup-first`, `lookup-last`, and
@@ -95,6 +111,7 @@ and 464 do not.
 | Boundary tags at widths 2, 3, 5, 6, and 7 | Widths 1, 4, and 8 include the limits of 32-bit and 64-bit integers. K3 tests the highest and lowest bit at every width |
 | Every cut position and every length boundary | The strict decode cases have them, and both editions reject the same octets. K6 and K7 test what lookup adds: an earlier match or an absent tag |
 | Values longer than 258 octets, and sequences longer than 257 elements | They would mostly test implementation limits |
+| Every pair of a tag and a length interpretation | The fields are independent, so K3 pairs them once. An implementation with fixed fields can therefore have no applicable check. This is the case for four-octet little-endian tags and lengths, which #63 adds |
 | A queried tag of another width | The case document would be invalid. It is not a lookup result |
 | All occurrences, counts, positions, and lookup that stops at a match | [Edition 2 does not define them](../fixed/keyed-lookup.md#not-part-of-edition-2) |
 
@@ -119,6 +136,8 @@ For these cases, this means:
 Passing all 77 cases for a view establishes conformance with those checks
 only. It [never establishes](../fixed/keyed-lookup.md#lookup-conformance-and-decode-conformance)
 strict sequence decoding or full Fixed TLV conformance.
+[Reporting lookup and decode separately](keyed-lookup-compatibility.md#reporting-lookup-and-decode-separately)
+describes how a consumer presents such a result.
 
 ## Review
 
@@ -148,3 +167,8 @@ are not part of the repository.
 The oracle records are `self-reviewed`, because their only reviewer is the
 author of the cases. The review checked the definitions. It is not execution
 evidence.
+
+[pinned corpus revision]: https://github.com/OpenTLV/opentlv-corpus/tree/ce52c807c41fd7b0b9d6ad01575b60ae6d67d034
+[pinned contract]: https://github.com/OpenTLV/opentlv-corpus/blob/ce52c807c41fd7b0b9d6ad01575b60ae6d67d034/fixed/keyed-lookup.md
+[Quality]: https://github.com/OpenTLV/opentlv-corpus/actions/runs/52309921098
+[Workflow analyzers]: https://github.com/OpenTLV/opentlv-corpus/actions/runs/52309921147

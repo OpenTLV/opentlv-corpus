@@ -17,7 +17,8 @@ format, format configuration, strict decode, logical result, and rejection
 reasons. The [keyed lookup contract](fixed/keyed-lookup.md) defines lookup by
 tag for Fixed TLV edition 2, and
 [keyed lookup compatibility](docs/keyed-lookup-compatibility.md) records how
-Probe handles it. The
+Probe handles it and how lookup results are reported separately from decode
+results. The
 [universal test case contract](docs/test-case-contract.md)
 defines the case format, case and check identity, the definition digest,
 the lifecycle, revision, and versioning rules, and the shared registry. The
@@ -31,7 +32,7 @@ coverage and limits, and the execution evidence, and
 [Fixed TLV coverage targets](docs/fixed-coverage-targets.md) defines the
 completion targets. The keyed lookup cases of edition 2 are in the same
 directory, and [keyed lookup coverage](docs/keyed-lookup-coverage.md) records
-their targets, limits, and review. The contributor tooling checks JSON syntax and formatting, the
+their pinned revision, targets, limits, and review. The contributor tooling checks JSON syntax and formatting, the
 JSON Schemas against their meta-schemas, the registry, lifecycle logs,
 cases, and fixtures against the schemas, the collection and history
 [integrity rules](docs/integrity.md), YAML, Markdown, and licensing
