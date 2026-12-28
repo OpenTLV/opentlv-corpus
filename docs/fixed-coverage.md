@@ -27,7 +27,8 @@ are active with the definitions at this pin. All 282 cases record a
 self-reviewed oracle. Examples and schema fixtures are outside this selection.
 Cases added after this pin are described in
 [valid-input extension](#valid-input-extension) and
-[rejected-input extension](#rejected-input-extension).
+[rejected-input extension](#rejected-input-extension). Their review is
+recorded in [collection review](#collection-review).
 
 The [configuration matrix](#configuration-matrix) covers **256/256 configuration
 spellings** and **225/225 distinct data interpretations**. These counts describe
@@ -315,6 +316,28 @@ With both groups, every rejected-input condition is met: R1 13/13, R2 15/15,
 R3 6/6, R4 15/15, R5 14/14, R6 15/15 and R7 15/15. These counts describe the
 case definitions, not execution evidence. The largest input has 11 octets,
 and no case needs memory in proportion to its declared length.
+
+## Collection review
+
+The review of #46 covered the 410 active cases at
+`7c1686b1d962d55720100dcf086814145964f875`, the merge of #53. It read the
+definition, clauses and rationale of all 128 cases added after the pin and
+checked the whole collection with a decoder written only from
+[edition 1](../fixed/README.md). It found no discrepancies.
+
+| Area | Result |
+| --- | --- |
+| Expectations | All 410 results match: 317 accepted and 93 rejected. Encoding the expected elements of each accepted case gives its input |
+| Rationales | In each of the 128 new cases, the rationale refers to exactly the cited clauses, and its field values and rejection reason match the input |
+| Equivalence groups | The only cases with the same interpretation and input are the 28 pairs and one quartet of the matrix. Their expected results are equal and their `related` lists are complete. No new case repeats a subject |
+| Identities | Serials 1 to 410 are contiguous and equal the registry high-water mark. Case IDs and definition digests are distinct |
+| Digests | A separate implementation of the [definition digest](test-case-contract.md#definition-digest) agrees with `scripts/integrity.py` for every case |
+| History | The 282 cases of v0.2.0 are unchanged, and no definition changed after its case was merged. The lifecycle log has no events. In the registry, only the high-water mark changed |
+| Targets | Every condition of V1 to V6 and R1 to R7 is met |
+
+The oracle records stay `self-reviewed`, because their only reviewer is the
+author of the cases. The review checked the case definitions and is not
+execution evidence.
 
 [pinned corpus revision]: https://github.com/OpenTLV/opentlv-corpus/tree/9979244b61c6ee5d2e6c5c00ad4c82c651b00d6d
 [Quality]: https://github.com/OpenTLV/opentlv-corpus/actions/runs/49593593796
