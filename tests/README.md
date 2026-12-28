@@ -22,7 +22,7 @@ the domain directories.
 | `test_integrity.py` | Tests of `scripts/integrity.py`, run by the `integrity-tests` hook | None; see [tests](../docs/integrity.md#tests) |
 
 `<schema>` is the file name of a schema without `.schema.json`, such as
-`case-1`, `fixed-1`, `fixed-2`, or `fixed-3`.
+`case-1`, `fixed-1`, `fixed-2`, `fixed-3`, or `fixed-4`.
 
 ### Schema fixtures
 
@@ -39,11 +39,13 @@ examples.
 | `valid/fixed-1/` | Valid against the case schema and the Fixed edition 1 payload schema |
 | `valid/fixed-2/` | Valid against the case schema and the Fixed edition 2 payload schema |
 | `valid/fixed-3/` | Valid against the case schema and the Fixed edition 3 payload schema |
+| `valid/fixed-4/` | Valid against the case schema and the Fixed edition 4 payload schema |
 | `valid/registry-1/`, `valid/lifecycle-1/` | Valid against the registry or lifecycle schema |
 | `invalid/case-1/` | Invalid against the case schema |
 | `invalid/fixed-1/` | Valid against the case schema and invalid against the Fixed edition 1 payload schema, so the payload schema alone rejects it |
 | `invalid/fixed-2/` | Valid against the case schema and invalid against the Fixed edition 2 payload schema |
 | `invalid/fixed-3/` | Valid against the case schema and invalid against the Fixed edition 3 payload schema |
+| `invalid/fixed-4/` | Valid against the case schema and invalid against the Fixed edition 4 payload schema |
 | `invalid/registry-1/`, `invalid/lifecycle-1/` | Invalid against the registry or lifecycle schema |
 
 Each invalid fixture is a valid document with one defect, and its file name
@@ -57,6 +59,11 @@ form of any tag, so no consumer executes it. The
 [strict encoding contract](../fixed/strict-encoding.md#invalid-documents-rejections-and-other-results)
 defines the boundary.
 
+Edition 4 has no expected rejection, so `invalid/fixed-4/tag-overflow.json`
+holds the same tag `0100` as an invalid document. The names that start with a
+direction, such as `encode-decode-result-octets.json`, mark a member of the
+other direction, or of both.
+
 ## Checks
 
 The pre-commit hooks validate every document here, the
@@ -66,8 +73,8 @@ repository root.
 
 | Hook | Validates | Against |
 | --- | --- | --- |
-| `case-schema` | `<domain>/cases/`, `examples/cases/`, `tests/valid/case-1/`, `tests/valid/fixed-1/`, `tests/valid/fixed-2/`, `tests/valid/fixed-3/`, `tests/invalid/fixed-1/`, `tests/invalid/fixed-2/`, `tests/invalid/fixed-3/` | `schemas/case-1.schema.json` |
-| `fixed-payload-schema` | `<domain>/cases/`, `examples/cases/`, `tests/valid/fixed-1/`, `tests/valid/fixed-2/`, `tests/valid/fixed-3/` | The payload schema of the case's edition, through `tests/payload.schema.json` |
+| `case-schema` | `<domain>/cases/`, `examples/cases/`, `tests/valid/case-1/`, `tests/valid/fixed-1/`, `tests/valid/fixed-2/`, `tests/valid/fixed-3/`, `tests/valid/fixed-4/`, `tests/invalid/fixed-1/`, `tests/invalid/fixed-2/`, `tests/invalid/fixed-3/`, `tests/invalid/fixed-4/` | `schemas/case-1.schema.json` |
+| `fixed-payload-schema` | `<domain>/cases/`, `examples/cases/`, `tests/valid/fixed-1/`, `tests/valid/fixed-2/`, `tests/valid/fixed-3/`, `tests/valid/fixed-4/` | The payload schema of the case's edition, through `tests/payload.schema.json` |
 | `registry-schema` | `registry.json`, `tests/valid/registry-1/` | `schemas/registry-1.schema.json` |
 | `lifecycle-schema` | `lifecycle.json`, `examples/lifecycle.json`, `tests/valid/lifecycle-1/` | `schemas/lifecycle-1.schema.json` |
 | `*-invalid-fixtures` | `tests/invalid/<schema>/` | `tests/invalid/<schema>.schema.json` |

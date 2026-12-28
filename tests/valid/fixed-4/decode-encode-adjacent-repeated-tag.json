@@ -1,0 +1,68 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case:1",
+  "id": "example.case.900401",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:fixed:4",
+      "rules": "flat"
+    },
+    "configuration": {
+      "tag": {
+        "width": 1,
+        "byte_order": "big-endian"
+      },
+      "length": {
+        "width": 1,
+        "byte_order": "big-endian"
+      }
+    },
+    "input": {
+      "octets": "0101aa0101aa0100"
+    },
+    "assertions": [
+      {
+        "key": "decode-encode",
+        "request": {
+          "operation": "decode-encode",
+          "strictness": "strict",
+          "view": "sequence"
+        },
+        "clauses": [
+          "decode-encode.result",
+          "round-trip.intermediate",
+          "round-trip.order"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "octets": "0101aa0101aa0100"
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Adjacent repeated tag in a decode→encode round trip",
+    "tags": [
+      "round-trip"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "Equal elements and a repeated tag with an empty value each survive once.",
+      "review": {
+        "status": "peer-reviewed",
+        "reviewers": [
+          "example-reviewer"
+        ],
+        "date": "2026-12-28"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "example-author"
+      ],
+      "license": "MIT"
+    }
+  }
+}

@@ -8,7 +8,7 @@ SPDX-License-Identifier: MIT
 This document is the normative contract of round trips in the Fixed TLV
 domain: what an implementation returns when its strict decode and its strict
 encode run one after the other, the second on the actual result of the first. It
-defines a new edition of the [Fixed TLV contract](README.md) with one request
+defines edition 4 of the [Fixed TLV contract](README.md), with one request
 for each direction. It changes nothing in the strict decode of edition 1, the
 [keyed lookup](keyed-lookup.md) of edition 2, or the
 [strict encoding](strict-encoding.md) of edition 3.
@@ -22,20 +22,15 @@ informative.
 
 | Member | Value |
 | --- | --- |
-| `normative.standard.ref` | `urn:opentlv:corpus:standard:fixed:<edition>`, with the number assigned at registration |
+| `normative.standard.ref` | `urn:opentlv:corpus:standard:fixed:4` |
 | `normative.standard.rules` | `flat`, with the same meaning as in edition 1 |
-| Payload schema | `urn:opentlv:corpus:schema:fixed:<edition>`, with the same number |
+| Payload schema | `urn:opentlv:corpus:schema:fixed:4` |
 
-This document calls it the round-trip edition. It is defined here (#79) but
-not registered. Its payload schema and registry entry follow in #80. Until
-then, no case can request a round trip, and this contract can still change.
-
-An edition number is
-[assigned in order of registration](../docs/strict-encoding-compatibility.md#later-editions),
-and none is reserved. The next free number is 4. If another Fixed edition,
-such as one for #70, #71, or #72, is registered first, the round-trip edition
-takes the number after it. Nothing else in this contract depends on the
-number.
+This document also calls it the round-trip edition. It is defined here (#79)
+and registered (#80). Its requests, clauses, reasons, and capabilities
+therefore [never change](../docs/test-case-contract.md#registry). The registry
+names `fixed/README.md`, the entry point of the domain, as its contract; that
+document refers to this one for edition 4.
 
 ### Rules taken from other editions
 
@@ -97,8 +92,10 @@ Corpus, not a test of rejection:
 | Tag `0100`, or a value of 256 octets | Encode→decode | Invalid document |
 
 Rejection of such inputs is tested by the decode cases of edition 1 and the
-encode cases of edition 3. A payload schema cannot decide all of this, for
-example whether octets end inside a value. The review of the case, or a
+encode cases of edition 3. The payload schema rejects a tag of another width
+than the configured one, and a value that is too long for a length field of
+one or two octets. It cannot decide whether octets end inside an element, and
+it does not limit values for wider length fields. The review of the case, or a
 contributor check, decides the rest before the case is merged. An adapter
 never checks the domain.
 
@@ -342,8 +339,9 @@ third, with the tag `cc`, ends before its length.
 ### Case fragments
 
 These fragments state the normative part of a case for the third correct round
-trip in each direction. The edition number 4 is provisional until
-registration. Decode→encode:
+trip in each direction. The example cases `example.case.000007` and
+`example.case.000008` in [`examples/cases/`](../examples/README.md) are the
+complete cases. Decode→encode:
 
 ```json
 {
@@ -358,7 +356,7 @@ registration. Decode→encode:
       {
         "key": "decode-encode",
         "request": { "operation": "decode-encode", "strictness": "strict", "view": "sequence" },
-        "clauses": ["decode-encode.result", "round-trip.intermediate", "round-trip.order"],
+        "clauses": ["decode-encode.subject", "decode-encode.result", "round-trip.intermediate", "round-trip.order"],
         "expect": { "result": { "outcome": "accept", "octets": "0101aa0201bb0101cc" } }
       }
     ]
@@ -387,7 +385,7 @@ Encode→decode:
       {
         "key": "encode-decode",
         "request": { "operation": "encode-decode", "strictness": "strict", "view": "sequence" },
-        "clauses": ["encode-decode.result", "round-trip.intermediate", "round-trip.order"],
+        "clauses": ["encode-decode.subject", "encode-decode.result", "round-trip.intermediate", "round-trip.order"],
         "expect": {
           "result": {
             "outcome": "accept",
@@ -415,4 +413,4 @@ This section is informative.
 | Input domain | Only inputs that a correct first step accepts | Inputs with an expected rejection, which would repeat the standalone checks and count a failed first step as a passed round trip |
 | Failed step | A rejection whose reason names the step | A new outcome or member, which would change the common contract and the adapter protocol; the `truncated` and `unrepresentable` reasons, which do not name the step when an implementation refuses for another cause |
 | Intermediate result | Not part of the observation | A member of the result. The check would then also judge the first step, and mix standalone and round-trip evidence |
-| Edition number | Assigned at registration | A reserved number, which would make editions wait for each other |
+| Edition number | 4, assigned at registration in order | A reserved number, which would make editions wait for each other |

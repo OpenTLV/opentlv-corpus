@@ -1,0 +1,68 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case:1",
+  "id": "example.case.900403",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:fixed:4",
+      "rules": "flat"
+    },
+    "configuration": {
+      "tag": {
+        "width": 2,
+        "byte_order": "little-endian"
+      },
+      "length": {
+        "width": 2,
+        "byte_order": "big-endian"
+      }
+    },
+    "input": {
+      "octets": "34120003aabbcc"
+    },
+    "assertions": [
+      {
+        "key": "decode-encode",
+        "request": {
+          "operation": "decode-encode",
+          "strictness": "strict",
+          "view": "sequence"
+        },
+        "clauses": [
+          "decode-encode.result",
+          "round-trip.intermediate",
+          "round-trip.order"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "octets": "34120003aabbcc"
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Mixed byte orders in a decode→encode round trip",
+    "tags": [
+      "round-trip"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "The octets are the tag 0x1234, the length 3, and the value aa bb cc.",
+      "review": {
+        "status": "peer-reviewed",
+        "reviewers": [
+          "example-reviewer"
+        ],
+        "date": "2026-12-28"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "example-author"
+      ],
+      "license": "MIT"
+    }
+  }
+}
