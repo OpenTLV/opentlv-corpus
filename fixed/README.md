@@ -46,6 +46,11 @@ entry never changes. Its payload schema,
 [schema compatibility](../docs/test-case-contract.md#schema-compatibility)
 defines; an incompatible change needs a new edition.
 
+This document defines edition 1. The
+[keyed lookup contract](keyed-lookup.md) defines edition 2, which adds lookup
+by tag as a separate operation. It is not registered yet and changes nothing
+in edition 1.
+
 ## Configuration
 
 A format configuration selects the tag and length fields. Every element of
@@ -285,7 +290,8 @@ Edition 1 defines none of the following. A case cannot request them, and
 an implementation's behavior for them is outside this contract.
 
 - Operations other than decode, such as encode or round trip, and views
-  other than `sequence`.
+  other than `sequence`. The [keyed lookup contract](keyed-lookup.md) defines
+  lookup by tag for edition 2.
 - Interpretation of values, such as nested elements, constructed tags,
   typed values, or character strings. A value that resembles an element is
   still opaque octets.
