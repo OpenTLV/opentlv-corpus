@@ -1,0 +1,115 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case:1",
+  "id": "fixed.flat.000496",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:fixed:2",
+      "rules": "flat"
+    },
+    "configuration": {
+      "tag": {
+        "width": 4,
+        "byte_order": "little-endian"
+      },
+      "length": {
+        "width": 4,
+        "byte_order": "little-endian"
+      }
+    },
+    "input": {
+      "octets": "44332211000000",
+      "tag": "11223344"
+    },
+    "assertions": [
+      {
+        "key": "lookup-first",
+        "request": {
+          "operation": "lookup",
+          "strictness": "strict",
+          "view": "first"
+        },
+        "clauses": [
+          "configuration.tag",
+          "configuration.length",
+          "element.tag",
+          "lookup.subject",
+          "lookup.reject"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "reject",
+            "reason": "truncated.header.length"
+          }
+        }
+      },
+      {
+        "key": "lookup-last",
+        "request": {
+          "operation": "lookup",
+          "strictness": "strict",
+          "view": "last"
+        },
+        "clauses": [
+          "configuration.tag",
+          "configuration.length",
+          "element.tag",
+          "lookup.subject",
+          "lookup.reject"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "reject",
+            "reason": "truncated.header.length"
+          }
+        }
+      },
+      {
+        "key": "lookup-any",
+        "request": {
+          "operation": "lookup",
+          "strictness": "strict",
+          "view": "any"
+        },
+        "clauses": [
+          "configuration.tag",
+          "configuration.length",
+          "element.tag",
+          "lookup.subject",
+          "lookup.reject"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "reject",
+            "reason": "truncated.header.length"
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "The queried tag followed by an incomplete length with 4-octet little-endian fields",
+    "description": "A decoder that pads the length field with zero finds an empty value.",
+    "tags": [
+      "keyed-lookup",
+      "truncated-length"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "The tag field is four-octet little-endian (configuration.tag). The length field is four-octet little-endian (configuration.length). The tag field 44332211 holds the integer 0x11223344 (element.tag). Three octets remain after this complete tag of the first element, where the length field needs four. The subject of the lookup is the whole input (lookup.subject), so every view rejects it with truncated.header.length (lookup.reject), whatever tag is queried.",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-28"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

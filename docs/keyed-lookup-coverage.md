@@ -6,8 +6,8 @@ SPDX-License-Identifier: MIT
 # Keyed lookup coverage
 
 This document describes the conformance cases for
-[Fixed TLV edition 2](../fixed/keyed-lookup.md), keyed lookup (#58): what they
-cover, what they leave out and why, and how they were reviewed.
+[Fixed TLV edition 2](../fixed/keyed-lookup.md), keyed lookup (#58, #63): what
+they cover, what they leave out and why, and how they were reviewed.
 [Fixed TLV coverage](fixed-coverage.md) describes the strict decode cases of
 edition 1. The two are counted separately.
 
@@ -29,25 +29,30 @@ the merge of #62. It fixes both the cases and the contract that they test:
 statement about lookup results names this edition, the view, and the Corpus
 revision that was run.
 
-Cases `fixed.flat.000411` to `fixed.flat.000487` are the edition 2 cases. All
+After the pin, #63 added 12 cases with 36 checks. The edition 2 contract and
+the 77 cases at the pin are unchanged, so the collection now has 89 active
+lookup cases with 267 checks, and 499 active conformance cases with 677
+checks. The rest of this document describes this collection.
+
+Cases `fixed.flat.000411` to `fixed.flat.000499` are the edition 2 cases. All
 serials below belong to `fixed.flat`. Each case has one configuration, input,
 and queried tag, and three checks: `lookup-first`, `lookup-last`, and
 `lookup-any`.
 
 | Expected result | Cases | Checks |
 | --- | ---: | ---: |
-| The tag occurs once | 36 | 108 |
-| The tag occurs several times | 10 | 30 |
-| The tag is absent | 10 | 30 |
-| The input is rejected | 21 | 63 |
-| Total | 77 | 231 |
+| The tag occurs once | 38 | 114 |
+| The tag occurs several times | 12 | 36 |
+| The tag is absent | 12 | 36 |
+| The input is rejected | 27 | 81 |
+| Total | 89 | 267 |
 
 Every case has all three views, because an adapter can declare only one of
 them, and a result for one view never counts for another. An implementation
-with one view therefore gets 77 checks.
+with one view therefore gets 89 checks.
 
-The rejected inputs end inside a tag in 4 cases, inside a length in 4, and
-inside a value in 13. All 20 clauses of edition 2 are cited. The largest input
+The rejected inputs end inside a tag in 6 cases, inside a length in 6, and
+inside a value in 15. All 20 clauses of edition 2 are cited. The largest input
 has 773 octets.
 
 ## Targets
@@ -65,6 +70,7 @@ octets.
 | K5 Repeated tags | See [repeated tags](#repeated-tags) | 456–466 |
 | K6 Incomplete input | See [incomplete input](#incomplete-input) | 467–478 |
 | K7 Declared length | After a complete occurrence, 2^(8*w* − 1) with no octet available for 1, 2L, 4B, and 8L; 2^32 with no octet available for 8B; 2^(8*w*) − 1 with one octet available for 1, 2B, 4L, and 8B | 479–487 |
+| K8 Four-octet little-endian fields | See [four-octet little-endian fields](#four-octet-little-endian-fields) | 488–499 |
 
 In K7, a lookup that shortens the declared length or stops at the match
 returns the earlier occurrence instead of a rejection.
@@ -90,7 +96,7 @@ each other in `informative.related`.
 
 In the eight cases 456, 458 to 462, 465, and 466, `first` and `last` have
 different results, so these cases show which end was selected. Cases 457, 463,
-and 464 do not.
+and 464 do not. Cases 492 and 493 of K8 also show it.
 
 ### Incomplete input
 
@@ -100,6 +106,24 @@ and 464 do not.
 | After an occurrence, with another tag | 468 | 472 | 476 |
 | After another tag; the queried tag does not occur | 469 | 473 | 477 |
 | After an occurrence, repeating the queried tag or a part of it | 470 | 474 | 478 |
+
+### Four-octet little-endian fields
+
+An implementation can have fields that are fixed to one layout. The pair
+4L / 4L is not a representative pair, so K8 repeats the basic conditions with
+it:
+
+| Condition | Case serials |
+| --- | --- |
+| A present tag among tags with the octets reversed, the highest bit changed, and the lowest bit changed | 488 |
+| An empty value, in a middle element | 489 |
+| An absent tag that is the byte-reversed form of an element tag | 490 |
+| The empty sequence | 491 |
+| Two occurrences with the values `ab` and `cd`, separated by another tag | 492 |
+| Three occurrences with the values `cc0102`, `bb01`, and `aa` | 493 |
+| Ends in the tag: in the first element, and after an occurrence | 494, 495 |
+| Ends in the length: in the first element, and after an occurrence | 496, 497 |
+| Ends in the value: in the first element, and after an occurrence | 498, 499 |
 
 ## Exclusions
 
@@ -111,7 +135,8 @@ and 464 do not.
 | Boundary tags at widths 2, 3, 5, 6, and 7 | Widths 1, 4, and 8 include the limits of 32-bit and 64-bit integers. K3 tests the highest and lowest bit at every width |
 | Every cut position and every length boundary | The strict decode cases have them, and both editions reject the same octets. K6 and K7 test what lookup adds: an earlier match or an absent tag |
 | Values longer than 258 octets, and sequences longer than 257 elements | They would mostly test implementation limits |
-| Every pair of a tag and a length interpretation | The fields are independent, so K3 pairs them once. An implementation with fixed fields can therefore have no applicable check. This is the case for four-octet little-endian tags and lengths, which #63 adds |
+| Every pair of a tag and a length interpretation | The fields are independent, so K3 pairs them once. An implementation with fixed fields can therefore have no applicable check. K8 adds one such pair, 4L / 4L |
+| Boundary tags, opaque values, long sequences, and large declared lengths with 4L / 4L | K8 has only the conditions that show a basic lookup. K2, K4, K5, and K7 test the others in other configurations, so an implementation fixed to 4L / 4L gets no check of them |
 | A queried tag of another width | The case document would be invalid. It is not a lookup result |
 | All occurrences, counts, positions, and lookup that stops at a match | [Edition 2 does not define them](../fixed/keyed-lookup.md#not-part-of-edition-2) |
 
@@ -125,7 +150,7 @@ For these cases, this means:
   unknown, neither a pass nor a failure.
 - **Number of occurrences.** No check observes it. A pass of case 463 looks
   the same for an implementation that kept one of the two equal elements.
-- **Middle occurrences.** In cases 459 and 464, `any` permits the middle
+- **Middle occurrences.** In cases 459, 464, and 493, `any` permits the middle
   value, but no view requires it. An implementation can lose it and pass.
 - **Order.** `first` and `last` show only that the selected occurrence comes
   first or last among those with the same tag, and only where the values
@@ -133,7 +158,7 @@ For these cases, this means:
 - **Selection with `any`.** Every occurrence is correct, so a pass does not
   show which one the implementation prefers.
 
-Passing all 77 cases for a view establishes conformance with those checks
+Passing all 89 cases for a view establishes conformance with those checks
 only. It [never establishes](../fixed/keyed-lookup.md#lookup-conformance-and-decode-conformance)
 strict sequence decoding or full Fixed TLV conformance.
 [Reporting lookup and decode separately](keyed-lookup-compatibility.md#reporting-lookup-and-decode-separately)
@@ -141,19 +166,20 @@ describes how a consumer presents such a result.
 
 ## Review
 
-The review of #58 covered all 77 cases. No library output was used to write or
-check an expectation.
+The review of #58 covered its 77 cases, and the review of #63 the 12 cases of
+K8, with the same method. The results below are for all 89 cases. No library
+output was used to write or check an expectation.
 
 | Area | Result |
 | --- | --- |
-| Expectations | They were written for each case from the contract. A separately written decoder and lookup, which read only the case files, derived the same result for all 231 checks |
-| Alternatives | `one_of` occurs in 9 cases, only for `any`, with one result for each distinct value in order of first occurrence |
+| Expectations | They were written for each case from the contract. A separately written decoder and lookup, which read only the case files, derived the same result for all 267 checks |
+| Alternatives | `one_of` occurs in 11 cases, only for `any`, with one result for each distinct value in order of first occurrence |
 | Rationales | Each rationale names exactly the clauses that the case cites |
 | Fault detection | Lookups with one deliberate error each, listed below, fail at least one check |
-| Identities | Serials 1 to 487 are contiguous and equal the registry high-water mark. No two cases have the same subject, and all definition digests are distinct |
-| Digests | A separate implementation of the [definition digest](test-case-contract.md#definition-digest) agrees with `scripts/integrity.py` for all 487 cases |
-| History | The 410 cases of edition 1, the schemas, and the Fixed contracts are unchanged. The lifecycle log has no events. In the registry, only the high-water mark changed |
-| Inputs | All inputs are synthetic and were written for the Corpus from the contract. None comes from a finding about an implementation |
+| Identities | Serials 1 to 499 are contiguous and equal the registry high-water mark. No two cases have the same subject, and all definition digests are distinct |
+| Digests | A separate implementation of the [definition digest](test-case-contract.md#definition-digest) agrees with `scripts/integrity.py` for all 499 cases |
+| History | The 410 cases of edition 1, the 77 lookup cases of #58, the schemas, and the Fixed contracts are unchanged. The lifecycle log has no events. In the registry, only the high-water mark changed |
+| Inputs | All inputs are synthetic and were written for the Corpus from the contract. None comes from a finding about an implementation. The configuration of K8 was chosen for the need of a consumer, but its inputs and expectations were not |
 
 The deliberate errors were: the wrong end for `first` and `last`; selection by
 greatest or longest value; an empty value reported as absent; stopping at a
