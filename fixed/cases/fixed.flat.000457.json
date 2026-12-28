@@ -1,0 +1,122 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case:1",
+  "id": "fixed.flat.000457",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:fixed:2",
+      "rules": "flat"
+    },
+    "configuration": {
+      "tag": {
+        "width": 1,
+        "byte_order": "big-endian"
+      },
+      "length": {
+        "width": 1,
+        "byte_order": "big-endian"
+      }
+    },
+    "input": {
+      "octets": "1001ab2001ee1001cd",
+      "tag": "20"
+    },
+    "assertions": [
+      {
+        "key": "lookup-first",
+        "request": {
+          "operation": "lookup",
+          "strictness": "strict",
+          "view": "first"
+        },
+        "clauses": [
+          "lookup.match",
+          "lookup.accept",
+          "lookup.first",
+          "representation.selected"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "selected": [
+              "ee"
+            ]
+          }
+        }
+      },
+      {
+        "key": "lookup-last",
+        "request": {
+          "operation": "lookup",
+          "strictness": "strict",
+          "view": "last"
+        },
+        "clauses": [
+          "lookup.match",
+          "lookup.accept",
+          "lookup.last",
+          "representation.selected"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "selected": [
+              "ee"
+            ]
+          }
+        }
+      },
+      {
+        "key": "lookup-any",
+        "request": {
+          "operation": "lookup",
+          "strictness": "strict",
+          "view": "any"
+        },
+        "clauses": [
+          "lookup.match",
+          "lookup.accept",
+          "lookup.any",
+          "representation.selected"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "selected": [
+              "ee"
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "A tag that occurs once between two occurrences of another tag",
+    "description": "The repeated tag is not the queried one, so the views have the same result.",
+    "tags": [
+      "keyed-lookup",
+      "present-tag",
+      "repeated-tag"
+    ],
+    "related": [
+      "fixed.flat.000456"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "The input is exactly 3 complete elements in this order: tag 10 with the value ab, tag 20 with the value ee and tag 10 with the value cd. Every lookup therefore accepts the input (lookup.accept). Only element 2 has the queried tag 20 (lookup.match). It is the first, the last and the only permitted occurrence (lookup.first, lookup.last, lookup.any), so each view selects the value ee, and selected holds only that value (representation.selected).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-28"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

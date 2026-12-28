@@ -1,0 +1,139 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case:1",
+  "id": "fixed.flat.000465",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:fixed:2",
+      "rules": "flat"
+    },
+    "configuration": {
+      "tag": {
+        "width": 8,
+        "byte_order": "little-endian"
+      },
+      "length": {
+        "width": 8,
+        "byte_order": "big-endian"
+      }
+    },
+    "input": {
+      "octets": "8899aabbccddeeff0000000000000002aa018999aabbccddeeff0000000000000001ee8899aabbccddeeff0000000000000001bb",
+      "tag": "ffeeddccbbaa9988"
+    },
+    "assertions": [
+      {
+        "key": "lookup-first",
+        "request": {
+          "operation": "lookup",
+          "strictness": "strict",
+          "view": "first"
+        },
+        "clauses": [
+          "configuration.tag",
+          "configuration.length",
+          "element.tag",
+          "element.length",
+          "lookup.match",
+          "lookup.accept",
+          "lookup.first",
+          "representation.selected"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "selected": [
+              "aa01"
+            ]
+          }
+        }
+      },
+      {
+        "key": "lookup-last",
+        "request": {
+          "operation": "lookup",
+          "strictness": "strict",
+          "view": "last"
+        },
+        "clauses": [
+          "configuration.tag",
+          "configuration.length",
+          "element.tag",
+          "element.length",
+          "lookup.match",
+          "lookup.accept",
+          "lookup.last",
+          "representation.selected"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "selected": [
+              "bb"
+            ]
+          }
+        }
+      },
+      {
+        "key": "lookup-any",
+        "request": {
+          "operation": "lookup",
+          "strictness": "strict",
+          "view": "any"
+        },
+        "clauses": [
+          "configuration.tag",
+          "configuration.length",
+          "element.tag",
+          "element.length",
+          "lookup.match",
+          "lookup.accept",
+          "lookup.any",
+          "representation.selected"
+        ],
+        "expect": {
+          "one_of": [
+            {
+              "outcome": "accept",
+              "selected": [
+                "aa01"
+              ]
+            },
+            {
+              "outcome": "accept",
+              "selected": [
+                "bb"
+              ]
+            }
+          ],
+          "basis": "permitted-alternatives"
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Two occurrences of an 8-octet little-endian tag above 2^63",
+    "tags": [
+      "byte-order",
+      "keyed-lookup",
+      "repeated-tag"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "The tag field is eight-octet little-endian (configuration.tag). The length field is eight-octet big-endian (configuration.length). The tag fields 8899aabbccddeeff, 8999aabbccddeeff and 8899aabbccddeeff hold the integers 0xffeeddccbbaa9988, 0xffeeddccbbaa9989 and 0xffeeddccbbaa9988 (element.tag). The length fields 0000000000000002, 0000000000000001 and 0000000000000001 hold 2, 1 and 1 (element.length). The input is exactly 3 complete elements in this order: tag ffeeddccbbaa9988 with the value aa01, tag ffeeddccbbaa9989 with the value ee and tag ffeeddccbbaa9988 with the value bb. Every lookup therefore accepts the input (lookup.accept). Elements 1 and 3 have the queried tag ffeeddccbbaa9988 (lookup.match). The view first selects element 1 with the value aa01 (lookup.first), and the view last element 3 with the value bb (lookup.last). The view any permits each of these elements (lookup.any). Their distinct values, in order of first occurrence, are aa01 and bb, so any has one alternative for each. Each result holds only the selected value (representation.selected).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-28"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

@@ -29,7 +29,9 @@ reviewed Fixed TLV conformance cases are in `fixed/cases/`, and
 [Fixed TLV coverage](docs/fixed-coverage.md) records the pinned dataset, its
 coverage and limits, and the execution evidence, and
 [Fixed TLV coverage targets](docs/fixed-coverage-targets.md) defines the
-completion targets. The contributor tooling checks JSON syntax and formatting, the
+completion targets. The keyed lookup cases of edition 2 are in the same
+directory, and [keyed lookup coverage](docs/keyed-lookup-coverage.md) records
+their targets, limits, and review. The contributor tooling checks JSON syntax and formatting, the
 JSON Schemas against their meta-schemas, the registry, lifecycle logs,
 cases, and fixtures against the schemas, the collection and history
 [integrity rules](docs/integrity.md), YAML, Markdown, and licensing

@@ -1,0 +1,133 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case:1",
+  "id": "fixed.flat.000459",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:fixed:2",
+      "rules": "flat"
+    },
+    "configuration": {
+      "tag": {
+        "width": 1,
+        "byte_order": "big-endian"
+      },
+      "length": {
+        "width": 1,
+        "byte_order": "big-endian"
+      }
+    },
+    "input": {
+      "octets": "1003cc01022001ee1002bb011001aa",
+      "tag": "10"
+    },
+    "assertions": [
+      {
+        "key": "lookup-first",
+        "request": {
+          "operation": "lookup",
+          "strictness": "strict",
+          "view": "first"
+        },
+        "clauses": [
+          "lookup.match",
+          "lookup.accept",
+          "lookup.first",
+          "representation.selected"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "selected": [
+              "cc0102"
+            ]
+          }
+        }
+      },
+      {
+        "key": "lookup-last",
+        "request": {
+          "operation": "lookup",
+          "strictness": "strict",
+          "view": "last"
+        },
+        "clauses": [
+          "lookup.match",
+          "lookup.accept",
+          "lookup.last",
+          "representation.selected"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "selected": [
+              "aa"
+            ]
+          }
+        }
+      },
+      {
+        "key": "lookup-any",
+        "request": {
+          "operation": "lookup",
+          "strictness": "strict",
+          "view": "any"
+        },
+        "clauses": [
+          "lookup.match",
+          "lookup.accept",
+          "lookup.any",
+          "representation.selected"
+        ],
+        "expect": {
+          "one_of": [
+            {
+              "outcome": "accept",
+              "selected": [
+                "cc0102"
+              ]
+            },
+            {
+              "outcome": "accept",
+              "selected": [
+                "bb01"
+              ]
+            },
+            {
+              "outcome": "accept",
+              "selected": [
+                "aa"
+              ]
+            }
+          ],
+          "basis": "permitted-alternatives"
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Three occurrences with descending values of different lengths",
+    "description": "The first occurrence has the greatest and longest value, so a selection by value or by length gives another result than a selection by position.",
+    "tags": [
+      "keyed-lookup",
+      "repeated-tag"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "The input is exactly 4 complete elements in this order: tag 10 with the value cc0102, tag 20 with the value ee, tag 10 with the value bb01 and tag 10 with the value aa. Every lookup therefore accepts the input (lookup.accept). Elements 1, 3 and 4 have the queried tag 10 (lookup.match). The view first selects element 1 with the value cc0102 (lookup.first), and the view last element 4 with the value aa (lookup.last). The view any permits each of these elements (lookup.any). Their distinct values, in order of first occurrence, are cc0102, bb01 and aa, so any has one alternative for each. Each result holds only the selected value (representation.selected).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-28"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}
