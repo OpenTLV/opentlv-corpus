@@ -26,7 +26,8 @@ events, so all IDs from `fixed.flat.000001` through `fixed.flat.000282`
 are active with the definitions at this pin. All 282 cases record a
 self-reviewed oracle. Examples and schema fixtures are outside this selection.
 Cases added after this pin are described in
-[valid-input extension](#valid-input-extension).
+[valid-input extension](#valid-input-extension) and
+[rejected-input extension](#rejected-input-extension).
 
 The [configuration matrix](#configuration-matrix) covers **256/256 configuration
 spellings** and **225/225 distinct data interpretations**. These counts describe
@@ -277,6 +278,43 @@ The remaining conditions of these targets are met by earlier cases:
 With both groups, every valid-input condition is met: V1 2/2, V2 60/60,
 V3 60/60, V4 5/5, V5 1/1 and V6 19/19. These counts describe the case
 definitions, not execution evidence. The largest input has 771 octets.
+
+## Rejected-input extension
+
+Cases `fixed.flat.000332` through `fixed.flat.000410` were also added after
+the pin and are not part of its counts. All 79 are rejected inputs that meet
+the [rejected-input targets](fixed-coverage-targets.md#rejected-inputs-45).
+Each input ends inside its first element. The field that is not under test
+has one octet.
+
+| Target | Case serial | Input | Reason |
+| --- | --- | --- | --- |
+| R1 | 332–342 | 1 octet (L) and *w* − 1 octets (B) of the tag field, for widths 3 to 8 | `truncated.header.tag` |
+| R2 | 343–355 | 0 octets (L) and *w* − 1 octets (B) of the length field, for widths 2 to 8 | `truncated.header.length` |
+| R4 | 356–368 | Length 3 with 2 octets available, for 2L, then 3B, 3L to 8B, 8L | `truncated.value` |
+| R5 | 369–382 | Length 2^(8(*w* − 1)) with no octet available, for 2B, 2L to 8B, 8L | `truncated.value` |
+| R6 | 383–397 | Length 2^(8*w* − 1) with no octet available, for 1, then 2B, 2L to 8B, 8L | `truncated.value` |
+| R7 | 398–410 | Length 2^(8*w*) − 1 with 1 octet available, for 1, then 2B, 2L to 7B, 7L | `truncated.value` |
+
+The R1 and R2 rows leave out the conditions that earlier cases meet. In R2,
+the octets present in an incomplete length field are all zero, so a decoder
+that pads the field with zero reads a length of zero and accepts the input.
+
+The remaining conditions of these targets are met by earlier cases:
+
+| Target | Conditions | Earlier case serials |
+| --- | --- | --- |
+| R1 | 1 octet at width 2, 3 octets at width 4 | 13, 12 |
+| R2 | 0 octets at width 1, 1 octet at width 2 | 14, 277 |
+| R3 | Each leaf reason at the first element | 12, 15, 17 |
+| R3 | Each leaf reason after a complete element | 13, 14, 16 |
+| R4 | Interpretations 1 and 2B | 16, 278 |
+| R7 | Interpretations 8B and 8L | 281, 282 |
+
+With both groups, every rejected-input condition is met: R1 13/13, R2 15/15,
+R3 6/6, R4 15/15, R5 14/14, R6 15/15 and R7 15/15. These counts describe the
+case definitions, not execution evidence. The largest input has 11 octets,
+and no case needs memory in proportion to its declared length.
 
 [pinned corpus revision]: https://github.com/OpenTLV/opentlv-corpus/tree/9979244b61c6ee5d2e6c5c00ad4c82c651b00d6d
 [Quality]: https://github.com/OpenTLV/opentlv-corpus/actions/runs/49593593796

@@ -1,0 +1,69 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case:1",
+  "id": "fixed.flat.000345",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:fixed:1",
+      "rules": "flat"
+    },
+    "configuration": {
+      "tag": {
+        "width": 1,
+        "byte_order": "big-endian"
+      },
+      "length": {
+        "width": 3,
+        "byte_order": "big-endian"
+      }
+    },
+    "input": {
+      "octets": "2a0000"
+    },
+    "assertions": [
+      {
+        "key": "decode",
+        "request": {
+          "operation": "decode",
+          "strictness": "strict",
+          "view": "sequence"
+        },
+        "clauses": [
+          "configuration.length",
+          "element.layout",
+          "decode.reject"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "reject",
+            "reason": "truncated.header.length"
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Two octets of a 3-octet length field after a complete tag",
+    "description": "The input ends one octet before the end of the first length field. The octets present are zero, so padding the field with zero would give a length of zero.",
+    "tags": [
+      "truncated-length"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "The length field is three octets wide (configuration.length) and follows the one-octet tag field 2a (element.layout). Only the two octets 0000 follow the tag, so one octet of the length field is missing. An incomplete field holds no length, whatever its octets are. The input ends after a complete tag with fewer than the length width octets left, and the decode rejects it with truncated.header.length (decode.reject).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-28"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}
