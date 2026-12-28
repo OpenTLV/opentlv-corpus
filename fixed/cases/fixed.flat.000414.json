@@ -1,0 +1,116 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case:1",
+  "id": "fixed.flat.000414",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:fixed:2",
+      "rules": "flat"
+    },
+    "configuration": {
+      "tag": {
+        "width": 1,
+        "byte_order": "big-endian"
+      },
+      "length": {
+        "width": 1,
+        "byte_order": "big-endian"
+      }
+    },
+    "input": {
+      "octets": "1001aa20003002ccdd",
+      "tag": "40"
+    },
+    "assertions": [
+      {
+        "key": "lookup-first",
+        "request": {
+          "operation": "lookup",
+          "strictness": "strict",
+          "view": "first"
+        },
+        "clauses": [
+          "lookup.match",
+          "lookup.accept",
+          "lookup.absent",
+          "representation.selected"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "selected": []
+          }
+        }
+      },
+      {
+        "key": "lookup-last",
+        "request": {
+          "operation": "lookup",
+          "strictness": "strict",
+          "view": "last"
+        },
+        "clauses": [
+          "lookup.match",
+          "lookup.accept",
+          "lookup.absent",
+          "representation.selected"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "selected": []
+          }
+        }
+      },
+      {
+        "key": "lookup-any",
+        "request": {
+          "operation": "lookup",
+          "strictness": "strict",
+          "view": "any"
+        },
+        "clauses": [
+          "lookup.match",
+          "lookup.accept",
+          "lookup.absent",
+          "representation.selected"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "selected": []
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Lookup of a tag that none of three elements has",
+    "tags": [
+      "absent-tag",
+      "keyed-lookup"
+    ],
+    "related": [
+      "fixed.flat.000411",
+      "fixed.flat.000412",
+      "fixed.flat.000413"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "The input is exactly 3 complete elements in this order: tag 10 with the value aa, tag 20 with an empty value and tag 30 with the value ccdd. Every lookup therefore accepts the input (lookup.accept). No element has the queried tag 40 (lookup.match), so the tag is absent for each of the three views (lookup.absent), and selected is empty (representation.selected).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-28"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

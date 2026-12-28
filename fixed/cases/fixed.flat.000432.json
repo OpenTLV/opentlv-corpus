@@ -1,0 +1,137 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case:1",
+  "id": "fixed.flat.000432",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:fixed:2",
+      "rules": "flat"
+    },
+    "configuration": {
+      "tag": {
+        "width": 6,
+        "byte_order": "big-endian"
+      },
+      "length": {
+        "width": 3,
+        "byte_order": "big-endian"
+      }
+    },
+    "input": {
+      "octets": "665544332211000001019122334455660000010211223344556700000103112233445566000002c4c5665544332211000001049122334455660000010511223344556700000106",
+      "tag": "112233445566"
+    },
+    "assertions": [
+      {
+        "key": "lookup-first",
+        "request": {
+          "operation": "lookup",
+          "strictness": "strict",
+          "view": "first"
+        },
+        "clauses": [
+          "configuration.tag",
+          "configuration.length",
+          "element.tag",
+          "element.length",
+          "lookup.match",
+          "lookup.accept",
+          "lookup.first",
+          "representation.tag",
+          "representation.query",
+          "representation.selected"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "selected": [
+              "c4c5"
+            ]
+          }
+        }
+      },
+      {
+        "key": "lookup-last",
+        "request": {
+          "operation": "lookup",
+          "strictness": "strict",
+          "view": "last"
+        },
+        "clauses": [
+          "configuration.tag",
+          "configuration.length",
+          "element.tag",
+          "element.length",
+          "lookup.match",
+          "lookup.accept",
+          "lookup.last",
+          "representation.tag",
+          "representation.query",
+          "representation.selected"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "selected": [
+              "c4c5"
+            ]
+          }
+        }
+      },
+      {
+        "key": "lookup-any",
+        "request": {
+          "operation": "lookup",
+          "strictness": "strict",
+          "view": "any"
+        },
+        "clauses": [
+          "configuration.tag",
+          "configuration.length",
+          "element.tag",
+          "element.length",
+          "lookup.match",
+          "lookup.accept",
+          "lookup.any",
+          "representation.tag",
+          "representation.query",
+          "representation.selected"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "selected": [
+              "c4c5"
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "A queried tag among similar tags with 6-octet big-endian tags and 3-octet big-endian lengths",
+    "description": "Three other tags, before and after the queried one, have its octets in reverse order or differ from it only in the highest or the lowest bit.",
+    "tags": [
+      "byte-order",
+      "keyed-lookup",
+      "present-tag"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "The tag field is six-octet big-endian (configuration.tag). The length field is three-octet big-endian (configuration.length). The tag fields 665544332211, 912233445566, 112233445567, 112233445566, 665544332211, 912233445566 and 112233445567 hold the integers 0x665544332211, 0x912233445566, 0x112233445567, 0x112233445566, 0x665544332211, 0x912233445566 and 0x112233445567 (element.tag). The length fields 000001, 000001, 000001, 000002, 000001, 000001 and 000001 hold 1, 1, 1, 2, 1, 1 and 1 (element.length). The input is exactly 7 complete elements in this order: tag 665544332211 with the value 01, tag 912233445566 with the value 02, tag 112233445567 with the value 03, tag 112233445566 with the value c4c5, tag 665544332211 with the value 04, tag 912233445566 with the value 05 and tag 112233445567 with the value 06. Every lookup therefore accepts the input (lookup.accept). The queried tag 112233445566 is the integer 0x112233445566, most significant octet first, whatever the tag byte order is (representation.query). It has two digits per octet of the tag width (representation.tag). Only element 4 has the queried tag 112233445566 (lookup.match). It is the first, the last and the only permitted occurrence (lookup.first, lookup.last, lookup.any), so each view selects the value c4c5, and selected holds only that value (representation.selected).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-28"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}
