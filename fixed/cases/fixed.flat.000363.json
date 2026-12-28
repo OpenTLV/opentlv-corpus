@@ -49,7 +49,14 @@
     ],
     "oracle": {
       "kind": "operation-contract",
-      "rationale": "The length field is six-octet big-endian (configuration.length). After tag 2a, the field 000000000003 holds 3 (element.length). Only two octets follow the complete header, a1b2. The declared length exceeds the remaining input, and the decode rejects it with truncated.value (decode.reject)."
+      "rationale": "The length field is six-octet big-endian (configuration.length). After tag 2a, the field 000000000003 holds 3 (element.length). Only two octets follow the complete header, a1b2. The declared length exceeds the remaining input, and the decode rejects it with truncated.value (decode.reject).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-28"
+      }
     },
     "provenance": {
       "origin": "authored",

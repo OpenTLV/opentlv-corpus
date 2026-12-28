@@ -49,7 +49,14 @@
     ],
     "oracle": {
       "kind": "operation-contract",
-      "rationale": "The length field is three octets wide (configuration.length) and follows the one-octet tag field 2a (element.layout). No octet follows the tag, so the whole length field is missing. The input ends after a complete tag with fewer than the length width octets left, and the decode rejects it with truncated.header.length (decode.reject)."
+      "rationale": "The length field is three octets wide (configuration.length) and follows the one-octet tag field 2a (element.layout). No octet follows the tag, so the whole length field is missing. The input ends after a complete tag with fewer than the length width octets left, and the decode rejects it with truncated.header.length (decode.reject).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-28"
+      }
     },
     "provenance": {
       "origin": "authored",

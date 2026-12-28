@@ -50,7 +50,14 @@
     ],
     "oracle": {
       "kind": "operation-contract",
-      "rationale": "The length field is five-octet little-endian (configuration.length). After tag 2a, the field ffffffffff holds the unsigned integer 2^40 - 1 = 1099511627775 (element.length). Only one octet follows the complete header, aa. The declared length exceeds the remaining input, and the decode rejects it with truncated.value (decode.reject)."
+      "rationale": "The length field is five-octet little-endian (configuration.length). After tag 2a, the field ffffffffff holds the unsigned integer 2^40 - 1 = 1099511627775 (element.length). Only one octet follows the complete header, aa. The declared length exceeds the remaining input, and the decode rejects it with truncated.value (decode.reject).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-28"
+      }
     },
     "provenance": {
       "origin": "authored",

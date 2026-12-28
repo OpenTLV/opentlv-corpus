@@ -49,7 +49,14 @@
     ],
     "oracle": {
       "kind": "operation-contract",
-      "rationale": "The length field is six octets wide (configuration.length) and follows the one-octet tag field 2a (element.layout). Only the five octets 0000000000 follow the tag, so one octet of the length field is missing. An incomplete field holds no length, whatever its octets are. The input ends after a complete tag with fewer than the length width octets left, and the decode rejects it with truncated.header.length (decode.reject)."
+      "rationale": "The length field is six octets wide (configuration.length) and follows the one-octet tag field 2a (element.layout). Only the five octets 0000000000 follow the tag, so one octet of the length field is missing. An incomplete field holds no length, whatever its octets are. The input ends after a complete tag with fewer than the length width octets left, and the decode rejects it with truncated.header.length (decode.reject).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-28"
+      }
     },
     "provenance": {
       "origin": "authored",

@@ -49,7 +49,14 @@
     ],
     "oracle": {
       "kind": "operation-contract",
-      "rationale": "After tag 2a, the one-octet length field 80 holds the unsigned integer 2^7 = 128 (element.length). The input ends directly after the complete header, so no octet is available. The declared length exceeds the remaining input, and the decode rejects it with truncated.value (decode.reject)."
+      "rationale": "After tag 2a, the one-octet length field 80 holds the unsigned integer 2^7 = 128 (element.length). The input ends directly after the complete header, so no octet is available. The declared length exceeds the remaining input, and the decode rejects it with truncated.value (decode.reject).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-28"
+      }
     },
     "provenance": {
       "origin": "authored",

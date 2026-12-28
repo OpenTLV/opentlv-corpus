@@ -50,7 +50,14 @@
     ],
     "oracle": {
       "kind": "operation-contract",
-      "rationale": "The length field is five-octet big-endian (configuration.length). After tag 2a, the field 8000000000 holds the unsigned integer 2^39 = 549755813888 (element.length). The input ends directly after the complete header, so no octet is available. The declared length exceeds the remaining input, and the decode rejects it with truncated.value (decode.reject)."
+      "rationale": "The length field is five-octet big-endian (configuration.length). After tag 2a, the field 8000000000 holds the unsigned integer 2^39 = 549755813888 (element.length). The input ends directly after the complete header, so no octet is available. The declared length exceeds the remaining input, and the decode rejects it with truncated.value (decode.reject).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-28"
+      }
     },
     "provenance": {
       "origin": "authored",

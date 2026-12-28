@@ -49,7 +49,14 @@
     ],
     "oracle": {
       "kind": "operation-contract",
-      "rationale": "The tag field is seven octets wide (configuration.tag), and the first element starts with it at the beginning of the input (element.layout). The input has only one octet, so six octets of the tag field are missing. The input ends with at least one but fewer than the tag width octets left at the start of an element, and the decode rejects it with truncated.header.tag (decode.reject)."
+      "rationale": "The tag field is seven octets wide (configuration.tag), and the first element starts with it at the beginning of the input (element.layout). The input has only one octet, so six octets of the tag field are missing. The input ends with at least one but fewer than the tag width octets left at the start of an element, and the decode rejects it with truncated.header.tag (decode.reject).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-28"
+      }
     },
     "provenance": {
       "origin": "authored",
