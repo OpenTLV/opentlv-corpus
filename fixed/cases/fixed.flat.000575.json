@@ -1,0 +1,86 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case:1",
+  "id": "fixed.flat.000575",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:fixed:3",
+      "rules": "flat"
+    },
+    "configuration": {
+      "tag": {
+        "width": 1,
+        "byte_order": "big-endian"
+      },
+      "length": {
+        "width": 1,
+        "byte_order": "big-endian"
+      }
+    },
+    "input": {
+      "elements": [
+        {
+          "tag": "01",
+          "value": "aa"
+        },
+        {
+          "tag": "0100",
+          "value": "bb"
+        },
+        {
+          "tag": "02",
+          "value": "cc"
+        }
+      ]
+    },
+    "assertions": [
+      {
+        "key": "encode",
+        "request": {
+          "operation": "encode",
+          "strictness": "strict",
+          "view": "sequence"
+        },
+        "clauses": [
+          "configuration.tag",
+          "configuration.length",
+          "encode.reject",
+          "representation.overflow",
+          "representation.encoded"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "reject",
+            "reason": "unrepresentable.tag"
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "A tag that does not fit between elements that do",
+    "description": "An encoder that skips the second element, or stops before it, fails the check.",
+    "tags": [
+      "multiple-elements",
+      "strict-encoding",
+      "unrepresentable"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "The tag field is one-octet (configuration.tag) and the length field one-octet (configuration.length). The first and third element fit their fields. The second tag is 256, written as 0100 because the field cannot hold it (representation.overflow), so the whole sequence is rejected because of a tag field (encode.reject). A rejection carries no octets (representation.encoded).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-28"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

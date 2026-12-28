@@ -1,0 +1,93 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case:1",
+  "id": "fixed.flat.000540",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:fixed:3",
+      "rules": "flat"
+    },
+    "configuration": {
+      "tag": {
+        "width": 1,
+        "byte_order": "big-endian"
+      },
+      "length": {
+        "width": 1,
+        "byte_order": "big-endian"
+      }
+    },
+    "input": {
+      "elements": [
+        {
+          "tag": "10",
+          "value": "aa"
+        },
+        {
+          "tag": "00",
+          "value": ""
+        },
+        {
+          "tag": "20",
+          "value": "bb"
+        }
+      ]
+    },
+    "assertions": [
+      {
+        "key": "encode",
+        "request": {
+          "operation": "encode",
+          "strictness": "strict",
+          "view": "sequence"
+        },
+        "clauses": [
+          "configuration.tag",
+          "configuration.length",
+          "element.tag",
+          "encode.length",
+          "encode.accept",
+          "encode.octets",
+          "encode.order",
+          "representation.encoded"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "octets": "1001aa00002001bb"
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Encoding of a zero tag with an empty value between other elements",
+    "description": "An encoder that takes the zero element as the end of the sequence loses the last element.",
+    "tags": [
+      "empty-value",
+      "multiple-elements",
+      "strict-encoding",
+      "tag-boundary"
+    ],
+    "related": [
+      "fixed.flat.000007"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "The tag field is one-octet (configuration.tag) and the length field one-octet (configuration.length). The tags are the integers 0x10, 0x00 and 0x20, and the values have 1, 0 and 1 octets (encode.length). No tag is greater than 2^8 - 1 and no length greater than 2^8 - 1, so the sequence is accepted (encode.accept). At the full field widths, the tag fields are 10, 00 and 20 and the length fields 01, 00 and 01, each pair followed by the unchanged value (encode.octets). All three elements are encoded once, in sequence order (encode.order). Zero is an ordinary tag (element.tag). The result is the whole encoding of 8 octets (representation.encoded).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-28"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

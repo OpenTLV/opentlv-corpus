@@ -1,0 +1,89 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case:1",
+  "id": "fixed.flat.000534",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:fixed:3",
+      "rules": "flat"
+    },
+    "configuration": {
+      "tag": {
+        "width": 1,
+        "byte_order": "big-endian"
+      },
+      "length": {
+        "width": 1,
+        "byte_order": "big-endian"
+      }
+    },
+    "input": {
+      "elements": [
+        {
+          "tag": "01",
+          "value": "aa"
+        },
+        {
+          "tag": "02",
+          "value": "bb"
+        },
+        {
+          "tag": "01",
+          "value": "cc"
+        }
+      ]
+    },
+    "assertions": [
+      {
+        "key": "encode",
+        "request": {
+          "operation": "encode",
+          "strictness": "strict",
+          "view": "sequence"
+        },
+        "clauses": [
+          "configuration.tag",
+          "configuration.length",
+          "encode.length",
+          "encode.accept",
+          "encode.octets",
+          "encode.order",
+          "representation.sequence",
+          "representation.encoded"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "octets": "0101aa0201bb0101cc"
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Encoding of a repeated tag separated by another tag",
+    "description": "Dropping an occurrence, keeping one value for each tag, or sorting the elements gives other octets.",
+    "tags": [
+      "multiple-elements",
+      "repeated-tag",
+      "strict-encoding"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "The tag field is one-octet (configuration.tag) and the length field one-octet (configuration.length). The tags are the integers 0x01, 0x02 and 0x01, and the values have 1, 1 and 1 octets (encode.length). No tag is greater than 2^8 - 1 and no length greater than 2^8 - 1, so the sequence is accepted (encode.accept). At the full field widths, the tag fields are 01, 02 and 01 and the length fields 01, 01 and 01, each pair followed by the unchanged value (encode.octets). All three elements are encoded once, in sequence order (encode.order). The input lists every element in sequence order and states no length (representation.sequence). The result is the whole encoding of 9 octets (representation.encoded).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-28"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

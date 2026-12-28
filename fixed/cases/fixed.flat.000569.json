@@ -1,0 +1,79 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case:1",
+  "id": "fixed.flat.000569",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:fixed:3",
+      "rules": "flat"
+    },
+    "configuration": {
+      "tag": {
+        "width": 8,
+        "byte_order": "big-endian"
+      },
+      "length": {
+        "width": 7,
+        "byte_order": "big-endian"
+      }
+    },
+    "input": {
+      "elements": [
+        {
+          "tag": "010000000000000000",
+          "value": "aa"
+        }
+      ]
+    },
+    "assertions": [
+      {
+        "key": "encode",
+        "request": {
+          "operation": "encode",
+          "strictness": "strict",
+          "view": "sequence"
+        },
+        "clauses": [
+          "configuration.tag",
+          "configuration.length",
+          "encode.reject",
+          "representation.overflow",
+          "representation.encoded"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "reject",
+            "reason": "unrepresentable.tag"
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "The smallest tag that an 8-octet big-endian field cannot hold",
+    "description": "An encoder that keeps only the low octets of the tag writes tag 0.",
+    "tags": [
+      "single-element",
+      "strict-encoding",
+      "tag-boundary",
+      "unrepresentable"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "The tag field is 8-octet big-endian (configuration.tag) and the length field 7-octet big-endian (configuration.length). The tag is 2^64, written with 9 octets because the field cannot hold it (representation.overflow). The greatest tag of the field is 2^64 - 1, so the sequence is rejected, and the first field that cannot hold its integer is the tag field (encode.reject). A rejection carries no octets (representation.encoded).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-28"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

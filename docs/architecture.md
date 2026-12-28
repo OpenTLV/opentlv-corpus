@@ -311,6 +311,7 @@ It can enter the Corpus in two ways:
 | [Fixed TLV strict encoding contract](../fixed/strict-encoding.md) | Encoding of a complete sequence: request, exact octets, representation boundaries, rejection reasons, and applicability | Edition 3, defined (#66), registered (#67) |
 | [Keyed lookup compatibility](keyed-lookup-compatibility.md) | How edition 2 fits the common contract, Probe protocol 1, and its reports, how lookup and decode results are reported separately, and the follow-ups | Record (#57, #59) |
 | [Strict encoding compatibility](strict-encoding-compatibility.md) | How edition 3 fits the common contract and Probe protocol 1, what consumers need, and how later editions relate to it | Record (#67) |
+| [Strict encoding coverage](strict-encoding-coverage.md) | The edition 3 cases: targets, exclusions, limits, and review | Record (#68) |
 | [Universal test case contract](test-case-contract.md) | Member names, canonical representation, identity, digest, lifecycle, registry, compatibility, and versioning | Version 1 (#6), approved (#9) |
 | JSON Schemas (`schemas/`) | The machine-readable case, domain payload, registry, and lifecycle log schemas | Version 1 (#7), approved (#9) |
 | [Integrity checks](integrity.md) | Collection and history checks, with contributor tests under `tests/` | Version 1 (#8) |

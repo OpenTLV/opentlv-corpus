@@ -1,0 +1,92 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case:1",
+  "id": "fixed.flat.000539",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:fixed:3",
+      "rules": "flat"
+    },
+    "configuration": {
+      "tag": {
+        "width": 1,
+        "byte_order": "big-endian"
+      },
+      "length": {
+        "width": 1,
+        "byte_order": "big-endian"
+      }
+    },
+    "input": {
+      "elements": [
+        {
+          "tag": "01",
+          "value": ""
+        },
+        {
+          "tag": "02",
+          "value": "eeff"
+        },
+        {
+          "tag": "03",
+          "value": ""
+        }
+      ]
+    },
+    "assertions": [
+      {
+        "key": "encode",
+        "request": {
+          "operation": "encode",
+          "strictness": "strict",
+          "view": "sequence"
+        },
+        "clauses": [
+          "configuration.tag",
+          "configuration.length",
+          "element.value",
+          "encode.length",
+          "encode.accept",
+          "encode.octets",
+          "encode.order",
+          "representation.encoded"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "octets": "01000202eeff0300"
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Encoding of empty values at both ends of a sequence",
+    "description": "The first and last element have empty values, and each keeps its header.",
+    "tags": [
+      "empty-value",
+      "multiple-elements",
+      "strict-encoding"
+    ],
+    "related": [
+      "fixed.flat.000006"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "The tag field is one-octet (configuration.tag) and the length field one-octet (configuration.length). The tags are the integers 0x01, 0x02 and 0x03, and the values have 0, 2 and 0 octets (encode.length). No tag is greater than 2^8 - 1 and no length greater than 2^8 - 1, so the sequence is accepted (encode.accept). At the full field widths, the tag fields are 01, 02 and 03 and the length fields 00, 02 and 00, each pair followed by the unchanged value (encode.octets). All three elements are encoded once, in sequence order (encode.order). An empty value occupies no octets (element.value). The result is the whole encoding of 8 octets (representation.encoded).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-28"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}
