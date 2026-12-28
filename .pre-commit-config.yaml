@@ -71,34 +71,40 @@ repos:
         name: Check JSON Schemas against their meta-schemas
         entry: check-jsonschema --check-metaschema
         language: system
-        files: ^(schemas|tests/invalid)/[^/]+\.schema\.json$
+        files: ^(schemas|tests|tests/invalid)/[^/]+\.schema\.json$
 
       # Corpus documents and schema fixtures against the versioned schemas.
       # Each *-invalid-fixtures hook validates against a schema that accepts
       # exactly the documents the named schema rejects, so it fails when an
       # invalid fixture is accepted. Those hooks use Python regular
       # expressions, which accept more than the default ECMA-262 ones, for
-      # example a final LF before $. See tests/README.md.
+      # example a final LF before $. tests/payload.schema.json selects the
+      # payload schema by the edition of each case. See tests/README.md.
       - id: case-schema
         name: Validate cases against the case schema
         entry: check-jsonschema --schemafile schemas/case-1.schema.json
         language: system
-        files: ^([a-z]+/cases|tests/valid/(case|fixed)-1|tests/invalid/fixed-1)/[^/]+\.json$
+        files: ^([a-z]+/cases|tests/valid/(case-1|fixed-[12])|tests/invalid/fixed-[12])/[^/]+\.json$
       - id: case-schema-invalid-fixtures
         name: Check that invalid case fixtures fail the case schema
         entry: check-jsonschema --regex-variant python --schemafile tests/invalid/case-1.schema.json
         language: system
         files: ^tests/invalid/case-1/[^/]+\.json$
       - id: fixed-payload-schema
-        name: Validate Fixed TLV cases against the Fixed edition 1 payload schema
-        entry: check-jsonschema --schemafile schemas/fixed-1.schema.json
+        name: Validate cases against the payload schema of their edition
+        entry: check-jsonschema --schemafile tests/payload.schema.json
         language: system
-        files: ^([a-z]+/cases|tests/valid/fixed-1)/[^/]+\.json$
+        files: ^([a-z]+/cases|tests/valid/fixed-[12])/[^/]+\.json$
       - id: fixed-payload-schema-invalid-fixtures
-        name: Check that invalid Fixed TLV fixtures fail the payload schema
+        name: Check that invalid Fixed edition 1 fixtures fail the payload schema
         entry: check-jsonschema --regex-variant python --schemafile tests/invalid/fixed-1.schema.json
         language: system
         files: ^tests/invalid/fixed-1/[^/]+\.json$
+      - id: fixed-2-payload-schema-invalid-fixtures
+        name: Check that invalid Fixed edition 2 fixtures fail the payload schema
+        entry: check-jsonschema --regex-variant python --schemafile tests/invalid/fixed-2.schema.json
+        language: system
+        files: ^tests/invalid/fixed-2/[^/]+\.json$
       - id: registry-schema
         name: Validate the registry against the registry schema
         entry: check-jsonschema --schemafile schemas/registry-1.schema.json

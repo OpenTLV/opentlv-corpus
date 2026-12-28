@@ -151,8 +151,10 @@ redistribution terms were not confirmed.
 test builds a synthetic snapshot in memory, with its own registry and the
 synthetic conformance namespace `test.flat`, and applies one change. The
 command-line tests create temporary Git repositories with an isolated Git
-configuration. No test reads or changes the Corpus collections, apart from
-reading the example case files to compare their digests with the contract.
+configuration. No test changes the Corpus collections, and only two read
+Corpus data: one compares the digests of the example case files with the
+contract, and one compares the editions in `registry.json` with those that
+`tests/payload.schema.json` and `VALIDATED_SCHEMAS` cover.
 
 Run them alone with:
 
@@ -163,7 +165,8 @@ python -m unittest discover -s tests
 ## Maintaining the check
 
 - **A new case schema, domain, or edition.** Add the pre-commit hooks that
-  validate documents against the new schema, then add its identity to
+  validate documents against the new schema, for a payload schema also its
+  branch in `tests/payload.schema.json`, then add its identity to
   `VALIDATED_SCHEMAS` in the script. Until both exist, `check` reports
   `schema.unvalidated` or `case.schema`, so no case passes unvalidated.
 - **A schema change.** The checks never compare schema files between

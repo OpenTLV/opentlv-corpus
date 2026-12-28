@@ -22,6 +22,7 @@ informative.
 | --- | --- |
 | `normative.standard.ref` | `urn:opentlv:corpus:standard:fixed:2` |
 | `normative.standard.rules` | `flat`, with the same meaning as in edition 1 |
+| Payload schema | `urn:opentlv:corpus:schema:fixed:2` |
 
 The requests, clauses, and capabilities of a registered edition
 [never change](../docs/test-case-contract.md#registry), so lookup cannot be
@@ -29,9 +30,12 @@ added to edition 1. Edition 2 defines only lookup requests. It does not
 replace edition 1, which remains the only edition that defines `decode`, and
 no edition 1 case moves to edition 2.
 
-Edition 2 is defined here (#56) but not registered yet. No case can use it
-until its payload schema and registry entry exist (#57). Its content can be
-refined until then and is fixed from its registration on.
+Edition 2 is defined here (#56) and registered (#57). Its requests, clauses,
+reasons, and capabilities are therefore fixed. The registry names
+`fixed/README.md`, the entry point of the domain, as its contract; that
+document refers to this one for edition 2.
+[Keyed lookup compatibility](../docs/keyed-lookup-compatibility.md) describes
+how consumers handle the edition.
 
 ### Rules taken from edition 1
 
@@ -262,8 +266,10 @@ little-endian order. Input octets are spaced by element.
 | `341201ab` | `1234` | `["ab"]` | `["ab"]` | `["ab"]` |
 | `341201ab` `12` | `1234` | `truncated.header.tag` | `truncated.header.tag` | `truncated.header.tag` |
 
-This fragment states the normative part of a case for the second row. It is
-not valid until edition 2 is registered.
+This fragment states the normative part of a case for the second row. The
+example case `example.case.000004` in
+[`examples/cases/`](../examples/README.md) is a complete case for the same
+subject with all three views.
 
 ```json
 {

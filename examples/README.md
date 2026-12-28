@@ -7,7 +7,9 @@ SPDX-License-Identifier: MIT
 
 The [cases](cases/) illustrate the [universal test case contract](../docs/test-case-contract.md#examples).
 Each file contains one complete Fixed TLV case in the reserved
-`example.case` namespace. The [example lifecycle log](lifecycle.json)
+`example.case` namespace. The first three request the strict decode of
+edition 1, and `example.case.000004` requests the
+[keyed lookup](../fixed/keyed-lookup.md) of edition 2. The [example lifecycle log](lifecycle.json)
 shows a revision and a deprecation.
 
 The registry counts these cases in the namespace's highest allocated

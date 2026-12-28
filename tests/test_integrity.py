@@ -4,8 +4,9 @@
 """Test the collection, history, and digest checks of scripts/integrity.py.
 
 Each test builds a synthetic repository snapshot in memory, or a temporary
-Git repository, so no test reads or changes the Corpus collections. The
-synthetic conformance namespace test.flat is registered only in these
+Git repository, so no test changes the Corpus collections. Only the digest
+test of the example cases and the test of the payload schema selection read
+Corpus data. The synthetic conformance namespace test.flat is registered only in these
 snapshots.
 """
 
@@ -20,13 +21,15 @@ import unittest.mock
 
 from scripts import integrity
 from scripts.integrity import (
-    CASE_SCHEMA, DocumentError, Snapshot, canonical, check_history,
-    check_snapshot, definition_digest, parse_json,
+    CASE_SCHEMA, VALIDATED_SCHEMAS, DocumentError, Snapshot, canonical,
+    check_history, check_snapshot, definition_digest, parse_json,
 )
 
 
 FIXED = "urn:opentlv:corpus:standard:fixed:1"
 FIXED_SCHEMA = "urn:opentlv:corpus:schema:fixed:1"
+FIXED_2 = "urn:opentlv:corpus:standard:fixed:2"
+FIXED_2_SCHEMA = "urn:opentlv:corpus:schema:fixed:2"
 CASE_SCHEMA_2 = "urn:opentlv:corpus:schema:case:2"
 SEQUENCE = {"operation": "decode", "strictness": "strict", "view": "sequence"}
 FIRST = {"operation": "decode", "strictness": "strict", "view": "first"}
@@ -67,6 +70,11 @@ def make_case(case_id, octets="0101aa", reason=None, title="A synthetic case"):
             "provenance": {"origin": "authored", "authors": ["example-author"], "license": "MIT"},
         },
     }
+
+
+def lookup(view):
+    """A lookup request of Fixed edition 2."""
+    return {"operation": "lookup", "strictness": "strict", "view": view}
 
 
 def first_view(assertion, key="decode-first"):
@@ -276,6 +284,7 @@ class DigestTests(unittest.TestCase):
             "example.case.000001": COMPLETE_DIGEST,
             "example.case.000002": "sha256:0ee7d06e6e6200492a9756e47f6d579c07c595036a3d5eb3f55a48f68960138b",
             "example.case.000003": "sha256:18cb32c903251a2020432e4adecd12b8d856b8f7502fe78514b1ec678ef906fe",
+            "example.case.000004": "sha256:87d0a5486a777ee3f23b5f30af57fdbd5416be3e84bf8190fc433ec380d62b67",
         }
         for case_id, digest in expected.items():
             with self.subTest(case_id):
@@ -602,11 +611,76 @@ class CollectionTests(unittest.TestCase):
     def test_new_edition_needs_a_validating_hook(self):
         tree = Tree()
         edition = copy.deepcopy(tree.registry["standards"][0])
-        edition["ref"] = "urn:opentlv:corpus:standard:fixed:2"
-        edition["payload_schema"] = "urn:opentlv:corpus:schema:fixed:2"
+        edition["ref"] = "urn:opentlv:corpus:standard:fixed:3"
+        edition["payload_schema"] = "urn:opentlv:corpus:schema:fixed:3"
         tree.registry["standards"].append(edition)
-        tree.extra["schemas/fixed-2.schema.json"] = dump({"$id": "urn:opentlv:corpus:schema:fixed:2"})
+        tree.extra["schemas/fixed-3.schema.json"] = dump({"$id": "urn:opentlv:corpus:schema:fixed:3"})
         self.assertCodes(tree, "schema.unvalidated")
+
+    def test_every_registered_edition_has_a_payload_branch(self):
+        root = Path(__file__).resolve().parents[1]
+        registry = parse_json((root / "registry.json").read_bytes())
+        selection = parse_json((root / "tests" / "payload.schema.json").read_bytes())
+        standard = {}
+        for branch in selection["allOf"]:
+            ref = branch["if"]["properties"]["normative"]["properties"]["standard"]["properties"]["ref"]["const"]
+            standard[ref] = parse_json((root / "tests" / branch["then"]["$ref"]).read_bytes())["$id"]
+        registered = {entry["ref"]: entry["payload_schema"] for entry in registry["standards"]}
+        self.assertEqual(standard, registered)
+        listed = selection["properties"]["normative"]["properties"]["standard"]["properties"]["ref"]["enum"]
+        self.assertEqual(sorted(listed), sorted(registered))
+        self.assertLessEqual(set(registered.values()), VALIDATED_SCHEMAS)
+
+    def test_lookup_and_decode_belong_to_different_editions(self):
+        def lookup_tree():
+            tree = Tree()
+            tree.registry["standards"].append({
+                "ref": FIXED_2,
+                "title": "Fixed TLV, edition 2",
+                "contract": "fixed/README.md",
+                "payload_schema": FIXED_2_SCHEMA,
+                "rules": ["flat"],
+                "requests": [lookup("first"), lookup("last"), lookup("any")],
+                "clauses": ["lookup.match", "lookup.any"],
+                "reasons": ["truncated", "truncated.value"],
+                "capabilities": [],
+            })
+            tree.extra["schemas/fixed-2.schema.json"] = dump({"$id": FIXED_2_SCHEMA})
+            namespace = tree.namespace("test.flat")
+            namespace["standards"].append({"ref": FIXED_2, "rules": "flat"})
+            namespace["highest_serial"] = 4
+            case = make_case("test.flat.000004", octets="0101aa0101bb")
+            normative = case["normative"]
+            normative["standard"]["ref"] = FIXED_2
+            normative["input"]["tag"] = "01"
+            selected = [{"outcome": "accept", "selected": [value]} for value in ("aa", "bb")]
+            normative["assertions"] = [
+                {"key": "lookup-first", "request": lookup("first"), "clauses": ["lookup.match"],
+                 "expect": {"result": selected[0]}},
+                {"key": "lookup-any", "request": lookup("any"), "clauses": ["lookup.any"],
+                 "expect": {"one_of": selected, "basis": "permitted-alternatives"}},
+            ]
+            tree.add(case)
+            return tree, normative
+
+        tree, _ = lookup_tree()
+        self.assertCodes(tree)
+
+        mutations = {
+            "case.request": lambda n: n["assertions"][0].update(request=dict(SEQUENCE)),
+            "case.clause": lambda n: n["assertions"][0].update(clauses=["decode.reject"]),
+            "case.capability": lambda n: n["assertions"][0].update(requires=["view-first"]),
+            "case.redundant-assertion": lambda n: n["assertions"][1].update(request=lookup("first")),
+        }
+        for code, mutate in mutations.items():
+            with self.subTest(code):
+                tree, normative = lookup_tree()
+                mutate(normative)
+                self.assertCodes(tree, code)
+
+        tree, _ = lookup_tree()
+        tree.case("test.flat.000001")["normative"]["assertions"][0]["request"] = lookup("first")
+        self.assertCodes(tree, "case.request")
 
     def test_case_files_are_directly_in_the_cases_directory(self):
         # The schema hooks select only files directly in a cases directory,

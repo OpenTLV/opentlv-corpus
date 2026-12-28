@@ -1,0 +1,75 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Payload schema selection",
+  "description": "Applies to each case the payload schema of the edition that its normative.standard.ref names, as registry.json records it. It rejects every edition without a branch here. Consumers select the payload schema through the registry instead.",
+  "type": "object",
+  "required": [
+    "normative"
+  ],
+  "properties": {
+    "normative": {
+      "type": "object",
+      "required": [
+        "standard"
+      ],
+      "properties": {
+        "standard": {
+          "type": "object",
+          "required": [
+            "ref"
+          ],
+          "properties": {
+            "ref": {
+              "enum": [
+                "urn:opentlv:corpus:standard:fixed:1",
+                "urn:opentlv:corpus:standard:fixed:2"
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "normative": {
+            "properties": {
+              "standard": {
+                "properties": {
+                  "ref": {
+                    "const": "urn:opentlv:corpus:standard:fixed:1"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "$ref": "../schemas/fixed-1.schema.json"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "normative": {
+            "properties": {
+              "standard": {
+                "properties": {
+                  "ref": {
+                    "const": "urn:opentlv:corpus:standard:fixed:2"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "$ref": "../schemas/fixed-2.schema.json"
+      }
+    }
+  ]
+}

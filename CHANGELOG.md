@@ -14,6 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Registered Fixed TLV edition 2 with the requests `lookup`, `strict`, and `first`, `last` or `any`, and added its payload schema `urn:opentlv:corpus:schema:fixed:2`, schema fixtures and the example case `example.case.000004`. The case, registry and lifecycle schemas, edition 1 and its 410 cases are unchanged. `docs/keyed-lookup-compatibility.md` records the compatibility with Probe protocol 1 and its reports, and the remaining reporting gaps. (#57)
 - Defined keyed lookup for Fixed TLV edition 2 in `fixed/keyed-lookup.md`: the queried tag, selected value or absence, rejections, the `first`, `last` and `any` occurrence views, applicability, and what a lookup can show about repeated tags and wire order. Edition 2 is not registered yet, and edition 1 and its cases are unchanged. (#56)
 - Documented the final pinned 410-case Fixed TLV dataset in `docs/fixed-coverage.md` with its counts, clause and target coverage and limits, and recorded separately that all 410 checks passed in a local Probe run with the native OpenTLV adapter. (#47)
 - Recorded the review of the 410-case Fixed TLV collection in `docs/fixed-coverage.md`: expectations, equivalence groups, identities, definition digests and history were checked against edition 1 without discrepancies. (#46)
