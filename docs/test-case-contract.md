@@ -1279,8 +1279,9 @@ These decisions were open in #6 and are selected by this contract:
 - Only the strict decode of Fixed edition 1, the strict
   [keyed lookup](../fixed/keyed-lookup.md) of Fixed edition 2, and the
   [strict encoding](../fixed/strict-encoding.md) of Fixed edition 3 exist.
-  Round trip, typed values, and lenient operations are not defined, and no
-  case can request them.
+  Typed values and lenient operations are not defined, and no case can request
+  them. [Round trips](../fixed/round-trip.md) are defined, but no case can
+  request them until their edition is registered.
 - No schema or check compares the expectations of one case with each other or
   with its input, for example that every lookup view rejects an incomplete
   input, or that an encode expects a rejection exactly when a field cannot
