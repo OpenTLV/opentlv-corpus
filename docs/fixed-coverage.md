@@ -7,34 +7,46 @@ SPDX-License-Identifier: MIT
 
 ## Final dataset
 
-The [pinned corpus revision] is `9979244b61c6ee5d2e6c5c00ad4c82c651b00d6d`,
-the merge of #37. Its 282 active cases cover [Fixed TLV edition 1](../fixed/README.md)
-under the `flat` rules. All serials below belong to `fixed.flat`. Each case
-has one check named `<case ID>/decode`, requesting strict sequence decoding.
+The [pinned corpus revision] is `7c1686b1d962d55720100dcf086814145964f875`,
+the merge of #53 and the revision [reviewed](#collection-review) in #46. Its
+410 active cases cover [Fixed TLV edition 1](../fixed/README.md) under the
+`flat` rules. All serials below belong to `fixed.flat`. Each case has one
+check named `<case ID>/decode`, requesting strict sequence decoding.
 
 | Selection at the pin | Cases and checks | Expected accept | Expected reject |
 | --- | ---: | ---: | ---: |
-| Initial snapshot cases, 1–18 | 18 | 11 | 7 |
-| Configuration matrix, 19–274 | 256 | 256 | 0 |
-| Boundary and malformed inputs, 275–282 | 8 | 1 | 7 |
-| Total | 282 | 268 | 14 |
+| [Initial cases](#initial-cases), 1–18 | 18 | 11 | 7 |
+| [Configuration matrix](#configuration-matrix), 19–274 | 256 | 256 | 0 |
+| [Boundary and malformed inputs](#boundary-and-malformed-inputs), 275–282 | 8 | 1 | 7 |
+| [Valid-input extension](#valid-input-extension), 283–331 | 49 | 49 | 0 |
+| [Rejected-input extension](#rejected-input-extension), 332–410 | 79 | 0 | 79 |
+| Total | 410 | 317 | 93 |
 
-The audit matched each filename to its case ID and found 282 distinct case IDs,
-check IDs and [definition digests](test-case-contract.md#definition-digest).
-The registry high-water mark is 282. The conformance lifecycle log has no
-events, so all IDs from `fixed.flat.000001` through `fixed.flat.000282`
-are active with the definitions at this pin. All 282 cases record a
-self-reviewed oracle. Examples and schema fixtures are outside this selection.
-Cases added after this pin are described in
-[valid-input extension](#valid-input-extension) and
-[rejected-input extension](#rejected-input-extension). Their review is
-recorded in [collection review](#collection-review).
+Of the 93 rejected inputs, 14 end inside a tag, 16 inside a length and 63
+inside a value. Cases 1 to 282 are the dataset of release v0.2.0 and are
+unchanged. The lifecycle log has no events, so every case is active with its
+definition at this pin. All cases record a self-reviewed oracle. Examples and
+schema fixtures are outside this selection.
 
-The [configuration matrix](#configuration-matrix) covers **256/256 configuration
-spellings** and **225/225 distinct data interpretations**. These counts describe
-the case definitions. Execution evidence requires a recorded outcome for each
-check and adapter at its selected revision. A result for one spelling supplies
-no execution evidence for its peers.
+## Coverage summary
+
+Each measure has its own denominator, and none of them implies another. The
+[coverage targets](fixed-coverage-targets.md) define the measures and the
+conditions of each target.
+
+| Measure | Result at the pin |
+| --- | --- |
+| Clauses cited by at least one case | 14/14 |
+| Configuration spellings | 256/256 |
+| Distinct data interpretations | 225/225 |
+| Valid-input targets | V1 2/2, V2 60/60, V3 60/60, V4 5/5, V5 1/1, V6 19/19 |
+| Rejected-input targets | R1 13/13, R2 15/15, R3 6/6, R4 15/15, R5 14/14, R6 15/15, R7 15/15 |
+
+These counts describe the case definitions. Results of running the checks are
+recorded separately in [execution evidence](#execution-evidence).
+
+Every target is met, so no gap in the targets needs a justification. The
+[limits](#validation-and-limits) describe what the targets leave out.
 
 ## Initial cases
 
@@ -72,6 +84,9 @@ element.
 
 ## Scenarios
 
+This table covers the initial cases. The extensions list the scenarios that
+they add.
+
 | Scenario | Cases |
 | --- | --- |
 | Empty input | `fixed.flat.000001` |
@@ -103,22 +118,22 @@ cover all four pairs of tag and length byte orders:
 All 14 registered clauses of edition 1 appear in the assertions at the pin.
 The table gives the serials that explicitly cite each clause.
 
-| Clause | Initial cases | Matrix and boundary cases |
-| --- | --- | --- |
-| `configuration.tag` | 8–11 | 19–274 |
-| `configuration.length` | 8–11, 18 | 19–274, 279–282 |
-| `element.layout` | 2, 12–15 | 276–278 |
-| `element.tag` | 2–3, 7–11 | 19–275 |
-| `element.length` | 2–3, 5, 8–11, 17–18 | 19–282 |
-| `element.value` | 2, 5–7, 16–17 | 19–274 |
-| `sequence.layout` | 3–4, 6–7, 13–14, 16 | 275–278 |
-| `sequence.empty` | 1 | — |
-| `decode.subject` | 3, 13, 16 | 276–278 |
-| `decode.accept` | 1–7 | 19–275 |
-| `decode.reject` | 12–18 | 276–282 |
-| `representation.octets` | 2, 5–6 | — |
-| `representation.tag` | 8–11 | 19–275 |
-| `representation.result` | 1–2, 4, 13, 16 | 276–278 |
+| Clause | Cases 1–282 | Valid-input extension | Rejected-input extension |
+| --- | --- | --- | --- |
+| `configuration.tag` | 8–11, 19–274 | 284–311 | 332–342 |
+| `configuration.length` | 8–11, 18–274, 279–282 | 284–297, 318–331 | 343–382, 384–397, 399–410 |
+| `element.layout` | 2, 12–15, 276–278 | 284–297, 312 | 332–355 |
+| `element.tag` | 2–3, 7–11, 19–275 | 284–311, 313 | — |
+| `element.length` | 2–3, 5, 8–11, 17–282 | 284–297, 314–331 | 356–410 |
+| `element.value` | 2, 5–7, 16–17, 19–274 | 284–297, 313–331 | — |
+| `sequence.layout` | 3–4, 6–7, 13–14, 16, 275–278 | 284–313 | — |
+| `sequence.empty` | 1 | 283 | — |
+| `decode.subject` | 3, 13, 16, 276–278 | 312–313 | — |
+| `decode.accept` | 1–7, 19–275 | 283–331 | — |
+| `decode.reject` | 12–18, 276–282 | — | 332–410 |
+| `representation.octets` | 2, 5–6 | 314 | — |
+| `representation.tag` | 8–11, 19–275 | 284–311 | — |
+| `representation.result` | 1–2, 4, 13, 16, 276–278 | 283 | — |
 
 A case cites the clauses that justify its expectation, not every clause
 that a decoder applies. For example, every accepted case relies on
@@ -228,30 +243,26 @@ The cases require no value allocation proportional to the declared length.
 
 ## Validation and limits
 
-For each expected acceptance, the audit reconstructed the input from the
-listed elements using the configured tag width, value length and field
-orders, and compared the resulting octets with the case input. For each
-expected rejection, the position of the first incomplete field gave the
-leaf reason. Three inputs end inside a tag, three inside a length and
-eight inside a value.
-
-The matrix samples one complete element per spelling. Empty and repeated
-elements, malformed inputs and extreme unsigned values are sampled in
-specific configurations. Large declared lengths exercise rejection with
-short inputs. Successfully decoding a value of that size, implementation
-resource limits and other operations are outside the evidence at this pin.
-The [coverage targets](fixed-coverage-targets.md) list the gaps and define
-when coverage is complete.
-
-The [collection and history checks](integrity.md) validate identities and
-lifecycle integrity. The history comparison from the initial snapshot to
-the final pin reported zero findings. The pinned revision also passed
+The [collection review](#collection-review) records how the expectations,
+identities and history were checked. The pinned revision also passed
 [Quality] and [Workflow analyzers] on GitHub.
+
+Meeting the targets does not mean that every possible input is tested:
+
+- Behavior is tested in representative configurations, not in all 225
+  interpretations. The targets give the [reason for each
+  exclusion](fixed-coverage-targets.md#exclusions).
+- The longest accepted value has 258 octets, the longest sequence has 257
+  elements and the largest input has 771 octets. Larger declared lengths are
+  tested only as rejections of short inputs.
+- Implementation resource limits, encoding, round trips, keyed lookup and
+  lenient decoding are outside this dataset. Keyed lookup is proposed in #48,
+  strict encoding in #51 and round trips in #52.
 
 ## Valid-input extension
 
-Cases `fixed.flat.000283` through `fixed.flat.000331` were added after the
-pin and are not part of the counts above. All 49 are accepted inputs that
+Cases `fixed.flat.000283` through `fixed.flat.000331` were added after
+release v0.2.0. All 49 are accepted inputs that
 meet the [valid-input targets](fixed-coverage-targets.md#valid-inputs-44).
 B, L and `1` are used as in the
 [configuration matrix](#configuration-matrix).
@@ -276,14 +287,13 @@ The remaining conditions of these targets are met by earlier cases:
 | V4 | 0, 1 and 3 elements | 1, 2, 3 |
 | V6 | Lengths 0 and 1 at width 1 | 4, 6 |
 
-With both groups, every valid-input condition is met: V1 2/2, V2 60/60,
-V3 60/60, V4 5/5, V5 1/1 and V6 19/19. These counts describe the case
-definitions, not execution evidence. The largest input has 771 octets.
+With both groups, every valid-input condition is met. The largest input has
+771 octets.
 
 ## Rejected-input extension
 
 Cases `fixed.flat.000332` through `fixed.flat.000410` were also added after
-the pin and are not part of its counts. All 79 are rejected inputs that meet
+release v0.2.0. All 79 are rejected inputs that meet
 the [rejected-input targets](fixed-coverage-targets.md#rejected-inputs-45).
 Each input ends inside its first element. The field that is not under test
 has one octet.
@@ -312,16 +322,14 @@ The remaining conditions of these targets are met by earlier cases:
 | R4 | Interpretations 1 and 2B | 16, 278 |
 | R7 | Interpretations 8B and 8L | 281, 282 |
 
-With both groups, every rejected-input condition is met: R1 13/13, R2 15/15,
-R3 6/6, R4 15/15, R5 14/14, R6 15/15 and R7 15/15. These counts describe the
-case definitions, not execution evidence. The largest input has 11 octets,
-and no case needs memory in proportion to its declared length.
+With both groups, every rejected-input condition is met. The largest input
+has 11 octets, and no case needs memory in proportion to its declared length.
 
 ## Collection review
 
 The review of #46 covered the 410 active cases at
 `7c1686b1d962d55720100dcf086814145964f875`, the merge of #53. It read the
-definition, clauses and rationale of all 128 cases added after the pin and
+definition, clauses and rationale of all 128 cases added after v0.2.0 and
 checked the whole collection with a decoder written only from
 [edition 1](../fixed/README.md). It found no discrepancies.
 
@@ -339,8 +347,45 @@ The oracle records stay `self-reviewed`, because their only reviewer is the
 author of the cases. The review checked the case definitions and is not
 execution evidence.
 
-[pinned corpus revision]: https://github.com/OpenTLV/opentlv-corpus/tree/9979244b61c6ee5d2e6c5c00ad4c82c651b00d6d
-[Quality]: https://github.com/OpenTLV/opentlv-corpus/actions/runs/49593593796
-[Workflow analyzers]: https://github.com/OpenTLV/opentlv-corpus/actions/runs/49593593851
+## Execution evidence
+
+The reviewed dataset was run through Probe with the native OpenTLV adapter of
+TestLab. This is evidence for one adapter and library at the revisions below,
+not a property of the cases.
+
+| Component | Revision |
+| --- | --- |
+| Corpus | `7c1686b1d962d55720100dcf086814145964f875`, default selection of active conformance cases |
+| Probe | 0.1.0, `e216e60f4790777e44b1ae5d013dd9c90da312bf`, protocol 1, report schema 2 |
+| TestLab | v0.2.0, `4df6e1d365b73666fea8c0e2f13b3bdcfe1b3a0e`, native `opentlv-adapter` |
+| OpenTLV | 0.2.0, `63cde84f5b7f7f45785e29eff58e30c5bb7caf4c`, release archive |
+| Environment | Local run on 2026-12-28, Linux x86-64, GCC 15.2.0, CMake 4.2.3, Python 3.14.4 |
+
+| Selected | Judged | Passed | Failed | Unsupported | Not applicable | Errors |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 410 | 410 | 410 | 0 | 0 | 0 | 0 |
+
+- **Observations.** All 317 accepted element sequences and all 93 rejection
+  reasons equal the case definitions.
+- **Discrepancies.** There were none to triage. No known-defect declaration
+  was used.
+- **Capabilities.** The adapter declares every configuration of the `flat`
+  rules for strict sequence decoding, so no check was unsupported.
+- **Method.** The run followed the [TestLab execution guide] in a clean clone.
+  The adapter was built from the unchanged TestLab revision. The Corpus commit
+  in `pins.json` was then changed to the pin, and no other file was changed.
+  The TestLab pin check and evidence check passed.
+- **Report.** The report is not published. Its SHA-256 is
+  `80111388a320604ab6f698e4ad9cd2963617fcf106bf7173f98fa02932b6a5ed`.
+
+TestLab v0.2.0 itself pins the 282 cases of Corpus v0.2.0, so its hosted runs
+and retained reports do not cover cases 283 to 410. Hosted evidence for them
+needs a pin update in TestLab. The external library adapters were not run on
+this dataset.
+
+[pinned corpus revision]: https://github.com/OpenTLV/opentlv-corpus/tree/7c1686b1d962d55720100dcf086814145964f875
+[Quality]: https://github.com/OpenTLV/opentlv-corpus/actions/runs/52299301196
+[Workflow analyzers]: https://github.com/OpenTLV/opentlv-corpus/actions/runs/52299301308
 [Probe #16]: https://github.com/OpenTLV/opentlv-probe/issues/16
+[TestLab execution guide]: https://github.com/OpenTLV/opentlv-testlab/blob/4df6e1d365b73666fea8c0e2f13b3bdcfe1b3a0e/docs/fixed-execution.md
 [TestLab #21]: https://github.com/OpenTLV/opentlv-testlab/issues/21

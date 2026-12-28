@@ -14,6 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Documented the final pinned 410-case Fixed TLV dataset in `docs/fixed-coverage.md` with its counts, clause and target coverage and limits, and recorded separately that all 410 checks passed in a local Probe run with the native OpenTLV adapter. (#47)
 - Recorded the review of the 410-case Fixed TLV collection in `docs/fixed-coverage.md`: expectations, equivalence groups, identities, definition digests and history were checked against edition 1 without discrepancies. (#46)
 - Added 79 rejected Fixed TLV cases, `fixed.flat.000332` to `fixed.flat.000410`, that meet the rejected-input coverage targets R1 to R7: incomplete tag and length fields at every width, values one octet short, and declared lengths that test the highest octet, the top bit and the largest value of the length field. (#45)
 - Added 49 accepted Fixed TLV cases, `fixed.flat.000283` to `fixed.flat.000331`, that meet the valid-input coverage targets V1 to V6: empty input with the widest fields, sequence structure and boundary tags across field interpretations, sequences of 2 and 257 elements, a value with every octet, and accepted lengths up to 258. (#44)
