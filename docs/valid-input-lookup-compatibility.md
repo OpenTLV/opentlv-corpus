@@ -179,8 +179,8 @@ their own issues there.
 | Probe | Optional selection by edition | [Probe #53] |
 | TestLab | Results grouped by edition and request, with valid-input and strict lookup apart, and detection of a lost strict check | [TestLab #76] |
 | TestLab | Strict lookup of the candidates that support it | [TestLab #77], [TestLab #78], [TestLab #79], [TestLab #83] |
-| TestLab | A valid-input lookup adapter for the C port of Jhuster/TLV, the decision for its other ports, a Corpus revision with edition 5, and the [adapter](#adapter-requirements) and [reporting](#reporting-valid-input-lookup-separately) requirements of this record | No issue yet. [TestLab #78] covers strict lookup only |
-| TestLab | Lookup of go-tlv, strict and valid-input | No issue yet |
+| TestLab | A valid-input lookup adapter for the C port of Jhuster/TLV, the decision for its other ports, a Corpus revision with edition 5, and the [adapter](#adapter-requirements) and [reporting](#reporting-valid-input-lookup-separately) requirements of this record | [TestLab #94] |
+| TestLab | Assessment of go-tlv for strict and valid-input lookup | [TestLab #94]. An integration gets its own issue |
 | Corpus | Optional: lookup cases with the layout 4B / 4B, and with a selected value that ends in a zero octet or has more than 256 octets, see [what the cases cannot show](valid-input-lookup-coverage.md#what-the-cases-cannot-show) | No issue yet |
 
 The contract and dataset of edition 5 are complete without these follow-ups.
@@ -191,4 +191,5 @@ The contract and dataset of edition 5 are complete without these follow-ups.
 [TestLab #78]: https://github.com/OpenTLV/opentlv-testlab/issues/78
 [TestLab #79]: https://github.com/OpenTLV/opentlv-testlab/issues/79
 [TestLab #83]: https://github.com/OpenTLV/opentlv-testlab/issues/83
+[TestLab #94]: https://github.com/OpenTLV/opentlv-testlab/issues/94
 [TestLab pins]: https://github.com/OpenTLV/opentlv-testlab/blob/4df6e1d365b73666fea8c0e2f13b3bdcfe1b3a0e/pins.json
