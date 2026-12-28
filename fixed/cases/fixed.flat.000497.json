@@ -1,0 +1,114 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case:1",
+  "id": "fixed.flat.000497",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:fixed:2",
+      "rules": "flat"
+    },
+    "configuration": {
+      "tag": {
+        "width": 4,
+        "byte_order": "little-endian"
+      },
+      "length": {
+        "width": 4,
+        "byte_order": "little-endian"
+      }
+    },
+    "input": {
+      "octets": "4433221101000000ab88776655",
+      "tag": "11223344"
+    },
+    "assertions": [
+      {
+        "key": "lookup-first",
+        "request": {
+          "operation": "lookup",
+          "strictness": "strict",
+          "view": "first"
+        },
+        "clauses": [
+          "configuration.tag",
+          "configuration.length",
+          "element.tag",
+          "lookup.subject",
+          "lookup.reject"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "reject",
+            "reason": "truncated.header.length"
+          }
+        }
+      },
+      {
+        "key": "lookup-last",
+        "request": {
+          "operation": "lookup",
+          "strictness": "strict",
+          "view": "last"
+        },
+        "clauses": [
+          "configuration.tag",
+          "configuration.length",
+          "element.tag",
+          "lookup.subject",
+          "lookup.reject"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "reject",
+            "reason": "truncated.header.length"
+          }
+        }
+      },
+      {
+        "key": "lookup-any",
+        "request": {
+          "operation": "lookup",
+          "strictness": "strict",
+          "view": "any"
+        },
+        "clauses": [
+          "configuration.tag",
+          "configuration.length",
+          "element.tag",
+          "lookup.subject",
+          "lookup.reject"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "reject",
+            "reason": "truncated.header.length"
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "A missing length after an element with the queried tag and 4-octet little-endian fields",
+    "tags": [
+      "keyed-lookup",
+      "truncated-length"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "The tag field is four-octet little-endian (configuration.tag). The length field is four-octet little-endian (configuration.length). The first element is complete, with tag 11223344 and the value ab. The tag field 88776655 holds the integer 0x55667788 (element.tag). No octet remains after this complete tag of the second element, where the length field needs four. The complete occurrence before it does not matter. The subject of the lookup is the whole input (lookup.subject), so every view rejects it with truncated.header.length (lookup.reject), whatever tag is queried.",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-28"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

@@ -181,14 +181,15 @@ A Probe check and a direct API experiment answer different questions:
 A check replaces an experiment only where it observes the same behavior for
 an applicable configuration. The iteration order of uttlv and of the C port,
 and the first value that the C port keeps, therefore stay direct observations.
-The Java observations can be replaced only after #63.
+The Java observations can be replaced only with cases 488 to 499, which #63
+added after the pin.
 
 ## Follow-ups
 
 | Issue | Requirement | Depends on |
 | --- | --- | --- |
 | [Probe #63] | State the edition of each check, counts for each edition and request, and requests without a judged check | None |
-| #63 | Lookup cases with four-octet little-endian fields | None |
+| #63 | Lookup cases with four-octet little-endian fields. Added as [`fixed.flat.000488` to `fixed.flat.000499`](keyed-lookup-coverage.md#four-octet-little-endian-fields) | None |
 | [TestLab #76] | Adopt a Corpus revision with edition 2, and present lookup and decode separately | None; it can use the counts of [Probe #63] later |
 | [TestLab #77] | Lookup adapter for uttlv | [TestLab #76] |
 | [TestLab #78] | Lookup adapter for Jhuster/TLV Java, and the record for the C port | [TestLab #76], #63 |
