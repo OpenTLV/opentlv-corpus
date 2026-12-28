@@ -1,0 +1,134 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case:1",
+  "id": "fixed.flat.000711",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:fixed:2",
+      "rules": "flat"
+    },
+    "configuration": {
+      "tag": {
+        "width": 1,
+        "byte_order": "big-endian"
+      },
+      "length": {
+        "width": 4,
+        "byte_order": "big-endian"
+      }
+    },
+    "input": {
+      "octets": "1000000001ab1000000001cd1000000001ab",
+      "tag": "10"
+    },
+    "assertions": [
+      {
+        "key": "lookup-first",
+        "request": {
+          "operation": "lookup",
+          "strictness": "strict",
+          "view": "first"
+        },
+        "clauses": [
+          "configuration.length",
+          "element.length",
+          "lookup.match",
+          "lookup.accept",
+          "lookup.first",
+          "representation.selected"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "selected": [
+              "ab"
+            ]
+          }
+        }
+      },
+      {
+        "key": "lookup-last",
+        "request": {
+          "operation": "lookup",
+          "strictness": "strict",
+          "view": "last"
+        },
+        "clauses": [
+          "configuration.length",
+          "element.length",
+          "lookup.match",
+          "lookup.accept",
+          "lookup.last",
+          "representation.selected"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "selected": [
+              "ab"
+            ]
+          }
+        }
+      },
+      {
+        "key": "lookup-any",
+        "request": {
+          "operation": "lookup",
+          "strictness": "strict",
+          "view": "any"
+        },
+        "clauses": [
+          "configuration.length",
+          "element.length",
+          "lookup.match",
+          "lookup.accept",
+          "lookup.any",
+          "representation.selected"
+        ],
+        "expect": {
+          "one_of": [
+            {
+              "outcome": "accept",
+              "selected": [
+                "ab"
+              ]
+            },
+            {
+              "outcome": "accept",
+              "selected": [
+                "cd"
+              ]
+            }
+          ],
+          "basis": "permitted-alternatives"
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Three occurrences with equal first and last values for one-octet tags and 4-octet big-endian lengths",
+    "description": "The views first and last have the same result, so a pass does not show which of the two occurrences was selected. No view shows that all three occurrences were retained.",
+    "tags": [
+      "equal-values",
+      "keyed-lookup",
+      "repeated-tag"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "The length field is four-octet big-endian (configuration.length). The length fields 00000001, 00000001 and 00000001 hold 1, 1 and 1 (element.length). The input is exactly 3 complete elements in this order: tag 10 with the value ab, tag 10 with the value cd and tag 10 with the value ab. Every lookup therefore accepts the input (lookup.accept). Elements 1, 2 and 3 have the queried tag 10 (lookup.match). The view first selects element 1 with the value ab (lookup.first), and the view last element 3 with the value ab (lookup.last). The view any permits each of these elements (lookup.any). Their distinct values, in order of first occurrence, are ab and cd, so any has one alternative for each. Each result holds only the selected value (representation.selected).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-28"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}
