@@ -74,7 +74,14 @@
     ],
     "oracle": {
       "kind": "specification",
-      "rationale": "The tag fields are two-octet big-endian and the length fields two-octet little-endian (configuration.tag, configuration.length). Each element is a tag, a length and a value with nothing between them (element.layout). The tag fields a1b2, a1b2, 21b2 and a1b2 hold 0xa1b2, 0xa1b2, 0x21b2 and 0xa1b2 (element.tag). The length fields 0100, 0000, 0300 and 0200 hold 1, 0, 3 and 2 (element.length). The values are therefore 11, an empty value that occupies no octets, 212223 and 3132 (element.value), and the last one ends at the end of the input. Tags can repeat and need not ascend, and the order of the elements is significant (sequence.layout), so the decode accepts the input and lists all four elements in input order (decode.accept). Each tag is written most significant octet first at its full width (representation.tag)."
+      "rationale": "The tag fields are two-octet big-endian and the length fields two-octet little-endian (configuration.tag, configuration.length). Each element is a tag, a length and a value with nothing between them (element.layout). The tag fields a1b2, a1b2, 21b2 and a1b2 hold 0xa1b2, 0xa1b2, 0x21b2 and 0xa1b2 (element.tag). The length fields 0100, 0000, 0300 and 0200 hold 1, 0, 3 and 2 (element.length). The values are therefore 11, an empty value that occupies no octets, 212223 and 3132 (element.value), and the last one ends at the end of the input. Tags can repeat and need not ascend, and the order of the elements is significant (sequence.layout), so the decode accepts the input and lists all four elements in input order (decode.accept). Each tag is written most significant octet first at its full width (representation.tag).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-28"
+      }
     },
     "provenance": {
       "origin": "authored",

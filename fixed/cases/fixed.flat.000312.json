@@ -59,7 +59,14 @@
     ],
     "oracle": {
       "kind": "specification",
-      "rationale": "With one-octet fields, the first element is tag 10, length 02 and value aabb (element.layout). The next element starts directly after it (sequence.layout): tag 20, length 01 and value cc, which ends at the end of the input. The subject is the whole input, not only its first element (decode.subject), so the decode accepts the input with both elements in input order (decode.accept)."
+      "rationale": "With one-octet fields, the first element is tag 10, length 02 and value aabb (element.layout). The next element starts directly after it (sequence.layout): tag 20, length 01 and value cc, which ends at the end of the input. The subject is the whole input, not only its first element (decode.subject), so the decode accepts the input with both elements in input order (decode.accept).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-28"
+      }
     },
     "provenance": {
       "origin": "authored",

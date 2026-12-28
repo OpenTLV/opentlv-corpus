@@ -1082,7 +1082,14 @@
     ],
     "oracle": {
       "kind": "specification",
-      "rationale": "Each element is a two-octet big-endian tag and the one-octet length 00, three octets in total, because a length of zero gives an empty value (element.value). The input has 771 octets, which is exactly 257 such elements. Their tags are the integers 0 through 256 in ascending order (element.tag). A sequence has no count or terminator and no limit on its elements (sequence.layout). The subject is the whole input (decode.subject), so the decode accepts it and lists all 257 elements, tags 0000 through 0100, in input order (decode.accept)."
+      "rationale": "Each element is a two-octet big-endian tag and the one-octet length 00, three octets in total, because a length of zero gives an empty value (element.value). The input has 771 octets, which is exactly 257 such elements. Their tags are the integers 0 through 256 in ascending order (element.tag). A sequence has no count or terminator and no limit on its elements (sequence.layout). The subject is the whole input (decode.subject), so the decode accepts it and lists all 257 elements, tags 0000 through 0100, in input order (decode.accept).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-28"
+      }
     },
     "provenance": {
       "origin": "authored",

@@ -57,7 +57,14 @@
     ],
     "oracle": {
       "kind": "specification",
-      "rationale": "The length field is two-octet big-endian (configuration.length). After tag 2a, the field 0102 holds 258 (element.length). Exactly 258 octets remain, and they are the value (element.value), so the input is one complete element and the decode accepts it (decode.accept). The value octet at each position, counted from 0, is the position modulo 251."
+      "rationale": "The length field is two-octet big-endian (configuration.length). After tag 2a, the field 0102 holds 258 (element.length). Exactly 258 octets remain, and they are the value (element.value), so the input is one complete element and the decode accepts it (decode.accept). The value octet at each position, counted from 0, is the position modulo 251.",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-28"
+      }
     },
     "provenance": {
       "origin": "authored",

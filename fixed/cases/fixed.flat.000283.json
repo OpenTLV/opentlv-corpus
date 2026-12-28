@@ -49,7 +49,14 @@
     ],
     "oracle": {
       "kind": "specification",
-      "rationale": "The input has zero octets. The empty sequence occupies zero octets whatever the field widths (sequence.empty), so no header is missing, and the decode accepts the empty input (decode.accept). The accepted result lists no elements (representation.result)."
+      "rationale": "The input has zero octets. The empty sequence occupies zero octets whatever the field widths (sequence.empty), so no header is missing, and the decode accepts the empty input (decode.accept). The accepted result lists no elements (representation.result).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-28"
+      }
     },
     "provenance": {
       "origin": "authored",

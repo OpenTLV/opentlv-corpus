@@ -56,7 +56,14 @@
     ],
     "oracle": {
       "kind": "specification",
-      "rationale": "After tag 2a, the two-octet big-endian length field 0100 holds 256 (element.length). The value is the remaining 256 octets, 00 through ff in ascending order. It is opaque, so no octet in it affects decoding (element.value), and the input is one complete element, which the decode accepts (decode.accept). The expected value is the same octets in wire order (representation.octets)."
+      "rationale": "After tag 2a, the two-octet big-endian length field 0100 holds 256 (element.length). The value is the remaining 256 octets, 00 through ff in ascending order. It is opaque, so no octet in it affects decoding (element.value), and the input is one complete element, which the decode accepts (decode.accept). The expected value is the same octets in wire order (representation.octets).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-28"
+      }
     },
     "provenance": {
       "origin": "authored",

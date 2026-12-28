@@ -74,7 +74,14 @@
     ],
     "oracle": {
       "kind": "specification",
-      "rationale": "The tag fields are seven-octet little-endian and the length fields six-octet big-endian (configuration.tag, configuration.length). Each element is a tag, a length and a value with nothing between them (element.layout). The tag fields 17f6e5d4c3b2a1, 17f6e5d4c3b2a1, 17f6e5d4c3b221 and 17f6e5d4c3b2a1 hold 0xa1b2c3d4e5f617, 0xa1b2c3d4e5f617, 0x21b2c3d4e5f617 and 0xa1b2c3d4e5f617 (element.tag). The length fields 000000000001, 000000000000, 000000000003 and 000000000002 hold 1, 0, 3 and 2 (element.length). The values are therefore 11, an empty value that occupies no octets, 212223 and 3132 (element.value), and the last one ends at the end of the input. Tags can repeat and need not ascend, and the order of the elements is significant (sequence.layout), so the decode accepts the input and lists all four elements in input order (decode.accept). Each tag is written most significant octet first at its full width (representation.tag)."
+      "rationale": "The tag fields are seven-octet little-endian and the length fields six-octet big-endian (configuration.tag, configuration.length). Each element is a tag, a length and a value with nothing between them (element.layout). The tag fields 17f6e5d4c3b2a1, 17f6e5d4c3b2a1, 17f6e5d4c3b221 and 17f6e5d4c3b2a1 hold 0xa1b2c3d4e5f617, 0xa1b2c3d4e5f617, 0x21b2c3d4e5f617 and 0xa1b2c3d4e5f617 (element.tag). The length fields 000000000001, 000000000000, 000000000003 and 000000000002 hold 1, 0, 3 and 2 (element.length). The values are therefore 11, an empty value that occupies no octets, 212223 and 3132 (element.value), and the last one ends at the end of the input. Tags can repeat and need not ascend, and the order of the elements is significant (sequence.layout), so the decode accepts the input and lists all four elements in input order (decode.accept). Each tag is written most significant octet first at its full width (representation.tag).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-28"
+      }
     },
     "provenance": {
       "origin": "authored",

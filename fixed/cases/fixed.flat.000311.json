@@ -69,7 +69,14 @@
     ],
     "oracle": {
       "kind": "specification",
-      "rationale": "The tag fields are eight-octet big-endian (configuration.tag). The fields 0000000000000000, 7fffffffffffffff, 8000000000000000 and ffffffffffffffff hold the unsigned integers 0, 2^63 - 1, 2^63 and 2^64 - 1 (element.tag). All are valid, and neither zero nor all ones is reserved or ends the sequence. Each tag is followed by the one-octet length 01 and one value octet, so the input is four complete elements placed directly one after another (sequence.layout), and the decode accepts it with all four in input order (decode.accept). Each tag is written with all 16 hexadecimal digits, most significant octet first (representation.tag)."
+      "rationale": "The tag fields are eight-octet big-endian (configuration.tag). The fields 0000000000000000, 7fffffffffffffff, 8000000000000000 and ffffffffffffffff hold the unsigned integers 0, 2^63 - 1, 2^63 and 2^64 - 1 (element.tag). All are valid, and neither zero nor all ones is reserved or ends the sequence. Each tag is followed by the one-octet length 01 and one value octet, so the input is four complete elements placed directly one after another (sequence.layout), and the decode accepts it with all four in input order (decode.accept). Each tag is written with all 16 hexadecimal digits, most significant octet first (representation.tag).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-28"
+      }
     },
     "provenance": {
       "origin": "authored",

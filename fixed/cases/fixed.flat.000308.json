@@ -69,7 +69,14 @@
     ],
     "oracle": {
       "kind": "specification",
-      "rationale": "The tag fields are six-octet little-endian (configuration.tag). The fields 000000000000, ffffffffff7f, 000000000080 and ffffffffffff hold the unsigned integers 0, 2^47 - 1, 2^47 and 2^48 - 1 (element.tag). All are valid, and neither zero nor all ones is reserved or ends the sequence. Each tag is followed by the one-octet length 01 and one value octet, so the input is four complete elements placed directly one after another (sequence.layout), and the decode accepts it with all four in input order (decode.accept). Each tag is written with all 12 hexadecimal digits, most significant octet first (representation.tag)."
+      "rationale": "The tag fields are six-octet little-endian (configuration.tag). The fields 000000000000, ffffffffff7f, 000000000080 and ffffffffffff hold the unsigned integers 0, 2^47 - 1, 2^47 and 2^48 - 1 (element.tag). All are valid, and neither zero nor all ones is reserved or ends the sequence. Each tag is followed by the one-octet length 01 and one value octet, so the input is four complete elements placed directly one after another (sequence.layout), and the decode accepts it with all four in input order (decode.accept). Each tag is written with all 12 hexadecimal digits, most significant octet first (representation.tag).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-28"
+      }
     },
     "provenance": {
       "origin": "authored",
