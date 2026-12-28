@@ -19,8 +19,9 @@ tag for Fixed TLV edition 2, and
 [keyed lookup compatibility](docs/keyed-lookup-compatibility.md) records how
 Probe handles it and how lookup results are reported separately from decode
 results. The [strict encoding contract](fixed/strict-encoding.md) defines
-encoding of a complete sequence for Fixed TLV edition 3, which is not
-registered yet. The
+encoding of a complete sequence for Fixed TLV edition 3, and
+[strict encoding compatibility](docs/strict-encoding-compatibility.md) records
+how consumers handle it. Edition 3 has no conformance cases yet. The
 [universal test case contract](docs/test-case-contract.md)
 defines the case format, case and check identity, the definition digest,
 the lifecycle, revision, and versioning rules, and the shared registry. The

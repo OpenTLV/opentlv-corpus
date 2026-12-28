@@ -25,14 +25,17 @@ informative.
 | `normative.standard.rules` | `flat`, with the same meaning as in edition 1 |
 | Payload schema | `urn:opentlv:corpus:schema:fixed:3` |
 
-The requests, clauses, and reasons of a registered edition
+The requests, clauses, reasons, and capabilities of a registered edition
 [never change](../docs/test-case-contract.md#registry), so encoding cannot be
 added to edition 1 or 2. Edition 3 defines only the encode request, and no
 case of another edition moves to it.
 
-Edition 3 is defined here (#66) but not registered. Its payload schema and
-registry entry follow in #67. Until then no case can request an encoding, and
-this contract can still be refined.
+Edition 3 is defined here (#66) and registered (#67). Its requests, clauses,
+reasons, and capabilities are therefore fixed. The registry names
+`fixed/README.md`, the entry point of the domain, as its contract; that
+document refers to this one for edition 3.
+[Strict encoding compatibility](../docs/strict-encoding-compatibility.md)
+describes how consumers handle the edition.
 
 ### Rules taken from edition 1
 
@@ -316,8 +319,10 @@ These common errors give other octets than the third row expects:
 | The last value replaces the first | `0101cc` `0201bb` |
 | The elements are sorted by tag | `0101aa` `0101cc` `0201bb` |
 
-This fragment states the normative part of a case for the third row. It is
-not valid against any registered edition yet.
+This fragment states the normative part of a case for the third row. The
+example cases `example.case.000005`, for the same row, and
+`example.case.000006`, for the rejected sequence `01`/`aa`, `0100`/`bb`, in
+[`examples/cases/`](../examples/README.md) are complete cases.
 
 ```json
 {

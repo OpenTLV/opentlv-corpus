@@ -96,8 +96,9 @@ this order:
 - **Request.** Each of `operation`, `strictness`, and `view` is a string
   with the grammar of an assertion key. The combination must be one that the
   edition registers. The Fixed edition 1 registers only `decode`, `strict`,
-  `sequence`, and edition 2 only `lookup`, `strict` with the view `first`,
-  `last`, or `any`. See [operations](#operations).
+  `sequence`, edition 2 only `lookup`, `strict` with the view `first`,
+  `last`, or `any`, and edition 3 only `encode`, `strict`, `sequence`. See
+  [operations](#operations).
 - **Clauses.** `clauses` is a nonempty array of distinct clause IDs that the
   referenced edition defines, such as `element.tag`. They name the rules
   that justify the expectation. Their order carries no meaning. A clause ID
@@ -105,11 +106,11 @@ this order:
 - **Requires.** `requires` is a nonempty array of distinct capability IDs
   that the edition registers. When the assertion needs no capability, the
   member is omitted; an empty array is not permitted. Its order carries no
-  meaning. The Fixed editions 1 and 2 register no capabilities, so Fixed
+  meaning. The Fixed editions register no capabilities, so Fixed
   assertions omit it.
 - **No redundant assertions.** No two assertions of a case have the same
   `request` and the same set of `requires`. Such assertions would be the
-  same check twice. A Fixed edition 1 case therefore has exactly one
+  same check twice. A case of Fixed edition 1 or 3 therefore has exactly one
   assertion, and an edition 2 case at most three, one for each view.
 - **Stable keys.** Once a case is merged, each of its keys names the same
   assertion for as long as the case exists. Changing or removing an
@@ -134,11 +135,12 @@ defines the members of `input` and of the accepted result that go with it:
 | --- | --- | --- | --- |
 | Fixed edition 1 | `decode`, `strict`, `sequence` | `octets` | `elements`: every element in input order |
 | Fixed edition 2 | `lookup`, `strict`, and `first`, `last`, or `any` | `octets` and the queried `tag` | `selected`: the selected value, or nothing when the tag is absent |
+| Fixed edition 3 | `encode`, `strict`, `sequence` | `elements`: the whole sequence in order | `octets`: the whole encoded sequence |
 
 - **No substitution.** A lookup is never a decode with a filter, and a result
-  for one request is never a result for another. The two operations belong to
-  different editions with different payload schemas, so no case can mix them,
-  and a decode result is invalid as a lookup expectation.
+  for one request is never a result for another. The three operations belong
+  to different editions with different payload schemas, so no case can mix
+  them, and a decode result is invalid as a lookup or encode expectation.
 - **Operands.** An argument of an operation that is part of its subject, such
   as the queried tag, is a member of `input`, which the domain defines.
   `request` has the same three members for every domain.
@@ -166,8 +168,9 @@ A result is an object whose `outcome` is `accept` or `reject`:
 
 - **Accept.** An accepted result has `outcome` and the members of the
   logical result that the domain contract defines, and no `reason`. For a
-  Fixed decode, it is `{"outcome": "accept", "elements": [...]}`, and for a
-  Fixed lookup `{"outcome": "accept", "selected": [...]}`.
+  Fixed decode, it is `{"outcome": "accept", "elements": [...]}`, for a
+  Fixed lookup `{"outcome": "accept", "selected": [...]}`, and for a Fixed
+  encode `{"outcome": "accept", "octets": "..."}`.
 - **Reject.** A rejected result has exactly `outcome` and `reason`. The
   reason is a leaf reason of the referenced edition: it is in the edition's
   `reasons`, and no other reason in that list has it as its parent. A
@@ -184,9 +187,9 @@ correct for the request, and `basis` names how the contract states it:
 | `implementation-defined` | The cited clauses leave the choice among the listed results to the implementation |
 
 The cited `clauses` must contain the clauses that permit the alternatives,
-and `informative.oracle.rationale` must explain them. Fixed edition 1
-defines exactly one result for each input, so every Fixed decode assertion
-uses `result`. In edition 2, only a lookup with the view `any` uses `one_of`,
+and `informative.oracle.rationale` must explain them. Fixed editions 1 and 3
+define exactly one result for each input, so every Fixed decode or encode
+assertion uses `result`. In edition 2, only a lookup with the view `any` uses `one_of`,
 with `permitted-alternatives`, when the occurrences of the queried tag have
 different values.
 
@@ -345,6 +348,17 @@ differently:
 | `normative.input` | `octets`, as in edition 1, and `tag`: the queried tag in the form of `tag` above |
 | Accepted result | `outcome` `accept` and `selected`: an array with the selected value as an octet string, or an empty array when the queried tag is absent |
 
+Fixed edition 3 uses the same representation of `normative.configuration` and
+octet strings. Its [strict encoding contract](../fixed/strict-encoding.md)
+defines these members differently:
+
+| Member | Fixed edition 3 representation |
+| --- | --- |
+| `normative.input` | `elements`: the whole sequence, in the form of `elements` above, without lengths or wire octets |
+| `tag` | As in edition 1 when the configured field can hold the tag; otherwise the fewest whole octets that hold it, which are more than the tag width |
+| Accepted result | `outcome` `accept` and `octets`: the whole encoded sequence as an octet string |
+| Rejected result | `outcome` `reject` and the reason `unrepresentable.tag` or `unrepresentable.length` |
+
 ## Consumer behavior
 
 A consumer follows the [consumer contract](architecture.md#consumer-contract)
@@ -464,6 +478,7 @@ identity:
 | `urn:opentlv:corpus:schema:case:1` | `schemas/case-1.schema.json` | The common envelope and members of every case, with no reference to any domain |
 | `urn:opentlv:corpus:schema:fixed:1` | `schemas/fixed-1.schema.json` | The domain members of Fixed edition 1 cases: configuration, input, requests, and results |
 | `urn:opentlv:corpus:schema:fixed:2` | `schemas/fixed-2.schema.json` | The domain members of Fixed edition 2 cases: configuration, input with the queried tag, requests, and results |
+| `urn:opentlv:corpus:schema:fixed:3` | `schemas/fixed-3.schema.json` | The domain members of Fixed edition 3 cases: configuration, input sequence, request, and results |
 | `urn:opentlv:corpus:schema:registry:1` | `schemas/registry-1.schema.json` | `registry.json` |
 | `urn:opentlv:corpus:schema:lifecycle:1` | `schemas/lifecycle-1.schema.json` | `lifecycle.json` and `examples/lifecycle.json` |
 
@@ -508,6 +523,7 @@ the URL is not validated.
 | Case | The four top-level members, the normative subject, and `informative`; the grammars of IDs, keys, clause, reason, and capability IDs, tags, contributor identities, dates, HTTPS URLs, SPDX identifiers, and titles; that `expect` has either `result`, or `one_of` with at least two distinct results and `basis`; that a rejected result has exactly `outcome` and a `reason`, and an accepted result no `reason`; that `vector` is present exactly for `published-vector`, and `source` exactly for `imported` and `migrated` |
 | Fixed edition 1 payload | `standard` of Fixed edition 1 with the rule set `flat`; the closed configuration with widths 1 through 8 and both byte orders; canonical lowercase octet strings; the single request `decode`, `strict`, `sequence`; one assertion, without `requires` and without `one_of`; the closed accepted result, with each tag exactly two digits per octet of the configured tag width; and a rejected result with a leaf reason of edition 1 |
 | Fixed edition 2 payload | `standard` of Fixed edition 2 with the rule set `flat`; the configuration and octet strings as in edition 1; the queried tag, exactly two digits per octet of the configured tag width; only `lookup`, `strict` with `first`, `last`, or `any`; at most three assertions, without `requires`; the closed accepted result with at most one selected value; a rejected result with a leaf reason; and `one_of` only for `any`, with the basis `permitted-alternatives` and only results that select a value |
+| Fixed edition 3 payload | `standard` of Fixed edition 3 with the rule set `flat`; the configuration and octet strings as in edition 1; the closed input sequence, with each tag either exactly two digits per octet of the configured tag width, or longer without a leading `00` octet; the single request `encode`, `strict`, `sequence`; one assertion, without `requires` and without `one_of`; the closed accepted result with `octets`; and a rejected result with a leaf reason of edition 3 |
 | Registry | Every member and entry of the [registry](#registry); payload schema identities, which never use the names `case`, `registry`, or `lifecycle`; contract paths of the form `<domain>/README.md`; namespace IDs; highest serials from 0 through 999999 |
 | Lifecycle | The members of the log and of each event; the reasons that each event permits, and when a `replacement` is required or not permitted; `revised_digest` exactly for `revise`; `removed_keys` only for a `correction`; `stable` only in the conformance log, with a release of 1.0.0 or higher without a pre-release |
 
@@ -939,7 +955,9 @@ These examples are informative. They use the reserved example namespace,
 so they are never conformance cases. The first three cases, each with complete
 `informative` metadata, and the lifecycle log are in the example collection
 in [`examples/`](../examples/README.md), together with
-`example.case.000004`, a [keyed lookup](../fixed/keyed-lookup.md#examples).
+`example.case.000004`, a [keyed lookup](../fixed/keyed-lookup.md#examples),
+and `example.case.000005` and `example.case.000006`, two
+[strict encodings](../fixed/strict-encoding.md#examples).
 
 ### Complete case
 
@@ -1109,6 +1127,8 @@ the [digest](#definition-digest) is this single line:
 | `example.case.000002` | Not applicable | `sha256:0ee7d06e6e6200492a9756e47f6d579c07c595036a3d5eb3f55a48f68960138b` |
 | `example.case.000003` | Not applicable | `sha256:18cb32c903251a2020432e4adecd12b8d856b8f7502fe78514b1ec678ef906fe` |
 | `example.case.000004` | Not applicable | `sha256:87d0a5486a777ee3f23b5f30af57fdbd5416be3e84bf8190fc433ec380d62b67` |
+| `example.case.000005` | Not applicable | `sha256:69e30dc7905ec1d006ecc158106c521e376feca7e440a3ce19bdd2190c5efbe6` |
+| `example.case.000006` | Not applicable | `sha256:e8f1ffaf1323fff5638ee3fc9bd863ad2e4c21743dabcf9f2f26ba8749f9f565` |
 
 A document with a duplicate member name, a number such as `1.0`, `NaN`, or
 9007199254740992 (2^53) has no digest: step 1 rejects it.
@@ -1117,7 +1137,8 @@ A document with a duplicate member name, a number such as `1.0`, `NaN`, or
 
 `registry.json` started with these entries. The example namespace's highest
 allocated serial counts the three examples above. Later changes only added to
-it: Fixed edition 2, its permission in both namespaces, and new serials.
+it: Fixed editions 2 and 3, their permissions in both namespaces, the
+`unrepresentable` reasons of edition 3, and new serials.
 
 ```json
 {
@@ -1216,6 +1237,8 @@ The projection of this log:
 | `example.case.000002` | `active` | `sha256:0ee7d06e...` | None |
 | `example.case.000003` | `deprecated` | `sha256:18cb32c9...` | None |
 | `example.case.000004` | `active` | `sha256:87d0a548...` | None |
+| `example.case.000005` | `active` | `sha256:69e30dc7...` | None |
+| `example.case.000006` | `active` | `sha256:e8f1ffaf...` | None |
 
 A report of `example.case.000001/decode` at `sha256:3709db8a...` is
 annotated as superseded by a correction; a report at `sha256:d9b1d4f7...`
@@ -1253,14 +1276,14 @@ These decisions were open in #6 and are selected by this contract:
   evidence establishes an expectation. Review decides both; see the
   [limitations of the checks](integrity.md#limitations).
 - The release process defines the release version policy.
-- Only the strict decode of Fixed edition 1 and the strict
-  [keyed lookup](../fixed/keyed-lookup.md) of Fixed edition 2 exist. Round
-  trip, typed values, and lenient operations are not defined, and no case can
-  request them. [Strict encoding](../fixed/strict-encoding.md) is defined for
-  Fixed edition 3, but no case can request it until that edition is
-  registered.
+- Only the strict decode of Fixed edition 1, the strict
+  [keyed lookup](../fixed/keyed-lookup.md) of Fixed edition 2, and the
+  [strict encoding](../fixed/strict-encoding.md) of Fixed edition 3 exist.
+  Round trip, typed values, and lenient operations are not defined, and no
+  case can request them.
 - No schema or check compares the expectations of one case with each other or
   with its input, for example that every lookup view rejects an incomplete
-  input. Review of the oracle decides that.
+  input, or that an encode expects a rejection exactly when a field cannot
+  hold its integer. Review of the oracle decides that.
 
 [RFC 8785]: https://www.rfc-editor.org/rfc/rfc8785

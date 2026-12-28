@@ -22,7 +22,8 @@
             "ref": {
               "enum": [
                 "urn:opentlv:corpus:standard:fixed:1",
-                "urn:opentlv:corpus:standard:fixed:2"
+                "urn:opentlv:corpus:standard:fixed:2",
+                "urn:opentlv:corpus:standard:fixed:3"
               ]
             }
           }
@@ -69,6 +70,26 @@
       },
       "then": {
         "$ref": "../schemas/fixed-2.schema.json"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "normative": {
+            "properties": {
+              "standard": {
+                "properties": {
+                  "ref": {
+                    "const": "urn:opentlv:corpus:standard:fixed:3"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "$ref": "../schemas/fixed-3.schema.json"
       }
     }
   ]

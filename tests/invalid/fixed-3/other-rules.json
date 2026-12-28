@@ -1,0 +1,84 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case:1",
+  "id": "example.case.900300",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:fixed:3",
+      "rules": "nested"
+    },
+    "configuration": {
+      "tag": {
+        "width": 1,
+        "byte_order": "big-endian"
+      },
+      "length": {
+        "width": 1,
+        "byte_order": "big-endian"
+      }
+    },
+    "input": {
+      "elements": [
+        {
+          "tag": "01",
+          "value": "aa"
+        },
+        {
+          "tag": "02",
+          "value": "bb"
+        },
+        {
+          "tag": "01",
+          "value": "cc"
+        }
+      ]
+    },
+    "assertions": [
+      {
+        "key": "encode",
+        "request": {
+          "operation": "encode",
+          "strictness": "strict",
+          "view": "sequence"
+        },
+        "clauses": [
+          "encode.length",
+          "encode.octets",
+          "encode.order",
+          "representation.encoded"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "octets": "0101aa0201bb0101cc"
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Strict encoding of a sequence with a separated repeated tag",
+    "description": "The input states the elements without lengths. An encoder that drops an occurrence, keeps one value for each tag, or sorts the elements produces other octets.",
+    "tags": [
+      "repeated-tag",
+      "strict-encoding"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "Each value has one octet, so each derived length is 1 (encode.length). With one-octet fields, the elements are 01 01 aa, 02 01 bb, and 01 01 cc (encode.octets). Every element is written once, in sequence order, so both occurrences of tag 0x01 keep their positions (encode.order). The result holds the whole encoded sequence and nothing else (representation.encoded).",
+      "review": {
+        "status": "peer-reviewed",
+        "reviewers": [
+          "example-reviewer"
+        ],
+        "date": "2026-12-28"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "example-author"
+      ],
+      "license": "MIT"
+    }
+  }
+}
