@@ -96,6 +96,49 @@
         "truncated.value"
       ],
       "capabilities": []
+    },
+    {
+      "ref": "urn:opentlv:corpus:standard:fixed:3",
+      "title": "Fixed TLV, edition 3: strict encoding",
+      "contract": "fixed/README.md",
+      "payload_schema": "urn:opentlv:corpus:schema:fixed:3",
+      "rules": [
+        "flat"
+      ],
+      "requests": [
+        {
+          "operation": "encode",
+          "strictness": "strict",
+          "view": "sequence"
+        }
+      ],
+      "clauses": [
+        "configuration.tag",
+        "configuration.length",
+        "element.layout",
+        "element.tag",
+        "element.length",
+        "element.value",
+        "sequence.layout",
+        "sequence.empty",
+        "encode.subject",
+        "encode.length",
+        "encode.accept",
+        "encode.octets",
+        "encode.order",
+        "encode.reject",
+        "representation.octets",
+        "representation.tag",
+        "representation.sequence",
+        "representation.overflow",
+        "representation.encoded"
+      ],
+      "reasons": [
+        "unrepresentable",
+        "unrepresentable.tag",
+        "unrepresentable.length"
+      ],
+      "capabilities": []
     }
   ],
   "namespaces": [
@@ -110,6 +153,10 @@
         },
         {
           "ref": "urn:opentlv:corpus:standard:fixed:2",
+          "rules": "flat"
+        },
+        {
+          "ref": "urn:opentlv:corpus:standard:fixed:3",
           "rules": "flat"
         }
       ],
@@ -128,9 +175,13 @@
         {
           "ref": "urn:opentlv:corpus:standard:fixed:2",
           "rules": "flat"
+        },
+        {
+          "ref": "urn:opentlv:corpus:standard:fixed:3",
+          "rules": "flat"
         }
       ],
-      "highest_serial": 4,
+      "highest_serial": 6,
       "status": "open"
     }
   ],
@@ -158,6 +209,20 @@
       "id": "truncated.value",
       "parent": "truncated",
       "description": "The input ends inside the value"
+    },
+    {
+      "id": "unrepresentable",
+      "description": "The configured fields cannot hold the sequence"
+    },
+    {
+      "id": "unrepresentable.tag",
+      "parent": "unrepresentable",
+      "description": "A tag is greater than its field can hold"
+    },
+    {
+      "id": "unrepresentable.length",
+      "parent": "unrepresentable",
+      "description": "A value has more octets than its length field can state"
     }
   ],
   "capabilities": [],

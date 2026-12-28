@@ -49,12 +49,14 @@ defines; an incompatible change needs a new edition.
 This document defines edition 1. The
 [keyed lookup contract](keyed-lookup.md) is the normative contract of edition
 2, which adds lookup by tag as a separate operation and changes nothing in
-edition 1. The registry names this document as the contract of both editions,
-because it is the entry point of the domain.
+edition 1.
 
-The [strict encoding contract](strict-encoding.md) defines edition 3, which
-adds encoding of a complete sequence as a separate operation. It is not
-registered yet and changes nothing in editions 1 and 2.
+The [strict encoding contract](strict-encoding.md) is the normative contract
+of edition 3, which adds encoding of a complete sequence as a separate
+operation and changes nothing in editions 1 and 2.
+
+The registry names this document as the contract of all three editions,
+because it is the entry point of the domain.
 
 ## Configuration
 

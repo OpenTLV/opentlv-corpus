@@ -22,7 +22,7 @@ the domain directories.
 | `test_integrity.py` | Tests of `scripts/integrity.py`, run by the `integrity-tests` hook | None; see [tests](../docs/integrity.md#tests) |
 
 `<schema>` is the file name of a schema without `.schema.json`, such as
-`case-1`, `fixed-1`, or `fixed-2`.
+`case-1`, `fixed-1`, `fixed-2`, or `fixed-3`.
 
 ### Schema fixtures
 
@@ -38,14 +38,24 @@ examples.
 | `valid/case-1/` | Valid against the case schema. Its edition is hypothetical, so no payload schema accepts it: it shows that the envelope names no domain |
 | `valid/fixed-1/` | Valid against the case schema and the Fixed edition 1 payload schema |
 | `valid/fixed-2/` | Valid against the case schema and the Fixed edition 2 payload schema |
+| `valid/fixed-3/` | Valid against the case schema and the Fixed edition 3 payload schema |
 | `valid/registry-1/`, `valid/lifecycle-1/` | Valid against the registry or lifecycle schema |
 | `invalid/case-1/` | Invalid against the case schema |
 | `invalid/fixed-1/` | Valid against the case schema and invalid against the Fixed edition 1 payload schema, so the payload schema alone rejects it |
 | `invalid/fixed-2/` | Valid against the case schema and invalid against the Fixed edition 2 payload schema |
+| `invalid/fixed-3/` | Valid against the case schema and invalid against the Fixed edition 3 payload schema |
 | `invalid/registry-1/`, `invalid/lifecycle-1/` | Invalid against the registry or lifecycle schema |
 
 Each invalid fixture is a valid document with one defect, and its file name
 names the defect, for example `width-nine.json`.
+
+An invalid document is not a rejected input. The edition 3 fixtures show the
+difference for a one-octet tag field: `valid/fixed-3/tag-overflow.json` holds
+the tag `0100`, which is a valid case with an expected rejection, and
+`invalid/fixed-3/tag-wider-than-width.json` holds `0001`, which is not the
+form of any tag, so no consumer executes it. The
+[strict encoding contract](../fixed/strict-encoding.md#invalid-documents-rejections-and-other-results)
+defines the boundary.
 
 ## Checks
 
@@ -56,8 +66,8 @@ repository root.
 
 | Hook | Validates | Against |
 | --- | --- | --- |
-| `case-schema` | `<domain>/cases/`, `examples/cases/`, `tests/valid/case-1/`, `tests/valid/fixed-1/`, `tests/valid/fixed-2/`, `tests/invalid/fixed-1/`, `tests/invalid/fixed-2/` | `schemas/case-1.schema.json` |
-| `fixed-payload-schema` | `<domain>/cases/`, `examples/cases/`, `tests/valid/fixed-1/`, `tests/valid/fixed-2/` | The payload schema of the case's edition, through `tests/payload.schema.json` |
+| `case-schema` | `<domain>/cases/`, `examples/cases/`, `tests/valid/case-1/`, `tests/valid/fixed-1/`, `tests/valid/fixed-2/`, `tests/valid/fixed-3/`, `tests/invalid/fixed-1/`, `tests/invalid/fixed-2/`, `tests/invalid/fixed-3/` | `schemas/case-1.schema.json` |
+| `fixed-payload-schema` | `<domain>/cases/`, `examples/cases/`, `tests/valid/fixed-1/`, `tests/valid/fixed-2/`, `tests/valid/fixed-3/` | The payload schema of the case's edition, through `tests/payload.schema.json` |
 | `registry-schema` | `registry.json`, `tests/valid/registry-1/` | `schemas/registry-1.schema.json` |
 | `lifecycle-schema` | `lifecycle.json`, `examples/lifecycle.json`, `tests/valid/lifecycle-1/` | `schemas/lifecycle-1.schema.json` |
 | `*-invalid-fixtures` | `tests/invalid/<schema>/` | `tests/invalid/<schema>.schema.json` |

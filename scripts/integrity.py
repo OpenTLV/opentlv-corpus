@@ -42,6 +42,7 @@ VALIDATED_SCHEMAS = frozenset({
     CASE_SCHEMA,
     "urn:opentlv:corpus:schema:fixed:1",
     "urn:opentlv:corpus:schema:fixed:2",
+    "urn:opentlv:corpus:schema:fixed:3",
 })
 
 REGISTRY_PATH = "registry.json"

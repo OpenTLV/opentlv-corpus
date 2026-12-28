@@ -42,10 +42,10 @@
       "capabilities": []
     },
     {
-      "ref": "urn:opentlv:corpus:standard:fixed:3",
-      "title": "Fixed TLV, hypothetical edition 3",
+      "ref": "urn:opentlv:corpus:standard:fixed:4",
+      "title": "Fixed TLV, hypothetical edition 4",
       "contract": "fixed/README.md",
-      "payload_schema": "urn:opentlv:corpus:schema:fixed:3",
+      "payload_schema": "urn:opentlv:corpus:schema:fixed:4",
       "rules": [
         "flat"
       ],
@@ -87,7 +87,7 @@
           "rules": "flat"
         },
         {
-          "ref": "urn:opentlv:corpus:standard:fixed:3",
+          "ref": "urn:opentlv:corpus:standard:fixed:4",
           "rules": "flat"
         }
       ],

@@ -30,9 +30,12 @@ FIXED = "urn:opentlv:corpus:standard:fixed:1"
 FIXED_SCHEMA = "urn:opentlv:corpus:schema:fixed:1"
 FIXED_2 = "urn:opentlv:corpus:standard:fixed:2"
 FIXED_2_SCHEMA = "urn:opentlv:corpus:schema:fixed:2"
+FIXED_3 = "urn:opentlv:corpus:standard:fixed:3"
+FIXED_3_SCHEMA = "urn:opentlv:corpus:schema:fixed:3"
 CASE_SCHEMA_2 = "urn:opentlv:corpus:schema:case:2"
 SEQUENCE = {"operation": "decode", "strictness": "strict", "view": "sequence"}
 FIRST = {"operation": "decode", "strictness": "strict", "view": "first"}
+ENCODE = {"operation": "encode", "strictness": "strict", "view": "sequence"}
 REVIEW = {"status": "peer-reviewed", "reviewers": ["example-reviewer"], "date": "2026-12-13"}
 SELF_REVIEW = {"status": "self-reviewed", "reviewers": ["example-author"], "date": "2026-12-13"}
 
@@ -285,6 +288,8 @@ class DigestTests(unittest.TestCase):
             "example.case.000002": "sha256:0ee7d06e6e6200492a9756e47f6d579c07c595036a3d5eb3f55a48f68960138b",
             "example.case.000003": "sha256:18cb32c903251a2020432e4adecd12b8d856b8f7502fe78514b1ec678ef906fe",
             "example.case.000004": "sha256:87d0a5486a777ee3f23b5f30af57fdbd5416be3e84bf8190fc433ec380d62b67",
+            "example.case.000005": "sha256:69e30dc7905ec1d006ecc158106c521e376feca7e440a3ce19bdd2190c5efbe6",
+            "example.case.000006": "sha256:e8f1ffaf1323fff5638ee3fc9bd863ad2e4c21743dabcf9f2f26ba8749f9f565",
         }
         for case_id, digest in expected.items():
             with self.subTest(case_id):
@@ -611,10 +616,10 @@ class CollectionTests(unittest.TestCase):
     def test_new_edition_needs_a_validating_hook(self):
         tree = Tree()
         edition = copy.deepcopy(tree.registry["standards"][0])
-        edition["ref"] = "urn:opentlv:corpus:standard:fixed:3"
-        edition["payload_schema"] = "urn:opentlv:corpus:schema:fixed:3"
+        edition["ref"] = "urn:opentlv:corpus:standard:fixed:4"
+        edition["payload_schema"] = "urn:opentlv:corpus:schema:fixed:4"
         tree.registry["standards"].append(edition)
-        tree.extra["schemas/fixed-3.schema.json"] = dump({"$id": "urn:opentlv:corpus:schema:fixed:3"})
+        tree.extra["schemas/fixed-4.schema.json"] = dump({"$id": "urn:opentlv:corpus:schema:fixed:4"})
         self.assertCodes(tree, "schema.unvalidated")
 
     def test_every_registered_edition_has_a_payload_branch(self):
@@ -681,6 +686,63 @@ class CollectionTests(unittest.TestCase):
         tree, _ = lookup_tree()
         tree.case("test.flat.000001")["normative"]["assertions"][0]["request"] = lookup("first")
         self.assertCodes(tree, "case.request")
+
+    def test_encode_rejection_uses_the_reasons_of_its_edition(self):
+        def encode_tree():
+            tree = Tree()
+            tree.registry["standards"].append({
+                "ref": FIXED_3,
+                "title": "Fixed TLV, edition 3",
+                "contract": "fixed/README.md",
+                "payload_schema": FIXED_3_SCHEMA,
+                "rules": ["flat"],
+                "requests": [dict(ENCODE)],
+                "clauses": ["encode.octets", "encode.reject"],
+                "reasons": ["unrepresentable", "unrepresentable.tag"],
+                "capabilities": [],
+            })
+            tree.registry["reasons"] += [
+                {"id": "unrepresentable", "description": "The fields cannot hold the sequence"},
+                {"id": "unrepresentable.tag", "parent": "unrepresentable", "description": "A tag does not fit"},
+            ]
+            tree.extra["schemas/fixed-3.schema.json"] = dump({"$id": FIXED_3_SCHEMA})
+            namespace = tree.namespace("test.flat")
+            namespace["standards"].append({"ref": FIXED_3, "rules": "flat"})
+            namespace["highest_serial"] = 5
+            results = {
+                "test.flat.000004": ("01", "encode.octets", {"outcome": "accept", "octets": "0101aa"}),
+                "test.flat.000005": ("0100", "encode.reject", {"outcome": "reject", "reason": "unrepresentable.tag"}),
+            }
+            for case_id, (tag, clause, result) in results.items():
+                case = make_case(case_id)
+                case["normative"].update(
+                    standard={"ref": FIXED_3, "rules": "flat"},
+                    input={"elements": [{"tag": tag, "value": "aa"}]},
+                    assertions=[{"key": "encode", "request": dict(ENCODE), "clauses": [clause],
+                                 "expect": {"result": result}}],
+                )
+                tree.add(case)
+            return tree, case["normative"]["assertions"][0]
+
+        tree, _ = encode_tree()
+        self.assertCodes(tree)
+
+        mutations = {
+            "decode request": ("case.request", lambda a: a.update(request=dict(SEQUENCE))),
+            "decode clause": ("case.clause", lambda a: a.update(clauses=["decode.reject"])),
+            "decode reason": ("case.reason", lambda a: a["expect"]["result"].update(reason="truncated.value")),
+            "parent reason": ("case.reason", lambda a: a["expect"]["result"].update(reason="unrepresentable")),
+        }
+        for name, (code, mutate) in mutations.items():
+            with self.subTest(name):
+                tree, assertion = encode_tree()
+                mutate(assertion)
+                self.assertCodes(tree, code)
+
+        tree, _ = encode_tree()
+        decode = tree.case("test.flat.000001")["normative"]["assertions"][0]
+        decode["expect"]["result"] = {"outcome": "reject", "reason": "unrepresentable.tag"}
+        self.assertCodes(tree, "case.reason")
 
     def test_case_files_are_directly_in_the_cases_directory(self):
         # The schema hooks select only files directly in a cases directory,

@@ -9,8 +9,11 @@ The [cases](cases/) illustrate the [universal test case contract](../docs/test-c
 Each file contains one complete Fixed TLV case in the reserved
 `example.case` namespace. The first three request the strict decode of
 edition 1, and `example.case.000004` requests the
-[keyed lookup](../fixed/keyed-lookup.md) of edition 2. The [example lifecycle log](lifecycle.json)
-shows a revision and a deprecation.
+[keyed lookup](../fixed/keyed-lookup.md) of edition 2.
+`example.case.000005` and `example.case.000006` request the
+[strict encoding](../fixed/strict-encoding.md) of edition 3: one is accepted,
+and the other is a valid case whose sequence the format rejects. The
+[example lifecycle log](lifecycle.json) shows a revision and a deprecation.
 
 The registry counts these cases in the namespace's highest allocated
 serial. The example collection follows the document and collection rules.
