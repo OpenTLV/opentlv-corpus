@@ -25,6 +25,8 @@ The registry high-water mark is 282. The conformance lifecycle log has no
 events, so all IDs from `fixed.flat.000001` through `fixed.flat.000282`
 are active with the definitions at this pin. All 282 cases record a
 self-reviewed oracle. Examples and schema fixtures are outside this selection.
+Cases added after this pin are described in
+[valid-input extension](#valid-input-extension).
 
 The [configuration matrix](#configuration-matrix) covers **256/256 configuration
 spellings** and **225/225 distinct data interpretations**. These counts describe
@@ -243,6 +245,38 @@ The [collection and history checks](integrity.md) validate identities and
 lifecycle integrity. The history comparison from the initial snapshot to
 the final pin reported zero findings. The pinned revision also passed
 [Quality] and [Workflow analyzers] on GitHub.
+
+## Valid-input extension
+
+Cases `fixed.flat.000283` through `fixed.flat.000331` were added after the
+pin and are not part of the counts above. All 49 are accepted inputs that
+meet the [valid-input targets](fixed-coverage-targets.md#valid-inputs-44).
+B, L and `1` are used as in the
+[configuration matrix](#configuration-matrix).
+
+| Target | Case serial | Input |
+| --- | --- | --- |
+| V1 | 283 | Empty, 8B / 8B |
+| V2 | 284–297 | Four elements for each [representative pair](fixed-coverage-targets.md#selection-rules) except 1 / 1, in the order of that table |
+| V3 | 298–311 | Tags 0, 2^(8*w* − 1) − 1, 2^(8*w* − 1) and 2^(8*w*) − 1 for each tag interpretation except 8L, in the order 1, 2B, 2L to 7L, 8B |
+| V4 | 312, 313 | 2 and 257 elements |
+| V5 | 314 | A 256-octet value with every octet from `00` to `ff` |
+| V6 | 315–317 | Lengths 127, 128 and 255 in a one-octet field |
+| V6 | 318–331 | Length 258 for each multi-octet length interpretation, in the order 2B, 2L to 8B, 8L |
+
+The remaining conditions of these targets are met by earlier cases:
+
+| Target | Conditions | Earlier case serials |
+| --- | --- | --- |
+| V1 | Widths 1 / 1 | 1 |
+| V2 | Pair 1 / 1 | 4, 6 |
+| V3 | Interpretation 8L | 275 |
+| V4 | 0, 1 and 3 elements | 1, 2, 3 |
+| V6 | Lengths 0 and 1 at width 1 | 4, 6 |
+
+With both groups, every valid-input condition is met: V1 2/2, V2 60/60,
+V3 60/60, V4 5/5, V5 1/1 and V6 19/19. These counts describe the case
+definitions, not execution evidence. The largest input has 771 octets.
 
 [pinned corpus revision]: https://github.com/OpenTLV/opentlv-corpus/tree/9979244b61c6ee5d2e6c5c00ad4c82c651b00d6d
 [Quality]: https://github.com/OpenTLV/opentlv-corpus/actions/runs/49593593796

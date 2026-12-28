@@ -14,6 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Added 49 accepted Fixed TLV cases, `fixed.flat.000283` to `fixed.flat.000331`, that meet the valid-input coverage targets V1 to V6: empty input with the widest fields, sequence structure and boundary tags across field interpretations, sequences of 2 and 257 elements, a value with every octet, and accepted lengths up to 258. (#44)
 - Audited the Fixed TLV cases of v0.2.0 against edition 1 and defined measurable coverage targets, representative configurations and justified exclusions for new cases in `docs/fixed-coverage-targets.md`. (#43)
 
 ## [0.2.0] - 2026-12-21
