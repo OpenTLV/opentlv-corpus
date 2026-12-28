@@ -23,7 +23,8 @@ version 1 contracts and schemas are the approved implementation baseline,
 as the [contract approval](docs/contract-approval.md) records. The first
 reviewed Fixed TLV conformance cases are in `fixed/cases/`, and
 [Fixed TLV coverage](docs/fixed-coverage.md) lists the rules and scenarios
-they cover. The contributor tooling checks JSON syntax and formatting, the
+they cover, and [Fixed TLV coverage targets](docs/fixed-coverage-targets.md)
+lists the remaining gaps and the completion targets. The contributor tooling checks JSON syntax and formatting, the
 JSON Schemas against their meta-schemas, the registry, lifecycle logs,
 cases, and fixtures against the schemas, the collection and history
 [integrity rules](docs/integrity.md), YAML, Markdown, and licensing

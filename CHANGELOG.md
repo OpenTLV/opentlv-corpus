@@ -12,6 +12,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Audited the Fixed TLV cases of v0.2.0 against edition 1 and defined measurable coverage targets, representative configurations and justified exclusions for new cases in `docs/fixed-coverage-targets.md`. (#43)
+
 ## [0.2.0] - 2026-12-21
 
 ### Added

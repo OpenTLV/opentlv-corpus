@@ -236,6 +236,8 @@ elements, malformed inputs and extreme unsigned values are sampled in
 specific configurations. Large declared lengths exercise rejection with
 short inputs. Successfully decoding a value of that size, implementation
 resource limits and other operations are outside the evidence at this pin.
+The [coverage targets](fixed-coverage-targets.md) list the gaps and define
+when coverage is complete.
 
 The [collection and history checks](integrity.md) validate identities and
 lifecycle integrity. The history comparison from the initial snapshot to
