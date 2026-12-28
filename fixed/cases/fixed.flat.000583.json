@@ -1,0 +1,76 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case:1",
+  "id": "fixed.flat.000583",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:fixed:4",
+      "rules": "flat"
+    },
+    "configuration": {
+      "tag": {
+        "width": 8,
+        "byte_order": "big-endian"
+      },
+      "length": {
+        "width": 8,
+        "byte_order": "big-endian"
+      }
+    },
+    "input": {
+      "octets": ""
+    },
+    "assertions": [
+      {
+        "key": "decode-encode",
+        "request": {
+          "operation": "decode-encode",
+          "strictness": "strict",
+          "view": "sequence"
+        },
+        "clauses": [
+          "sequence.empty",
+          "decode-encode.subject",
+          "decode-encode.result",
+          "round-trip.intermediate"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "octets": ""
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Decode→encode round trip of the empty sequence with 8-octet fields",
+    "description": "The result is an empty success. It differs from a rejection and from a missing result.",
+    "tags": [
+      "empty-input",
+      "round-trip"
+    ],
+    "related": [
+      "fixed.flat.000283",
+      "fixed.flat.000501",
+      "fixed.flat.000645"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "The input has no octets, which is the encoding of the empty sequence (sequence.empty), so it is in the domain (decode-encode.subject). The encode step receives the empty sequence that the decode step returned (round-trip.intermediate). The result is present and is the empty string, like the input (decode-encode.result).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-28"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

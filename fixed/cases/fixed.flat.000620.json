@@ -1,0 +1,82 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case:1",
+  "id": "fixed.flat.000620",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:fixed:4",
+      "rules": "flat"
+    },
+    "configuration": {
+      "tag": {
+        "width": 1,
+        "byte_order": "big-endian"
+      },
+      "length": {
+        "width": 1,
+        "byte_order": "big-endian"
+      }
+    },
+    "input": {
+      "octets": "000000000000"
+    },
+    "assertions": [
+      {
+        "key": "decode-encode",
+        "request": {
+          "operation": "decode-encode",
+          "strictness": "strict",
+          "view": "sequence"
+        },
+        "clauses": [
+          "configuration.tag",
+          "configuration.length",
+          "element.tag",
+          "sequence.layout",
+          "decode-encode.subject",
+          "decode-encode.result",
+          "round-trip.order",
+          "round-trip.intermediate"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "octets": "000000000000"
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Decode→encode round trip of repeated zero tags with empty values",
+    "description": "Every octet on the wire is zero. The elements are neither padding nor an end marker.",
+    "tags": [
+      "empty-value",
+      "multiple-elements",
+      "repeated-tag",
+      "round-trip",
+      "tag-boundary"
+    ],
+    "related": [
+      "fixed.flat.000538",
+      "fixed.flat.000682"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "The tag field is one-octet (configuration.tag) and the length field one-octet (configuration.length). The input is three elements with the tag fields 00, 00 and 00 and the length fields 00, 00 and 00, each followed by no value octets. They follow one another without a gap (sequence.layout), and the last one ends at octet 6, the end of the input, so the input is in the domain (decode-encode.subject). Zero is an ordinary tag (element.tag). The encode step receives the sequence that the decode step returned (round-trip.intermediate), and all three elements keep their positions (round-trip.order). The result therefore equals the 6 input octets (decode-encode.result).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-28"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

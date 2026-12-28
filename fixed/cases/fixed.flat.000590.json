@@ -1,0 +1,83 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case:1",
+  "id": "fixed.flat.000590",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:fixed:4",
+      "rules": "flat"
+    },
+    "configuration": {
+      "tag": {
+        "width": 4,
+        "byte_order": "little-endian"
+      },
+      "length": {
+        "width": 7,
+        "byte_order": "little-endian"
+      }
+    },
+    "input": {
+      "octets": "d4c3b2a10100000000000011d4c3b2a100000000000000d4c3b22103000000000000212223d4c3b2a1020000000000003132"
+    },
+    "assertions": [
+      {
+        "key": "decode-encode",
+        "request": {
+          "operation": "decode-encode",
+          "strictness": "strict",
+          "view": "sequence"
+        },
+        "clauses": [
+          "configuration.tag",
+          "configuration.length",
+          "sequence.layout",
+          "round-trip.steps",
+          "decode-encode.subject",
+          "decode-encode.result",
+          "round-trip.order",
+          "round-trip.intermediate"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "octets": "d4c3b2a10100000000000011d4c3b2a100000000000000d4c3b22103000000000000212223d4c3b2a1020000000000003132"
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Decode→encode round trip of repeated tags with a 4-octet little-endian tag and a 7-octet little-endian length",
+    "description": "Four elements: one tag twice in a row with different values, the second one empty, then a lower tag, then the first tag again with a third value. Dropping, overwriting, merging or moving an element in either step changes the result.",
+    "tags": [
+      "byte-order",
+      "empty-value",
+      "multiple-elements",
+      "repeated-tag",
+      "round-trip"
+    ],
+    "related": [
+      "fixed.flat.000289",
+      "fixed.flat.000508",
+      "fixed.flat.000652"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "The tag field is 4-octet little-endian (configuration.tag) and the length field 7-octet little-endian (configuration.length). The input is four elements with the tag fields d4c3b2a1, d4c3b2a1, d4c3b221 and d4c3b2a1 and the length fields 01000000000000, 00000000000000, 03000000000000 and 02000000000000, followed by 1, 0, 3 and 2 value octets in turn, as the lengths state. They follow one another without a gap (sequence.layout), and the last one ends at octet 50, the end of the input, so the input is in the domain (decode-encode.subject). Both steps use this one configuration (round-trip.steps). The encode step receives the sequence that the decode step returned (round-trip.intermediate), and all four elements keep their positions (round-trip.order). The result therefore equals the 50 input octets (decode-encode.result).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-28"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

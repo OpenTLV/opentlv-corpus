@@ -1,0 +1,80 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case:1",
+  "id": "fixed.flat.000617",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:fixed:4",
+      "rules": "flat"
+    },
+    "configuration": {
+      "tag": {
+        "width": 1,
+        "byte_order": "big-endian"
+      },
+      "length": {
+        "width": 1,
+        "byte_order": "big-endian"
+      }
+    },
+    "input": {
+      "octets": "0101aa0101aa0100"
+    },
+    "assertions": [
+      {
+        "key": "decode-encode",
+        "request": {
+          "operation": "decode-encode",
+          "strictness": "strict",
+          "view": "sequence"
+        },
+        "clauses": [
+          "configuration.tag",
+          "configuration.length",
+          "sequence.layout",
+          "decode-encode.subject",
+          "decode-encode.result",
+          "round-trip.order",
+          "round-trip.intermediate"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "octets": "0101aa0101aa0100"
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Decode→encode round trip of adjacent equal elements and an empty occurrence",
+    "description": "Merging equal elements, or dropping the empty one, changes the result.",
+    "tags": [
+      "empty-value",
+      "multiple-elements",
+      "repeated-tag",
+      "round-trip"
+    ],
+    "related": [
+      "fixed.flat.000535",
+      "fixed.flat.000679"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "The tag field is one-octet (configuration.tag) and the length field one-octet (configuration.length). The input is three elements with the tag fields 01, 01 and 01 and the length fields 01, 01 and 00, followed by 1, 1 and 0 value octets in turn, as the lengths state. They follow one another without a gap (sequence.layout), and the last one ends at octet 8, the end of the input, so the input is in the domain (decode-encode.subject). The encode step receives the sequence that the decode step returned (round-trip.intermediate), and all three elements keep their positions (round-trip.order). The result therefore equals the 8 input octets (decode-encode.result).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-28"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

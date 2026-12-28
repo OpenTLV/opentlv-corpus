@@ -1,0 +1,116 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case:1",
+  "id": "fixed.flat.000654",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:fixed:4",
+      "rules": "flat"
+    },
+    "configuration": {
+      "tag": {
+        "width": 5,
+        "byte_order": "little-endian"
+      },
+      "length": {
+        "width": 2,
+        "byte_order": "big-endian"
+      }
+    },
+    "input": {
+      "elements": [
+        {
+          "tag": "a1b2c3d4e5",
+          "value": "11"
+        },
+        {
+          "tag": "a1b2c3d4e5",
+          "value": ""
+        },
+        {
+          "tag": "21b2c3d4e5",
+          "value": "212223"
+        },
+        {
+          "tag": "a1b2c3d4e5",
+          "value": "3132"
+        }
+      ]
+    },
+    "assertions": [
+      {
+        "key": "encode-decode",
+        "request": {
+          "operation": "encode-decode",
+          "strictness": "strict",
+          "view": "sequence"
+        },
+        "clauses": [
+          "configuration.tag",
+          "configuration.length",
+          "round-trip.steps",
+          "encode-decode.subject",
+          "encode-decode.result",
+          "round-trip.order",
+          "round-trip.intermediate"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "elements": [
+              {
+                "tag": "a1b2c3d4e5",
+                "value": "11"
+              },
+              {
+                "tag": "a1b2c3d4e5",
+                "value": ""
+              },
+              {
+                "tag": "21b2c3d4e5",
+                "value": "212223"
+              },
+              {
+                "tag": "a1b2c3d4e5",
+                "value": "3132"
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Encode→decode round trip of repeated tags with a 5-octet little-endian tag and a 2-octet big-endian length",
+    "description": "Four elements: one tag twice in a row with different values, the second one empty, then a lower tag, then the first tag again with a third value. Dropping, overwriting, merging or moving an element in either step changes the result.",
+    "tags": [
+      "byte-order",
+      "empty-value",
+      "multiple-elements",
+      "repeated-tag",
+      "round-trip"
+    ],
+    "related": [
+      "fixed.flat.000291",
+      "fixed.flat.000510",
+      "fixed.flat.000592"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "The tag field is 5-octet little-endian (configuration.tag) and the length field 2-octet big-endian (configuration.length). The tags are the integers 0xa1b2c3d4e5, 0xa1b2c3d4e5, 0x21b2c3d4e5 and 0xa1b2c3d4e5, and the values have 1, 0, 3 and 2 octets. No tag is greater than 2^40 - 1 and no length greater than 2^16 - 1, so the input is in the domain (encode-decode.subject). Both steps use this one configuration (round-trip.steps). The decode step receives the octets that the encode step returned (round-trip.intermediate), and all four elements keep their positions (round-trip.order). The result therefore equals the input sequence in every tag and value (encode-decode.result).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-28"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}
