@@ -32,10 +32,14 @@ FIXED_2 = "urn:opentlv:corpus:standard:fixed:2"
 FIXED_2_SCHEMA = "urn:opentlv:corpus:schema:fixed:2"
 FIXED_3 = "urn:opentlv:corpus:standard:fixed:3"
 FIXED_3_SCHEMA = "urn:opentlv:corpus:schema:fixed:3"
+FIXED_4 = "urn:opentlv:corpus:standard:fixed:4"
+FIXED_4_SCHEMA = "urn:opentlv:corpus:schema:fixed:4"
 CASE_SCHEMA_2 = "urn:opentlv:corpus:schema:case:2"
 SEQUENCE = {"operation": "decode", "strictness": "strict", "view": "sequence"}
 FIRST = {"operation": "decode", "strictness": "strict", "view": "first"}
 ENCODE = {"operation": "encode", "strictness": "strict", "view": "sequence"}
+DECODE_ENCODE = {"operation": "decode-encode", "strictness": "strict", "view": "sequence"}
+ENCODE_DECODE = {"operation": "encode-decode", "strictness": "strict", "view": "sequence"}
 REVIEW = {"status": "peer-reviewed", "reviewers": ["example-reviewer"], "date": "2026-12-13"}
 SELF_REVIEW = {"status": "self-reviewed", "reviewers": ["example-author"], "date": "2026-12-13"}
 
@@ -290,6 +294,8 @@ class DigestTests(unittest.TestCase):
             "example.case.000004": "sha256:87d0a5486a777ee3f23b5f30af57fdbd5416be3e84bf8190fc433ec380d62b67",
             "example.case.000005": "sha256:69e30dc7905ec1d006ecc158106c521e376feca7e440a3ce19bdd2190c5efbe6",
             "example.case.000006": "sha256:e8f1ffaf1323fff5638ee3fc9bd863ad2e4c21743dabcf9f2f26ba8749f9f565",
+            "example.case.000007": "sha256:3cdd22d3415856194fd376e4225109458cb11f6eb98c8adcf5a5b05ebc10e683",
+            "example.case.000008": "sha256:606a0547c4cb0d2b213a748a77fa9d09c95e31f697364e3923899a7654a53ee7",
         }
         for case_id, digest in expected.items():
             with self.subTest(case_id):
@@ -616,10 +622,10 @@ class CollectionTests(unittest.TestCase):
     def test_new_edition_needs_a_validating_hook(self):
         tree = Tree()
         edition = copy.deepcopy(tree.registry["standards"][0])
-        edition["ref"] = "urn:opentlv:corpus:standard:fixed:4"
-        edition["payload_schema"] = "urn:opentlv:corpus:schema:fixed:4"
+        edition["ref"] = "urn:opentlv:corpus:standard:fixed:5"
+        edition["payload_schema"] = "urn:opentlv:corpus:schema:fixed:5"
         tree.registry["standards"].append(edition)
-        tree.extra["schemas/fixed-4.schema.json"] = dump({"$id": "urn:opentlv:corpus:schema:fixed:4"})
+        tree.extra["schemas/fixed-5.schema.json"] = dump({"$id": "urn:opentlv:corpus:schema:fixed:5"})
         self.assertCodes(tree, "schema.unvalidated")
 
     def test_every_registered_edition_has_a_payload_branch(self):
@@ -743,6 +749,65 @@ class CollectionTests(unittest.TestCase):
         decode = tree.case("test.flat.000001")["normative"]["assertions"][0]
         decode["expect"]["result"] = {"outcome": "reject", "reason": "unrepresentable.tag"}
         self.assertCodes(tree, "case.reason")
+
+    def test_round_trip_directions_are_separate_requests(self):
+        def round_trip_tree():
+            tree = Tree()
+            tree.registry["standards"].append({
+                "ref": FIXED_4,
+                "title": "Fixed TLV, edition 4",
+                "contract": "fixed/README.md",
+                "payload_schema": FIXED_4_SCHEMA,
+                "rules": ["flat"],
+                "requests": [dict(DECODE_ENCODE), dict(ENCODE_DECODE)],
+                "clauses": ["decode-encode.result", "encode-decode.result"],
+                "reasons": ["round-trip", "round-trip.first-step", "round-trip.second-step"],
+                "capabilities": [],
+            })
+            tree.registry["reasons"] += [
+                {"id": "round-trip", "description": "A step rejected its input"},
+                {"id": "round-trip.first-step", "parent": "round-trip", "description": "The first step rejected"},
+                {"id": "round-trip.second-step", "parent": "round-trip", "description": "The second step rejected"},
+            ]
+            tree.extra["schemas/fixed-4.schema.json"] = dump({"$id": FIXED_4_SCHEMA})
+            namespace = tree.namespace("test.flat")
+            namespace["standards"].append({"ref": FIXED_4, "rules": "flat"})
+            namespace["highest_serial"] = 5
+            subjects = {
+                "test.flat.000004": (DECODE_ENCODE, {"octets": "0101aa"}),
+                "test.flat.000005": (ENCODE_DECODE, {"elements": [{"tag": "01", "value": "aa"}]}),
+            }
+            for case_id, (request, subject) in subjects.items():
+                operation = request["operation"]
+                case = make_case(case_id)
+                case["normative"].update(
+                    standard={"ref": FIXED_4, "rules": "flat"},
+                    input=subject,
+                    assertions=[{"key": operation, "request": dict(request), "clauses": [f"{operation}.result"],
+                                 "expect": {"result": {"outcome": "accept", **subject}}}],
+                )
+                tree.add(case)
+            return tree, case["normative"]["assertions"][0]
+
+        tree, _ = round_trip_tree()
+        self.assertCodes(tree)
+
+        mutations = {
+            "decode request": ("case.request", lambda a: a.update(request=dict(SEQUENCE))),
+            "encode request": ("case.request", lambda a: a.update(request=dict(ENCODE))),
+            "decode clause": ("case.clause", lambda a: a.update(clauses=["decode.accept"])),
+        }
+        for name, (code, mutate) in mutations.items():
+            with self.subTest(name):
+                tree, assertion = round_trip_tree()
+                mutate(assertion)
+                self.assertCodes(tree, code)
+
+        for name, request in {"decode-encode": DECODE_ENCODE, "encode-decode": ENCODE_DECODE}.items():
+            with self.subTest(f"{name} in edition 1"):
+                tree, _ = round_trip_tree()
+                tree.case("test.flat.000001")["normative"]["assertions"][0]["request"] = dict(request)
+                self.assertCodes(tree, "case.request")
 
     def test_case_files_are_directly_in_the_cases_directory(self):
         # The schema hooks select only files directly in a cases directory,

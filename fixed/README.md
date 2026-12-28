@@ -55,11 +55,11 @@ The [strict encoding contract](strict-encoding.md) is the normative contract
 of edition 3, which adds encoding of a complete sequence as a separate
 operation and changes nothing in editions 1 and 2.
 
-The [round-trip contract](round-trip.md) defines a further edition, which adds
-round trips in both directions as separate operations. It is not registered
-yet and changes nothing in editions 1 to 3.
+The [round-trip contract](round-trip.md) is the normative contract of edition
+4, which adds round trips in both directions as separate operations and
+changes nothing in editions 1 to 3.
 
-The registry names this document as the contract of all three editions,
+The registry names this document as the contract of all four editions,
 because it is the entry point of the domain.
 
 ## Configuration
@@ -304,8 +304,7 @@ an implementation's behavior for them is outside this contract.
   other than `sequence`. The [keyed lookup contract](keyed-lookup.md) defines
   lookup by tag for edition 2, and the
   [strict encoding contract](strict-encoding.md) defines encode for edition 3.
-  The [round-trip contract](round-trip.md) defines round trips for an edition
-  that is not registered yet.
+  The [round-trip contract](round-trip.md) defines round trips for edition 4.
 - Interpretation of values, such as nested elements, constructed tags,
   typed values, or character strings. A value that resembles an element is
   still opaque octets.

@@ -43,6 +43,7 @@ VALIDATED_SCHEMAS = frozenset({
     "urn:opentlv:corpus:schema:fixed:1",
     "urn:opentlv:corpus:schema:fixed:2",
     "urn:opentlv:corpus:schema:fixed:3",
+    "urn:opentlv:corpus:schema:fixed:4",
 })
 
 REGISTRY_PATH = "registry.json"

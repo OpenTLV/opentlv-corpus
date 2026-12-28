@@ -246,7 +246,7 @@ configurations: an implementation can support any of them without the others.
 | `decode`, `strict`, `sequence` | Wire octets | The complete sequence | [Edition 1](README.md#decode) |
 | `lookup`, `strict`, and a view | Wire octets and a queried tag | At most one value | [Edition 2](keyed-lookup.md) |
 | `encode`, `strict`, `sequence` | The complete sequence | Wire octets | Edition 3 |
-| Round trip, in either direction | Wire octets or the complete sequence | The same as the input | The [round-trip contract](round-trip.md), not registered |
+| Round trip, in either direction | Wire octets or the complete sequence | The same as the input | Edition 4, the [round-trip contract](round-trip.md) |
 
 The editions share one wire format. Under one configuration, the encoding of
 a representable sequence is the only input that a strict decode accepts with

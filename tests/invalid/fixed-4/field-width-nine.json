@@ -1,0 +1,97 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case:1",
+  "id": "example.case.900400",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:fixed:4",
+      "rules": "flat"
+    },
+    "configuration": {
+      "tag": {
+        "width": 1,
+        "byte_order": "big-endian"
+      },
+      "length": {
+        "width": 9,
+        "byte_order": "big-endian"
+      }
+    },
+    "input": {
+      "elements": [
+        {
+          "tag": "01",
+          "value": "aa"
+        },
+        {
+          "tag": "02",
+          "value": "bb"
+        },
+        {
+          "tag": "01",
+          "value": "cc"
+        }
+      ]
+    },
+    "assertions": [
+      {
+        "key": "encode-decode",
+        "request": {
+          "operation": "encode-decode",
+          "strictness": "strict",
+          "view": "sequence"
+        },
+        "clauses": [
+          "encode-decode.subject",
+          "encode-decode.result",
+          "round-trip.intermediate",
+          "round-trip.order"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "elements": [
+              {
+                "tag": "01",
+                "value": "aa"
+              },
+              {
+                "tag": "02",
+                "value": "bb"
+              },
+              {
+                "tag": "01",
+                "value": "cc"
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Encode→decode round trip with a separated repeated tag",
+    "description": "The opposite direction of the same data. It is a separate case with its own result.",
+    "tags": [
+      "repeated-tag",
+      "round-trip"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "Every tag and every value length fits its one-octet field, so the input is in the domain (encode-decode.subject). The decode step receives the octets that the encode step returned (round-trip.intermediate), and all three elements keep their positions (round-trip.order), so the result equals the input sequence (encode-decode.result).",
+      "review": {
+        "status": "peer-reviewed",
+        "reviewers": [
+          "example-reviewer"
+        ],
+        "date": "2026-12-28"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "example-author"
+      ],
+      "license": "MIT"
+    }
+  }
+}

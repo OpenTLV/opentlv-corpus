@@ -23,8 +23,8 @@ encoding of a complete sequence for Fixed TLV edition 3, and
 [strict encoding compatibility](docs/strict-encoding-compatibility.md) records
 how consumers handle it and how encode results are reported separately. The
 [round-trip contract](fixed/round-trip.md) defines decode→encode and
-encode→decode round trips for a later Fixed TLV edition, which is not
-registered yet. The
+encode→decode round trips for Fixed TLV edition 4, which has no conformance
+cases yet. The
 [universal test case contract](docs/test-case-contract.md)
 defines the case format, case and check identity, the definition digest,
 the lifecycle, revision, and versioning rules, and the shared registry. The

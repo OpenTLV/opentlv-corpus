@@ -12,7 +12,9 @@ edition 1, and `example.case.000004` requests the
 [keyed lookup](../fixed/keyed-lookup.md) of edition 2.
 `example.case.000005` and `example.case.000006` request the
 [strict encoding](../fixed/strict-encoding.md) of edition 3: one is accepted,
-and the other is a valid case whose sequence the format rejects. The
+and the other is a valid case whose sequence the format rejects.
+`example.case.000007` and `example.case.000008` request the
+[round trips](../fixed/round-trip.md) of edition 4, one in each direction. The
 [example lifecycle log](lifecycle.json) shows a revision and a deprecation.
 
 The registry counts these cases in the namespace's highest allocated

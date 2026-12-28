@@ -139,6 +139,54 @@
         "unrepresentable.length"
       ],
       "capabilities": []
+    },
+    {
+      "ref": "urn:opentlv:corpus:standard:fixed:4",
+      "title": "Fixed TLV, edition 4: round trips",
+      "contract": "fixed/README.md",
+      "payload_schema": "urn:opentlv:corpus:schema:fixed:4",
+      "rules": [
+        "flat"
+      ],
+      "requests": [
+        {
+          "operation": "decode-encode",
+          "strictness": "strict",
+          "view": "sequence"
+        },
+        {
+          "operation": "encode-decode",
+          "strictness": "strict",
+          "view": "sequence"
+        }
+      ],
+      "clauses": [
+        "configuration.tag",
+        "configuration.length",
+        "element.layout",
+        "element.tag",
+        "element.length",
+        "element.value",
+        "sequence.layout",
+        "sequence.empty",
+        "round-trip.steps",
+        "decode-encode.subject",
+        "encode-decode.subject",
+        "decode-encode.result",
+        "encode-decode.result",
+        "round-trip.order",
+        "round-trip.intermediate",
+        "round-trip.failure",
+        "representation.octets",
+        "representation.tag",
+        "representation.sequence"
+      ],
+      "reasons": [
+        "round-trip",
+        "round-trip.first-step",
+        "round-trip.second-step"
+      ],
+      "capabilities": []
     }
   ],
   "namespaces": [
@@ -157,6 +205,10 @@
         },
         {
           "ref": "urn:opentlv:corpus:standard:fixed:3",
+          "rules": "flat"
+        },
+        {
+          "ref": "urn:opentlv:corpus:standard:fixed:4",
           "rules": "flat"
         }
       ],
@@ -179,9 +231,13 @@
         {
           "ref": "urn:opentlv:corpus:standard:fixed:3",
           "rules": "flat"
+        },
+        {
+          "ref": "urn:opentlv:corpus:standard:fixed:4",
+          "rules": "flat"
         }
       ],
-      "highest_serial": 6,
+      "highest_serial": 8,
       "status": "open"
     }
   ],
@@ -223,6 +279,20 @@
       "id": "unrepresentable.length",
       "parent": "unrepresentable",
       "description": "A value has more octets than its length field can state"
+    },
+    {
+      "id": "round-trip",
+      "description": "A step of the round trip rejected its input"
+    },
+    {
+      "id": "round-trip.first-step",
+      "parent": "round-trip",
+      "description": "The first step rejected the original input"
+    },
+    {
+      "id": "round-trip.second-step",
+      "parent": "round-trip",
+      "description": "The second step rejected the result of the first step"
     }
   ],
   "capabilities": [],
