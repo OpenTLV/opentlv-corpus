@@ -151,7 +151,7 @@ These cases stay valid and unchanged, but do not meet R5 or R6.
 | Accepted values longer than 258 octets | They would mostly test implementation limits, which are not format rules. R5 to R7 test the higher length octets with short inputs |
 | Sequences longer than 257 elements | The format has no element limit, so any larger size is arbitrary |
 | Every combination of targets in one input | The number of combinations is unbounded. R3 combines complete elements with each rejection reason |
-| Other operations, views, and lenient decoding | Edition 1 does not define them. Keyed lookup is proposed in #48 |
+| Other operations, views, and lenient decoding | Edition 1 does not define them. Keyed lookup is defined by [edition 2](../fixed/keyed-lookup.md) |
 
 After completion, these gaps remain: a defect that appears only in an
 untested combination of configuration and behavior, only in long values or
