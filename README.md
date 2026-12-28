@@ -23,7 +23,9 @@ encoding of a complete sequence for Fixed TLV edition 3, and
 [strict encoding compatibility](docs/strict-encoding-compatibility.md) records
 how consumers handle it and how encode results are reported separately. The
 [round-trip contract](fixed/round-trip.md) defines decode→encode and
-encode→decode round trips for Fixed TLV edition 4. The
+encode→decode round trips for Fixed TLV edition 4, and
+[round-trip compatibility](docs/round-trip-compatibility.md) records how
+consumers handle them and how each direction is reported separately. The
 [universal test case contract](docs/test-case-contract.md)
 defines the case format, case and check identity, the definition digest,
 the lifecycle, revision, and versioning rules, and the shared registry. The
@@ -42,8 +44,8 @@ of edition 3 are there too, and
 [strict encoding coverage](docs/strict-encoding-coverage.md) records their
 pinned revision, targets, limits, and reviews. The round-trip cases of
 edition 4 are there as well, and
-[round-trip coverage](docs/round-trip-coverage.md) records their targets,
-limits, and review. The contributor tooling checks JSON syntax and formatting, the
+[round-trip coverage](docs/round-trip-coverage.md) records their pinned
+revision, targets, limits, and reviews. The contributor tooling checks JSON syntax and formatting, the
 JSON Schemas against their meta-schemas, the registry, lifecycle logs,
 cases, and fixtures against the schemas, the collection and history
 [integrity rules](docs/integrity.md), YAML, Markdown, and licensing
