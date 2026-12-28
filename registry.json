@@ -40,6 +40,62 @@
         "truncated.value"
       ],
       "capabilities": []
+    },
+    {
+      "ref": "urn:opentlv:corpus:standard:fixed:2",
+      "title": "Fixed TLV, edition 2: keyed lookup",
+      "contract": "fixed/README.md",
+      "payload_schema": "urn:opentlv:corpus:schema:fixed:2",
+      "rules": [
+        "flat"
+      ],
+      "requests": [
+        {
+          "operation": "lookup",
+          "strictness": "strict",
+          "view": "first"
+        },
+        {
+          "operation": "lookup",
+          "strictness": "strict",
+          "view": "last"
+        },
+        {
+          "operation": "lookup",
+          "strictness": "strict",
+          "view": "any"
+        }
+      ],
+      "clauses": [
+        "configuration.tag",
+        "configuration.length",
+        "element.layout",
+        "element.tag",
+        "element.length",
+        "element.value",
+        "sequence.layout",
+        "sequence.empty",
+        "lookup.subject",
+        "lookup.match",
+        "lookup.accept",
+        "lookup.absent",
+        "lookup.reject",
+        "lookup.first",
+        "lookup.last",
+        "lookup.any",
+        "representation.octets",
+        "representation.tag",
+        "representation.query",
+        "representation.selected"
+      ],
+      "reasons": [
+        "truncated",
+        "truncated.header",
+        "truncated.header.tag",
+        "truncated.header.length",
+        "truncated.value"
+      ],
+      "capabilities": []
     }
   ],
   "namespaces": [
@@ -50,6 +106,10 @@
       "standards": [
         {
           "ref": "urn:opentlv:corpus:standard:fixed:1",
+          "rules": "flat"
+        },
+        {
+          "ref": "urn:opentlv:corpus:standard:fixed:2",
           "rules": "flat"
         }
       ],
@@ -64,9 +124,13 @@
         {
           "ref": "urn:opentlv:corpus:standard:fixed:1",
           "rules": "flat"
+        },
+        {
+          "ref": "urn:opentlv:corpus:standard:fixed:2",
+          "rules": "flat"
         }
       ],
-      "highest_serial": 3,
+      "highest_serial": 4,
       "status": "open"
     }
   ],

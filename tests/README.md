@@ -18,10 +18,11 @@ the domain directories.
 | `valid/<schema>/` | Documents that the schema `schemas/<schema>.schema.json` accepts | That schema; see below |
 | `invalid/<schema>/` | Documents that the schema `schemas/<schema>.schema.json` rejects | That schema; see below |
 | `invalid/<schema>.schema.json` | A schema that accepts exactly the documents that `schemas/<schema>.schema.json` rejects | Draft 2020-12 meta-schema |
+| `payload.schema.json` | A schema that applies to each case the payload schema of its edition | Draft 2020-12 meta-schema |
 | `test_integrity.py` | Tests of `scripts/integrity.py`, run by the `integrity-tests` hook | None; see [tests](../docs/integrity.md#tests) |
 
 `<schema>` is the file name of a schema without `.schema.json`, such as
-`case-1` or `fixed-1`.
+`case-1`, `fixed-1`, or `fixed-2`.
 
 ### Schema fixtures
 
@@ -36,9 +37,11 @@ examples.
 | --- | --- |
 | `valid/case-1/` | Valid against the case schema. Its edition is hypothetical, so no payload schema accepts it: it shows that the envelope names no domain |
 | `valid/fixed-1/` | Valid against the case schema and the Fixed edition 1 payload schema |
+| `valid/fixed-2/` | Valid against the case schema and the Fixed edition 2 payload schema |
 | `valid/registry-1/`, `valid/lifecycle-1/` | Valid against the registry or lifecycle schema |
 | `invalid/case-1/` | Invalid against the case schema |
 | `invalid/fixed-1/` | Valid against the case schema and invalid against the Fixed edition 1 payload schema, so the payload schema alone rejects it |
+| `invalid/fixed-2/` | Valid against the case schema and invalid against the Fixed edition 2 payload schema |
 | `invalid/registry-1/`, `invalid/lifecycle-1/` | Invalid against the registry or lifecycle schema |
 
 Each invalid fixture is a valid document with one defect, and its file name
@@ -53,8 +56,8 @@ repository root.
 
 | Hook | Validates | Against |
 | --- | --- | --- |
-| `case-schema` | `<domain>/cases/`, `examples/cases/`, `tests/valid/case-1/`, `tests/valid/fixed-1/`, `tests/invalid/fixed-1/` | `schemas/case-1.schema.json` |
-| `fixed-payload-schema` | `<domain>/cases/`, `examples/cases/`, `tests/valid/fixed-1/` | `schemas/fixed-1.schema.json` |
+| `case-schema` | `<domain>/cases/`, `examples/cases/`, `tests/valid/case-1/`, `tests/valid/fixed-1/`, `tests/valid/fixed-2/`, `tests/invalid/fixed-1/`, `tests/invalid/fixed-2/` | `schemas/case-1.schema.json` |
+| `fixed-payload-schema` | `<domain>/cases/`, `examples/cases/`, `tests/valid/fixed-1/`, `tests/valid/fixed-2/` | The payload schema of the case's edition, through `tests/payload.schema.json` |
 | `registry-schema` | `registry.json`, `tests/valid/registry-1/` | `schemas/registry-1.schema.json` |
 | `lifecycle-schema` | `lifecycle.json`, `examples/lifecycle.json`, `tests/valid/lifecycle-1/` | `schemas/lifecycle-1.schema.json` |
 | `*-invalid-fixtures` | `tests/invalid/<schema>/` | `tests/invalid/<schema>.schema.json` |
@@ -66,10 +69,12 @@ patterns as Python regular expressions, which accept more than the default
 ECMA-262 ones; for example, `$` also matches before a final LF. A fixture
 that these hooks reject is therefore rejected by both kinds of validator.
 
-`fixed-payload-schema` selects its files by path and applies the Fixed
-edition 1 payload schema to every case file in a domain directory. Fixed is
-the only registered domain, so a case of any other domain or edition fails
-the check. The `integrity` hook requires that the registry's
+`fixed-payload-schema` selects its files by path, because cases of several
+editions share a directory. `tests/payload.schema.json` then applies the
+payload schema of the edition that `normative.standard.ref` names, and
+rejects a case of any edition that it does not list. It is a contributor
+schema: consumers select the payload schema through the registry. A test
+compares its editions with the registry. The `integrity` hook requires that the registry's
 `payload_schema` of every edition is one that a hook validates, so a case of
 a new edition fails until its payload schema has a hook; see
 [maintaining the check](../docs/integrity.md#maintaining-the-check).
