@@ -1,0 +1,124 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case:1",
+  "id": "fixed.flat.000742",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:fixed:5",
+      "rules": "flat"
+    },
+    "configuration": {
+      "tag": {
+        "width": 8,
+        "byte_order": "big-endian"
+      },
+      "length": {
+        "width": 1,
+        "byte_order": "big-endian"
+      }
+    },
+    "input": {
+      "octets": "000000001122334401ab",
+      "tag": "5566778811223344"
+    },
+    "assertions": [
+      {
+        "key": "lookup-first",
+        "request": {
+          "operation": "lookup",
+          "strictness": "valid-input",
+          "view": "first"
+        },
+        "clauses": [
+          "configuration.tag",
+          "element.tag",
+          "valid-input.guarantee",
+          "valid-input.accept",
+          "lookup.match",
+          "lookup.absent",
+          "representation.selected"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "selected": []
+          }
+        }
+      },
+      {
+        "key": "lookup-last",
+        "request": {
+          "operation": "lookup",
+          "strictness": "valid-input",
+          "view": "last"
+        },
+        "clauses": [
+          "configuration.tag",
+          "element.tag",
+          "valid-input.guarantee",
+          "valid-input.accept",
+          "lookup.match",
+          "lookup.absent",
+          "representation.selected"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "selected": []
+          }
+        }
+      },
+      {
+        "key": "lookup-any",
+        "request": {
+          "operation": "lookup",
+          "strictness": "valid-input",
+          "view": "any"
+        },
+        "clauses": [
+          "configuration.tag",
+          "element.tag",
+          "valid-input.guarantee",
+          "valid-input.accept",
+          "lookup.match",
+          "lookup.absent",
+          "representation.selected"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "selected": []
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Valid input: an absent 8-octet tag that shares its low 32 bits with an element",
+    "tags": [
+      "absent-tag",
+      "keyed-lookup",
+      "valid-input"
+    ],
+    "related": [
+      "fixed.flat.000440"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "The tag field is eight-octet big-endian (configuration.tag). The tag field 0000000011223344 holds the integer 0x0000000011223344 (element.tag). From offset 0, the input is exactly 1 complete element: tag 0000000011223344 with the value ab at offsets 0 to 9. The input ends there, after 10 octets, so the guarantee holds (valid-input.guarantee). Every view therefore accepts it (valid-input.accept). No element has the queried tag 5566778811223344 (lookup.match), so the tag is absent for each view (lookup.absent), and selected is empty (representation.selected).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-28"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

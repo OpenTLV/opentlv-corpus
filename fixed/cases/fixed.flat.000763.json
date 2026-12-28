@@ -1,0 +1,134 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case:1",
+  "id": "fixed.flat.000763",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:fixed:5",
+      "rules": "flat"
+    },
+    "configuration": {
+      "tag": {
+        "width": 1,
+        "byte_order": "big-endian"
+      },
+      "length": {
+        "width": 1,
+        "byte_order": "big-endian"
+      }
+    },
+    "input": {
+      "octets": "10001001ab",
+      "tag": "10"
+    },
+    "assertions": [
+      {
+        "key": "lookup-first",
+        "request": {
+          "operation": "lookup",
+          "strictness": "valid-input",
+          "view": "first"
+        },
+        "clauses": [
+          "valid-input.guarantee",
+          "valid-input.accept",
+          "lookup.match",
+          "lookup.first",
+          "representation.selected"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "selected": [
+              ""
+            ]
+          }
+        }
+      },
+      {
+        "key": "lookup-last",
+        "request": {
+          "operation": "lookup",
+          "strictness": "valid-input",
+          "view": "last"
+        },
+        "clauses": [
+          "valid-input.guarantee",
+          "valid-input.accept",
+          "lookup.match",
+          "lookup.last",
+          "representation.selected"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "selected": [
+              "ab"
+            ]
+          }
+        }
+      },
+      {
+        "key": "lookup-any",
+        "request": {
+          "operation": "lookup",
+          "strictness": "valid-input",
+          "view": "any"
+        },
+        "clauses": [
+          "valid-input.guarantee",
+          "valid-input.accept",
+          "lookup.match",
+          "lookup.any",
+          "representation.selected"
+        ],
+        "expect": {
+          "one_of": [
+            {
+              "outcome": "accept",
+              "selected": [
+                ""
+              ]
+            },
+            {
+              "outcome": "accept",
+              "selected": [
+                "ab"
+              ]
+            }
+          ],
+          "basis": "permitted-alternatives"
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Valid input: an empty value before a non-empty value of the same tag",
+    "tags": [
+      "empty-value",
+      "keyed-lookup",
+      "repeated-tag",
+      "valid-input"
+    ],
+    "related": [
+      "fixed.flat.000461"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "From offset 0, the input is exactly 2 complete elements: tag 10 with an empty value at offsets 0 and 1 and tag 10 with the value ab at offsets 2 to 4. The input ends there, after 5 octets, so the guarantee holds (valid-input.guarantee). Every view therefore accepts it (valid-input.accept). Elements 1 and 2 have the queried tag 10 (lookup.match). The view first selects element 1 with an empty value (lookup.first), and the view last element 2 with the value ab (lookup.last). The view any permits each of these elements (lookup.any). Their distinct values, in order of first occurrence, are empty and ab, so any has one alternative for each. Each result holds only the selected value (representation.selected).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-28"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}
