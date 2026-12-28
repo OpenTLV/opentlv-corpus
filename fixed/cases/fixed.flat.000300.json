@@ -1,0 +1,89 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case:1",
+  "id": "fixed.flat.000300",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:fixed:1",
+      "rules": "flat"
+    },
+    "configuration": {
+      "tag": {
+        "width": 2,
+        "byte_order": "little-endian"
+      },
+      "length": {
+        "width": 1,
+        "byte_order": "big-endian"
+      }
+    },
+    "input": {
+      "octets": "00000101ff7f010200800103ffff0104"
+    },
+    "assertions": [
+      {
+        "key": "decode",
+        "request": {
+          "operation": "decode",
+          "strictness": "strict",
+          "view": "sequence"
+        },
+        "clauses": [
+          "configuration.tag",
+          "element.tag",
+          "sequence.layout",
+          "decode.accept",
+          "representation.tag"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "elements": [
+              {
+                "tag": "0000",
+                "value": "01"
+              },
+              {
+                "tag": "7fff",
+                "value": "02"
+              },
+              {
+                "tag": "8000",
+                "value": "03"
+              },
+              {
+                "tag": "ffff",
+                "value": "04"
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Zero, signed-boundary neighbors and all-ones tags in a 2-octet little-endian field",
+    "description": "Four elements with the smallest tag, the two tags around the signed boundary and the largest tag. Each value is one octet that numbers its element.",
+    "tags": [
+      "multiple-elements",
+      "tag-boundary"
+    ],
+    "oracle": {
+      "kind": "specification",
+      "rationale": "The tag fields are two-octet little-endian (configuration.tag). The fields 0000, ff7f, 0080 and ffff hold the unsigned integers 0, 2^15 - 1, 2^15 and 2^16 - 1 (element.tag). All are valid, and neither zero nor all ones is reserved or ends the sequence. Each tag is followed by the one-octet length 01 and one value octet, so the input is four complete elements placed directly one after another (sequence.layout), and the decode accepts it with all four in input order (decode.accept). Each tag is written with all 4 hexadecimal digits, most significant octet first (representation.tag).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-28"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

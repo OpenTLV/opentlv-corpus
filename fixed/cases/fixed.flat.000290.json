@@ -1,0 +1,94 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case:1",
+  "id": "fixed.flat.000290",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:fixed:1",
+      "rules": "flat"
+    },
+    "configuration": {
+      "tag": {
+        "width": 5,
+        "byte_order": "big-endian"
+      },
+      "length": {
+        "width": 8,
+        "byte_order": "little-endian"
+      }
+    },
+    "input": {
+      "octets": "a1b2c3d4e5010000000000000011a1b2c3d4e5000000000000000021b2c3d4e50300000000000000212223a1b2c3d4e502000000000000003132"
+    },
+    "assertions": [
+      {
+        "key": "decode",
+        "request": {
+          "operation": "decode",
+          "strictness": "strict",
+          "view": "sequence"
+        },
+        "clauses": [
+          "configuration.tag",
+          "configuration.length",
+          "element.layout",
+          "element.tag",
+          "element.length",
+          "element.value",
+          "sequence.layout",
+          "decode.accept",
+          "representation.tag"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "elements": [
+              {
+                "tag": "a1b2c3d4e5",
+                "value": "11"
+              },
+              {
+                "tag": "a1b2c3d4e5",
+                "value": ""
+              },
+              {
+                "tag": "21b2c3d4e5",
+                "value": "212223"
+              },
+              {
+                "tag": "a1b2c3d4e5",
+                "value": "3132"
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Repeated tags, a lower tag and an empty value with a 5-octet big-endian tag and an 8-octet little-endian length",
+    "description": "Four elements: one tag twice in a row, the second time with an empty value, then a lower tag that differs only in its most significant octet, then the first tag again.",
+    "tags": [
+      "empty-value",
+      "multiple-elements",
+      "repeated-tag"
+    ],
+    "oracle": {
+      "kind": "specification",
+      "rationale": "The tag fields are five-octet big-endian and the length fields eight-octet little-endian (configuration.tag, configuration.length). Each element is a tag, a length and a value with nothing between them (element.layout). The tag fields a1b2c3d4e5, a1b2c3d4e5, 21b2c3d4e5 and a1b2c3d4e5 hold 0xa1b2c3d4e5, 0xa1b2c3d4e5, 0x21b2c3d4e5 and 0xa1b2c3d4e5 (element.tag). The length fields 0100000000000000, 0000000000000000, 0300000000000000 and 0200000000000000 hold 1, 0, 3 and 2 (element.length). The values are therefore 11, an empty value that occupies no octets, 212223 and 3132 (element.value), and the last one ends at the end of the input. Tags can repeat and need not ascend, and the order of the elements is significant (sequence.layout), so the decode accepts the input and lists all four elements in input order (decode.accept). Each tag is written most significant octet first at its full width (representation.tag).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-28"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

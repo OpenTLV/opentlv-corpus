@@ -1,0 +1,94 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case:1",
+  "id": "fixed.flat.000291",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:fixed:1",
+      "rules": "flat"
+    },
+    "configuration": {
+      "tag": {
+        "width": 5,
+        "byte_order": "little-endian"
+      },
+      "length": {
+        "width": 2,
+        "byte_order": "big-endian"
+      }
+    },
+    "input": {
+      "octets": "e5d4c3b2a1000111e5d4c3b2a10000e5d4c3b2210003212223e5d4c3b2a100023132"
+    },
+    "assertions": [
+      {
+        "key": "decode",
+        "request": {
+          "operation": "decode",
+          "strictness": "strict",
+          "view": "sequence"
+        },
+        "clauses": [
+          "configuration.tag",
+          "configuration.length",
+          "element.layout",
+          "element.tag",
+          "element.length",
+          "element.value",
+          "sequence.layout",
+          "decode.accept",
+          "representation.tag"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "elements": [
+              {
+                "tag": "a1b2c3d4e5",
+                "value": "11"
+              },
+              {
+                "tag": "a1b2c3d4e5",
+                "value": ""
+              },
+              {
+                "tag": "21b2c3d4e5",
+                "value": "212223"
+              },
+              {
+                "tag": "a1b2c3d4e5",
+                "value": "3132"
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Repeated tags, a lower tag and an empty value with a 5-octet little-endian tag and a 2-octet big-endian length",
+    "description": "Four elements: one tag twice in a row, the second time with an empty value, then a lower tag that differs only in its most significant octet, then the first tag again.",
+    "tags": [
+      "empty-value",
+      "multiple-elements",
+      "repeated-tag"
+    ],
+    "oracle": {
+      "kind": "specification",
+      "rationale": "The tag fields are five-octet little-endian and the length fields two-octet big-endian (configuration.tag, configuration.length). Each element is a tag, a length and a value with nothing between them (element.layout). The tag fields e5d4c3b2a1, e5d4c3b2a1, e5d4c3b221 and e5d4c3b2a1 hold 0xa1b2c3d4e5, 0xa1b2c3d4e5, 0x21b2c3d4e5 and 0xa1b2c3d4e5 (element.tag). The length fields 0001, 0000, 0003 and 0002 hold 1, 0, 3 and 2 (element.length). The values are therefore 11, an empty value that occupies no octets, 212223 and 3132 (element.value), and the last one ends at the end of the input. Tags can repeat and need not ascend, and the order of the elements is significant (sequence.layout), so the decode accepts the input and lists all four elements in input order (decode.accept). Each tag is written most significant octet first at its full width (representation.tag).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-28"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

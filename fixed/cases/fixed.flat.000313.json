@@ -1,0 +1,1102 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case:1",
+  "id": "fixed.flat.000313",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:fixed:1",
+      "rules": "flat"
+    },
+    "configuration": {
+      "tag": {
+        "width": 2,
+        "byte_order": "big-endian"
+      },
+      "length": {
+        "width": 1,
+        "byte_order": "big-endian"
+      }
+    },
+    "input": {
+      "octets": "000000000100000200000300000400000500000600000700000800000900000a00000b00000c00000d00000e00000f00001000001100001200001300001400001500001600001700001800001900001a00001b00001c00001d00001e00001f00002000002100002200002300002400002500002600002700002800002900002a00002b00002c00002d00002e00002f00003000003100003200003300003400003500003600003700003800003900003a00003b00003c00003d00003e00003f00004000004100004200004300004400004500004600004700004800004900004a00004b00004c00004d00004e00004f00005000005100005200005300005400005500005600005700005800005900005a00005b00005c00005d00005e00005f00006000006100006200006300006400006500006600006700006800006900006a00006b00006c00006d00006e00006f00007000007100007200007300007400007500007600007700007800007900007a00007b00007c00007d00007e00007f00008000008100008200008300008400008500008600008700008800008900008a00008b00008c00008d00008e00008f00009000009100009200009300009400009500009600009700009800009900009a00009b00009c00009d00009e00009f0000a00000a10000a20000a30000a40000a50000a60000a70000a80000a90000aa0000ab0000ac0000ad0000ae0000af0000b00000b10000b20000b30000b40000b50000b60000b70000b80000b90000ba0000bb0000bc0000bd0000be0000bf0000c00000c10000c20000c30000c40000c50000c60000c70000c80000c90000ca0000cb0000cc0000cd0000ce0000cf0000d00000d10000d20000d30000d40000d50000d60000d70000d80000d90000da0000db0000dc0000dd0000de0000df0000e00000e10000e20000e30000e40000e50000e60000e70000e80000e90000ea0000eb0000ec0000ed0000ee0000ef0000f00000f10000f20000f30000f40000f50000f60000f70000f80000f90000fa0000fb0000fc0000fd0000fe0000ff00010000"
+    },
+    "assertions": [
+      {
+        "key": "decode",
+        "request": {
+          "operation": "decode",
+          "strictness": "strict",
+          "view": "sequence"
+        },
+        "clauses": [
+          "element.tag",
+          "element.value",
+          "sequence.layout",
+          "decode.subject",
+          "decode.accept"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "elements": [
+              {
+                "tag": "0000",
+                "value": ""
+              },
+              {
+                "tag": "0001",
+                "value": ""
+              },
+              {
+                "tag": "0002",
+                "value": ""
+              },
+              {
+                "tag": "0003",
+                "value": ""
+              },
+              {
+                "tag": "0004",
+                "value": ""
+              },
+              {
+                "tag": "0005",
+                "value": ""
+              },
+              {
+                "tag": "0006",
+                "value": ""
+              },
+              {
+                "tag": "0007",
+                "value": ""
+              },
+              {
+                "tag": "0008",
+                "value": ""
+              },
+              {
+                "tag": "0009",
+                "value": ""
+              },
+              {
+                "tag": "000a",
+                "value": ""
+              },
+              {
+                "tag": "000b",
+                "value": ""
+              },
+              {
+                "tag": "000c",
+                "value": ""
+              },
+              {
+                "tag": "000d",
+                "value": ""
+              },
+              {
+                "tag": "000e",
+                "value": ""
+              },
+              {
+                "tag": "000f",
+                "value": ""
+              },
+              {
+                "tag": "0010",
+                "value": ""
+              },
+              {
+                "tag": "0011",
+                "value": ""
+              },
+              {
+                "tag": "0012",
+                "value": ""
+              },
+              {
+                "tag": "0013",
+                "value": ""
+              },
+              {
+                "tag": "0014",
+                "value": ""
+              },
+              {
+                "tag": "0015",
+                "value": ""
+              },
+              {
+                "tag": "0016",
+                "value": ""
+              },
+              {
+                "tag": "0017",
+                "value": ""
+              },
+              {
+                "tag": "0018",
+                "value": ""
+              },
+              {
+                "tag": "0019",
+                "value": ""
+              },
+              {
+                "tag": "001a",
+                "value": ""
+              },
+              {
+                "tag": "001b",
+                "value": ""
+              },
+              {
+                "tag": "001c",
+                "value": ""
+              },
+              {
+                "tag": "001d",
+                "value": ""
+              },
+              {
+                "tag": "001e",
+                "value": ""
+              },
+              {
+                "tag": "001f",
+                "value": ""
+              },
+              {
+                "tag": "0020",
+                "value": ""
+              },
+              {
+                "tag": "0021",
+                "value": ""
+              },
+              {
+                "tag": "0022",
+                "value": ""
+              },
+              {
+                "tag": "0023",
+                "value": ""
+              },
+              {
+                "tag": "0024",
+                "value": ""
+              },
+              {
+                "tag": "0025",
+                "value": ""
+              },
+              {
+                "tag": "0026",
+                "value": ""
+              },
+              {
+                "tag": "0027",
+                "value": ""
+              },
+              {
+                "tag": "0028",
+                "value": ""
+              },
+              {
+                "tag": "0029",
+                "value": ""
+              },
+              {
+                "tag": "002a",
+                "value": ""
+              },
+              {
+                "tag": "002b",
+                "value": ""
+              },
+              {
+                "tag": "002c",
+                "value": ""
+              },
+              {
+                "tag": "002d",
+                "value": ""
+              },
+              {
+                "tag": "002e",
+                "value": ""
+              },
+              {
+                "tag": "002f",
+                "value": ""
+              },
+              {
+                "tag": "0030",
+                "value": ""
+              },
+              {
+                "tag": "0031",
+                "value": ""
+              },
+              {
+                "tag": "0032",
+                "value": ""
+              },
+              {
+                "tag": "0033",
+                "value": ""
+              },
+              {
+                "tag": "0034",
+                "value": ""
+              },
+              {
+                "tag": "0035",
+                "value": ""
+              },
+              {
+                "tag": "0036",
+                "value": ""
+              },
+              {
+                "tag": "0037",
+                "value": ""
+              },
+              {
+                "tag": "0038",
+                "value": ""
+              },
+              {
+                "tag": "0039",
+                "value": ""
+              },
+              {
+                "tag": "003a",
+                "value": ""
+              },
+              {
+                "tag": "003b",
+                "value": ""
+              },
+              {
+                "tag": "003c",
+                "value": ""
+              },
+              {
+                "tag": "003d",
+                "value": ""
+              },
+              {
+                "tag": "003e",
+                "value": ""
+              },
+              {
+                "tag": "003f",
+                "value": ""
+              },
+              {
+                "tag": "0040",
+                "value": ""
+              },
+              {
+                "tag": "0041",
+                "value": ""
+              },
+              {
+                "tag": "0042",
+                "value": ""
+              },
+              {
+                "tag": "0043",
+                "value": ""
+              },
+              {
+                "tag": "0044",
+                "value": ""
+              },
+              {
+                "tag": "0045",
+                "value": ""
+              },
+              {
+                "tag": "0046",
+                "value": ""
+              },
+              {
+                "tag": "0047",
+                "value": ""
+              },
+              {
+                "tag": "0048",
+                "value": ""
+              },
+              {
+                "tag": "0049",
+                "value": ""
+              },
+              {
+                "tag": "004a",
+                "value": ""
+              },
+              {
+                "tag": "004b",
+                "value": ""
+              },
+              {
+                "tag": "004c",
+                "value": ""
+              },
+              {
+                "tag": "004d",
+                "value": ""
+              },
+              {
+                "tag": "004e",
+                "value": ""
+              },
+              {
+                "tag": "004f",
+                "value": ""
+              },
+              {
+                "tag": "0050",
+                "value": ""
+              },
+              {
+                "tag": "0051",
+                "value": ""
+              },
+              {
+                "tag": "0052",
+                "value": ""
+              },
+              {
+                "tag": "0053",
+                "value": ""
+              },
+              {
+                "tag": "0054",
+                "value": ""
+              },
+              {
+                "tag": "0055",
+                "value": ""
+              },
+              {
+                "tag": "0056",
+                "value": ""
+              },
+              {
+                "tag": "0057",
+                "value": ""
+              },
+              {
+                "tag": "0058",
+                "value": ""
+              },
+              {
+                "tag": "0059",
+                "value": ""
+              },
+              {
+                "tag": "005a",
+                "value": ""
+              },
+              {
+                "tag": "005b",
+                "value": ""
+              },
+              {
+                "tag": "005c",
+                "value": ""
+              },
+              {
+                "tag": "005d",
+                "value": ""
+              },
+              {
+                "tag": "005e",
+                "value": ""
+              },
+              {
+                "tag": "005f",
+                "value": ""
+              },
+              {
+                "tag": "0060",
+                "value": ""
+              },
+              {
+                "tag": "0061",
+                "value": ""
+              },
+              {
+                "tag": "0062",
+                "value": ""
+              },
+              {
+                "tag": "0063",
+                "value": ""
+              },
+              {
+                "tag": "0064",
+                "value": ""
+              },
+              {
+                "tag": "0065",
+                "value": ""
+              },
+              {
+                "tag": "0066",
+                "value": ""
+              },
+              {
+                "tag": "0067",
+                "value": ""
+              },
+              {
+                "tag": "0068",
+                "value": ""
+              },
+              {
+                "tag": "0069",
+                "value": ""
+              },
+              {
+                "tag": "006a",
+                "value": ""
+              },
+              {
+                "tag": "006b",
+                "value": ""
+              },
+              {
+                "tag": "006c",
+                "value": ""
+              },
+              {
+                "tag": "006d",
+                "value": ""
+              },
+              {
+                "tag": "006e",
+                "value": ""
+              },
+              {
+                "tag": "006f",
+                "value": ""
+              },
+              {
+                "tag": "0070",
+                "value": ""
+              },
+              {
+                "tag": "0071",
+                "value": ""
+              },
+              {
+                "tag": "0072",
+                "value": ""
+              },
+              {
+                "tag": "0073",
+                "value": ""
+              },
+              {
+                "tag": "0074",
+                "value": ""
+              },
+              {
+                "tag": "0075",
+                "value": ""
+              },
+              {
+                "tag": "0076",
+                "value": ""
+              },
+              {
+                "tag": "0077",
+                "value": ""
+              },
+              {
+                "tag": "0078",
+                "value": ""
+              },
+              {
+                "tag": "0079",
+                "value": ""
+              },
+              {
+                "tag": "007a",
+                "value": ""
+              },
+              {
+                "tag": "007b",
+                "value": ""
+              },
+              {
+                "tag": "007c",
+                "value": ""
+              },
+              {
+                "tag": "007d",
+                "value": ""
+              },
+              {
+                "tag": "007e",
+                "value": ""
+              },
+              {
+                "tag": "007f",
+                "value": ""
+              },
+              {
+                "tag": "0080",
+                "value": ""
+              },
+              {
+                "tag": "0081",
+                "value": ""
+              },
+              {
+                "tag": "0082",
+                "value": ""
+              },
+              {
+                "tag": "0083",
+                "value": ""
+              },
+              {
+                "tag": "0084",
+                "value": ""
+              },
+              {
+                "tag": "0085",
+                "value": ""
+              },
+              {
+                "tag": "0086",
+                "value": ""
+              },
+              {
+                "tag": "0087",
+                "value": ""
+              },
+              {
+                "tag": "0088",
+                "value": ""
+              },
+              {
+                "tag": "0089",
+                "value": ""
+              },
+              {
+                "tag": "008a",
+                "value": ""
+              },
+              {
+                "tag": "008b",
+                "value": ""
+              },
+              {
+                "tag": "008c",
+                "value": ""
+              },
+              {
+                "tag": "008d",
+                "value": ""
+              },
+              {
+                "tag": "008e",
+                "value": ""
+              },
+              {
+                "tag": "008f",
+                "value": ""
+              },
+              {
+                "tag": "0090",
+                "value": ""
+              },
+              {
+                "tag": "0091",
+                "value": ""
+              },
+              {
+                "tag": "0092",
+                "value": ""
+              },
+              {
+                "tag": "0093",
+                "value": ""
+              },
+              {
+                "tag": "0094",
+                "value": ""
+              },
+              {
+                "tag": "0095",
+                "value": ""
+              },
+              {
+                "tag": "0096",
+                "value": ""
+              },
+              {
+                "tag": "0097",
+                "value": ""
+              },
+              {
+                "tag": "0098",
+                "value": ""
+              },
+              {
+                "tag": "0099",
+                "value": ""
+              },
+              {
+                "tag": "009a",
+                "value": ""
+              },
+              {
+                "tag": "009b",
+                "value": ""
+              },
+              {
+                "tag": "009c",
+                "value": ""
+              },
+              {
+                "tag": "009d",
+                "value": ""
+              },
+              {
+                "tag": "009e",
+                "value": ""
+              },
+              {
+                "tag": "009f",
+                "value": ""
+              },
+              {
+                "tag": "00a0",
+                "value": ""
+              },
+              {
+                "tag": "00a1",
+                "value": ""
+              },
+              {
+                "tag": "00a2",
+                "value": ""
+              },
+              {
+                "tag": "00a3",
+                "value": ""
+              },
+              {
+                "tag": "00a4",
+                "value": ""
+              },
+              {
+                "tag": "00a5",
+                "value": ""
+              },
+              {
+                "tag": "00a6",
+                "value": ""
+              },
+              {
+                "tag": "00a7",
+                "value": ""
+              },
+              {
+                "tag": "00a8",
+                "value": ""
+              },
+              {
+                "tag": "00a9",
+                "value": ""
+              },
+              {
+                "tag": "00aa",
+                "value": ""
+              },
+              {
+                "tag": "00ab",
+                "value": ""
+              },
+              {
+                "tag": "00ac",
+                "value": ""
+              },
+              {
+                "tag": "00ad",
+                "value": ""
+              },
+              {
+                "tag": "00ae",
+                "value": ""
+              },
+              {
+                "tag": "00af",
+                "value": ""
+              },
+              {
+                "tag": "00b0",
+                "value": ""
+              },
+              {
+                "tag": "00b1",
+                "value": ""
+              },
+              {
+                "tag": "00b2",
+                "value": ""
+              },
+              {
+                "tag": "00b3",
+                "value": ""
+              },
+              {
+                "tag": "00b4",
+                "value": ""
+              },
+              {
+                "tag": "00b5",
+                "value": ""
+              },
+              {
+                "tag": "00b6",
+                "value": ""
+              },
+              {
+                "tag": "00b7",
+                "value": ""
+              },
+              {
+                "tag": "00b8",
+                "value": ""
+              },
+              {
+                "tag": "00b9",
+                "value": ""
+              },
+              {
+                "tag": "00ba",
+                "value": ""
+              },
+              {
+                "tag": "00bb",
+                "value": ""
+              },
+              {
+                "tag": "00bc",
+                "value": ""
+              },
+              {
+                "tag": "00bd",
+                "value": ""
+              },
+              {
+                "tag": "00be",
+                "value": ""
+              },
+              {
+                "tag": "00bf",
+                "value": ""
+              },
+              {
+                "tag": "00c0",
+                "value": ""
+              },
+              {
+                "tag": "00c1",
+                "value": ""
+              },
+              {
+                "tag": "00c2",
+                "value": ""
+              },
+              {
+                "tag": "00c3",
+                "value": ""
+              },
+              {
+                "tag": "00c4",
+                "value": ""
+              },
+              {
+                "tag": "00c5",
+                "value": ""
+              },
+              {
+                "tag": "00c6",
+                "value": ""
+              },
+              {
+                "tag": "00c7",
+                "value": ""
+              },
+              {
+                "tag": "00c8",
+                "value": ""
+              },
+              {
+                "tag": "00c9",
+                "value": ""
+              },
+              {
+                "tag": "00ca",
+                "value": ""
+              },
+              {
+                "tag": "00cb",
+                "value": ""
+              },
+              {
+                "tag": "00cc",
+                "value": ""
+              },
+              {
+                "tag": "00cd",
+                "value": ""
+              },
+              {
+                "tag": "00ce",
+                "value": ""
+              },
+              {
+                "tag": "00cf",
+                "value": ""
+              },
+              {
+                "tag": "00d0",
+                "value": ""
+              },
+              {
+                "tag": "00d1",
+                "value": ""
+              },
+              {
+                "tag": "00d2",
+                "value": ""
+              },
+              {
+                "tag": "00d3",
+                "value": ""
+              },
+              {
+                "tag": "00d4",
+                "value": ""
+              },
+              {
+                "tag": "00d5",
+                "value": ""
+              },
+              {
+                "tag": "00d6",
+                "value": ""
+              },
+              {
+                "tag": "00d7",
+                "value": ""
+              },
+              {
+                "tag": "00d8",
+                "value": ""
+              },
+              {
+                "tag": "00d9",
+                "value": ""
+              },
+              {
+                "tag": "00da",
+                "value": ""
+              },
+              {
+                "tag": "00db",
+                "value": ""
+              },
+              {
+                "tag": "00dc",
+                "value": ""
+              },
+              {
+                "tag": "00dd",
+                "value": ""
+              },
+              {
+                "tag": "00de",
+                "value": ""
+              },
+              {
+                "tag": "00df",
+                "value": ""
+              },
+              {
+                "tag": "00e0",
+                "value": ""
+              },
+              {
+                "tag": "00e1",
+                "value": ""
+              },
+              {
+                "tag": "00e2",
+                "value": ""
+              },
+              {
+                "tag": "00e3",
+                "value": ""
+              },
+              {
+                "tag": "00e4",
+                "value": ""
+              },
+              {
+                "tag": "00e5",
+                "value": ""
+              },
+              {
+                "tag": "00e6",
+                "value": ""
+              },
+              {
+                "tag": "00e7",
+                "value": ""
+              },
+              {
+                "tag": "00e8",
+                "value": ""
+              },
+              {
+                "tag": "00e9",
+                "value": ""
+              },
+              {
+                "tag": "00ea",
+                "value": ""
+              },
+              {
+                "tag": "00eb",
+                "value": ""
+              },
+              {
+                "tag": "00ec",
+                "value": ""
+              },
+              {
+                "tag": "00ed",
+                "value": ""
+              },
+              {
+                "tag": "00ee",
+                "value": ""
+              },
+              {
+                "tag": "00ef",
+                "value": ""
+              },
+              {
+                "tag": "00f0",
+                "value": ""
+              },
+              {
+                "tag": "00f1",
+                "value": ""
+              },
+              {
+                "tag": "00f2",
+                "value": ""
+              },
+              {
+                "tag": "00f3",
+                "value": ""
+              },
+              {
+                "tag": "00f4",
+                "value": ""
+              },
+              {
+                "tag": "00f5",
+                "value": ""
+              },
+              {
+                "tag": "00f6",
+                "value": ""
+              },
+              {
+                "tag": "00f7",
+                "value": ""
+              },
+              {
+                "tag": "00f8",
+                "value": ""
+              },
+              {
+                "tag": "00f9",
+                "value": ""
+              },
+              {
+                "tag": "00fa",
+                "value": ""
+              },
+              {
+                "tag": "00fb",
+                "value": ""
+              },
+              {
+                "tag": "00fc",
+                "value": ""
+              },
+              {
+                "tag": "00fd",
+                "value": ""
+              },
+              {
+                "tag": "00fe",
+                "value": ""
+              },
+              {
+                "tag": "00ff",
+                "value": ""
+              },
+              {
+                "tag": "0100",
+                "value": ""
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "A sequence of 257 elements",
+    "description": "The number of elements exceeds what an 8-bit counter can hold. The tags count up from 0, so each element shows its position.",
+    "tags": [
+      "empty-value",
+      "multiple-elements",
+      "sequence-size"
+    ],
+    "oracle": {
+      "kind": "specification",
+      "rationale": "Each element is a two-octet big-endian tag and the one-octet length 00, three octets in total, because a length of zero gives an empty value (element.value). The input has 771 octets, which is exactly 257 such elements. Their tags are the integers 0 through 256 in ascending order (element.tag). A sequence has no count or terminator and no limit on its elements (sequence.layout). The subject is the whole input (decode.subject), so the decode accepts it and lists all 257 elements, tags 0000 through 0100, in input order (decode.accept).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-28"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}
