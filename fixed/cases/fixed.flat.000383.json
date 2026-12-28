@@ -1,0 +1,62 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case:1",
+  "id": "fixed.flat.000383",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:fixed:1",
+      "rules": "flat"
+    },
+    "configuration": {
+      "tag": {
+        "width": 1,
+        "byte_order": "big-endian"
+      },
+      "length": {
+        "width": 1,
+        "byte_order": "big-endian"
+      }
+    },
+    "input": {
+      "octets": "2a80"
+    },
+    "assertions": [
+      {
+        "key": "decode",
+        "request": {
+          "operation": "decode",
+          "strictness": "strict",
+          "view": "sequence"
+        },
+        "clauses": [
+          "element.length",
+          "decode.reject"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "reject",
+            "reason": "truncated.value"
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "A one-octet length of 2^7 with no value octet",
+    "description": "Only the most significant bit of the length is set. Ignoring it would give a length of zero and a complete element.",
+    "tags": [
+      "declared-length",
+      "truncated-value"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "After tag 2a, the one-octet length field 80 holds the unsigned integer 2^7 = 128 (element.length). The input ends directly after the complete header, so no octet is available. The declared length exceeds the remaining input, and the decode rejects it with truncated.value (decode.reject)."
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

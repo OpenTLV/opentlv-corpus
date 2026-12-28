@@ -1,0 +1,63 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case:1",
+  "id": "fixed.flat.000390",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:fixed:1",
+      "rules": "flat"
+    },
+    "configuration": {
+      "tag": {
+        "width": 1,
+        "byte_order": "big-endian"
+      },
+      "length": {
+        "width": 5,
+        "byte_order": "big-endian"
+      }
+    },
+    "input": {
+      "octets": "2a8000000000"
+    },
+    "assertions": [
+      {
+        "key": "decode",
+        "request": {
+          "operation": "decode",
+          "strictness": "strict",
+          "view": "sequence"
+        },
+        "clauses": [
+          "configuration.length",
+          "element.length",
+          "decode.reject"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "reject",
+            "reason": "truncated.value"
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "A 5-octet big-endian length of 2^39 with no value octet",
+    "description": "Only the most significant bit of the length is set. Ignoring it would give a length of zero and a complete element.",
+    "tags": [
+      "declared-length",
+      "truncated-value"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "The length field is five-octet big-endian (configuration.length). After tag 2a, the field 8000000000 holds the unsigned integer 2^39 = 549755813888 (element.length). The input ends directly after the complete header, so no octet is available. The declared length exceeds the remaining input, and the decode rejects it with truncated.value (decode.reject)."
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

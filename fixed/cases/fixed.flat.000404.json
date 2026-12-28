@@ -1,0 +1,63 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case:1",
+  "id": "fixed.flat.000404",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:fixed:1",
+      "rules": "flat"
+    },
+    "configuration": {
+      "tag": {
+        "width": 1,
+        "byte_order": "big-endian"
+      },
+      "length": {
+        "width": 4,
+        "byte_order": "little-endian"
+      }
+    },
+    "input": {
+      "octets": "2affffffffaa"
+    },
+    "assertions": [
+      {
+        "key": "decode",
+        "request": {
+          "operation": "decode",
+          "strictness": "strict",
+          "view": "sequence"
+        },
+        "clauses": [
+          "configuration.length",
+          "element.length",
+          "decode.reject"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "reject",
+            "reason": "truncated.value"
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "A 4-octet little-endian length of 2^32 - 1 with one value octet",
+    "description": "The declared length is the largest that the field can hold.",
+    "tags": [
+      "declared-length",
+      "truncated-value"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "The length field is four-octet little-endian (configuration.length). After tag 2a, the field ffffffff holds the unsigned integer 2^32 - 1 = 4294967295 (element.length). Only one octet follows the complete header, aa. The declared length exceeds the remaining input, and the decode rejects it with truncated.value (decode.reject)."
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

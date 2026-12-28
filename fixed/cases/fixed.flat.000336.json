@@ -1,0 +1,62 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case:1",
+  "id": "fixed.flat.000336",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:fixed:1",
+      "rules": "flat"
+    },
+    "configuration": {
+      "tag": {
+        "width": 5,
+        "byte_order": "big-endian"
+      },
+      "length": {
+        "width": 1,
+        "byte_order": "big-endian"
+      }
+    },
+    "input": {
+      "octets": "12345678"
+    },
+    "assertions": [
+      {
+        "key": "decode",
+        "request": {
+          "operation": "decode",
+          "strictness": "strict",
+          "view": "sequence"
+        },
+        "clauses": [
+          "configuration.tag",
+          "element.layout",
+          "decode.reject"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "reject",
+            "reason": "truncated.header.tag"
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Four octets of a 5-octet tag field",
+    "description": "The input ends inside the first tag field, one octet before its end.",
+    "tags": [
+      "truncated-tag"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "The tag field is five octets wide (configuration.tag), and the first element starts with it at the beginning of the input (element.layout). The input has only four octets, so one octet of the tag field is missing. The input ends with at least one but fewer than the tag width octets left at the start of an element, and the decode rejects it with truncated.header.tag (decode.reject)."
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

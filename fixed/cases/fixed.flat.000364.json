@@ -1,0 +1,62 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case:1",
+  "id": "fixed.flat.000364",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:fixed:1",
+      "rules": "flat"
+    },
+    "configuration": {
+      "tag": {
+        "width": 1,
+        "byte_order": "big-endian"
+      },
+      "length": {
+        "width": 6,
+        "byte_order": "little-endian"
+      }
+    },
+    "input": {
+      "octets": "2a030000000000a1b2"
+    },
+    "assertions": [
+      {
+        "key": "decode",
+        "request": {
+          "operation": "decode",
+          "strictness": "strict",
+          "view": "sequence"
+        },
+        "clauses": [
+          "configuration.length",
+          "element.length",
+          "decode.reject"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "reject",
+            "reason": "truncated.value"
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "A 6-octet little-endian length of 3 with two value octets",
+    "description": "The value is one octet shorter than declared.",
+    "tags": [
+      "truncated-value"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "The length field is six-octet little-endian (configuration.length). After tag 2a, the field 030000000000 holds 3 (element.length). Only two octets follow the complete header, a1b2. The declared length exceeds the remaining input, and the decode rejects it with truncated.value (decode.reject)."
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}
