@@ -35,7 +35,8 @@ The changes are additions, as
 | `urn:opentlv:corpus:schema:fixed:3` | New payload schema |
 | `registry.json` | New entry for edition 3 and three `unrepresentable` reasons. The namespaces `fixed.flat` and `example.case` also permit the edition |
 
-The namespace `fixed.flat` has no edition 3 case yet; #68 adds them. A
+The namespace `fixed.flat` had no edition 3 case at registration. #68 added
+[the first ones](strict-encoding-coverage.md). A
 consumer that supports `case:1` and selects the payload schema through the
 registry can load them. For an adapter that does not declare edition 3 they
 are unsupported, and its other results do not change. A test execution that

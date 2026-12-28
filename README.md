@@ -21,7 +21,7 @@ Probe handles it and how lookup results are reported separately from decode
 results. The [strict encoding contract](fixed/strict-encoding.md) defines
 encoding of a complete sequence for Fixed TLV edition 3, and
 [strict encoding compatibility](docs/strict-encoding-compatibility.md) records
-how consumers handle it. Edition 3 has no conformance cases yet. The
+how consumers handle it. The
 [universal test case contract](docs/test-case-contract.md)
 defines the case format, case and check identity, the definition digest,
 the lifecycle, revision, and versioning rules, and the shared registry. The
@@ -35,7 +35,10 @@ coverage and limits, and the execution evidence, and
 [Fixed TLV coverage targets](docs/fixed-coverage-targets.md) defines the
 completion targets. The keyed lookup cases of edition 2 are in the same
 directory, and [keyed lookup coverage](docs/keyed-lookup-coverage.md) records
-their pinned revision, targets, limits, and review. The contributor tooling checks JSON syntax and formatting, the
+their pinned revision, targets, limits, and review. The strict encoding cases
+of edition 3 are there too, and
+[strict encoding coverage](docs/strict-encoding-coverage.md) records their
+targets, limits, and review. The contributor tooling checks JSON syntax and formatting, the
 JSON Schemas against their meta-schemas, the registry, lifecycle logs,
 cases, and fixtures against the schemas, the collection and history
 [integrity rules](docs/integrity.md), YAML, Markdown, and licensing

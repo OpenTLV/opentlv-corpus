@@ -1,0 +1,86 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case:1",
+  "id": "fixed.flat.000543",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:fixed:3",
+      "rules": "flat"
+    },
+    "configuration": {
+      "tag": {
+        "width": 1,
+        "byte_order": "big-endian"
+      },
+      "length": {
+        "width": 1,
+        "byte_order": "big-endian"
+      }
+    },
+    "input": {
+      "elements": [
+        {
+          "tag": "ff",
+          "value": "0101aa"
+        },
+        {
+          "tag": "02",
+          "value": "bb"
+        }
+      ]
+    },
+    "assertions": [
+      {
+        "key": "encode",
+        "request": {
+          "operation": "encode",
+          "strictness": "strict",
+          "view": "sequence"
+        },
+        "clauses": [
+          "configuration.tag",
+          "configuration.length",
+          "element.value",
+          "encode.length",
+          "encode.accept",
+          "encode.octets",
+          "encode.order",
+          "representation.octets",
+          "representation.encoded"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "octets": "ff030101aa0201bb"
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Encoding of a value that resembles an element",
+    "description": "The first value has the form of a complete element, but it is not one.",
+    "tags": [
+      "multiple-elements",
+      "opaque-value",
+      "strict-encoding"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "The tag field is one-octet (configuration.tag) and the length field one-octet (configuration.length). The tags are the integers 0xff and 0x02, and the values have 3 and 1 octets (encode.length). No tag is greater than 2^8 - 1 and no length greater than 2^8 - 1, so the sequence is accepted (encode.accept). At the full field widths, the tag fields are ff and 02 and the length fields 03 and 01, each pair followed by the unchanged value (encode.octets). All two elements are encoded once, in sequence order (encode.order). The value octets have no meaning to the encoder (element.value). The input and the result write them as the same octet string (representation.octets). The result is the whole encoding of 8 octets (representation.encoded).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-28"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

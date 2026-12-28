@@ -30,9 +30,11 @@ statement about lookup results names this edition, the view, and the Corpus
 revision that was run.
 
 After the pin, #63 added 12 cases with 36 checks. The edition 2 contract and
-the 77 cases at the pin are unchanged, so the collection now has 89 active
+the 77 cases at the pin are unchanged, so the collection then had 89 active
 lookup cases with 267 checks, and 499 active conformance cases with 677
-checks. The rest of this document describes this collection.
+checks. The rest of this document describes this collection. The later
+[strict encoding cases](strict-encoding-coverage.md) of edition 3 are counted
+separately.
 
 Cases `fixed.flat.000411` to `fixed.flat.000499` are the edition 2 cases. All
 serials below belong to `fixed.flat`. Each case has one configuration, input,

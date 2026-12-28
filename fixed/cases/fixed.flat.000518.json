@@ -1,0 +1,83 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case:1",
+  "id": "fixed.flat.000518",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:fixed:3",
+      "rules": "flat"
+    },
+    "configuration": {
+      "tag": {
+        "width": 2,
+        "byte_order": "little-endian"
+      },
+      "length": {
+        "width": 2,
+        "byte_order": "big-endian"
+      }
+    },
+    "input": {
+      "elements": [
+        {
+          "tag": "1234",
+          "value": "aabbcc"
+        }
+      ]
+    },
+    "assertions": [
+      {
+        "key": "encode",
+        "request": {
+          "operation": "encode",
+          "strictness": "strict",
+          "view": "sequence"
+        },
+        "clauses": [
+          "configuration.tag",
+          "configuration.length",
+          "element.layout",
+          "encode.length",
+          "encode.accept",
+          "encode.octets",
+          "representation.encoded"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "octets": "34120003aabbcc"
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Encoding with a 2-octet little-endian tag and a 2-octet big-endian length",
+    "description": "Both fields have the same width and opposite byte orders, so an encoder that exchanges the orders or uses one for both gives other octets.",
+    "tags": [
+      "byte-order",
+      "single-element",
+      "strict-encoding"
+    ],
+    "related": [
+      "fixed.flat.000008"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "The tag field is 2-octet little-endian (configuration.tag) and the length field 2-octet big-endian (configuration.length). The tag is the integer 0x1234, and the value has 3 octets (encode.length). No tag is greater than 2^16 - 1 and no length greater than 2^16 - 1, so the sequence is accepted (encode.accept). At the full field widths, the tag field is 3412 and the length field 0003, followed by the unchanged value (encode.octets). The element is the tag field, the length field and the value, in this order, with nothing between them (element.layout). The result is the whole encoding of 7 octets (representation.encoded).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-28"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

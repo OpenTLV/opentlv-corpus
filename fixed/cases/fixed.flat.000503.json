@@ -1,0 +1,97 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case:1",
+  "id": "fixed.flat.000503",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:fixed:3",
+      "rules": "flat"
+    },
+    "configuration": {
+      "tag": {
+        "width": 2,
+        "byte_order": "big-endian"
+      },
+      "length": {
+        "width": 2,
+        "byte_order": "little-endian"
+      }
+    },
+    "input": {
+      "elements": [
+        {
+          "tag": "a1b2",
+          "value": "11"
+        },
+        {
+          "tag": "a1b2",
+          "value": ""
+        },
+        {
+          "tag": "21b2",
+          "value": "212223"
+        },
+        {
+          "tag": "a1b2",
+          "value": "3132"
+        }
+      ]
+    },
+    "assertions": [
+      {
+        "key": "encode",
+        "request": {
+          "operation": "encode",
+          "strictness": "strict",
+          "view": "sequence"
+        },
+        "clauses": [
+          "configuration.tag",
+          "configuration.length",
+          "encode.length",
+          "encode.accept",
+          "encode.octets",
+          "encode.order",
+          "representation.encoded"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "octets": "a1b2010011a1b2000021b20300212223a1b202003132"
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Encoding of repeated and descending tags with a 2-octet big-endian tag and a 2-octet little-endian length",
+    "description": "Four elements: one tag twice in a row, the second time with an empty value, then a lower tag, then the first tag again. Dropping, merging or sorting elements, exchanging the fields or their byte orders, or writing a field at another width gives other octets.",
+    "tags": [
+      "byte-order",
+      "empty-value",
+      "multiple-elements",
+      "repeated-tag",
+      "strict-encoding"
+    ],
+    "related": [
+      "fixed.flat.000284"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "The tag field is 2-octet big-endian (configuration.tag) and the length field 2-octet little-endian (configuration.length). The tags are the integers 0xa1b2, 0xa1b2, 0x21b2 and 0xa1b2, and the values have 1, 0, 3 and 2 octets (encode.length). No tag is greater than 2^16 - 1 and no length greater than 2^16 - 1, so the sequence is accepted (encode.accept). At the full field widths, the tag fields are a1b2, a1b2, 21b2 and a1b2 and the length fields 0100, 0000, 0300 and 0200, each pair followed by the unchanged value (encode.octets). All four elements are encoded once, in sequence order (encode.order). The result is the whole encoding of 22 octets (representation.encoded).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-28"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

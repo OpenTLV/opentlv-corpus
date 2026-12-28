@@ -1,0 +1,97 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case:1",
+  "id": "fixed.flat.000530",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:fixed:3",
+      "rules": "flat"
+    },
+    "configuration": {
+      "tag": {
+        "width": 7,
+        "byte_order": "big-endian"
+      },
+      "length": {
+        "width": 1,
+        "byte_order": "big-endian"
+      }
+    },
+    "input": {
+      "elements": [
+        {
+          "tag": "00000000000000",
+          "value": "01"
+        },
+        {
+          "tag": "7fffffffffffff",
+          "value": "02"
+        },
+        {
+          "tag": "80000000000000",
+          "value": "03"
+        },
+        {
+          "tag": "ffffffffffffff",
+          "value": "04"
+        }
+      ]
+    },
+    "assertions": [
+      {
+        "key": "encode",
+        "request": {
+          "operation": "encode",
+          "strictness": "strict",
+          "view": "sequence"
+        },
+        "clauses": [
+          "configuration.tag",
+          "configuration.length",
+          "element.tag",
+          "encode.length",
+          "encode.accept",
+          "encode.octets",
+          "encode.order",
+          "representation.tag",
+          "representation.encoded"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "octets": "0000000000000001017fffffffffffff0102800000000000000103ffffffffffffff0104"
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Encoding of the boundary tags of a 7-octet big-endian field",
+    "description": "The tags are 0, 2^55 - 1, 2^55 and 2^56 - 1, the greatest tag that the field can hold.",
+    "tags": [
+      "multiple-elements",
+      "strict-encoding",
+      "tag-boundary"
+    ],
+    "related": [
+      "fixed.flat.000309"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "The tag field is 7-octet big-endian (configuration.tag) and the length field one-octet (configuration.length). The tags are the integers 0x00000000000000, 0x7fffffffffffff, 0x80000000000000 and 0xffffffffffffff, and the values have 1, 1, 1 and 1 octets (encode.length). No tag is greater than 2^56 - 1 and no length greater than 2^8 - 1, so the sequence is accepted (encode.accept). At the full field widths, the tag fields are 00000000000000, 7fffffffffffff, 80000000000000 and ffffffffffffff and the length fields 01, 01, 01 and 01, each pair followed by the unchanged value (encode.octets). All four elements are encoded once, in sequence order (encode.order). Zero and all ones are ordinary tags (element.tag). Each input tag has all digits of its field, most significant octet first (representation.tag). The result is the whole encoding of 36 octets (representation.encoded).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-28"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

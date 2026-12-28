@@ -1,0 +1,93 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case:1",
+  "id": "fixed.flat.000502",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:fixed:3",
+      "rules": "flat"
+    },
+    "configuration": {
+      "tag": {
+        "width": 1,
+        "byte_order": "big-endian"
+      },
+      "length": {
+        "width": 1,
+        "byte_order": "big-endian"
+      }
+    },
+    "input": {
+      "elements": [
+        {
+          "tag": "a1",
+          "value": "11"
+        },
+        {
+          "tag": "a1",
+          "value": ""
+        },
+        {
+          "tag": "21",
+          "value": "212223"
+        },
+        {
+          "tag": "a1",
+          "value": "3132"
+        }
+      ]
+    },
+    "assertions": [
+      {
+        "key": "encode",
+        "request": {
+          "operation": "encode",
+          "strictness": "strict",
+          "view": "sequence"
+        },
+        "clauses": [
+          "configuration.tag",
+          "configuration.length",
+          "encode.length",
+          "encode.accept",
+          "encode.octets",
+          "encode.order",
+          "representation.encoded"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "octets": "a10111a1002103212223a1023132"
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Encoding of repeated and descending tags with a 1-octet tag and a 1-octet length",
+    "description": "Four elements: one tag twice in a row, the second time with an empty value, then a lower tag, then the first tag again. Dropping, merging or sorting elements, or writing a field at another width gives other octets.",
+    "tags": [
+      "empty-value",
+      "multiple-elements",
+      "repeated-tag",
+      "strict-encoding"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "The tag field is one-octet (configuration.tag) and the length field one-octet (configuration.length). The tags are the integers 0xa1, 0xa1, 0x21 and 0xa1, and the values have 1, 0, 3 and 2 octets (encode.length). No tag is greater than 2^8 - 1 and no length greater than 2^8 - 1, so the sequence is accepted (encode.accept). At the full field widths, the tag fields are a1, a1, 21 and a1 and the length fields 01, 00, 03 and 02, each pair followed by the unchanged value (encode.octets). All four elements are encoded once, in sequence order (encode.order). The result is the whole encoding of 14 octets (representation.encoded).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-28"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}
