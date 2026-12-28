@@ -63,6 +63,10 @@ The [valid-input lookup contract](valid-input-lookup.md) is the normative
 contract of edition 5, which adds lookup by tag on input that is guaranteed to
 be complete as separate requests and changes nothing in editions 1 to 4.
 
+The [all-occurrences lookup contract](all-occurrences-lookup.md) defines a
+further edition, which adds lookup of every occurrence of a tag as separate
+requests. It is not registered yet and changes nothing in editions 1 to 5.
+
 The registry names this document as the contract of all five editions,
 because it is the entry point of the domain.
 
@@ -311,6 +315,8 @@ an implementation's behavior for them is outside this contract.
   The [round-trip contract](round-trip.md) defines round trips for edition 4.
   The [valid-input lookup contract](valid-input-lookup.md) defines lookup on
   guaranteed valid input for edition 5.
+  The [all-occurrences lookup contract](all-occurrences-lookup.md) defines
+  lookup of every occurrence for an edition that is not registered yet.
 - Interpretation of values, such as nested elements, constructed tags,
   typed values, or character strings. A value that resembles an element is
   still opaque octets.
