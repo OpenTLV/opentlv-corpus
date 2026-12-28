@@ -7,12 +7,30 @@ SPDX-License-Identifier: MIT
 
 This document describes the conformance cases for
 [Fixed TLV edition 5](../fixed/valid-input-lookup.md), keyed lookup on
-guaranteed valid input (#90): what they cover, what they leave out and why,
+guaranteed valid input (#90, #91): what they cover, what they leave out and why,
 and how they were reviewed. The [strict lookup](keyed-lookup-coverage.md)
 cases of edition 2 are counted separately, even where the subjects are the
 same.
 
 ## Dataset
+
+The [pinned corpus revision] is `1c160df3cebc9e9469e345ca86b5777543100eca`,
+the merge of #94. It fixes both the cases and the contract that they test:
+
+| Member | Value at the pin |
+| --- | --- |
+| Normative edition | `urn:opentlv:corpus:standard:fixed:5`, rule set `flat` |
+| Contract | [`fixed/valid-input-lookup.md`][pinned contract] |
+| Payload schema | `urn:opentlv:corpus:schema:fixed:5` |
+| Valid-input lookup cases | 68 active cases with 204 checks, 68 for each view |
+| All conformance cases | 780 active cases with 1108 checks: 410 decode, 288 strict lookup, 82 encode, 124 round-trip, and 204 valid-input lookup |
+| Highest serial of `fixed.flat` | 780 |
+
+[Quality] and [Workflow analyzers] passed on GitHub at this revision. A
+statement about valid-input lookup results names this edition, the view, and
+the Corpus revision that was run.
+[Valid-input lookup compatibility](valid-input-lookup-compatibility.md)
+describes how consumers run the cases and report the results.
 
 Cases `fixed.flat.000713` to `fixed.flat.000780` are the edition 5 cases. All
 serials below belong to `fixed.flat`. Each case has one configuration, input,
@@ -29,14 +47,8 @@ and queried tag, and three checks: `lookup-first`, `lookup-last`, and
 Every case has all three views, so an implementation with one view gets 68
 checks. No case expects a rejection. The largest input has 773 octets.
 
-With them, the collection has 780 active conformance cases with 1108 checks:
-410 decode, 288 strict lookup, 82 encode, 62 in each round-trip direction, and
-204 valid-input lookup.
-
 The cases cite 19 of the 20 clauses of edition 5. The other one,
 `lookup.subject`, defines what a subject is and has no result of its own.
-
-No revision is pinned here. #91 reviews the dataset and records its pin.
 
 ### Selection of the subjects
 
@@ -124,6 +136,12 @@ which end was selected: 758, 760 to 764, 767, 768, and 773 to 778. Cases 765,
   reads only the low 16 or 32 bits of a longer length field passes all 204
   checks. The strict cases 481 to 483 expose such errors, but only apply to an
   implementation that supports strict lookup.
+- **Zero octets at the end of a value.** No value in these cases ends in a zero
+  octet. A lookup that removes such octets passes all 204 checks. The strict
+  lookup cases have the same subjects and do not show this error either.
+- **Values above 256 octets.** The longest selected value has 256 octets (724).
+  The value with 258 octets in case 722 belongs to another element, so a
+  lookup that cuts values after 256 octets passes.
 - **Absence alone.** A lookup that always reports the tag as absent passes the
   39 checks of absent tags. They count as evidence only beside the checks of
   present tags.
@@ -134,7 +152,8 @@ which end was selected: 758, 760 to 764, 767, 768, and 773 to 778. Cases 765,
   shows whether the other occurrences were kept, how many there are, or the
   order of different tags.
 - **Fixed layouts.** An implementation that supports only one configuration
-  gets few checks, or none if no case uses it.
+  gets few checks, or none if no case uses it. The layout 4L / 4L has 6 cases,
+  and 4B / 4B has none.
 
 Passing all 68 cases for a view establishes conformance with those checks
 only. It never establishes strict lookup, sequence decoding, or full Fixed TLV
@@ -180,6 +199,35 @@ The deliberate errors that fail were:
 
 These lookups are not an oracle and are not part of the repository.
 
+### Second review
+
+The pinned dataset was reviewed again in #91. The scripts were written anew
+from the contract, without the code of the first review, and are not part of
+the repository.
+
+| Area | Result |
+| --- | --- |
+| Guarantee | A new decoder read all 68 inputs to their end and found each one complete. The element boundaries that the rationales state agree with it |
+| Expectations | The results of all 204 checks, including the order of the alternatives and their basis, were derived again and are equal |
+| Selection | Of the 96 edition 2 cases, exactly the 68 with a complete input were taken, one to one and in order, with equal expectations. The 28 others all expect a rejection |
+| Case form | Every case has the two input members, the three requests in order, and no `requires`. All 68 subjects are distinct, and `informative.related` names exactly the counterpart and the cases with the same octets |
+| Coverage | The counts of present, repeated, and absent tags, the 14 cases with different `first` and `last` results, the 23 configurations, and all 15 tag and 15 length interpretations were computed again |
+| Clauses | The cases cite 19 of 20 clauses, and each rationale names exactly the cited ones |
+| Incomplete input | The counts of 3,444 prefixes, 2,941 incomplete ones, and 1,296 after a complete match were confirmed |
+| Fault detection | 29 of 31 new lookups with one deliberate error fail at least one check, such as always taking the second occurrence, exchanging `first` and `last`, returning the value of a neighbouring element, answering an absent tag with the nearest one, stopping at an empty value, and treating high tags as negative. The other two are the new limits below |
+| Identities and digests | The 780 serials are contiguous and equal the registry high-water mark. The 780 definition digests, computed separately, are distinct |
+| History | From the pin of the [round-trip cases](round-trip-coverage.md#dataset) to this pin, the history check has no findings. The 705 earlier cases and their schemas are unchanged, and the lifecycle log has no events |
+
+The review found no wrong expectation and no missing target. It added two
+limits, zero octets at the end of a value and values above 256 octets, to
+[what the cases cannot show](#what-the-cases-cannot-show).
+
 The oracle records are `self-reviewed`, because their only reviewer is the
-author of the cases. The review checked the definitions. It is not execution
-evidence.
+author of the cases. The second review recalculated the expectations, but it
+is not an approval by another person, so the records keep this status. Both
+reviews checked the definitions. They are not execution evidence.
+
+[pinned corpus revision]: https://github.com/OpenTLV/opentlv-corpus/tree/1c160df3cebc9e9469e345ca86b5777543100eca
+[pinned contract]: https://github.com/OpenTLV/opentlv-corpus/blob/1c160df3cebc9e9469e345ca86b5777543100eca/fixed/valid-input-lookup.md
+[Quality]: https://github.com/OpenTLV/opentlv-corpus/actions/runs/52400989042
+[Workflow analyzers]: https://github.com/OpenTLV/opentlv-corpus/actions/runs/52400989010
