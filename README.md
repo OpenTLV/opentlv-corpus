@@ -28,7 +28,7 @@ encode→decode round trips for Fixed TLV edition 4, and
 consumers handle them and how each direction is reported separately. The
 [valid-input lookup contract](fixed/valid-input-lookup.md) defines lookup by
 tag on input that the Corpus guarantees to be complete, for Fixed TLV edition
-5, which has no conformance cases yet. The
+5. The
 [universal test case contract](docs/test-case-contract.md)
 defines the case format, case and check identity, the definition digest,
 the lifecycle, revision, and versioning rules, and the shared registry. The
@@ -48,7 +48,10 @@ of edition 3 are there too, and
 pinned revision, targets, limits, and reviews. The round-trip cases of
 edition 4 are there as well, and
 [round-trip coverage](docs/round-trip-coverage.md) records their pinned
-revision, targets, limits, and reviews. The contributor tooling checks JSON syntax and formatting, the
+revision, targets, limits, and reviews. The valid-input lookup cases of
+edition 5 are in the same place, and
+[valid-input lookup coverage](docs/valid-input-lookup-coverage.md) records
+their targets, limits, and review. The contributor tooling checks JSON syntax and formatting, the
 JSON Schemas against their meta-schemas, the registry, lifecycle logs,
 cases, and fixtures against the schemas, the collection and history
 [integrity rules](docs/integrity.md), YAML, Markdown, and licensing

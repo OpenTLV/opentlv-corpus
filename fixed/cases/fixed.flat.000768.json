@@ -1,0 +1,138 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case:1",
+  "id": "fixed.flat.000768",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:fixed:5",
+      "rules": "flat"
+    },
+    "configuration": {
+      "tag": {
+        "width": 2,
+        "byte_order": "big-endian"
+      },
+      "length": {
+        "width": 1,
+        "byte_order": "big-endian"
+      }
+    },
+    "input": {
+      "octets": "777701aa000100000200000300000400000500000600000700000800000900000a00000b00000c00000d00000e00000f00001000001100001200001300001400001500001600001700001800001900001a00001b00001c00001d00001e00001f00002000002100002200002300002400002500002600002700002800002900002a00002b00002c00002d00002e00002f00003000003100003200003300003400003500003600003700003800003900003a00003b00003c00003d00003e00003f00004000004100004200004300004400004500004600004700004800004900004a00004b00004c00004d00004e00004f00005000005100005200005300005400005500005600005700005800005900005a00005b00005c00005d00005e00005f00006000006100006200006300006400006500006600006700006800006900006a00006b00006c00006d00006e00006f00007000007100007200007300007400007500007600007700007800007900007a00007b00007c00007d00007e00007f00008000008100008200008300008400008500008600008700008800008900008a00008b00008c00008d00008e00008f00009000009100009200009300009400009500009600009700009800009900009a00009b00009c00009d00009e00009f0000a00000a10000a20000a30000a40000a50000a60000a70000a80000a90000aa0000ab0000ac0000ad0000ae0000af0000b00000b10000b20000b30000b40000b50000b60000b70000b80000b90000ba0000bb0000bc0000bd0000be0000bf0000c00000c10000c20000c30000c40000c50000c60000c70000c80000c90000ca0000cb0000cc0000cd0000ce0000cf0000d00000d10000d20000d30000d40000d50000d60000d70000d80000d90000da0000db0000dc0000dd0000de0000df0000e00000e10000e20000e30000e40000e50000e60000e70000e80000e90000ea0000eb0000ec0000ed0000ee0000ef0000f00000f10000f20000f30000f40000f50000f60000f70000f80000f90000fa0000fb0000fc0000fd0000fe0000ff00777701bb",
+      "tag": "7777"
+    },
+    "assertions": [
+      {
+        "key": "lookup-first",
+        "request": {
+          "operation": "lookup",
+          "strictness": "valid-input",
+          "view": "first"
+        },
+        "clauses": [
+          "configuration.tag",
+          "valid-input.guarantee",
+          "valid-input.accept",
+          "lookup.match",
+          "lookup.first",
+          "representation.selected"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "selected": [
+              "aa"
+            ]
+          }
+        }
+      },
+      {
+        "key": "lookup-last",
+        "request": {
+          "operation": "lookup",
+          "strictness": "valid-input",
+          "view": "last"
+        },
+        "clauses": [
+          "configuration.tag",
+          "valid-input.guarantee",
+          "valid-input.accept",
+          "lookup.match",
+          "lookup.last",
+          "representation.selected"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "selected": [
+              "bb"
+            ]
+          }
+        }
+      },
+      {
+        "key": "lookup-any",
+        "request": {
+          "operation": "lookup",
+          "strictness": "valid-input",
+          "view": "any"
+        },
+        "clauses": [
+          "configuration.tag",
+          "valid-input.guarantee",
+          "valid-input.accept",
+          "lookup.match",
+          "lookup.any",
+          "representation.selected"
+        ],
+        "expect": {
+          "one_of": [
+            {
+              "outcome": "accept",
+              "selected": [
+                "aa"
+              ]
+            },
+            {
+              "outcome": "accept",
+              "selected": [
+                "bb"
+              ]
+            }
+          ],
+          "basis": "permitted-alternatives"
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Valid input: two occurrences at the ends of a sequence of 257 elements",
+    "description": "The number of elements exceeds an 8-bit counter.",
+    "tags": [
+      "keyed-lookup",
+      "repeated-tag",
+      "sequence-size",
+      "valid-input"
+    ],
+    "related": [
+      "fixed.flat.000466"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "The tag field is two-octet big-endian (configuration.tag). From offset 0, the input is exactly 257 complete elements: tag 7777 with the value aa at offsets 0 to 3, the 255 tags 0001 to 00ff in ascending order, each with an empty value, three octets per element, at offsets 4 to 768, and tag 7777 with the value bb at offsets 769 to 772. The input ends there, after 773 octets, so the guarantee holds (valid-input.guarantee). Every view therefore accepts it (valid-input.accept). Elements 1 and 257 have the queried tag 7777 (lookup.match). The view first selects element 1 with the value aa (lookup.first), and the view last element 257 with the value bb (lookup.last). The view any permits each of these elements (lookup.any). Their distinct values, in order of first occurrence, are aa and bb, so any has one alternative for each. Each result holds only the selected value (representation.selected).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-28"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

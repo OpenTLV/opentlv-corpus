@@ -1,0 +1,120 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case:1",
+  "id": "fixed.flat.000755",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:fixed:5",
+      "rules": "flat"
+    },
+    "configuration": {
+      "tag": {
+        "width": 1,
+        "byte_order": "big-endian"
+      },
+      "length": {
+        "width": 1,
+        "byte_order": "big-endian"
+      }
+    },
+    "input": {
+      "octets": "1001ab",
+      "tag": "00"
+    },
+    "assertions": [
+      {
+        "key": "lookup-first",
+        "request": {
+          "operation": "lookup",
+          "strictness": "valid-input",
+          "view": "first"
+        },
+        "clauses": [
+          "valid-input.guarantee",
+          "valid-input.accept",
+          "lookup.match",
+          "lookup.absent",
+          "representation.selected"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "selected": []
+          }
+        }
+      },
+      {
+        "key": "lookup-last",
+        "request": {
+          "operation": "lookup",
+          "strictness": "valid-input",
+          "view": "last"
+        },
+        "clauses": [
+          "valid-input.guarantee",
+          "valid-input.accept",
+          "lookup.match",
+          "lookup.absent",
+          "representation.selected"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "selected": []
+          }
+        }
+      },
+      {
+        "key": "lookup-any",
+        "request": {
+          "operation": "lookup",
+          "strictness": "valid-input",
+          "view": "any"
+        },
+        "clauses": [
+          "valid-input.guarantee",
+          "valid-input.accept",
+          "lookup.match",
+          "lookup.absent",
+          "representation.selected"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "selected": []
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Valid input: lookup of an absent zero tag",
+    "tags": [
+      "absent-tag",
+      "keyed-lookup",
+      "tag-boundary",
+      "valid-input",
+      "zero-tag"
+    ],
+    "related": [
+      "fixed.flat.000453"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "From offset 0, the input is exactly 1 complete element: tag 10 with the value ab at offsets 0 to 2. The input ends there, after 3 octets, so the guarantee holds (valid-input.guarantee). Every view therefore accepts it (valid-input.accept). No element has the queried tag 00 (lookup.match), so the tag is absent for each view (lookup.absent), and selected is empty (representation.selected).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-28"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

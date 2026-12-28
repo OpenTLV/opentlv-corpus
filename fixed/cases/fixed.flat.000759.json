@@ -1,0 +1,127 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case:1",
+  "id": "fixed.flat.000759",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:fixed:5",
+      "rules": "flat"
+    },
+    "configuration": {
+      "tag": {
+        "width": 1,
+        "byte_order": "big-endian"
+      },
+      "length": {
+        "width": 1,
+        "byte_order": "big-endian"
+      }
+    },
+    "input": {
+      "octets": "1001ab2001ee1001cd",
+      "tag": "20"
+    },
+    "assertions": [
+      {
+        "key": "lookup-first",
+        "request": {
+          "operation": "lookup",
+          "strictness": "valid-input",
+          "view": "first"
+        },
+        "clauses": [
+          "valid-input.guarantee",
+          "valid-input.accept",
+          "lookup.match",
+          "lookup.first",
+          "representation.selected"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "selected": [
+              "ee"
+            ]
+          }
+        }
+      },
+      {
+        "key": "lookup-last",
+        "request": {
+          "operation": "lookup",
+          "strictness": "valid-input",
+          "view": "last"
+        },
+        "clauses": [
+          "valid-input.guarantee",
+          "valid-input.accept",
+          "lookup.match",
+          "lookup.last",
+          "representation.selected"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "selected": [
+              "ee"
+            ]
+          }
+        }
+      },
+      {
+        "key": "lookup-any",
+        "request": {
+          "operation": "lookup",
+          "strictness": "valid-input",
+          "view": "any"
+        },
+        "clauses": [
+          "valid-input.guarantee",
+          "valid-input.accept",
+          "lookup.match",
+          "lookup.any",
+          "representation.selected"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "selected": [
+              "ee"
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Valid input: a tag that occurs once between two occurrences of another tag",
+    "description": "The repeated tag is not the queried one, so the views have the same result.",
+    "tags": [
+      "keyed-lookup",
+      "present-tag",
+      "repeated-tag",
+      "valid-input"
+    ],
+    "related": [
+      "fixed.flat.000457",
+      "fixed.flat.000758"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "From offset 0, the input is exactly 3 complete elements: tag 10 with the value ab at offsets 0 to 2, tag 20 with the value ee at offsets 3 to 5 and tag 10 with the value cd at offsets 6 to 8. The input ends there, after 9 octets, so the guarantee holds (valid-input.guarantee). Every view therefore accepts it (valid-input.accept). Only element 2 has the queried tag 20 (lookup.match). It is the first, the last and the only permitted occurrence (lookup.first, lookup.last, lookup.any), so each view selects the value ee, and selected holds only that value (representation.selected).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-28"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}
