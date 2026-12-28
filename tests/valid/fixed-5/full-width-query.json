@@ -1,0 +1,71 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case:1",
+  "id": "example.case.900505",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:fixed:5",
+      "rules": "flat"
+    },
+    "configuration": {
+      "tag": {
+        "width": 8,
+        "byte_order": "little-endian"
+      },
+      "length": {
+        "width": 1,
+        "byte_order": "big-endian"
+      }
+    },
+    "input": {
+      "octets": "080706050403020101ff",
+      "tag": "0102030405060708"
+    },
+    "assertions": [
+      {
+        "key": "lookup-first",
+        "request": {
+          "operation": "lookup",
+          "strictness": "valid-input",
+          "view": "first"
+        },
+        "clauses": [
+          "element.tag",
+          "representation.query"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "selected": [
+              "ff"
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Eight-octet queried tag",
+    "tags": [
+      "keyed-lookup",
+      "valid-input"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "The input is one complete element with an eight-octet tag and the value ff. The queried tag is written most significant octet first, independently of the little-endian tag field.",
+      "review": {
+        "status": "peer-reviewed",
+        "reviewers": [
+          "example-reviewer"
+        ],
+        "date": "2026-12-28"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "example-author"
+      ],
+      "license": "MIT"
+    }
+  }
+}

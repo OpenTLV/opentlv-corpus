@@ -44,6 +44,7 @@ VALIDATED_SCHEMAS = frozenset({
     "urn:opentlv:corpus:schema:fixed:2",
     "urn:opentlv:corpus:schema:fixed:3",
     "urn:opentlv:corpus:schema:fixed:4",
+    "urn:opentlv:corpus:schema:fixed:5",
 })
 
 REGISTRY_PATH = "registry.json"
@@ -581,6 +582,38 @@ def check_cases(corpus, registry, reuse, report, validated_schemas):
                     reuse, report, corpus.snapshot, validated_schemas, checked_schemas)
 
 
+def incomplete_fixed_element(normative):
+    """Return the offset of the element in which a Fixed TLV input ends.
+
+    Returns None when the input is a complete sequence. The result depends
+    only on the configuration and the octets, never on the queried tag or an
+    expected result, and the whole input is read.
+    """
+    tag, length = normative["configuration"]["tag"], normative["configuration"]["length"]
+    for width in (tag["width"], length["width"]):
+        if not 1 <= width <= 8:
+            raise ValueError(f"the field width {width} is outside 1 through 8")
+    byte_order = {"big-endian": "big", "little-endian": "little"}[length["byte_order"]]
+    octets = bytes.fromhex(normative["input"]["octets"])
+    offset = 0
+    while offset < len(octets):
+        value = offset + tag["width"] + length["width"]
+        if value > len(octets):
+            return offset
+        declared = int.from_bytes(octets[offset + tag["width"]:value], byte_order)
+        if declared > len(octets) - value:
+            return offset
+        offset = value + declared
+    return None
+
+
+# Editions whose contract guarantees a complete input, with the function that
+# finds an incomplete element. A payload schema cannot decide this.
+COMPLETE_INPUT = {
+    "urn:opentlv:corpus:standard:fixed:5": incomplete_fixed_element,
+}
+
+
 def removed_keys(log):
     removed = {}
     if not isinstance(log, dict) or not isinstance(log.get("events"), list):
@@ -668,6 +701,11 @@ def check_case(case, registry, ids, removed, reuse, report, snapshot, validated_
         report.error(path, "case.reuse", "REUSE.toml has no annotation for this exact path")
     elif annotated != {provenance["license"]}:
         report.error(path, "case.reuse", f"the provenance license {provenance['license']} does not match the REUSE license {', '.join(sorted(map(str, annotated)))}")
+    # Last, because an unreadable input ends the checks of the case.
+    if ref in COMPLETE_INPUT:
+        offset = COMPLETE_INPUT[ref](normative)
+        if offset is not None:
+            report.error(path, "case.incomplete-input", f"{ref} guarantees a complete input, but the input ends inside the element at offset {offset}")
 
 
 def check_assertions(case, edition, registry, report):

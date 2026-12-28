@@ -34,6 +34,8 @@ FIXED_3 = "urn:opentlv:corpus:standard:fixed:3"
 FIXED_3_SCHEMA = "urn:opentlv:corpus:schema:fixed:3"
 FIXED_4 = "urn:opentlv:corpus:standard:fixed:4"
 FIXED_4_SCHEMA = "urn:opentlv:corpus:schema:fixed:4"
+FIXED_5 = "urn:opentlv:corpus:standard:fixed:5"
+FIXED_5_SCHEMA = "urn:opentlv:corpus:schema:fixed:5"
 CASE_SCHEMA_2 = "urn:opentlv:corpus:schema:case:2"
 SEQUENCE = {"operation": "decode", "strictness": "strict", "view": "sequence"}
 FIRST = {"operation": "decode", "strictness": "strict", "view": "first"}
@@ -79,9 +81,9 @@ def make_case(case_id, octets="0101aa", reason=None, title="A synthetic case"):
     }
 
 
-def lookup(view):
-    """A lookup request of Fixed edition 2."""
-    return {"operation": "lookup", "strictness": "strict", "view": view}
+def lookup(view, strictness="strict"):
+    """A lookup request of Fixed edition 2, or of edition 5 with valid-input."""
+    return {"operation": "lookup", "strictness": strictness, "view": view}
 
 
 def first_view(assertion, key="decode-first"):
@@ -296,6 +298,7 @@ class DigestTests(unittest.TestCase):
             "example.case.000006": "sha256:e8f1ffaf1323fff5638ee3fc9bd863ad2e4c21743dabcf9f2f26ba8749f9f565",
             "example.case.000007": "sha256:3cdd22d3415856194fd376e4225109458cb11f6eb98c8adcf5a5b05ebc10e683",
             "example.case.000008": "sha256:606a0547c4cb0d2b213a748a77fa9d09c95e31f697364e3923899a7654a53ee7",
+            "example.case.000009": "sha256:44ac2e84ff7690cb9e4aac75b6b11bb4967593a19c6789803b592f4862f4598f",
         }
         for case_id, digest in expected.items():
             with self.subTest(case_id):
@@ -622,10 +625,10 @@ class CollectionTests(unittest.TestCase):
     def test_new_edition_needs_a_validating_hook(self):
         tree = Tree()
         edition = copy.deepcopy(tree.registry["standards"][0])
-        edition["ref"] = "urn:opentlv:corpus:standard:fixed:5"
-        edition["payload_schema"] = "urn:opentlv:corpus:schema:fixed:5"
+        edition["ref"] = "urn:opentlv:corpus:standard:fixed:6"
+        edition["payload_schema"] = "urn:opentlv:corpus:schema:fixed:6"
         tree.registry["standards"].append(edition)
-        tree.extra["schemas/fixed-5.schema.json"] = dump({"$id": "urn:opentlv:corpus:schema:fixed:5"})
+        tree.extra["schemas/fixed-6.schema.json"] = dump({"$id": "urn:opentlv:corpus:schema:fixed:6"})
         self.assertCodes(tree, "schema.unvalidated")
 
     def test_every_registered_edition_has_a_payload_branch(self):
@@ -808,6 +811,121 @@ class CollectionTests(unittest.TestCase):
                 tree, _ = round_trip_tree()
                 tree.case("test.flat.000001")["normative"]["assertions"][0]["request"] = dict(request)
                 self.assertCodes(tree, "case.request")
+
+    def valid_input_tree(self, octets="1001ab20001001cd", tag="10", views=("first", "last", "any"),
+                         selected="ab", tag_field=(1, "big-endian"), length_field=(1, "big-endian")):
+        """A tree with one case of edition 5 whose assertions name an occurrence."""
+        tree = Tree()
+        tree.registry["standards"].append({
+            "ref": FIXED_5,
+            "title": "Fixed TLV, edition 5",
+            "contract": "fixed/README.md",
+            "payload_schema": FIXED_5_SCHEMA,
+            "rules": ["flat"],
+            "requests": [lookup(view, "valid-input") for view in ("first", "last", "any")],
+            "clauses": ["valid-input.accept"],
+            "reasons": [],
+            "capabilities": [],
+        })
+        tree.extra["schemas/fixed-5.schema.json"] = dump({"$id": FIXED_5_SCHEMA})
+        namespace = tree.namespace("test.flat")
+        namespace["standards"].append({"ref": FIXED_5, "rules": "flat"})
+        namespace["highest_serial"] = 4
+        case = make_case("test.flat.000004")
+        case["normative"].update(
+            standard={"ref": FIXED_5, "rules": "flat"},
+            configuration={"tag": dict(zip(("width", "byte_order"), tag_field)),
+                           "length": dict(zip(("width", "byte_order"), length_field))},
+            input={"octets": octets, "tag": tag},
+            assertions=[{"key": f"lookup-{view}", "request": lookup(view, "valid-input"),
+                         "clauses": ["valid-input.accept"],
+                         "expect": {"result": {"outcome": "accept", "selected": [selected]}}}
+                        for view in views],
+        )
+        tree.add(case)
+        return tree, case["normative"]
+
+    def test_valid_input_lookup_is_a_separate_request(self):
+        # A case can request any subset of the views.
+        for views in (("first",), ("last",), ("any",), ("first", "any"), ("first", "last", "any")):
+            with self.subTest(views):
+                self.assertCodes(self.valid_input_tree(views=views)[0])
+
+        mutations = {
+            "strict request": ("case.request", lambda a: a.update(request=lookup("first"))),
+            "decode request": ("case.request", lambda a: a.update(request=dict(SEQUENCE))),
+            "strict clause": ("case.clause", lambda a: a.update(clauses=["decode.reject"])),
+            "reason": ("case.reason", lambda a: a["expect"].update(result={"outcome": "reject", "reason": "truncated.value"})),
+        }
+        for name, (code, mutate) in mutations.items():
+            with self.subTest(name):
+                tree, normative = self.valid_input_tree()
+                mutate(normative["assertions"][0])
+                self.assertCodes(tree, code)
+
+        tree, _ = self.valid_input_tree()
+        tree.case("test.flat.000001")["normative"]["assertions"][0]["request"] = lookup("first", "valid-input")
+        self.assertCodes(tree, "case.request")
+
+    def test_valid_input_lookup_accepts_complete_inputs(self):
+        big, little = "big-endian", "little-endian"
+        inputs = {
+            "empty input": ("", (1, big), (1, big)),
+            "empty value at the end": ("1001ab2000", (1, big), (1, big)),
+            "value that resembles an incomplete element": ("10022005", (1, big), (1, big)),
+            "two-octet little-endian tag": ("341201ab", (2, little), (1, big)),
+            "two-octet big-endian length": ("100001ab", (1, big), (2, big)),
+            "four-octet little-endian length": ("1001000000ab", (1, big), (4, little)),
+            "eight-octet fields": ("0000000000000010" + "0100000000000000" + "ab", (8, big), (8, little)),
+            "value of 255 octets": ("10ff" + "ab" * 255, (1, big), (1, big)),
+        }
+        for name, (octets, tag_field, length_field) in inputs.items():
+            with self.subTest(name):
+                tree, _ = self.valid_input_tree(octets, tag_field=tag_field, length_field=length_field)
+                self.assertCodes(tree)
+
+    def test_valid_input_lookup_rejects_incomplete_inputs(self):
+        # Most inputs hold a complete occurrence of the queried tag, which
+        # every assertion selects, before the incomplete element.
+        big, little = "big-endian", "little-endian"
+        inputs = {
+            "length missing after a match": ("1001ab20", "10", (1, big), (1, big), 3),
+            "value missing after a match": ("1001ab2001", "10", (1, big), (1, big), 3),
+            "value too short after a match": ("1001ab2002cd", "10", (1, big), (1, big), 3),
+            "value too short without a match": ("1001ab2002cd", "30", (1, big), (1, big), 3),
+            "repeated tag with an incomplete last occurrence": ("1001ab1002cd", "10", (1, big), (1, big), 3),
+            "tag incomplete after a match": ("341201ab12", "1234", (2, little), (1, big), 4),
+            "length incomplete after a match": ("100001ab2000", "10", (1, big), (2, big), 4),
+            "big-endian length read as declared": ("100100ab", "10", (1, big), (2, big), 0),
+            "largest length after a match": ("1001" + "00" * 7 + "ab" + "20" + "ff" * 8, "10", (1, big), (8, little), 10),
+            "only an incomplete tag": ("10", "10", (2, big), (1, big), 0),
+        }
+        for name, (octets, tag, tag_field, length_field, offset) in inputs.items():
+            for view in ("first", "last", "any"):
+                with self.subTest(name, view=view):
+                    tree, _ = self.valid_input_tree(octets, tag, (view,), tag_field=tag_field, length_field=length_field)
+                    codes, report = collection_codes(tree)
+                    self.assertEqual(codes, {"case.incomplete-input"}, "\n".join(map(str, report.findings)))
+                    self.assertIn(f"at offset {offset}", report.findings[0].message)
+
+    def test_incomplete_input_stays_valid_for_strict_requests(self):
+        # Edition 1 tests incomplete input as an expected rejection.
+        tree, _ = self.valid_input_tree()
+        self.assertEqual(tree.case("test.flat.000002")["normative"]["input"]["octets"], "0102aa")
+        self.assertCodes(tree)
+
+    def test_unreadable_valid_input_is_reported(self):
+        mutations = {
+            "odd length": lambda n: n["input"].update(octets="1001a"),
+            "no octets": lambda n: n["input"].pop("octets"),
+            "width zero": lambda n: n["configuration"].update(tag={"width": 0, "byte_order": "big-endian"}),
+            "byte order": lambda n: n["configuration"]["length"].update(byte_order="native"),
+        }
+        for name, mutate in mutations.items():
+            with self.subTest(name):
+                tree, normative = self.valid_input_tree()
+                mutate(normative)
+                self.assertCodes(tree, "structure")
 
     def test_case_files_are_directly_in_the_cases_directory(self):
         # The schema hooks select only files directly in a cases directory,

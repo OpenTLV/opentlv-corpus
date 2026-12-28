@@ -8,7 +8,7 @@ SPDX-License-Identifier: MIT
 This document is the normative contract of keyed lookup on guaranteed valid
 input in the Fixed TLV domain: which value a lookup returns, or that the tag is
 absent, when the Corpus guarantees that the input is a complete sequence. It
-defines a new edition of the [Fixed TLV contract](README.md) for
+defines edition 5 of the [Fixed TLV contract](README.md) for
 implementations whose lookup relies on such a guarantee, for example because
 they cannot report malformed input. It selects occurrences exactly as the
 [keyed lookup](keyed-lookup.md) of edition 2 does, and changes nothing in
@@ -23,19 +23,15 @@ informative.
 
 | Member | Value |
 | --- | --- |
-| `normative.standard.ref` | `urn:opentlv:corpus:standard:fixed:<edition>`, with the number assigned at registration |
+| `normative.standard.ref` | `urn:opentlv:corpus:standard:fixed:5` |
 | `normative.standard.rules` | `flat`, with the same meaning as in edition 1 |
-| Payload schema | `urn:opentlv:corpus:schema:fixed:<edition>`, with the same number |
+| Payload schema | `urn:opentlv:corpus:schema:fixed:5` |
 
-This document calls it the valid-input lookup edition. It is defined here (#88)
-but not registered. Its payload schema and registry entry follow in #89. Until
-then, no case can request a lookup on valid input, and this contract can still
-change.
-
-An edition number is
-[assigned in order of registration](../docs/strict-encoding-compatibility.md#later-editions),
-and none is reserved. The next free number is 5. Nothing else in this contract
-depends on the number.
+This document also calls it the valid-input lookup edition. It is defined here
+(#88) and registered (#89). Its requests, clauses, reasons, and capabilities
+therefore [never change](../docs/test-case-contract.md#registry). The registry
+names `fixed/README.md`, the entry point of the domain, as its contract; that
+document refers to this one for edition 5.
 
 ### Rules taken from other editions
 
@@ -114,9 +110,10 @@ These rules apply to the verification:
   accepts the same octets under the same configuration can support the
   verification.
 - **Checked for every case.** The payload schema cannot decide whether octets
-  end inside an element. A contributor check decides it from the configuration
-  and the octets alone, and reports an incomplete input as an invalid case. It
-  is part of the registration (#89).
+  end inside an element. The
+  [integrity check](../docs/integrity.md#collection-rules) decides it from the
+  configuration and the octets alone, and reports an incomplete input as
+  `case.incomplete-input`.
 - **Not repeated at execution.** Consumers and adapters rely on the guarantee.
   Neither has to verify it, and an adapter never does.
 
@@ -345,12 +342,13 @@ All rows use the input `1001ab` `2000` `1001cd` with one-octet fields:
 ### Case fragment
 
 This fragment states the normative part of a case for the second valid input.
-`<edition>` stands for the number that the registration assigns.
+The example case `example.case.000009` in
+[`examples/cases/`](../examples/README.md) is the complete case.
 
 ```json
 {
   "normative": {
-    "standard": { "ref": "urn:opentlv:corpus:standard:fixed:<edition>", "rules": "flat" },
+    "standard": { "ref": "urn:opentlv:corpus:standard:fixed:5", "rules": "flat" },
     "configuration": {
       "tag": { "width": 1, "byte_order": "big-endian" },
       "length": { "width": 1, "byte_order": "big-endian" }
@@ -397,4 +395,4 @@ This section is informative.
 | Incomplete input after a match | An invalid document | A valid case that expects the match, which would make validity depend on the queried tag and on how far an implementation reads |
 | Unexpected rejection | A failed check without a registered reason | The `truncated` reasons, which are never true for a valid input; unsupported, which would hide a wrong rejection |
 | Reuse of the accepted edition 2 cases | New cases with their own IDs, which can use the same inputs | Selecting them by their expectation, which would leak the oracle into the selection and count a partial run as strict lookup |
-| Edition number | Assigned at registration | A reserved number, which would make editions wait for each other |
+| Edition number | 5, assigned at registration in order | A reserved number, which would make editions wait for each other |

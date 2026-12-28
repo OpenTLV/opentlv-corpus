@@ -59,12 +59,11 @@ The [round-trip contract](round-trip.md) is the normative contract of edition
 4, which adds round trips in both directions as separate operations and
 changes nothing in editions 1 to 3.
 
-The [valid-input lookup contract](valid-input-lookup.md) defines a further
-edition, which adds lookup by tag on input that is guaranteed to be complete as
-a separate operation. It is not registered yet and changes nothing in editions
-1 to 4.
+The [valid-input lookup contract](valid-input-lookup.md) is the normative
+contract of edition 5, which adds lookup by tag on input that is guaranteed to
+be complete as separate requests and changes nothing in editions 1 to 4.
 
-The registry names this document as the contract of all four editions,
+The registry names this document as the contract of all five editions,
 because it is the entry point of the domain.
 
 ## Configuration
@@ -311,7 +310,7 @@ an implementation's behavior for them is outside this contract.
   [strict encoding contract](strict-encoding.md) defines encode for edition 3.
   The [round-trip contract](round-trip.md) defines round trips for edition 4.
   The [valid-input lookup contract](valid-input-lookup.md) defines lookup on
-  guaranteed valid input for an edition that is not registered yet.
+  guaranteed valid input for edition 5.
 - Interpretation of values, such as nested elements, constructed tags,
   typed values, or character strings. A value that resembles an element is
   still opaque octets.
