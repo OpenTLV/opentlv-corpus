@@ -14,7 +14,10 @@ edition 1, and `example.case.000004` requests the
 [strict encoding](../fixed/strict-encoding.md) of edition 3: one is accepted,
 and the other is a valid case whose sequence the format rejects.
 `example.case.000007` and `example.case.000008` request the
-[round trips](../fixed/round-trip.md) of edition 4, one in each direction. The
+[round trips](../fixed/round-trip.md) of edition 4, one in each direction.
+`example.case.000009` requests the
+[valid-input lookup](../fixed/valid-input-lookup.md) of edition 5 for the same
+subject as `example.case.000004`. The
 [example lifecycle log](lifecycle.json) shows a revision and a deprecation.
 
 The registry counts these cases in the namespace's highest allocated

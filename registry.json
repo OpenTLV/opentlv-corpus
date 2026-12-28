@@ -187,6 +187,56 @@
         "round-trip.second-step"
       ],
       "capabilities": []
+    },
+    {
+      "ref": "urn:opentlv:corpus:standard:fixed:5",
+      "title": "Fixed TLV, edition 5: valid-input lookup",
+      "contract": "fixed/README.md",
+      "payload_schema": "urn:opentlv:corpus:schema:fixed:5",
+      "rules": [
+        "flat"
+      ],
+      "requests": [
+        {
+          "operation": "lookup",
+          "strictness": "valid-input",
+          "view": "first"
+        },
+        {
+          "operation": "lookup",
+          "strictness": "valid-input",
+          "view": "last"
+        },
+        {
+          "operation": "lookup",
+          "strictness": "valid-input",
+          "view": "any"
+        }
+      ],
+      "clauses": [
+        "configuration.tag",
+        "configuration.length",
+        "element.layout",
+        "element.tag",
+        "element.length",
+        "element.value",
+        "sequence.layout",
+        "sequence.empty",
+        "valid-input.guarantee",
+        "valid-input.accept",
+        "lookup.subject",
+        "lookup.match",
+        "lookup.absent",
+        "lookup.first",
+        "lookup.last",
+        "lookup.any",
+        "representation.octets",
+        "representation.tag",
+        "representation.query",
+        "representation.selected"
+      ],
+      "reasons": [],
+      "capabilities": []
     }
   ],
   "namespaces": [
@@ -209,6 +259,10 @@
         },
         {
           "ref": "urn:opentlv:corpus:standard:fixed:4",
+          "rules": "flat"
+        },
+        {
+          "ref": "urn:opentlv:corpus:standard:fixed:5",
           "rules": "flat"
         }
       ],
@@ -235,9 +289,13 @@
         {
           "ref": "urn:opentlv:corpus:standard:fixed:4",
           "rules": "flat"
+        },
+        {
+          "ref": "urn:opentlv:corpus:standard:fixed:5",
+          "rules": "flat"
         }
       ],
-      "highest_serial": 8,
+      "highest_serial": 9,
       "status": "open"
     }
   ],

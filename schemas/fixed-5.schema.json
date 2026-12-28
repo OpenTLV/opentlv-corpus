@@ -1,0 +1,534 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:opentlv:corpus:schema:fixed:5",
+  "title": "Fixed TLV edition 5 payload",
+  "description": "The domain members of a case whose normative.standard.ref is urn:opentlv:corpus:standard:fixed:5, as defined by the Fixed TLV valid-input lookup contract (fixed/valid-input-lookup.md). It validates and closes the configuration, the input with its queried tag, each request, and each expected result, and restricts the assertions to the lookup requests that edition 5 permits. It cannot decide whether the input is a complete sequence, which the contract guarantees and scripts/integrity.py checks. It applies to the whole case document and leaves every other member to the case schema.",
+  "type": "object",
+  "required": [
+    "normative"
+  ],
+  "properties": {
+    "normative": {
+      "type": "object",
+      "required": [
+        "standard",
+        "configuration",
+        "input",
+        "assertions"
+      ],
+      "properties": {
+        "standard": {
+          "type": "object",
+          "required": [
+            "ref",
+            "rules"
+          ],
+          "properties": {
+            "ref": {
+              "const": "urn:opentlv:corpus:standard:fixed:5"
+            },
+            "rules": {
+              "const": "flat"
+            }
+          }
+        },
+        "configuration": {
+          "type": "object",
+          "required": [
+            "tag",
+            "length"
+          ],
+          "properties": {
+            "tag": {
+              "$ref": "#/$defs/field"
+            },
+            "length": {
+              "$ref": "#/$defs/field"
+            }
+          },
+          "additionalProperties": false
+        },
+        "input": {
+          "type": "object",
+          "required": [
+            "octets",
+            "tag"
+          ],
+          "properties": {
+            "octets": {
+              "$ref": "#/$defs/octets"
+            },
+            "tag": {
+              "$ref": "#/$defs/no_lf",
+              "description": "The queried tag as lowercase hexadecimal, most significant octet first, with two digits per octet of the configured tag width.",
+              "type": "string",
+              "pattern": "^([0-9a-f]{2}){1,8}$"
+            }
+          },
+          "additionalProperties": false
+        },
+        "assertions": {
+          "description": "Edition 5 registers three requests and no capabilities, so a case has at most three assertions, one per view.",
+          "type": "array",
+          "maxItems": 3,
+          "items": {
+            "$ref": "#/$defs/assertion"
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "configuration": {
+                "properties": {
+                  "tag": {
+                    "properties": {
+                      "width": {
+                        "const": 1
+                      }
+                    },
+                    "required": [
+                      "width"
+                    ]
+                  }
+                },
+                "required": [
+                  "tag"
+                ]
+              }
+            },
+            "required": [
+              "configuration"
+            ]
+          },
+          "then": {
+            "properties": {
+              "input": {
+                "properties": {
+                  "tag": {
+                    "pattern": "^[0-9a-f]{2}$"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "configuration": {
+                "properties": {
+                  "tag": {
+                    "properties": {
+                      "width": {
+                        "const": 2
+                      }
+                    },
+                    "required": [
+                      "width"
+                    ]
+                  }
+                },
+                "required": [
+                  "tag"
+                ]
+              }
+            },
+            "required": [
+              "configuration"
+            ]
+          },
+          "then": {
+            "properties": {
+              "input": {
+                "properties": {
+                  "tag": {
+                    "pattern": "^[0-9a-f]{4}$"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "configuration": {
+                "properties": {
+                  "tag": {
+                    "properties": {
+                      "width": {
+                        "const": 3
+                      }
+                    },
+                    "required": [
+                      "width"
+                    ]
+                  }
+                },
+                "required": [
+                  "tag"
+                ]
+              }
+            },
+            "required": [
+              "configuration"
+            ]
+          },
+          "then": {
+            "properties": {
+              "input": {
+                "properties": {
+                  "tag": {
+                    "pattern": "^[0-9a-f]{6}$"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "configuration": {
+                "properties": {
+                  "tag": {
+                    "properties": {
+                      "width": {
+                        "const": 4
+                      }
+                    },
+                    "required": [
+                      "width"
+                    ]
+                  }
+                },
+                "required": [
+                  "tag"
+                ]
+              }
+            },
+            "required": [
+              "configuration"
+            ]
+          },
+          "then": {
+            "properties": {
+              "input": {
+                "properties": {
+                  "tag": {
+                    "pattern": "^[0-9a-f]{8}$"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "configuration": {
+                "properties": {
+                  "tag": {
+                    "properties": {
+                      "width": {
+                        "const": 5
+                      }
+                    },
+                    "required": [
+                      "width"
+                    ]
+                  }
+                },
+                "required": [
+                  "tag"
+                ]
+              }
+            },
+            "required": [
+              "configuration"
+            ]
+          },
+          "then": {
+            "properties": {
+              "input": {
+                "properties": {
+                  "tag": {
+                    "pattern": "^[0-9a-f]{10}$"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "configuration": {
+                "properties": {
+                  "tag": {
+                    "properties": {
+                      "width": {
+                        "const": 6
+                      }
+                    },
+                    "required": [
+                      "width"
+                    ]
+                  }
+                },
+                "required": [
+                  "tag"
+                ]
+              }
+            },
+            "required": [
+              "configuration"
+            ]
+          },
+          "then": {
+            "properties": {
+              "input": {
+                "properties": {
+                  "tag": {
+                    "pattern": "^[0-9a-f]{12}$"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "configuration": {
+                "properties": {
+                  "tag": {
+                    "properties": {
+                      "width": {
+                        "const": 7
+                      }
+                    },
+                    "required": [
+                      "width"
+                    ]
+                  }
+                },
+                "required": [
+                  "tag"
+                ]
+              }
+            },
+            "required": [
+              "configuration"
+            ]
+          },
+          "then": {
+            "properties": {
+              "input": {
+                "properties": {
+                  "tag": {
+                    "pattern": "^[0-9a-f]{14}$"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "configuration": {
+                "properties": {
+                  "tag": {
+                    "properties": {
+                      "width": {
+                        "const": 8
+                      }
+                    },
+                    "required": [
+                      "width"
+                    ]
+                  }
+                },
+                "required": [
+                  "tag"
+                ]
+              }
+            },
+            "required": [
+              "configuration"
+            ]
+          },
+          "then": {
+            "properties": {
+              "input": {
+                "properties": {
+                  "tag": {
+                    "pattern": "^[0-9a-f]{16}$"
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  "$defs": {
+    "no_lf": {
+      "description": "A string without LF. Every pattern that ends in $ also refers to this, because some validators let $ match before a final LF.",
+      "not": {
+        "type": "string",
+        "pattern": "\\n"
+      }
+    },
+    "assertion": {
+      "type": "object",
+      "properties": {
+        "request": {
+          "type": "object",
+          "required": [
+            "operation",
+            "strictness",
+            "view"
+          ],
+          "properties": {
+            "operation": {
+              "const": "lookup"
+            },
+            "strictness": {
+              "const": "valid-input"
+            },
+            "view": {
+              "enum": [
+                "first",
+                "last",
+                "any"
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        "requires": false,
+        "expect": {
+          "description": "The case schema requires either result, or one_of with basis.",
+          "type": "object",
+          "properties": {
+            "result": {
+              "$ref": "#/$defs/result"
+            },
+            "one_of": {
+              "description": "The distinct values that the view any can select. Absence is never an alternative.",
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/selection"
+              }
+            },
+            "basis": {
+              "const": "permitted-alternatives"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "if": {
+        "properties": {
+          "request": {
+            "properties": {
+              "view": {
+                "const": "any"
+              }
+            }
+          }
+        }
+      },
+      "else": {
+        "description": "The views first and last have exactly one result for each subject.",
+        "properties": {
+          "expect": {
+            "required": [
+              "result"
+            ],
+            "properties": {
+              "one_of": false,
+              "basis": false
+            }
+          }
+        }
+      }
+    },
+    "field": {
+      "type": "object",
+      "required": [
+        "width",
+        "byte_order"
+      ],
+      "properties": {
+        "width": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 8
+        },
+        "byte_order": {
+          "enum": [
+            "big-endian",
+            "little-endian"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "octets": {
+      "$ref": "#/$defs/no_lf",
+      "description": "An octet string: lowercase hexadecimal with two digits per octet, in wire order.",
+      "type": "string",
+      "pattern": "^([0-9a-f]{2})*$"
+    },
+    "result": {
+      "description": "An acceptance. Every input is valid, so no rejection is ever expected.",
+      "type": "object",
+      "required": [
+        "outcome",
+        "selected"
+      ],
+      "properties": {
+        "outcome": {
+          "const": "accept"
+        },
+        "selected": {
+          "description": "The value of the selected occurrence, or no item when the queried tag is absent.",
+          "type": "array",
+          "maxItems": 1,
+          "items": {
+            "$ref": "#/$defs/octets"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "selection": {
+      "description": "An acceptance that selects an occurrence.",
+      "type": "object",
+      "required": [
+        "outcome",
+        "selected"
+      ],
+      "properties": {
+        "outcome": {
+          "const": "accept"
+        },
+        "selected": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 1,
+          "items": {
+            "$ref": "#/$defs/octets"
+          }
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

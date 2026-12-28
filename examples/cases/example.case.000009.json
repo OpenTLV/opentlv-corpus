@@ -1,0 +1,131 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case:1",
+  "id": "example.case.000009",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:fixed:5",
+      "rules": "flat"
+    },
+    "configuration": {
+      "tag": {
+        "width": 1,
+        "byte_order": "big-endian"
+      },
+      "length": {
+        "width": 1,
+        "byte_order": "big-endian"
+      }
+    },
+    "input": {
+      "octets": "1001ab20001001cd",
+      "tag": "10"
+    },
+    "assertions": [
+      {
+        "key": "lookup-first",
+        "request": {
+          "operation": "lookup",
+          "strictness": "valid-input",
+          "view": "first"
+        },
+        "clauses": [
+          "valid-input.accept",
+          "lookup.match",
+          "lookup.first",
+          "representation.selected"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "selected": [
+              "ab"
+            ]
+          }
+        }
+      },
+      {
+        "key": "lookup-last",
+        "request": {
+          "operation": "lookup",
+          "strictness": "valid-input",
+          "view": "last"
+        },
+        "clauses": [
+          "valid-input.accept",
+          "lookup.match",
+          "lookup.last",
+          "representation.selected"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "selected": [
+              "cd"
+            ]
+          }
+        }
+      },
+      {
+        "key": "lookup-any",
+        "request": {
+          "operation": "lookup",
+          "strictness": "valid-input",
+          "view": "any"
+        },
+        "clauses": [
+          "valid-input.accept",
+          "lookup.match",
+          "lookup.any",
+          "representation.selected"
+        ],
+        "expect": {
+          "one_of": [
+            {
+              "outcome": "accept",
+              "selected": [
+                "ab"
+              ]
+            },
+            {
+              "outcome": "accept",
+              "selected": [
+                "cd"
+              ]
+            }
+          ],
+          "basis": "permitted-alternatives"
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Valid-input lookup of a repeated tag with each occurrence view",
+    "description": "The same subject as the strict lookup in example.case.000004. The Corpus guarantees that the input is complete, so the checks do not show whether the implementation rejects an incomplete one.",
+    "tags": [
+      "keyed-lookup",
+      "repeated-tag",
+      "valid-input"
+    ],
+    "related": [
+      "example.case.000004"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "From offset 0, the input is exactly three complete elements: tag 0x10 with the value ab at offsets 0 to 2, tag 0x20 with an empty value at offsets 3 and 4, and tag 0x10 with the value cd at offsets 5 to 7, where the input ends. The guarantee therefore holds, and every view accepts the input (valid-input.accept). The queried tag equals the tag of the first and the third element (lookup.match). The view first selects the value ab (lookup.first), and the view last the value cd (lookup.last). The view any permits either occurrence (lookup.any), and their values differ, so both are listed in order of first occurrence. Each result holds only the selected value (representation.selected).",
+      "review": {
+        "status": "peer-reviewed",
+        "reviewers": [
+          "example-reviewer"
+        ],
+        "date": "2026-12-28"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "example-author"
+      ],
+      "license": "MIT"
+    }
+  }
+}
