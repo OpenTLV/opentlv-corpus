@@ -45,6 +45,7 @@ VALIDATED_SCHEMAS = frozenset({
     "urn:opentlv:corpus:schema:fixed:3",
     "urn:opentlv:corpus:schema:fixed:4",
     "urn:opentlv:corpus:schema:fixed:5",
+    "urn:opentlv:corpus:schema:fixed:6",
 })
 
 REGISTRY_PATH = "registry.json"
@@ -607,10 +608,13 @@ def incomplete_fixed_element(normative):
     return None
 
 
-# Editions whose contract guarantees a complete input, with the function that
-# finds an incomplete element. A payload schema cannot decide this.
+# The edition and strictness of the requests whose contract guarantees a
+# complete input, with the function that finds an incomplete element. A payload
+# schema cannot decide this. Other requests of the same edition can have an
+# incomplete input, but not in a case that also has a request listed here.
 COMPLETE_INPUT = {
-    "urn:opentlv:corpus:standard:fixed:5": incomplete_fixed_element,
+    ("urn:opentlv:corpus:standard:fixed:5", "valid-input"): incomplete_fixed_element,
+    ("urn:opentlv:corpus:standard:fixed:6", "valid-input"): incomplete_fixed_element,
 }
 
 
@@ -702,10 +706,11 @@ def check_case(case, registry, ids, removed, reuse, report, snapshot, validated_
     elif annotated != {provenance["license"]}:
         report.error(path, "case.reuse", f"the provenance license {provenance['license']} does not match the REUSE license {', '.join(sorted(map(str, annotated)))}")
     # Last, because an unreadable input ends the checks of the case.
-    if ref in COMPLETE_INPUT:
-        offset = COMPLETE_INPUT[ref](normative)
+    for strictness in sorted({assertion["request"]["strictness"] for assertion in case.assertions}):
+        incomplete_element = COMPLETE_INPUT.get((ref, strictness))
+        offset = incomplete_element(normative) if incomplete_element else None
         if offset is not None:
-            report.error(path, "case.incomplete-input", f"{ref} guarantees a complete input, but the input ends inside the element at offset {offset}")
+            report.error(path, "case.incomplete-input", f"the {strictness} requests of {ref} guarantee a complete input, but the input ends inside the element at offset {offset}")
 
 
 def check_assertions(case, edition, registry, report):

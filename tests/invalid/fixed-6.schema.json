@@ -1,0 +1,8 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Documents that fixed-6.schema.json rejects",
+  "description": "Validates exactly the documents that are invalid against schemas/fixed-6.schema.json, so that a check can show that every fixture in tests/invalid/fixed-6/ is rejected.",
+  "not": {
+    "$ref": "../../schemas/fixed-6.schema.json"
+  }
+}
