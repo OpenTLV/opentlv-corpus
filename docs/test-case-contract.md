@@ -825,7 +825,9 @@ rewritten. Semantic Versioning applies to the whole release:
 | Compatible fix | Patch | Patch |
 
 A release takes the highest level of its changes. The release process, its tag
-enforcement, and its publication are [defined separately](releasing.md).
+enforcement, its publication, and the [offline archive](releasing.md#release-assets)
+of the tagged files are [defined separately](releasing.md). The archive is a copy
+and has no compatibility of its own.
 
 ### Compatibility of a change
 

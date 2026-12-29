@@ -151,7 +151,7 @@ repos:
         pass_filenames: false
         always_run: true
       - id: integrity-tests
-        name: Test the integrity and consistency checks
+        name: Test the integrity and consistency checks and the release assets
         entry: python -m unittest discover -s tests
         language: system
         pass_filenames: false

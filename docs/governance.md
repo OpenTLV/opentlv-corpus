@@ -260,7 +260,22 @@ the failed steps listed. The dispatch inputs are not part of the run
 record; they are the maintainer's record. No tag or release exists after
 either run.
 
+### Settings for the release assets
+
+Since 0.3.0, a release has [assets](releasing.md#release-assets). No setting was
+changed for them. On 2026-12-29, authenticated requests to the repository API
+reported:
+
+| Setting | State |
+| --- | --- |
+| Allowed actions | Only selected actions, with full commit pins required. The list has the commits of `actions/create-github-app-token`, `actions/upload-artifact`, and `actions/download-artifact` in the [action pins](ci.md#action-pins) |
+| Immutable releases | Disabled. The Release workflow does not need this: it attaches the assets to a draft, before the Release is public |
+| Tag rulesets | `immutable-tags` and `create-release-tags` are active |
+| `release` environment | It has the two variables and the two secrets of the [publisher configuration](#publisher-configuration), with the approved fingerprint |
+
 ### Limits
+
+These limits describe the state on 2026-12-13:
 
 - The positive path, including the App token, the signed tag, the tag
   rulesets, and the Release, has not run yet. The first rehearsal and

@@ -116,10 +116,14 @@ Each consumer states which snapshots it can read. For Probe, see its
 
 ```sh
 git clone https://github.com/OpenTLV/opentlv-corpus.git
-git -C opentlv-corpus checkout --detach 14f10bf13398fb57ebf9b89c64d29a5c6ab43601
+git -C opentlv-corpus checkout --detach v0.3.0
 ```
 
-`v0.2.0` and this commit have different file layouts. The change is breaking for every
+For offline use, the [release][releases] has the same files as
+`opentlv-corpus-0.3.0.tar.gz`, with a checksum. See
+[how to use the archive](docs/releasing.md#use-the-archive-offline).
+
+`v0.2.0` and `v0.3.0` have different file layouts. The change is breaking for every
 consumer: follow the [migration guide](docs/migration-0.3.0.md), or keep your pins.
 
 ### Run with Probe
@@ -161,7 +165,7 @@ are self-reviewed: so far, their only reviewer is their author.
 | Snapshot | Fixed TLV | BER-TLV |
 | --- | --- | --- |
 | [`v0.2.0`][release] | 282 cases, 282 checks, 1 request | None |
-| Commit [`14f10bf`][snapshot], not released | 1,173 cases, 1,596 checks, 14 requests | 796 cases, 861 checks, 10 requests |
+| [`v0.3.0`][snapshot] | 1,173 cases, 1,596 checks, 14 requests | 796 cases, 861 checks, 10 requests |
 
 [`registry.json`](registry.json) lists the requests that exist. All 24 have cases.
 Anything else is not covered, even if a document discusses it. The coverage and
@@ -249,4 +253,5 @@ carries SPDX copyright and license metadata, as described in
 [support guide]: https://github.com/OpenTLV/.github/blob/main/SUPPORT.md
 [security policy]: https://github.com/OpenTLV/opentlv-corpus/security/policy
 [release]: https://github.com/OpenTLV/opentlv-corpus/tree/v0.2.0
-[snapshot]: https://github.com/OpenTLV/opentlv-corpus/tree/14f10bf13398fb57ebf9b89c64d29a5c6ab43601
+[releases]: https://github.com/OpenTLV/opentlv-corpus/releases/tag/v0.3.0
+[snapshot]: https://github.com/OpenTLV/opentlv-corpus/tree/v0.3.0

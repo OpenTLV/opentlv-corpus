@@ -16,7 +16,7 @@ them locally.
 | Quality | `.github/workflows/quality.yml` | Pull requests targeting `main`, pushes to `main`, manual dispatch, calls from Full CI | `quality` | Checks that the checkout is the commit of the run, installs the hash-locked contributor tools, runs `pip check`, runs every pre-commit hook on all files, reports the consistency counts, and checks the conformance history against the trusted base |
 | Workflow analyzers | `.github/workflows/workflow-analyzers.yml` | Pull requests targeting `main`, pushes to `main`, manual dispatch, calls from Full CI | `workflow-analyzers` | Checks that the checkout is the commit of the run, checks every workflow with actionlint, and every workflow and the Dependabot configuration with zizmor |
 | Full CI | `.github/workflows/full-ci.yml` | Manual dispatch, calls from a workflow of this repository | `quality / quality`, `workflow-analyzers / workflow-analyzers`, `full-ci` | Runs the two workflows above for one exact revision, in that order and with the online zizmor audits, then requires both to pass and records the evidence; see [Full CI](#full-ci) |
-| Release | `.github/workflows/release.yml` | Manual dispatch on `main` | `candidate`, Full CI, `release-gate`, `publish` | Requires the reviewed candidate, runs Full CI for it, fails unless Full CI validated that commit, and only with `publish` signs the tag and publishes the Release; see [releasing](releasing.md#release-workflow) |
+| Release | `.github/workflows/release.yml` | Manual dispatch on `main` | `candidate`, Full CI, `release-gate`, `publish` | Requires the reviewed candidate, builds the [release assets](releasing.md#release-assets), runs Full CI, fails unless Full CI validated that commit and the assets match it, and only with `publish` signs the tag and publishes the Release; see [releasing](releasing.md#release-workflow) |
 
 Every job runs on a GitHub-hosted Ubuntu 24.04 x86-64 runner. The jobs that
 install the tools use CPython 3.11, the oldest release the contributor
@@ -187,7 +187,7 @@ the required checks, or on a schedule, for which the
 
 | Order | Job | Runs | Validates |
 | --- | --- | --- | --- |
-| 1 | `quality / quality` | `quality.yml` | Every pre-commit hook on all files: the schemas against their meta-schemas; every case, the registry, and both lifecycle logs against their schemas; the positive and negative schema fixtures; the [collection rules](integrity.md#collection-rules), including lifecycle transitions, the projection, and definition digests; the [consistency of expected results](expectation-consistency.md); the tests of both scripts; and the JSON, YAML, Markdown, and REUSE checks. Then the [consistency counts](#consistency-counts), and the [history rules](integrity.md#history-rules) against the trusted base: the first parent on `main`, or the merge base with `main` on another branch |
+| 1 | `quality / quality` | `quality.yml` | Every pre-commit hook on all files: the schemas against their meta-schemas; every case, the registry, and both lifecycle logs against their schemas; the positive and negative schema fixtures; the [collection rules](integrity.md#collection-rules), including lifecycle transitions, the projection, and definition digests; the [consistency of expected results](expectation-consistency.md); the tests of the scripts; and the JSON, YAML, Markdown, and REUSE checks. Then the [consistency counts](#consistency-counts), and the [history rules](integrity.md#history-rules) against the trusted base: the first parent on `main`, or the merge base with `main` on another branch |
 | 2 | `workflow-analyzers / workflow-analyzers` | `workflow-analyzers.yml` with `online: true`, only after `quality` passes | actionlint, and zizmor with the online audits |
 | 3 | `full-ci` | After both, whatever their result | Fails unless both succeeded, then records the evidence |
 
@@ -300,7 +300,7 @@ Release workflow reports its own jobs as `candidate`, `release-gate`, and
 | Secrets | Only the `publish` job of the Release workflow uses secrets, from the `release` environment, which must be limited to `main`; see [publisher settings](releasing.md#publisher-settings). No other job and no pull request run can read them. The online zizmor step uses only the read-only `GITHUB_TOKEN`, on pushes to `main` and in Full CI |
 | Reusable workflows | Full CI and the Release workflow call only workflows of this repository, which run from the same commit; they pass no secrets |
 | External code | The Release workflow runs the release tools of OpenTLV/.github from a checkout pinned to a full commit SHA; see [update the release tools](releasing.md#update-the-release-tools) |
-| Timeouts | Ten minutes per job; two minutes for `full-ci` and `release-gate`, five for `candidate` |
+| Timeouts | Ten minutes per job; two minutes for `full-ci`, five for `candidate` and `release-gate` |
 | Concurrency | Each workflow names its own concurrency group, because a called workflow sees the caller's workflow name and run ID. A new push to a pull request cancels its older runs. Pushes to `main`, manual runs, Full CI, and Release runs keep their own runs. Release publication runs in the single `release-publication` group and is never cancelled |
 | Runners and caches | GitHub-hosted ephemeral runners with no dependency cache |
 
@@ -314,9 +314,12 @@ token with write access to a job that runs pull request code.
 | `actions/checkout` | v7.0.1 | `3d3c42e5aac5ba805825da76410c181273ba90b1` |
 | `actions/setup-python` | v7.1.0 | `6d4fd22b20465ccc0f7354476588e8df7c9ca0e0` |
 | `actions/create-github-app-token` | v3.4.0 | `f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc` |
+| `actions/upload-artifact` | v7.0.2 | `cf430e030ddbb5b0abf93d22962f4752f3646cd9` |
+| `actions/download-artifact` | v8.0.2 | `9000827ccba6bdab643e8b6fd33ac0654aef8333` |
 
-On 2026-12-11 for the first two actions, and on 2026-12-13 for all three,
-`git ls-remote` showed that each release tag points to the listed commit.
+On 2026-12-11 for the first two actions, on 2026-12-13 for the first three, and
+on 2026-12-29 for the last two, `git ls-remote` showed that each release tag
+points to the listed commit.
 To update an action, by hand or in a Dependabot pull request, review its
 release notes, verify that the new tag resolves to the commit
 you pin, then update the SHA and the version comment in every workflow and
