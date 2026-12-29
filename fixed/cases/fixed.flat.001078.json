@@ -1,0 +1,87 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case:1",
+  "id": "fixed.flat.001078",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:fixed:8",
+      "rules": "flat"
+    },
+    "configuration": {
+      "tag": {
+        "width": 1,
+        "byte_order": "big-endian"
+      },
+      "length": {
+        "width": 1,
+        "byte_order": "big-endian"
+      }
+    },
+    "input": {
+      "elements": [
+        {
+          "tag": "00",
+          "value": ""
+        }
+      ]
+    },
+    "assertions": [
+      {
+        "key": "encode",
+        "request": {
+          "operation": "encode",
+          "strictness": "valid-input",
+          "view": "sequence"
+        },
+        "clauses": [
+          "element.tag",
+          "element.value",
+          "sequence.layout",
+          "encode.subject",
+          "encode.length",
+          "encode.octets",
+          "encode.order",
+          "valid-input.representable",
+          "valid-input.encode",
+          "representation.sequence",
+          "representation.encoded"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "octets": "0000"
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Valid-input encode: only element, with the tag zero and an empty value",
+    "tags": [
+      "boundary-tag",
+      "empty-value",
+      "valid-input",
+      "zero-tag"
+    ],
+    "related": [
+      "fixed.flat.000956"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "The input lists exactly 1 element (representation.sequence), the whole subject (encode.subject): tag 00 with an empty value. The tag is 0x00, which is at most 255, and the number of value octets is 0, which is at most 255, so every tag and length fits its field (valid-input.representable). The derived length is 0 (encode.length). At the full field widths, the tag field is 00 and the length field 00, followed by the unchanged value (encode.octets). No tag has a special meaning, including zero and all ones (element.tag). An element with the tag zero and an empty value is written as 0000 and is not a terminator or padding (sequence.layout). An element with an empty value is written with the length 0 and no value octets (element.value). The encode accepts the sequence (valid-input.encode) and writes this element once (encode.order). The result is the whole encoding of 2 octets (representation.encoded).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-29"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

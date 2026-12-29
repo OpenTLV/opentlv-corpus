@@ -47,6 +47,7 @@ VALIDATED_SCHEMAS = frozenset({
     "urn:opentlv:corpus:schema:fixed:5",
     "urn:opentlv:corpus:schema:fixed:6",
     "urn:opentlv:corpus:schema:fixed:7",
+    "urn:opentlv:corpus:schema:fixed:8",
 })
 
 REGISTRY_PATH = "registry.json"
@@ -620,6 +621,35 @@ COMPLETE_INPUT = {
 }
 
 
+def unrepresentable_fixed_element(normative):
+    """Return the index and the field of the first element that does not fit.
+
+    Returns None when the configured fields can hold the tag and the value
+    length of every element of a Fixed TLV sequence. The result depends only on
+    the configuration and the elements, never on an expected result.
+    """
+    greatest = {}
+    for field in ("tag", "length"):
+        width = normative["configuration"][field]["width"]
+        if not 1 <= width <= 8:
+            raise ValueError(f"the field width {width} is outside 1 through 8")
+        greatest[field] = 256 ** width - 1
+    for index, element in enumerate(normative["input"]["elements"]):
+        if int.from_bytes(bytes.fromhex(element["tag"]), "big") > greatest["tag"]:
+            return index, "tag"
+        if len(bytes.fromhex(element["value"])) > greatest["length"]:
+            return index, "length"
+    return None
+
+
+# The edition and strictness of the requests whose contract guarantees that
+# every tag and value length fits its field, with the function that finds one
+# that does not. The payload schema decides this only for some length widths.
+REPRESENTABLE_INPUT = {
+    ("urn:opentlv:corpus:standard:fixed:8", "valid-input"): unrepresentable_fixed_element,
+}
+
+
 def removed_keys(log):
     removed = {}
     if not isinstance(log, dict) or not isinstance(log.get("events"), list):
@@ -713,6 +743,11 @@ def check_case(case, registry, ids, removed, reuse, report, snapshot, validated_
         offset = incomplete_element(normative) if incomplete_element else None
         if offset is not None:
             report.error(path, "case.incomplete-input", f"the {strictness} requests of {ref} guarantee a complete input, but the input ends inside the element at offset {offset}")
+        unrepresentable_element = REPRESENTABLE_INPUT.get((ref, strictness))
+        unrepresentable = unrepresentable_element(normative) if unrepresentable_element else None
+        if unrepresentable is not None:
+            index, field = unrepresentable
+            report.error(path, "case.unrepresentable-input", f"the {strictness} requests of {ref} guarantee that every tag and length fits its field, but the {field} of the element at index {index} does not")
 
 
 def check_assertions(case, edition, registry, report):

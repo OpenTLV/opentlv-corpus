@@ -195,7 +195,7 @@ so none of these needs to wait for another, and none can change edition 3:
 | Issue | Relation to edition 3 |
 | --- | --- |
 | #52, round trips | Edition 4, with a request for each direction, as the [round-trip contract](../fixed/round-trip.md) defines (#79), registered (#80). It uses the existing forms for both sides: `octets` for wire octets and `elements` for a sequence, as an input or a result. A failure of the first or second step is a rejection whose reason names the step |
-| #72, encoding on guaranteed valid input | A new edition whose request has another `strictness`. It can use the input and result forms of edition 3 without the rejections |
+| #72, encoding on guaranteed valid input | Edition 8, whose request has another `strictness`, as the [valid-input sequence contract](../fixed/valid-input-sequence.md#encode) defines (#105), registered (#107). It uses the input and result forms of edition 3 without the rejections |
 
 A new edition has its own payload schema, because each schema is
 self-contained and accepts one edition. The forms are shared by definition in

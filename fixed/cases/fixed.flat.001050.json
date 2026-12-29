@@ -1,0 +1,83 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case:1",
+  "id": "fixed.flat.001050",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:fixed:8",
+      "rules": "flat"
+    },
+    "configuration": {
+      "tag": {
+        "width": 1,
+        "byte_order": "big-endian"
+      },
+      "length": {
+        "width": 1,
+        "byte_order": "big-endian"
+      }
+    },
+    "input": {
+      "elements": [
+        {
+          "tag": "2a",
+          "value": ""
+        }
+      ]
+    },
+    "assertions": [
+      {
+        "key": "encode",
+        "request": {
+          "operation": "encode",
+          "strictness": "valid-input",
+          "view": "sequence"
+        },
+        "clauses": [
+          "element.value",
+          "encode.subject",
+          "encode.length",
+          "encode.octets",
+          "encode.order",
+          "valid-input.representable",
+          "valid-input.encode",
+          "representation.sequence",
+          "representation.encoded"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "octets": "2a00"
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Valid-input encode: single element with an empty value",
+    "tags": [
+      "empty-value",
+      "valid-input"
+    ],
+    "related": [
+      "fixed.flat.000928"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "The input lists exactly 1 element (representation.sequence), the whole subject (encode.subject): tag 2a with an empty value. The tag is 0x2a, which is at most 255, and the number of value octets is 0, which is at most 255, so every tag and length fits its field (valid-input.representable). The derived length is 0 (encode.length). At the full field widths, the tag field is 2a and the length field 00, followed by the unchanged value (encode.octets). An element with an empty value is written with the length 0 and no value octets (element.value). The encode accepts the sequence (valid-input.encode) and writes this element once (encode.order). The result is the whole encoding of 2 octets (representation.encoded).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-29"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

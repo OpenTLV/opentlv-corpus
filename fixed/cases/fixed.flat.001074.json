@@ -1,0 +1,85 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case:1",
+  "id": "fixed.flat.001074",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:fixed:8",
+      "rules": "flat"
+    },
+    "configuration": {
+      "tag": {
+        "width": 1,
+        "byte_order": "big-endian"
+      },
+      "length": {
+        "width": 1,
+        "byte_order": "big-endian"
+      }
+    },
+    "input": {
+      "elements": [
+        {
+          "tag": "ff",
+          "value": "0101aa"
+        }
+      ]
+    },
+    "assertions": [
+      {
+        "key": "encode",
+        "request": {
+          "operation": "encode",
+          "strictness": "valid-input",
+          "view": "sequence"
+        },
+        "clauses": [
+          "element.tag",
+          "element.value",
+          "encode.subject",
+          "encode.length",
+          "encode.octets",
+          "encode.order",
+          "valid-input.representable",
+          "valid-input.encode",
+          "representation.sequence",
+          "representation.encoded"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "octets": "ff030101aa"
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Valid-input encode: greatest tag with an element-like value",
+    "tags": [
+      "boundary-tag",
+      "opaque-value",
+      "valid-input"
+    ],
+    "related": [
+      "fixed.flat.000952"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "The input lists exactly 1 element (representation.sequence), the whole subject (encode.subject): tag ff with the value 0101aa. The tag is 0xff, the greatest that the field can hold, 255, and the number of value octets is 3, which is at most 255, so every tag and length fits its field (valid-input.representable). The derived length is 3 (encode.length). At the full field widths, the tag field is ff and the length field 03, followed by the unchanged value (encode.octets). No tag has a special meaning, including zero and all ones (element.tag). The value 0101aa resembles an element, but it is opaque (element.value). The encode accepts the sequence (valid-input.encode) and writes this element once (encode.order). The result is the whole encoding of 5 octets (representation.encoded).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-29"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

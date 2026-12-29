@@ -1,0 +1,113 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case:1",
+  "id": "fixed.flat.001124",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:fixed:8",
+      "rules": "flat"
+    },
+    "configuration": {
+      "tag": {
+        "width": 8,
+        "byte_order": "big-endian"
+      },
+      "length": {
+        "width": 6,
+        "byte_order": "little-endian"
+      }
+    },
+    "input": {
+      "elements": [
+        {
+          "tag": "ffffffffffffffff",
+          "value": ""
+        },
+        {
+          "tag": "0000000000000000",
+          "value": "ab"
+        },
+        {
+          "tag": "8000000000000000",
+          "value": ""
+        },
+        {
+          "tag": "7fffffffffffffff",
+          "value": "cd"
+        },
+        {
+          "tag": "ffffffffffffffff",
+          "value": "ef"
+        },
+        {
+          "tag": "0000000000000000",
+          "value": ""
+        }
+      ]
+    },
+    "assertions": [
+      {
+        "key": "encode",
+        "request": {
+          "operation": "encode",
+          "strictness": "valid-input",
+          "view": "sequence"
+        },
+        "clauses": [
+          "configuration.tag",
+          "configuration.length",
+          "element.tag",
+          "element.value",
+          "sequence.layout",
+          "encode.subject",
+          "encode.length",
+          "encode.octets",
+          "encode.order",
+          "valid-input.representable",
+          "valid-input.encode",
+          "representation.tag",
+          "representation.sequence",
+          "representation.encoded"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "octets": "ffffffffffffffff0000000000000000000000000000010000000000ab80000000000000000000000000007fffffffffffffff010000000000cdffffffffffffffff010000000000ef0000000000000000000000000000"
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Valid-input encode: boundary tags: 8-octet big-endian tags and 6-octet little-endian lengths",
+    "tags": [
+      "boundary-tag",
+      "empty-value",
+      "equal-values",
+      "repeated-tag",
+      "unsorted-tags",
+      "valid-input",
+      "zero-tag"
+    ],
+    "related": [
+      "fixed.flat.001002"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "The tag field is eight-octet big-endian (configuration.tag). The length field is six-octet little-endian (configuration.length). The input lists exactly 6 elements in sequence order (representation.sequence), the whole subject (encode.subject): tag ffffffffffffffff with an empty value, tag 0000000000000000 with the value ab, tag 8000000000000000 with an empty value, tag 7fffffffffffffff with the value cd, tag ffffffffffffffff with the value ef and tag 0000000000000000 with an empty value. Each tag has 16 digits, most significant octet first (representation.tag). The greatest tag is 0xffffffffffffffff, the greatest that the field can hold, 2^64 - 1, and the greatest number of value octets is 1, which is at most 2^48 - 1, so every tag and length fits its field (valid-input.representable). The derived lengths are 0, 1, 0, 1, 1 and 0 (encode.length). At the full field widths, the tag fields are ffffffffffffffff, 0000000000000000, 8000000000000000, 7fffffffffffffff, ffffffffffffffff and 0000000000000000, and the length fields are 000000000000, 010000000000, 000000000000, 010000000000, 010000000000 and 000000000000, each pair followed by the unchanged value (encode.octets). No tag has a special meaning, including zero and all ones (element.tag). The tags repeat and are not in ascending order, which a sequence permits, and the order is significant (sequence.layout). An element with an empty value is written with the length 0 and no value octets (element.value). The encode accepts the sequence (valid-input.encode) and writes each of the 6 elements once, in sequence order (encode.order). The result is the whole encoding of 87 octets (representation.encoded).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-29"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

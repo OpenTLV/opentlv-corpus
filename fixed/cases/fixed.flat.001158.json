@@ -1,0 +1,93 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case:1",
+  "id": "fixed.flat.001158",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:fixed:8",
+      "rules": "flat"
+    },
+    "configuration": {
+      "tag": {
+        "width": 1,
+        "byte_order": "big-endian"
+      },
+      "length": {
+        "width": 4,
+        "byte_order": "big-endian"
+      }
+    },
+    "input": {
+      "elements": [
+        {
+          "tag": "11",
+          "value": "ab"
+        },
+        {
+          "tag": "11",
+          "value": "ab"
+        },
+        {
+          "tag": "11",
+          "value": "ab"
+        }
+      ]
+    },
+    "assertions": [
+      {
+        "key": "encode",
+        "request": {
+          "operation": "encode",
+          "strictness": "valid-input",
+          "view": "sequence"
+        },
+        "clauses": [
+          "configuration.length",
+          "sequence.layout",
+          "encode.subject",
+          "encode.length",
+          "encode.octets",
+          "encode.order",
+          "valid-input.representable",
+          "valid-input.encode",
+          "representation.sequence",
+          "representation.encoded"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "octets": "1100000001ab1100000001ab1100000001ab"
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Valid-input encode: three equal elements: one-octet tags and 4-octet big-endian lengths",
+    "tags": [
+      "equal-values",
+      "repeated-tag",
+      "valid-input"
+    ],
+    "related": [
+      "fixed.flat.001034"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "The length field is four-octet big-endian (configuration.length). The input lists exactly 3 elements in sequence order (representation.sequence), the whole subject (encode.subject): tag 11 with the value ab, tag 11 with the value ab and tag 11 with the value ab. The greatest tag is 0x11, which is at most 255, and the greatest number of value octets is 1, which is at most 2^32 - 1, so every tag and length fits its field (valid-input.representable). The derived lengths are 1, 1 and 1 (encode.length). At the full field widths, the tag fields are 11, 11 and 11, and the length fields are 00000001, 00000001 and 00000001, each pair followed by the unchanged value (encode.octets). The tags repeat, which a sequence permits, and the order is significant (sequence.layout). The encode accepts the sequence (valid-input.encode) and writes each of the 3 elements once, in sequence order (encode.order). The result is the whole encoding of 18 octets (representation.encoded).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-29"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

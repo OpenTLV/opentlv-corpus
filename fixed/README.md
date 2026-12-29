@@ -68,12 +68,12 @@ normative contract of edition 6, which adds lookup of every occurrence of a tag
 as separate requests and changes nothing in editions 1 to 5.
 
 The [valid-input sequence contract](valid-input-sequence.md) is the normative
-contract of edition 7, which adds decoding of a complete sequence on input that
-is guaranteed to be complete as a separate request and changes nothing in
-editions 1 to 6. It also defines encoding on guaranteed valid input, which is
-not registered yet.
+contract of editions 7 and 8. Edition 7 adds decoding of a complete sequence on
+input that is guaranteed to be complete, and edition 8 adds encoding of a
+sequence in which every tag and value length is guaranteed to fit its field.
+They are separate requests and change nothing in editions 1 to 6.
 
-The registry names this document as the contract of all seven editions,
+The registry names this document as the contract of all eight editions,
 because it is the entry point of the domain.
 
 ## Configuration
@@ -324,7 +324,7 @@ an implementation's behavior for them is outside this contract.
   The [all-occurrences lookup contract](all-occurrences-lookup.md) defines
   lookup of every occurrence for edition 6.
   The [valid-input sequence contract](valid-input-sequence.md) defines decode on
-  guaranteed valid input for edition 7, and encode, which is not registered yet.
+  guaranteed valid input for edition 7, and encode for edition 8.
 - Interpretation of values, such as nested elements, constructed tags,
   typed values, or character strings. A value that resembles an element is
   still opaque octets.

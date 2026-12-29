@@ -1,0 +1,85 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case:1",
+  "id": "fixed.flat.001051",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:fixed:8",
+      "rules": "flat"
+    },
+    "configuration": {
+      "tag": {
+        "width": 1,
+        "byte_order": "big-endian"
+      },
+      "length": {
+        "width": 1,
+        "byte_order": "big-endian"
+      }
+    },
+    "input": {
+      "elements": [
+        {
+          "tag": "10",
+          "value": "ab"
+        },
+        {
+          "tag": "20",
+          "value": "cd"
+        }
+      ]
+    },
+    "assertions": [
+      {
+        "key": "encode",
+        "request": {
+          "operation": "encode",
+          "strictness": "valid-input",
+          "view": "sequence"
+        },
+        "clauses": [
+          "encode.subject",
+          "encode.length",
+          "encode.octets",
+          "encode.order",
+          "valid-input.representable",
+          "valid-input.encode",
+          "representation.sequence",
+          "representation.encoded"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "octets": "1001ab2001cd"
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Valid-input encode: two elements",
+    "tags": [
+      "valid-input"
+    ],
+    "related": [
+      "fixed.flat.000929"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "The input lists exactly 2 elements in sequence order (representation.sequence), the whole subject (encode.subject): tag 10 with the value ab and tag 20 with the value cd. The greatest tag is 0x20, which is at most 255, and the greatest number of value octets is 1, which is at most 255, so every tag and length fits its field (valid-input.representable). The derived lengths are 1 and 1 (encode.length). At the full field widths, the tag fields are 10 and 20, and the length fields are 01 and 01, each pair followed by the unchanged value (encode.octets). Both elements are encoded, because the subject is the whole sequence. The encode accepts the sequence (valid-input.encode) and writes each of the 2 elements once, in sequence order (encode.order). The result is the whole encoding of 6 octets (representation.encoded).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-29"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}
