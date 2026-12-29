@@ -1,0 +1,61 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case",
+  "id": "example.case.900824",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:ber",
+      "rules": "framing"
+    },
+    "configuration": {},
+    "input": {
+      "octets": "308030030402aa0000"
+    },
+    "assertions": [
+      {
+        "key": "decode",
+        "request": {
+          "operation": "decode",
+          "strictness": "strict",
+          "view": "sequence"
+        },
+        "clauses": [
+          "decode.scan"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "elements": [
+              {
+                "identifier": "30",
+                "length_form": "indefinite",
+                "contents": "30030402aa"
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Definite child with incomplete contents inside the indefinite form",
+    "tags": [],
+    "oracle": {
+      "kind": "specification",
+      "rationale": "The scan uses only the length of the definite child 30 03 and skips its contents (decode.scan), so the inner length 2 is not examined. The end-of-contents octets follow the child.",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "example-author"
+        ],
+        "date": "2026-12-29"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "example-author"
+      ],
+      "license": "MIT"
+    }
+  }
+}

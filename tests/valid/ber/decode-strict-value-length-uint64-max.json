@@ -1,0 +1,56 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case",
+  "id": "example.case.900838",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:ber",
+      "rules": "framing"
+    },
+    "configuration": {},
+    "input": {
+      "octets": "0488ffffffffffffffffaa"
+    },
+    "assertions": [
+      {
+        "key": "decode",
+        "request": {
+          "operation": "decode",
+          "strictness": "strict",
+          "view": "sequence"
+        },
+        "clauses": [
+          "decode.reject",
+          "length.long"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "reject",
+            "reason": "truncated.value"
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Length 2^64 - 1 of an incomplete element",
+    "tags": [],
+    "oracle": {
+      "kind": "specification",
+      "rationale": "The eight count octets encode 2^64 - 1 (length.long). Compared as exact integers, this is more than the one octet left (decode.reject). It is a definite length, not a marker.",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "example-author"
+        ],
+        "date": "2026-12-29"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "example-author"
+      ],
+      "license": "MIT"
+    }
+  }
+}

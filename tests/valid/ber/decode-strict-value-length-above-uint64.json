@@ -1,0 +1,56 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case",
+  "id": "example.case.900839",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:ber",
+      "rules": "framing"
+    },
+    "configuration": {},
+    "input": {
+      "octets": "0489010000000000000000"
+    },
+    "assertions": [
+      {
+        "key": "decode",
+        "request": {
+          "operation": "decode",
+          "strictness": "strict",
+          "view": "sequence"
+        },
+        "clauses": [
+          "decode.reject",
+          "length.long"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "reject",
+            "reason": "truncated.value"
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Length 2^64 of an incomplete element",
+    "tags": [],
+    "oracle": {
+      "kind": "specification",
+      "rationale": "The nine count octets encode 2^64 (length.long). Compared as an exact integer, the length is more than the zero octets left (decode.reject). A decoder that keeps only 64 bits reads 0 and wrongly accepts an empty element.",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "example-author"
+        ],
+        "date": "2026-12-29"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "example-author"
+      ],
+      "license": "MIT"
+    }
+  }
+}

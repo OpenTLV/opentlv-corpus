@@ -1,0 +1,57 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case",
+  "id": "example.case.900828",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:ber",
+      "rules": "framing"
+    },
+    "configuration": {},
+    "input": {
+      "octets": "9f1c00"
+    },
+    "assertions": [
+      {
+        "key": "decode",
+        "request": {
+          "operation": "decode",
+          "strictness": "strict",
+          "view": "sequence"
+        },
+        "clauses": [
+          "decode.reject",
+          "identifier.high",
+          "identifier.low"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "reject",
+            "reason": "malformed.tag.non-minimal"
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "High form for tag number 28",
+    "tags": [],
+    "oracle": {
+      "kind": "specification",
+      "rationale": "The number 28 is at most 30, so it has to use the single octet of the low form (identifier.low, identifier.high).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "example-author"
+        ],
+        "date": "2026-12-29"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "example-author"
+      ],
+      "license": "MIT"
+    }
+  }
+}

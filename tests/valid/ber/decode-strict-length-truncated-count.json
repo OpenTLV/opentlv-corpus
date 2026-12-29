@@ -1,0 +1,56 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case",
+  "id": "example.case.900834",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:ber",
+      "rules": "framing"
+    },
+    "configuration": {},
+    "input": {
+      "octets": "048201"
+    },
+    "assertions": [
+      {
+        "key": "decode",
+        "request": {
+          "operation": "decode",
+          "strictness": "strict",
+          "view": "sequence"
+        },
+        "clauses": [
+          "decode.reject",
+          "length.long"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "reject",
+            "reason": "truncated.header.length"
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Input ends inside the count octets",
+    "tags": [],
+    "oracle": {
+      "kind": "specification",
+      "rationale": "The initial octet 82 announces two count octets, and only one is left (length.long).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "example-author"
+        ],
+        "date": "2026-12-29"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "example-author"
+      ],
+      "license": "MIT"
+    }
+  }
+}

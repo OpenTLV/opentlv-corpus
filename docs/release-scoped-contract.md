@@ -185,7 +185,7 @@ its registry entry. It adds no file to `schemas/`.
 
 ### Adding a format
 
-A new format, such as the bounded BER profile of #40, gets the same parts as Fixed,
+A new format, such as BER-TLV (#40), gets the same parts as Fixed,
 also without a number:
 
 | Part | For a format named `ber` |

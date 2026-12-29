@@ -1,0 +1,62 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case",
+  "id": "example.case.900816",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:ber",
+      "rules": "framing"
+    },
+    "configuration": {},
+    "input": {
+      "octets": "9f8280808080808080800001aa"
+    },
+    "assertions": [
+      {
+        "key": "decode",
+        "request": {
+          "operation": "decode",
+          "strictness": "strict",
+          "view": "sequence"
+        },
+        "clauses": [
+          "identifier.high",
+          "representation.identifier"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "elements": [
+              {
+                "identifier": "9f82808080808080808000",
+                "length_form": "definite",
+                "contents": "aa"
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Tag number 2^64",
+    "tags": [],
+    "oracle": {
+      "kind": "specification",
+      "rationale": "The ten groups are 2 and nine times 0, that is 2 * 2^63 = 2^64. The number has no upper limit (identifier.high), and the identifier is kept as octets (representation.identifier).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "example-author"
+        ],
+        "date": "2026-12-29"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "example-author"
+      ],
+      "license": "MIT"
+    }
+  }
+}

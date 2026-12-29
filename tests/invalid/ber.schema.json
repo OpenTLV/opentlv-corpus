@@ -1,0 +1,8 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Documents that ber.schema.json rejects",
+  "description": "Validates exactly the documents that are invalid against schemas/ber.schema.json, so that a check can show that every fixture in tests/invalid/ber/ is rejected.",
+  "not": {
+    "$ref": "../../schemas/ber.schema.json"
+  }
+}

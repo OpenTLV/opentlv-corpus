@@ -1,0 +1,57 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case",
+  "id": "example.case.900831",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:ber",
+      "rules": "framing"
+    },
+    "configuration": {},
+    "input": {
+      "octets": "0000"
+    },
+    "assertions": [
+      {
+        "key": "decode",
+        "request": {
+          "operation": "decode",
+          "strictness": "strict",
+          "view": "sequence"
+        },
+        "clauses": [
+          "decode.reject",
+          "identifier.reserved",
+          "end-of-contents.match"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "reject",
+            "reason": "malformed.tag.reserved"
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "End-of-contents octets without an open element",
+    "tags": [],
+    "oracle": {
+      "kind": "specification",
+      "rationale": "No element with the indefinite form is open, so the octets are not end-of-contents octets (end-of-contents.match). The number zero of the universal class cannot start an element (identifier.reserved).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "example-author"
+        ],
+        "date": "2026-12-29"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "example-author"
+      ],
+      "license": "MIT"
+    }
+  }
+}

@@ -41,6 +41,7 @@ LIFECYCLE_SCHEMA = SCHEMA_PREFIX + "lifecycle"
 # registry entry fails until a hook is added.
 VALIDATED_SCHEMAS = frozenset({
     CASE_SCHEMA,
+    SCHEMA_PREFIX + "ber",
     SCHEMA_PREFIX + "fixed",
 })
 

@@ -1077,7 +1077,8 @@ class CommandTests(unittest.TestCase):
             "id": "test.flat", "collection": "conformance", "purpose": "Synthetic cases",
             "standards": [{"ref": STANDARD, "rules": "flat"}],
             "highest_serial": 20, "status": "open"})
-        for source in (*ROOT.glob("schemas/*.json"), *ROOT.glob("fixed/*.md")):
+        contracts = (ROOT / entry["contract"] for entry in self.registry["standards"])
+        for source in (*ROOT.glob("schemas/*.json"), *contracts):
             self.write(source.relative_to(ROOT).as_posix(), source.read_bytes())
         self.write_json("registry.json", self.registry)
         self.events = {"conformance": [], "example": []}

@@ -1,0 +1,98 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case",
+  "id": "example.case.900811",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:ber",
+      "rules": "framing"
+    },
+    "configuration": {},
+    "input": {
+      "octets": "01002200610042008001ffa000de00fe00"
+    },
+    "assertions": [
+      {
+        "key": "decode",
+        "request": {
+          "operation": "decode",
+          "strictness": "strict",
+          "view": "sequence"
+        },
+        "clauses": [
+          "identifier.class",
+          "identifier.form",
+          "identifier.low"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "elements": [
+              {
+                "identifier": "01",
+                "length_form": "definite",
+                "contents": ""
+              },
+              {
+                "identifier": "22",
+                "length_form": "definite",
+                "contents": ""
+              },
+              {
+                "identifier": "61",
+                "length_form": "definite",
+                "contents": ""
+              },
+              {
+                "identifier": "42",
+                "length_form": "definite",
+                "contents": ""
+              },
+              {
+                "identifier": "80",
+                "length_form": "definite",
+                "contents": "ff"
+              },
+              {
+                "identifier": "a0",
+                "length_form": "definite",
+                "contents": ""
+              },
+              {
+                "identifier": "de",
+                "length_form": "definite",
+                "contents": ""
+              },
+              {
+                "identifier": "fe",
+                "length_form": "definite",
+                "contents": ""
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Every class in primitive and constructed form",
+    "tags": [],
+    "oracle": {
+      "kind": "specification",
+      "rationale": "Bits 8 and 7 of the identifiers are 00, 01, 10, and 11 for two elements each (identifier.class), and bit 6 differs within each pair (identifier.form). All numbers are at most 30. The number zero is valid outside the universal class (identifier.low).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "example-author"
+        ],
+        "date": "2026-12-29"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "example-author"
+      ],
+      "license": "MIT"
+    }
+  }
+}

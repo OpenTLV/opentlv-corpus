@@ -1,0 +1,73 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case",
+  "id": "example.case.900810",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:ber",
+      "rules": "framing"
+    },
+    "configuration": {},
+    "input": {
+      "octets": "0401aa0401bb0400"
+    },
+    "assertions": [
+      {
+        "key": "decode",
+        "request": {
+          "operation": "decode",
+          "strictness": "strict",
+          "view": "sequence"
+        },
+        "clauses": [
+          "sequence.layout",
+          "length.short",
+          "representation.result"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "elements": [
+              {
+                "identifier": "1f1f1f",
+                "length_form": "definite",
+                "contents": "aa"
+              },
+              {
+                "identifier": "04",
+                "length_form": "definite",
+                "contents": "bb"
+              },
+              {
+                "identifier": "04",
+                "length_form": "definite",
+                "contents": ""
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Three adjacent roots with the same identifier",
+    "tags": [],
+    "oracle": {
+      "kind": "specification",
+      "rationale": "The short lengths 1, 1, and 0 place the next identifier directly after the contents (length.short, sequence.layout). Repeated identifiers and the empty contents are kept in input order (representation.result).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "example-author"
+        ],
+        "date": "2026-12-29"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "example-author"
+      ],
+      "license": "MIT"
+    }
+  }
+}

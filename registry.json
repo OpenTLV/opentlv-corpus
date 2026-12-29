@@ -450,6 +450,67 @@
           ]
         }
       ]
+    },
+    {
+      "ref": "urn:opentlv:corpus:standard:ber",
+      "title": "BER-TLV",
+      "contract": "ber/README.md",
+      "payload_schema": "urn:opentlv:corpus:schema:ber",
+      "rules": [
+        {
+          "id": "framing",
+          "requests": [
+            {
+              "operation": "decode",
+              "strictness": "strict",
+              "view": "sequence",
+              "clauses": [
+                "identifier.class",
+                "identifier.form",
+                "identifier.low",
+                "identifier.high",
+                "identifier.reserved",
+                "length.short",
+                "length.long",
+                "length.reserved",
+                "length.indefinite",
+                "end-of-contents.octets",
+                "end-of-contents.match",
+                "element.layout",
+                "element.contents",
+                "element.extent",
+                "sequence.layout",
+                "sequence.empty",
+                "decode.subject",
+                "decode.scan",
+                "decode.accept",
+                "decode.reject",
+                "representation.octets",
+                "representation.identifier",
+                "representation.length-form",
+                "representation.result"
+              ],
+              "reasons": [
+                "truncated",
+                "truncated.header",
+                "truncated.header.tag",
+                "truncated.header.length",
+                "truncated.value",
+                "truncated.end-of-contents",
+                "malformed",
+                "malformed.tag",
+                "malformed.tag.non-minimal",
+                "malformed.tag.reserved",
+                "malformed.length",
+                "malformed.length.reserved",
+                "malformed.length.indefinite-primitive",
+                "malformed.end-of-contents"
+              ],
+              "capabilities": []
+            }
+          ]
+        }
+      ]
     }
   ],
   "namespaces": [
@@ -477,6 +538,19 @@
         }
       ],
       "highest_serial": 12,
+      "status": "open"
+    },
+    {
+      "id": "ber.framing",
+      "collection": "conformance",
+      "purpose": "BER-TLV cases with the framing rule set",
+      "standards": [
+        {
+          "ref": "urn:opentlv:corpus:standard:ber",
+          "rules": "framing"
+        }
+      ],
+      "highest_serial": 0,
       "status": "open"
     }
   ],
@@ -532,6 +606,50 @@
       "id": "round-trip.second-step",
       "parent": "round-trip",
       "description": "The second step rejected the result of the first step"
+    },
+    {
+      "id": "truncated.end-of-contents",
+      "parent": "truncated",
+      "description": "The input ends where the end-of-contents octets of an open element are incomplete or missing"
+    },
+    {
+      "id": "malformed",
+      "description": "The octets of a field break a rule of the format"
+    },
+    {
+      "id": "malformed.tag",
+      "parent": "malformed",
+      "description": "The tag field breaks a rule of the format"
+    },
+    {
+      "id": "malformed.tag.non-minimal",
+      "parent": "malformed.tag",
+      "description": "The tag field is not the shortest form of its tag number"
+    },
+    {
+      "id": "malformed.tag.reserved",
+      "parent": "malformed.tag",
+      "description": "The tag is reserved and cannot start an element"
+    },
+    {
+      "id": "malformed.length",
+      "parent": "malformed",
+      "description": "The length field breaks a rule of the format"
+    },
+    {
+      "id": "malformed.length.reserved",
+      "parent": "malformed.length",
+      "description": "The length field starts with a reserved octet"
+    },
+    {
+      "id": "malformed.length.indefinite-primitive",
+      "parent": "malformed.length",
+      "description": "A primitive element has the indefinite length form"
+    },
+    {
+      "id": "malformed.end-of-contents",
+      "parent": "malformed",
+      "description": "The first end-of-contents octet is not followed by the second one"
     }
   ],
   "capabilities": [],
