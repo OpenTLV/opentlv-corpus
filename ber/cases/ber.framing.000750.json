@@ -1,0 +1,125 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case",
+  "id": "ber.framing.000750",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:ber",
+      "rules": "framing"
+    },
+    "configuration": {},
+    "input": {
+      "octets": "30030401aa308005000201bb0000",
+      "identifier": "30"
+    },
+    "assertions": [
+      {
+        "key": "lookup-first",
+        "request": {
+          "operation": "lookup",
+          "strictness": "strict",
+          "view": "first"
+        },
+        "clauses": [
+          "lookup.match",
+          "representation.selected",
+          "lookup.first"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "selected": [
+              {
+                "identifier": "30",
+                "length_form": "definite",
+                "elements": [
+                  {
+                    "identifier": "04",
+                    "length_form": "definite",
+                    "contents": "aa"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "key": "lookup-all",
+        "request": {
+          "operation": "lookup",
+          "strictness": "strict",
+          "view": "all"
+        },
+        "clauses": [
+          "lookup.match",
+          "representation.selected",
+          "lookup.all"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "selected": [
+              {
+                "identifier": "30",
+                "length_form": "definite",
+                "elements": [
+                  {
+                    "identifier": "04",
+                    "length_form": "definite",
+                    "contents": "aa"
+                  }
+                ]
+              },
+              {
+                "identifier": "30",
+                "length_form": "indefinite",
+                "elements": [
+                  {
+                    "identifier": "05",
+                    "length_form": "definite",
+                    "contents": ""
+                  },
+                  {
+                    "identifier": "02",
+                    "length_form": "definite",
+                    "contents": "bb"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Two constructed occurrences with different children",
+    "tags": [
+      "constructed",
+      "indefinite-length",
+      "keyed-lookup",
+      "mixed-forms",
+      "multiple-elements",
+      "present-identifier",
+      "repeated-identifier"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "Both outermost elements have the identifier 30 (lookup.match). The children of the two are not merged (representation.selected). The view first selects the one that starts first (lookup.first), and the view all selects every one in wire order (lookup.all).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-29"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

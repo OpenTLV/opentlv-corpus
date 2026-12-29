@@ -1,0 +1,82 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case",
+  "id": "ber.framing.000790",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:ber",
+      "rules": "framing"
+    },
+    "configuration": {},
+    "input": {
+      "octets": "0401aa30030402bb",
+      "identifier": "04"
+    },
+    "assertions": [
+      {
+        "key": "lookup-first",
+        "request": {
+          "operation": "lookup",
+          "strictness": "strict",
+          "view": "first"
+        },
+        "clauses": [
+          "structure.boundary",
+          "lookup.reject"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "reject",
+            "reason": "nesting"
+          }
+        }
+      },
+      {
+        "key": "lookup-all",
+        "request": {
+          "operation": "lookup",
+          "strictness": "strict",
+          "view": "all"
+        },
+        "clauses": [
+          "structure.boundary",
+          "lookup.reject"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "reject",
+            "reason": "nesting"
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Occurrence before an element with a crossing child",
+    "tags": [
+      "complete-occurrence",
+      "constructed",
+      "crosses-parent",
+      "flat-only",
+      "keyed-lookup",
+      "truncated-contents"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "The definite element 30 is complete, but its child 04 states two content octets and one is left in it (structure.boundary). The occurrence before it does not change this. Both views reject the whole input with nesting (lookup.reject).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-29"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

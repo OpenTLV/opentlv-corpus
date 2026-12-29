@@ -14,6 +14,9 @@ It is a decision record and not a contract. It registers nothing: only a request
 one. Fixed TLV has eight lookups and two other `valid-input` requests. None of them is a reason
 to add the same request here.
 
+The two supported lookups were registered in #139. Their [contract](../ber/lookup.md) replaces the description
+below, and [lookup coverage](ber-lookup-coverage.md) records their cases.
+
 ## Decision
 
 A candidate is supported only if all of these are true:

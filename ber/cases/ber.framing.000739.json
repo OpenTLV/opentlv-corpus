@@ -1,0 +1,88 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case",
+  "id": "ber.framing.000739",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:ber",
+      "rules": "framing"
+    },
+    "configuration": {},
+    "input": {
+      "octets": "30800401aa0000",
+      "identifier": "04"
+    },
+    "assertions": [
+      {
+        "key": "lookup-first",
+        "request": {
+          "operation": "lookup",
+          "strictness": "strict",
+          "view": "first"
+        },
+        "clauses": [
+          "end-of-contents.match",
+          "lookup.scope",
+          "lookup.accept",
+          "lookup.absent"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "selected": []
+          }
+        }
+      },
+      {
+        "key": "lookup-all",
+        "request": {
+          "operation": "lookup",
+          "strictness": "strict",
+          "view": "all"
+        },
+        "clauses": [
+          "end-of-contents.match",
+          "lookup.scope",
+          "lookup.accept",
+          "lookup.absent"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "selected": []
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Identifier only in an indefinite parent",
+    "tags": [
+      "absent-identifier",
+      "constructed",
+      "descendant-only",
+      "indefinite-length",
+      "keyed-lookup"
+    ],
+    "related": [
+      "ber.framing.000163"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "The element 04 is a child of 30, which ends with its end-of-contents octets (end-of-contents.match). Only outermost elements are searched (lookup.scope). The input is accepted, and the identifier is absent for both views (lookup.accept, lookup.absent).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-29"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

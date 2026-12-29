@@ -1,0 +1,84 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case",
+  "id": "ber.framing.000772",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:ber",
+      "rules": "framing"
+    },
+    "configuration": {},
+    "input": {
+      "octets": "05000401",
+      "identifier": "05"
+    },
+    "assertions": [
+      {
+        "key": "lookup-first",
+        "request": {
+          "operation": "lookup",
+          "strictness": "strict",
+          "view": "first"
+        },
+        "clauses": [
+          "element.contents",
+          "lookup.subject",
+          "lookup.reject"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "reject",
+            "reason": "truncated.value"
+          }
+        }
+      },
+      {
+        "key": "lookup-all",
+        "request": {
+          "operation": "lookup",
+          "strictness": "strict",
+          "view": "all"
+        },
+        "clauses": [
+          "element.contents",
+          "lookup.subject",
+          "lookup.reject"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "reject",
+            "reason": "truncated.value"
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Complete occurrence before a defect, truncated.value",
+    "tags": [
+      "complete-occurrence",
+      "keyed-lookup",
+      "truncated-contents"
+    ],
+    "related": [
+      "ber.framing.000257"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "The element 05 is complete and has the queried identifier. The element 04 states one content octet, and none is left (element.contents). The whole input is read, also after an occurrence (lookup.subject), and there is no partial result. Both views reject the whole input with truncated.value (lookup.reject).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-29"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

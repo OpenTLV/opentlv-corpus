@@ -35,11 +35,12 @@ else:
     import integrity
 
 
-# The members of the input that belong to the subject, by operation.
+# The members of the input that belong to the subject, by operation. A lookup
+# names its query tag in Fixed TLV and identifier in BER-TLV.
 SUBJECT = {
     "decode": ("octets",),
     "encode": ("elements",),
-    "lookup": ("octets", "tag"),
+    "lookup": ("octets", "tag", "identifier"),
     "decode-encode": ("octets",),
     "encode-decode": ("elements",),
 }
@@ -95,7 +96,8 @@ class Check:
 
     @cached_property
     def subject(self):
-        members = {name: self.input[name] for name in SUBJECT[self.request.operation]}
+        members = {name: self.input[name] for name in SUBJECT[self.request.operation]
+                   if name in self.input}
         return integrity.canonical([self.configuration, members])
 
     @property
@@ -279,12 +281,23 @@ def compare_lookup(decode, lookup):
     return compare_selected(projected, lookup.result["selected"], " (derived)")
 
 
+def compare_ber_lookup(decode, lookup):
+    """Compare the outermost elements of a structural decode with a lookup."""
+    projected = [element for element in decode.elements
+                 if element["identifier"] == lookup.input["identifier"]]
+    if lookup.request.view == "first":
+        projected = projected[:1]
+    return compare_ber_selected(projected, lookup.result["selected"], " (derived)")
+
+
 def compare_results(first, second):
     """Compare the expectations of the same operation and view."""
     if first.request.view == "any":
         return compare_alternatives(selections(first), selections(second))
-    elements = compare_ber_elements if first.request.format == "ber" else compare_elements
-    for member, compare in (("selected", compare_selected), ("elements", elements),
+    selected, elements = ((compare_ber_selected, compare_ber_elements)
+                          if first.request.format == "ber"
+                          else (compare_selected, compare_elements))
+    for member, compare in (("selected", selected), ("elements", elements),
                             ("octets", compare_octets)):
         if member in first.result:
             return compare(first.result[member], second.result[member])
@@ -465,11 +478,22 @@ def constructed(element):
     return bool(int(element["identifier"][:2], 16) & 0x20)
 
 
-def compare_ber_elements(first, second, compare_contents=None, path=""):
+def compare_ber_selected(first, second, mark=""):
+    """Compare whole elements, with all their descendants."""
+    if bool(first) != bool(second):
+        texts = (f"{len(side)} elements" if side else "no element" for side in (first, second))
+        differences = [Difference("consistency.presence", "selected", 0, *texts)]
+    else:
+        differences = compare_ber_elements(first, second, member="selected")
+    return [item._replace(first=item.first + mark) for item in differences]
+
+
+def compare_ber_elements(first, second, compare_contents=None, path="", member="elements"):
     """The first difference in wire order, also between nested elements.
 
     With compare_contents, the function decides whether the contents of two
-    elements agree, and nested elements are not compared.
+    elements agree, and nested elements are not compared. The member is the
+    name of the outermost list.
     """
     headers = [[(element["identifier"], element["length_form"]) for element in side]
                for side in (first, second)]
@@ -477,14 +501,13 @@ def compare_ber_elements(first, second, compare_contents=None, path=""):
     if len(first) != len(second):
         texts = (position_text([" ".join(header) for header in side], index, "elements")
                  for side in headers)
-        return [Difference("consistency.count", f"{path}elements[{index}]", index, *texts)]
+        return [Difference("consistency.count", f"{path}{member}[{index}]", index, *texts)]
     for index, (left, right) in enumerate(zip(first, second)):
-        location = f"{path}elements[{index}]"
-        for member in ("identifier", "length_form"):
-            if left[member] != right[member]:
-                name = member.replace("_", "-")
-                return [Difference(f"consistency.{name}", f"{location}.{member}", index,
-                                   json.dumps(left[member]), json.dumps(right[member]))]
+        location = f"{path}{member}[{index}]"
+        for name in ("identifier", "length_form"):
+            if left[name] != right[name]:
+                return [Difference(f"consistency.{name.replace('_', '-')}", f"{location}.{name}",
+                                   index, json.dumps(left[name]), json.dumps(right[name]))]
         if compare_contents is None and "elements" in left and "elements" in right:
             nested = compare_ber_elements(left["elements"], right["elements"], None,
                                           f"{location}.")
@@ -530,6 +553,7 @@ def ber(operation, strictness, view):
 FLAT_DECODE = ber("decode", "strict", "sequence")
 TREE_DECODE = ber("decode", "strict", "tree")
 BER_VIEWS = ("sequence", "tree")
+BER_LOOKUP_VIEWS = ("first", "all")
 
 REQUESTS = (
     *(fixed("decode", strictness) for strictness in STRICTNESS),
@@ -540,6 +564,7 @@ REQUESTS = (
     *(ber(operation, "strict", view)
       for operation in ("decode", "encode", "decode-encode", "encode-decode")
       for view in BER_VIEWS),
+    *(ber("lookup", "strict", view) for view in BER_LOOKUP_VIEWS),
 )
 # The formats of these requests. Checks of other formats are only counted.
 FORMATS = {request.format for request in REQUESTS}
@@ -597,6 +622,10 @@ RELATIONS = (
       for view in BER_VIEWS),
     Relation("view.decode-encode.strict", ber("decode-encode", "strict", "sequence"),
              ber("decode-encode", "strict", "tree"), octets_keys, compare_shortened_views),
+    # A lookup accepts and rejects the same octets as the structural decode.
+    *(Relation(f"decode-lookup.ber.{view}", TREE_DECODE, ber("lookup", "strict", view),
+               octets_keys, compare_ber_lookup)
+      for view in BER_LOOKUP_VIEWS),
 )
 # This relation compares the checks of each request with each other.
 REPEATED_SUBJECT = "repeated-subject"

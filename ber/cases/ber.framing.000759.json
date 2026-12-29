@@ -1,0 +1,100 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case",
+  "id": "ber.framing.000759",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:ber",
+      "rules": "framing"
+    },
+    "configuration": {},
+    "input": {
+      "octets": "9f8280808080808080800001aa9f8280808080808080800101bb",
+      "identifier": "9f82808080808080808001"
+    },
+    "assertions": [
+      {
+        "key": "lookup-first",
+        "request": {
+          "operation": "lookup",
+          "strictness": "strict",
+          "view": "first"
+        },
+        "clauses": [
+          "identifier.high",
+          "representation.identifier",
+          "lookup.match",
+          "lookup.first"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "selected": [
+              {
+                "identifier": "9f82808080808080808001",
+                "length_form": "definite",
+                "contents": "bb"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "key": "lookup-all",
+        "request": {
+          "operation": "lookup",
+          "strictness": "strict",
+          "view": "all"
+        },
+        "clauses": [
+          "identifier.high",
+          "representation.identifier",
+          "lookup.match",
+          "lookup.all"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "selected": [
+              {
+                "identifier": "9f82808080808080808001",
+                "length_form": "definite",
+                "contents": "bb"
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Long identifiers that differ only in the last octet",
+    "tags": [
+      "class-context-specific",
+      "high-tag-number",
+      "keyed-lookup",
+      "large-tag-number",
+      "multiple-elements",
+      "present-identifier",
+      "primitive",
+      "similar-identifiers"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "The two identifiers have eleven octets and the numbers 2^64 and 2^64 + 1 (identifier.high). An identifier is the string of all its octets (representation.identifier), and only the last octet shows which element matches (lookup.match). It is the only occurrence, so both views select it (lookup.first, lookup.all).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-29"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

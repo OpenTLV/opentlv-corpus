@@ -1,0 +1,131 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case",
+  "id": "ber.framing.000762",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:ber",
+      "rules": "framing"
+    },
+    "configuration": {},
+    "input": {
+      "octets": "30090401aa0201bb0401cc",
+      "identifier": "30"
+    },
+    "assertions": [
+      {
+        "key": "lookup-first",
+        "request": {
+          "operation": "lookup",
+          "strictness": "strict",
+          "view": "first"
+        },
+        "clauses": [
+          "lookup.match",
+          "structure.children",
+          "representation.selected",
+          "lookup.first"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "selected": [
+              {
+                "identifier": "30",
+                "length_form": "definite",
+                "elements": [
+                  {
+                    "identifier": "04",
+                    "length_form": "definite",
+                    "contents": "aa"
+                  },
+                  {
+                    "identifier": "02",
+                    "length_form": "definite",
+                    "contents": "bb"
+                  },
+                  {
+                    "identifier": "04",
+                    "length_form": "definite",
+                    "contents": "cc"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "key": "lookup-all",
+        "request": {
+          "operation": "lookup",
+          "strictness": "strict",
+          "view": "all"
+        },
+        "clauses": [
+          "lookup.match",
+          "structure.children",
+          "representation.selected",
+          "lookup.all"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "selected": [
+              {
+                "identifier": "30",
+                "length_form": "definite",
+                "elements": [
+                  {
+                    "identifier": "04",
+                    "length_form": "definite",
+                    "contents": "aa"
+                  },
+                  {
+                    "identifier": "02",
+                    "length_form": "definite",
+                    "contents": "bb"
+                  },
+                  {
+                    "identifier": "04",
+                    "length_form": "definite",
+                    "contents": "cc"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Selected definite element with children",
+    "tags": [
+      "constructed",
+      "keyed-lookup",
+      "multiple-children",
+      "present-identifier"
+    ],
+    "related": [
+      "ber.framing.000160"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "The outermost element 30 matches (lookup.match). Its nine content octets are three children (structure.children). The selected element is returned as a whole, with its children in wire order (representation.selected). It is the only occurrence, so both views select it (lookup.first, lookup.all).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-29"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}
