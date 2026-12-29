@@ -166,5 +166,5 @@ The 29 differences were reviewed again with the contract and do not change an ex
 These observations are not the first pinned conformance run. That run needs a merged Corpus
 commit with these cases and a TestLab adapter that declares this request. TestLab owns the
 adapter, the run, and its report, which has to name the Corpus, Probe, TestLab, and Library
-commits, and to list unsupported checks separately. #129 stays open until this evidence
-exists.
+commits, and to list unsupported checks separately. The
+[coverage audit](ber-coverage-audit.md#pinned-run) (#133) tracks this evidence.

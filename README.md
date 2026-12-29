@@ -43,7 +43,8 @@ reviewed cases of all ten requests are in `ber/cases/`:
 The [request and coverage matrix](docs/ber-coverage-matrix.md) lists the registered
 requests and the boundaries that the cases have to cover. The
 [lookup and valid-input assessment](docs/ber-lookup-valid-input-assessment.md) states which
-further requests are deferred or excluded.
+further requests are deferred or excluded. The [coverage audit](docs/ber-coverage-audit.md) counts the cases, checks,
+and exclusions of all requests, and states which conformance evidence is missing.
 
 ## Fixed TLV
 
