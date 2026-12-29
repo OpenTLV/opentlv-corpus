@@ -1,0 +1,83 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case:1",
+  "id": "fixed.flat.000943",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:fixed:7",
+      "rules": "flat"
+    },
+    "configuration": {
+      "tag": {
+        "width": 1,
+        "byte_order": "big-endian"
+      },
+      "length": {
+        "width": 1,
+        "byte_order": "big-endian"
+      }
+    },
+    "input": {
+      "octets": "1001bb1001cc1001aa"
+    },
+    "assertions": [
+      {
+        "key": "decode",
+        "request": {
+          "operation": "decode",
+          "strictness": "valid-input",
+          "view": "sequence"
+        },
+        "clauses": [
+          "sequence.layout",
+          "valid-input.guarantee",
+          "valid-input.decode",
+          "representation.result"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "elements": [
+              {
+                "tag": "10",
+                "value": "bb"
+              },
+              {
+                "tag": "10",
+                "value": "cc"
+              },
+              {
+                "tag": "10",
+                "value": "aa"
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Valid-input decode: three adjacent elements with the same tag and unsorted values",
+    "tags": [
+      "repeated-tag",
+      "valid-input"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "From offset 0, the input is exactly 3 complete elements: tag 10 with the value bb at offsets 0 to 2, tag 10 with the value cc at offsets 3 to 5 and tag 10 with the value aa at offsets 6 to 8. The input ends there, after 9 octets, so the guarantee holds (valid-input.guarantee). The tags repeat, which a sequence permits, and the order is significant (sequence.layout). The decode accepts the input and lists each of the 3 elements once, in input order (valid-input.decode), with its tag and value (representation.result).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-29"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

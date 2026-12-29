@@ -1,0 +1,97 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case:1",
+  "id": "fixed.flat.000957",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:fixed:7",
+      "rules": "flat"
+    },
+    "configuration": {
+      "tag": {
+        "width": 1,
+        "byte_order": "big-endian"
+      },
+      "length": {
+        "width": 1,
+        "byte_order": "big-endian"
+      }
+    },
+    "input": {
+      "octets": "00001001ab000000002001cd"
+    },
+    "assertions": [
+      {
+        "key": "decode",
+        "request": {
+          "operation": "decode",
+          "strictness": "valid-input",
+          "view": "sequence"
+        },
+        "clauses": [
+          "element.value",
+          "sequence.layout",
+          "valid-input.guarantee",
+          "valid-input.decode",
+          "representation.result"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "elements": [
+              {
+                "tag": "00",
+                "value": ""
+              },
+              {
+                "tag": "10",
+                "value": "ab"
+              },
+              {
+                "tag": "00",
+                "value": ""
+              },
+              {
+                "tag": "00",
+                "value": ""
+              },
+              {
+                "tag": "20",
+                "value": "cd"
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Valid-input decode: zero tags with empty values before and between other elements",
+    "tags": [
+      "boundary-tag",
+      "empty-value",
+      "equal-values",
+      "repeated-tag",
+      "unsorted-tags",
+      "valid-input",
+      "zero-tag"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "From offset 0, the input is exactly 5 complete elements: tag 00 with an empty value at offsets 0 and 1, tag 10 with the value ab at offsets 2 to 4, tag 00 with an empty value at offsets 5 and 6, tag 00 with an empty value at offsets 7 and 8 and tag 20 with the value cd at offsets 9 to 11. The input ends there, after 12 octets, so the guarantee holds (valid-input.guarantee). The octets 0000 are an element and not a terminator or padding (sequence.layout). The tags repeat and are not in ascending order, and the order is significant. Each length 0 gives an empty value (element.value), and an element with an empty value is listed like any other. The decode accepts the input and lists each of the 5 elements once, in input order (valid-input.decode), with its tag and value (representation.result).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-29"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

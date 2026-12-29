@@ -1,0 +1,77 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case:1",
+  "id": "fixed.flat.001033",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:fixed:7",
+      "rules": "flat"
+    },
+    "configuration": {
+      "tag": {
+        "width": 1,
+        "byte_order": "big-endian"
+      },
+      "length": {
+        "width": 4,
+        "byte_order": "big-endian"
+      }
+    },
+    "input": {
+      "octets": "1100000000"
+    },
+    "assertions": [
+      {
+        "key": "decode",
+        "request": {
+          "operation": "decode",
+          "strictness": "valid-input",
+          "view": "sequence"
+        },
+        "clauses": [
+          "configuration.length",
+          "element.length",
+          "element.value",
+          "valid-input.guarantee",
+          "valid-input.decode",
+          "representation.result"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "elements": [
+              {
+                "tag": "11",
+                "value": ""
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Valid-input decode: single element with an empty value: one-octet tags and 4-octet big-endian lengths",
+    "tags": [
+      "empty-value",
+      "valid-input"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "The length field is four-octet big-endian (configuration.length). The length field 00000000 holds 0 (element.length). From offset 0, the input is exactly 1 complete element: tag 11 with an empty value at offsets 0 to 4. The input ends there, after 5 octets, so the guarantee holds (valid-input.guarantee). The length 0 gives an empty value (element.value), and an element with an empty value is listed like any other. The decode accepts the input and lists this element (valid-input.decode), with its tag and value (representation.result).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-29"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

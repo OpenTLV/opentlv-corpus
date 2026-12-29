@@ -100,8 +100,9 @@ this order:
   `last`, or `any`, edition 3 only `encode`, `strict`, `sequence`,
   edition 4 only `decode-encode` or `encode-decode` with `strict`,
   `sequence`, edition 5 only `lookup`, `valid-input` with the view
-  `first`, `last`, or `any`, and edition 6 only `lookup` with `strict` or
-  `valid-input` and the view `all`. See [operations](#operations).
+  `first`, `last`, or `any`, edition 6 only `lookup` with `strict` or
+  `valid-input` and the view `all`, and edition 7 only `decode`,
+  `valid-input`, `sequence`. See [operations](#operations).
 - **Clauses.** `clauses` is a nonempty array of distinct clause IDs that the
   referenced edition defines, such as `element.tag`. They name the rules
   that justify the expectation. Their order carries no meaning. A clause ID
@@ -113,7 +114,7 @@ this order:
   assertions omit it.
 - **No redundant assertions.** No two assertions of a case have the same
   `request` and the same set of `requires`. Such assertions would be the
-  same check twice. A case of Fixed edition 1 or 3 therefore has exactly one
+  same check twice. A case of Fixed edition 1, 3, or 7 therefore has exactly one
   assertion, and an edition 2 or 5 case at most three, one for each view. A case
   of edition 4 also has exactly one, because its input belongs to one
   direction. An edition 6 case has at most two, one for each strictness.
@@ -146,6 +147,7 @@ defines the members of `input` and of the accepted result that go with it:
 | Fixed edition 5 | `lookup`, `valid-input`, and `first`, `last`, or `any` | `octets`, guaranteed to be a complete sequence, and the queried `tag` | `selected`, as in edition 2 |
 | Fixed edition 6 | `lookup`, `strict`, `all` | `octets` and the queried `tag` | `selected`: the value of every occurrence in wire order, or nothing when the tag is absent |
 | Fixed edition 6 | `lookup`, `valid-input`, `all` | `octets`, guaranteed to be a complete sequence, and the queried `tag` | `selected`, as for `strict` |
+| Fixed edition 7 | `decode`, `valid-input`, `sequence` | `octets`, guaranteed to be a complete sequence | `elements`, as in edition 1 |
 
 - **No substitution.** A lookup is never a decode with a filter, and a result
   for one request is never a result for another. Decode, lookup, encode, and
@@ -155,7 +157,8 @@ defines the members of `input` and of the accepted result that go with it:
   payload schema ties each request to the form of its input and result. The
   `strict` and the `valid-input` lookup have the same form of result, but are
   different requests, and neither replaces the other. The same holds for the
-  view `all` and the views that select one occurrence.
+  `strict` and the `valid-input` decode, which belong to different editions, and
+  for the view `all` and the views that select one occurrence.
 - **Operands.** An argument of an operation that is part of its subject, such
   as the queried tag, is a member of `input`, which the domain defines.
   `request` has the same three members for every domain.
@@ -204,7 +207,7 @@ correct for the request, and `basis` names how the contract states it:
 
 The cited `clauses` must contain the clauses that permit the alternatives,
 and `informative.oracle.rationale` must explain them. Fixed editions 1, 3, 4,
-and 6 define exactly one result for each input, so every Fixed decode, encode,
+6, and 7 define exactly one result for each input, so every Fixed decode, encode,
 round-trip, or all-occurrences lookup assertion uses `result`. In editions 2 and 5, only a lookup with the view `any` uses `one_of`,
 with `permitted-alternatives`, when the occurrences of the queried tag have
 different values.
@@ -403,6 +406,12 @@ these members differently:
 | Accepted result | `outcome` `accept` and `selected`: an array with the value of every occurrence of the queried tag, in wire order and with repeated and empty values, or an empty array when the tag is absent | The same |
 | Rejected result | As in edition 1 | Never expected |
 
+Fixed edition 7 uses the same representation of `normative.configuration`,
+`normative.input`, and the accepted result as edition 1. Its
+[valid-input sequence contract](../fixed/valid-input-sequence.md#decode)
+guarantees that `octets` is a complete sequence, so a rejection is never
+expected, and the edition registers no reasons.
+
 ## Consumer behavior
 
 A consumer follows the [consumer contract](architecture.md#consumer-contract)
@@ -526,6 +535,7 @@ identity:
 | `urn:opentlv:corpus:schema:fixed:4` | `schemas/fixed-4.schema.json` | The domain members of Fixed edition 4 cases: configuration, and the input, request, and result of each direction |
 | `urn:opentlv:corpus:schema:fixed:5` | `schemas/fixed-5.schema.json` | The domain members of Fixed edition 5 cases: configuration, input with the queried tag, requests, and results |
 | `urn:opentlv:corpus:schema:fixed:6` | `schemas/fixed-6.schema.json` | The domain members of Fixed edition 6 cases: configuration, input with the queried tag, requests, and results |
+| `urn:opentlv:corpus:schema:fixed:7` | `schemas/fixed-7.schema.json` | The domain members of Fixed edition 7 cases: configuration, input, request, and results |
 | `urn:opentlv:corpus:schema:registry:1` | `schemas/registry-1.schema.json` | `registry.json` |
 | `urn:opentlv:corpus:schema:lifecycle:1` | `schemas/lifecycle-1.schema.json` | `lifecycle.json` and `examples/lifecycle.json` |
 
@@ -574,6 +584,7 @@ the URL is not validated.
 | Fixed edition 4 payload | `standard` of Fixed edition 4 with the rule set `flat`; the configuration and octet strings as in edition 1; one assertion, without `requires` and without `one_of`; the closed input with either `octets`, which permits only `decode-encode` with a result of `octets`, or `elements`, which permits only `encode-decode` with a result of `elements`; in the input and the result, each tag exactly two digits per octet of the configured tag width, and each value short enough for a length field of one or two octets; and no expected rejection |
 | Fixed edition 5 payload | `standard` of Fixed edition 5 with the rule set `flat`; the configuration, octet strings, queried tag, number of assertions, accepted result, and `one_of` as in edition 2; only `lookup`, `valid-input` with `first`, `last`, or `any`; and no expected rejection. It cannot decide whether the input is a complete sequence, which the [integrity check](integrity.md#collection-rules) does |
 | Fixed edition 6 payload | `standard` of Fixed edition 6 with the rule set `flat`; the configuration, octet strings, and queried tag as in edition 2; only `lookup`, `strict` or `valid-input`, `all`; at most two assertions, without `requires` and without `one_of`; the closed accepted result with any number of selected values; and a rejected result with a leaf reason, only for `strict`. It cannot decide whether the input of a `valid-input` request is a complete sequence, which the integrity check does |
+| Fixed edition 7 payload | `standard` of Fixed edition 7 with the rule set `flat`; the configuration, octet strings, and elements as in edition 1; the single request `decode`, `valid-input`, `sequence`; one assertion, without `requires` and without `one_of`; the closed accepted result; and no expected rejection. It cannot decide whether the input is a complete sequence, which the integrity check does |
 | Registry | Every member and entry of the [registry](#registry); payload schema identities, which never use the names `case`, `registry`, or `lifecycle`; contract paths of the form `<domain>/README.md`; namespace IDs; highest serials from 0 through 999999 |
 | Lifecycle | The members of the log and of each event; the reasons that each event permits, and when a `replacement` is required or not permitted; `revised_digest` exactly for `revise`; `removed_keys` only for a `correction`; `stable` only in the conformance log, with a release of 1.0.0 or higher without a pre-release |
 
@@ -1011,10 +1022,11 @@ in [`examples/`](../examples/README.md), together with
 `example.case.000007` and `example.case.000008`, a
 [round trip](../fixed/round-trip.md#examples) in each direction,
 `example.case.000009`, a
-[valid-input lookup](../fixed/valid-input-lookup.md#examples), and
+[valid-input lookup](../fixed/valid-input-lookup.md#examples),
 `example.case.000010`, an
 [all-occurrences lookup](../fixed/all-occurrences-lookup.md#examples) with both
-requests.
+requests, and `example.case.000011`, a
+[valid-input decode](../fixed/valid-input-sequence.md#examples).
 
 ### Complete case
 
@@ -1190,6 +1202,7 @@ the [digest](#definition-digest) is this single line:
 | `example.case.000008` | Not applicable | `sha256:606a0547c4cb0d2b213a748a77fa9d09c95e31f697364e3923899a7654a53ee7` |
 | `example.case.000009` | Not applicable | `sha256:44ac2e84ff7690cb9e4aac75b6b11bb4967593a19c6789803b592f4862f4598f` |
 | `example.case.000010` | Not applicable | `sha256:8b124c0e0a23cbe8667b5d9cc73d1515221728c1aeff4fab4cb82d3f0177690f` |
+| `example.case.000011` | Not applicable | `sha256:bf8e6f9259fe68a14ce940c7a391e01271a57e10a07cc7d1fddb66169325e755` |
 
 A document with a duplicate member name, a number such as `1.0`, `NaN`, or
 9007199254740992 (2^53) has no digest: step 1 rejects it.
@@ -1198,7 +1211,7 @@ A document with a duplicate member name, a number such as `1.0`, `NaN`, or
 
 `registry.json` started with these entries. The example namespace's highest
 allocated serial counts the three examples above. Later changes only added to
-it: Fixed editions 2 to 6, their permissions in both namespaces, the
+it: Fixed editions 2 to 7, their permissions in both namespaces, the
 `unrepresentable` reasons of edition 3, the `round-trip` reasons of edition 4,
 and new serials.
 
@@ -1305,6 +1318,7 @@ The projection of this log:
 | `example.case.000008` | `active` | `sha256:606a0547...` | None |
 | `example.case.000009` | `active` | `sha256:44ac2e84...` | None |
 | `example.case.000010` | `active` | `sha256:8b124c0e...` | None |
+| `example.case.000011` | `active` | `sha256:bf8e6f92...` | None |
 
 A report of `example.case.000001/decode` at `sha256:3709db8a...` is
 annotated as superseded by a correction; a report at `sha256:d9b1d4f7...`
@@ -1347,18 +1361,20 @@ These decisions were open in #6 and are selected by this contract:
   [strict encoding](../fixed/strict-encoding.md) of Fixed edition 3, the
   [round trips](../fixed/round-trip.md) of Fixed edition 4, the
   [lookup on guaranteed valid input](../fixed/valid-input-lookup.md) of Fixed
-  edition 5, and the
+  edition 5, the
   [lookup of all occurrences](../fixed/all-occurrences-lookup.md) of Fixed
-  edition 6 exist. Typed values and lenient operations are not defined, and no
+  edition 6, and the
+  [decode on guaranteed valid input](../fixed/valid-input-sequence.md) of Fixed
+  edition 7 exist. Typed values and lenient operations are not defined, and no
   case can request them.
-  [Decoding and encoding on guaranteed valid input](../fixed/valid-input-sequence.md)
-  are defined, but no case can request them until they are registered.
+  [Encoding on guaranteed valid input](../fixed/valid-input-sequence.md#encode)
+  is defined, but no case can request it until it is registered.
 - No schema or check compares the expectations of one case with each other or
   with its input, for example that every lookup view rejects an incomplete
   input, that an encode expects a rejection exactly when a field cannot
   hold its integer, or that a round trip expects its input. Review of the
-  oracle decides that. For the `valid-input` requests of editions 5 and 6, a
-  check verifies that the input is complete, but not that the selected values
-  are correct.
+  oracle decides that. For the `valid-input` requests of editions 5, 6, and
+  7, a check verifies that the input is complete, but not that the selected
+  values or the elements are correct.
 
 [RFC 8785]: https://www.rfc-editor.org/rfc/rfc8785

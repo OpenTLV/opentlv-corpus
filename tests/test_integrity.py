@@ -38,8 +38,11 @@ FIXED_5 = "urn:opentlv:corpus:standard:fixed:5"
 FIXED_5_SCHEMA = "urn:opentlv:corpus:schema:fixed:5"
 FIXED_6 = "urn:opentlv:corpus:standard:fixed:6"
 FIXED_6_SCHEMA = "urn:opentlv:corpus:schema:fixed:6"
+FIXED_7 = "urn:opentlv:corpus:standard:fixed:7"
+FIXED_7_SCHEMA = "urn:opentlv:corpus:schema:fixed:7"
 CASE_SCHEMA_2 = "urn:opentlv:corpus:schema:case:2"
 SEQUENCE = {"operation": "decode", "strictness": "strict", "view": "sequence"}
+VALID_SEQUENCE = {"operation": "decode", "strictness": "valid-input", "view": "sequence"}
 FIRST = {"operation": "decode", "strictness": "strict", "view": "first"}
 ENCODE = {"operation": "encode", "strictness": "strict", "view": "sequence"}
 DECODE_ENCODE = {"operation": "decode-encode", "strictness": "strict", "view": "sequence"}
@@ -302,6 +305,7 @@ class DigestTests(unittest.TestCase):
             "example.case.000008": "sha256:606a0547c4cb0d2b213a748a77fa9d09c95e31f697364e3923899a7654a53ee7",
             "example.case.000009": "sha256:44ac2e84ff7690cb9e4aac75b6b11bb4967593a19c6789803b592f4862f4598f",
             "example.case.000010": "sha256:8b124c0e0a23cbe8667b5d9cc73d1515221728c1aeff4fab4cb82d3f0177690f",
+            "example.case.000011": "sha256:bf8e6f9259fe68a14ce940c7a391e01271a57e10a07cc7d1fddb66169325e755",
         }
         for case_id, digest in expected.items():
             with self.subTest(case_id):
@@ -628,10 +632,10 @@ class CollectionTests(unittest.TestCase):
     def test_new_edition_needs_a_validating_hook(self):
         tree = Tree()
         edition = copy.deepcopy(tree.registry["standards"][0])
-        edition["ref"] = "urn:opentlv:corpus:standard:fixed:7"
-        edition["payload_schema"] = "urn:opentlv:corpus:schema:fixed:7"
+        edition["ref"] = "urn:opentlv:corpus:standard:fixed:8"
+        edition["payload_schema"] = "urn:opentlv:corpus:schema:fixed:8"
         tree.registry["standards"].append(edition)
-        tree.extra["schemas/fixed-7.schema.json"] = dump({"$id": "urn:opentlv:corpus:schema:fixed:7"})
+        tree.extra["schemas/fixed-8.schema.json"] = dump({"$id": "urn:opentlv:corpus:schema:fixed:8"})
         self.assertCodes(tree, "schema.unvalidated")
 
     def test_every_registered_edition_has_a_payload_branch(self):
@@ -1007,6 +1011,112 @@ class CollectionTests(unittest.TestCase):
                         self.assertEqual(codes, {"case.incomplete-input"}, "\n".join(map(str, report.findings)))
                         self.assertEqual(len(report.findings), 1)
                         self.assertIn(f"at offset {offset}", report.findings[0].message)
+
+    def valid_sequence_tree(self, octets="0201bb0101aa02000101aa", result=None,
+                            tag_field=(1, "big-endian"), length_field=(1, "big-endian")):
+        """A tree with one case of edition 7, a decode on guaranteed valid input."""
+        tree = Tree()
+        tree.registry["standards"].append({
+            "ref": FIXED_7,
+            "title": "Fixed TLV, edition 7",
+            "contract": "fixed/README.md",
+            "payload_schema": FIXED_7_SCHEMA,
+            "rules": ["flat"],
+            "requests": [dict(VALID_SEQUENCE)],
+            "clauses": ["valid-input.decode"],
+            "reasons": [],
+            "capabilities": [],
+        })
+        tree.extra["schemas/fixed-7.schema.json"] = dump({"$id": FIXED_7_SCHEMA})
+        namespace = tree.namespace("test.flat")
+        namespace["standards"].append({"ref": FIXED_7, "rules": "flat"})
+        namespace["highest_serial"] = 4
+        case = make_case("test.flat.000004")
+        case["normative"].update(
+            standard={"ref": FIXED_7, "rules": "flat"},
+            configuration={"tag": dict(zip(("width", "byte_order"), tag_field)),
+                           "length": dict(zip(("width", "byte_order"), length_field))},
+            input={"octets": octets},
+            assertions=[{"key": "decode", "request": dict(VALID_SEQUENCE),
+                         "clauses": ["valid-input.decode"],
+                         "expect": {"result": copy.deepcopy(result) or {"outcome": "accept", "elements": [
+                             {"tag": "02", "value": "bb"}, {"tag": "01", "value": "aa"},
+                             {"tag": "02", "value": ""}, {"tag": "01", "value": "aa"}]}}}],
+        )
+        tree.add(case)
+        return tree, case["normative"]
+
+    def test_valid_input_and_strict_decode_are_separate_requests(self):
+        self.assertCodes(self.valid_sequence_tree()[0])
+
+        mutations = {
+            "strict request": ("case.request", lambda a: a.update(request=dict(SEQUENCE))),
+            "encode request": ("case.request", lambda a: a.update(request=dict(ENCODE, strictness="valid-input"))),
+            "lookup request": ("case.request", lambda a: a.update(request=lookup("all", "valid-input"))),
+            "strict clause": ("case.clause", lambda a: a.update(clauses=["decode.accept"])),
+            "reason": ("case.reason", lambda a: a["expect"].update(result={"outcome": "reject", "reason": "truncated.value"})),
+        }
+        for name, (code, mutate) in mutations.items():
+            with self.subTest(name):
+                tree, normative = self.valid_sequence_tree()
+                mutate(normative["assertions"][0])
+                self.assertCodes(tree, code)
+
+        # In turn, edition 1 does not register the valid-input request.
+        tree = Tree()
+        tree.case("test.flat.000001")["normative"]["assertions"][0]["request"] = dict(VALID_SEQUENCE)
+        self.assertCodes(tree, "case.request")
+
+    def test_valid_input_decode_needs_a_complete_sequence(self):
+        big, little = "big-endian", "little-endian"
+        complete = {
+            "empty input": ("", (1, big), (1, big)),
+            "zero tag with an empty value": ("0000", (1, big), (1, big)),
+            "greatest one-octet length": ("10ff" + "5a" * 255, (1, big), (1, big)),
+            "mixed byte orders": ("34120003aabbcc", (2, little), (2, big)),
+            "opposite byte orders": ("12340300aabbcc", (2, big), (2, little)),
+            "widest fields": ("ff" * 8 + "00" * 7 + "01" + "ab", (8, little), (8, big)),
+        }
+        for name, (octets, tag, length) in complete.items():
+            with self.subTest(name):
+                self.assertCodes(self.valid_sequence_tree(octets, None, tag, length)[0])
+
+        # The offset is that of the incomplete element. Except in the inputs
+        # with the offset 0, complete elements come before it.
+        incomplete = {
+            "tag incomplete": ("341201aa34", (2, little), (1, big), 4),
+            "length missing": ("0101aa02", (1, big), (1, big), 3),
+            "length incomplete": ("010001aa0200", (1, big), (2, big), 4),
+            "value missing": ("0101aa0201", (1, big), (1, big), 3),
+            "value short by one": ("0101aa0202bb", (1, big), (1, big), 3),
+            "after repeated tags and an empty value": ("0201bb0101aa02000101", (1, big), (1, big), 8),
+            "incomplete value that resembles an element": ("0101aa02040301cc", (1, big), (1, big), 3),
+            "greatest one-octet length short by one": ("0101aa10ff" + "5a" * 254, (1, big), (1, big), 3),
+            "complete only in the other length order": ("010000020001bb", (1, big), (2, little), 3),
+            "greatest eight-octet length": ("01" + "00" * 8 + "02" + "ff" * 8 + "aa", (1, big), (8, little), 9),
+            "only an incomplete element": ("01", (1, big), (1, big), 0),
+        }
+        # The expectation never matters: neither the elements before the
+        # incomplete one nor a rejection makes such a case valid.
+        results = {
+            "accept": {"outcome": "accept", "elements": [{"tag": "01", "value": "aa"}]},
+            "no elements": {"outcome": "accept", "elements": []},
+        }
+        for name, (octets, tag, length, offset) in incomplete.items():
+            for expectation, result in results.items():
+                with self.subTest(name, expectation=expectation):
+                    codes, report = collection_codes(self.valid_sequence_tree(octets, result, tag, length)[0])
+                    self.assertEqual(codes, {"case.incomplete-input"}, "\n".join(map(str, report.findings)))
+                    self.assertEqual(len(report.findings), 1)
+                    self.assertIn(f"at offset {offset}", report.findings[0].message)
+            with self.subTest(name, expectation="reject"):
+                rejected = {"outcome": "reject", "reason": "truncated.value"}
+                self.assertCodes(self.valid_sequence_tree(octets, rejected, tag, length)[0], "case.incomplete-input", "case.reason")
+
+    def test_strict_decode_still_permits_incomplete_input(self):
+        tree = Tree()
+        tree.add(make_case("test.flat.000003", octets="0101aa0202bb", reason="truncated.value"))
+        self.assertCodes(tree)
 
     def test_unreadable_valid_input_is_reported(self):
         mutations = {

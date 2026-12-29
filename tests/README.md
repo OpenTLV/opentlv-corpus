@@ -23,7 +23,7 @@ the domain directories.
 
 `<schema>` is the file name of a schema without `.schema.json`, such as
 `case-1`, `fixed-1`, `fixed-2`, `fixed-3`, `fixed-4`, `fixed-5`,
-or `fixed-6`.
+`fixed-6`, or `fixed-7`.
 
 ### Schema fixtures
 
@@ -43,6 +43,7 @@ examples.
 | `valid/fixed-4/` | Valid against the case schema and the Fixed edition 4 payload schema |
 | `valid/fixed-5/` | Valid against the case schema and the Fixed edition 5 payload schema, with a complete input |
 | `valid/fixed-6/` | Valid against the case schema and the Fixed edition 6 payload schema, with a complete input in every fixture that has a `valid-input` request |
+| `valid/fixed-7/` | Valid against the case schema and the Fixed edition 7 payload schema, with a complete input |
 | `valid/registry-1/`, `valid/lifecycle-1/` | Valid against the registry or lifecycle schema |
 | `invalid/case-1/` | Invalid against the case schema |
 | `invalid/fixed-1/` | Valid against the case schema and invalid against the Fixed edition 1 payload schema, so the payload schema alone rejects it |
@@ -51,6 +52,7 @@ examples.
 | `invalid/fixed-4/` | Valid against the case schema and invalid against the Fixed edition 4 payload schema |
 | `invalid/fixed-5/` | Valid against the case schema and invalid against the Fixed edition 5 payload schema |
 | `invalid/fixed-6/` | Valid against the case schema and invalid against the Fixed edition 6 payload schema |
+| `invalid/fixed-7/` | Valid against the case schema and invalid against the Fixed edition 7 payload schema |
 | `invalid/registry-1/`, `invalid/lifecycle-1/` | Invalid against the registry or lifecycle schema |
 
 Each invalid fixture is a valid document with one defect, and its file name
@@ -83,6 +85,13 @@ passes the payload schema and is tested in `test_integrity.py`, as for edition
 5. No fixture shows a wrong selection, such as a dropped or reordered value,
 because a schema cannot decide which values are correct.
 
+Edition 7 has the elements of edition 1 and no expected rejection.
+`invalid/fixed-7/strictness-strict.json` and
+`invalid/fixed-1/strictness-valid-input.json` show that neither edition accepts
+the request of the other. An incomplete input passes the payload schema, as for
+edition 5, and `test_integrity.py` tests it with complete elements before the
+incomplete one.
+
 ## Checks
 
 The pre-commit hooks validate every document here, the
@@ -92,8 +101,8 @@ repository root.
 
 | Hook | Validates | Against |
 | --- | --- | --- |
-| `case-schema` | `<domain>/cases/`, `examples/cases/`, `tests/valid/case-1/`, `tests/valid/fixed-1/`, `tests/valid/fixed-2/`, `tests/valid/fixed-3/`, `tests/valid/fixed-4/`, `tests/valid/fixed-5/`, `tests/valid/fixed-6/`, `tests/invalid/fixed-1/`, `tests/invalid/fixed-2/`, `tests/invalid/fixed-3/`, `tests/invalid/fixed-4/`, `tests/invalid/fixed-5/`, `tests/invalid/fixed-6/` | `schemas/case-1.schema.json` |
-| `fixed-payload-schema` | `<domain>/cases/`, `examples/cases/`, `tests/valid/fixed-1/`, `tests/valid/fixed-2/`, `tests/valid/fixed-3/`, `tests/valid/fixed-4/`, `tests/valid/fixed-5/`, `tests/valid/fixed-6/` | The payload schema of the case's edition, through `tests/payload.schema.json` |
+| `case-schema` | `<domain>/cases/`, `examples/cases/`, `tests/valid/case-1/`, `tests/valid/fixed-1/`, `tests/valid/fixed-2/`, `tests/valid/fixed-3/`, `tests/valid/fixed-4/`, `tests/valid/fixed-5/`, `tests/valid/fixed-6/`, `tests/valid/fixed-7/`, `tests/invalid/fixed-1/`, `tests/invalid/fixed-2/`, `tests/invalid/fixed-3/`, `tests/invalid/fixed-4/`, `tests/invalid/fixed-5/`, `tests/invalid/fixed-6/`, `tests/invalid/fixed-7/` | `schemas/case-1.schema.json` |
+| `fixed-payload-schema` | `<domain>/cases/`, `examples/cases/`, `tests/valid/fixed-1/`, `tests/valid/fixed-2/`, `tests/valid/fixed-3/`, `tests/valid/fixed-4/`, `tests/valid/fixed-5/`, `tests/valid/fixed-6/`, `tests/valid/fixed-7/` | The payload schema of the case's edition, through `tests/payload.schema.json` |
 | `registry-schema` | `registry.json`, `tests/valid/registry-1/` | `schemas/registry-1.schema.json` |
 | `lifecycle-schema` | `lifecycle.json`, `examples/lifecycle.json`, `tests/valid/lifecycle-1/` | `schemas/lifecycle-1.schema.json` |
 | `*-invalid-fixtures` | `tests/invalid/<schema>/` | `tests/invalid/<schema>.schema.json` |

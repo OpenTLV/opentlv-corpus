@@ -1,0 +1,106 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case:1",
+  "id": "fixed.flat.000996",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:fixed:7",
+      "rules": "flat"
+    },
+    "configuration": {
+      "tag": {
+        "width": 5,
+        "byte_order": "big-endian"
+      },
+      "length": {
+        "width": 8,
+        "byte_order": "big-endian"
+      }
+    },
+    "input": {
+      "octets": "ffffffffff000000000000000000000000000000000000000001ab800000000000000000000000007fffffffff0000000000000001cdffffffffff0000000000000001ef00000000000000000000000000"
+    },
+    "assertions": [
+      {
+        "key": "decode",
+        "request": {
+          "operation": "decode",
+          "strictness": "valid-input",
+          "view": "sequence"
+        },
+        "clauses": [
+          "configuration.tag",
+          "configuration.length",
+          "element.tag",
+          "element.length",
+          "element.value",
+          "sequence.layout",
+          "valid-input.guarantee",
+          "valid-input.decode",
+          "representation.tag",
+          "representation.result"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "elements": [
+              {
+                "tag": "ffffffffff",
+                "value": ""
+              },
+              {
+                "tag": "0000000000",
+                "value": "ab"
+              },
+              {
+                "tag": "8000000000",
+                "value": ""
+              },
+              {
+                "tag": "7fffffffff",
+                "value": "cd"
+              },
+              {
+                "tag": "ffffffffff",
+                "value": "ef"
+              },
+              {
+                "tag": "0000000000",
+                "value": ""
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Valid-input decode: boundary tags: 5-octet big-endian tags and 8-octet big-endian lengths",
+    "tags": [
+      "boundary-tag",
+      "empty-value",
+      "equal-values",
+      "repeated-tag",
+      "unsorted-tags",
+      "valid-input",
+      "zero-tag"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "The tag field is five-octet big-endian (configuration.tag). The length field is eight-octet big-endian (configuration.length). The tag fields ffffffffff, 0000000000, 8000000000, 7fffffffff, ffffffffff and 0000000000 hold the integers 0xffffffffff, 0x0000000000, 0x8000000000, 0x7fffffffff, 0xffffffffff and 0x0000000000 (element.tag). The length fields 0000000000000000, 0000000000000001, 0000000000000000, 0000000000000001, 0000000000000001 and 0000000000000000 hold 0, 1, 0, 1, 1 and 0 (element.length). From offset 0, the input is exactly 6 complete elements: tag ffffffffff with an empty value at offsets 0 to 12, tag 0000000000 with the value ab at offsets 13 to 26, tag 8000000000 with an empty value at offsets 27 to 39, tag 7fffffffff with the value cd at offsets 40 to 53, tag ffffffffff with the value ef at offsets 54 to 67 and tag 0000000000 with an empty value at offsets 68 to 80. The input ends there, after 81 octets, so the guarantee holds (valid-input.guarantee). The tags repeat and are not in ascending order, which a sequence permits, and the order is significant (sequence.layout). Each length 0 gives an empty value (element.value), and an element with an empty value is listed like any other. The decode accepts the input and lists each of the 6 elements once, in input order (valid-input.decode), with its tag and value (representation.result). Each tag has 10 digits, most significant octet first (representation.tag).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-29"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}
