@@ -67,6 +67,11 @@ The [all-occurrences lookup contract](all-occurrences-lookup.md) is the
 normative contract of edition 6, which adds lookup of every occurrence of a tag
 as separate requests and changes nothing in editions 1 to 5.
 
+The [valid-input sequence contract](valid-input-sequence.md) defines decoding
+and encoding of a complete sequence on input that is guaranteed to be valid, as
+two separate requests. They are not registered yet, and they change nothing in
+editions 1 to 6.
+
 The registry names this document as the contract of all six editions,
 because it is the entry point of the domain.
 
@@ -317,6 +322,8 @@ an implementation's behavior for them is outside this contract.
   guaranteed valid input for edition 5.
   The [all-occurrences lookup contract](all-occurrences-lookup.md) defines
   lookup of every occurrence for edition 6.
+  The [valid-input sequence contract](valid-input-sequence.md) defines decode and
+  encode on guaranteed valid input, which are not registered yet.
 - Interpretation of values, such as nested elements, constructed tags,
   typed values, or character strings. A value that resembles an element is
   still opaque octets.

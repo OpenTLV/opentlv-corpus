@@ -1351,6 +1351,8 @@ These decisions were open in #6 and are selected by this contract:
   [lookup of all occurrences](../fixed/all-occurrences-lookup.md) of Fixed
   edition 6 exist. Typed values and lenient operations are not defined, and no
   case can request them.
+  [Decoding and encoding on guaranteed valid input](../fixed/valid-input-sequence.md)
+  are defined, but no case can request them until they are registered.
 - No schema or check compares the expectations of one case with each other or
   with its input, for example that every lookup view rejects an incomplete
   input, that an encode expects a rejection exactly when a field cannot

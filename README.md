@@ -35,6 +35,9 @@ records how consumers handle it and how its results are reported separately. The
 lookup of every occurrence of a tag, for Fixed TLV edition 6, and
 [all-occurrences lookup compatibility](docs/all-occurrences-lookup-compatibility.md)
 records how consumers handle it and how its results are reported separately. The
+[valid-input sequence contract](fixed/valid-input-sequence.md) defines decoding
+and encoding of a complete sequence on input that the Corpus guarantees to be
+valid, as two independent requests, which are not registered yet. The
 [universal test case contract](docs/test-case-contract.md)
 defines the case format, case and check identity, the definition digest,
 the lifecycle, revision, and versioning rules, and the shared registry. The
