@@ -40,7 +40,9 @@ reviewed cases of all eight requests are in `ber/cases/`:
 | Round trips in both directions and views | [Round trips](ber/round-trip.md) | [Coverage](docs/ber-writing-coverage.md) |
 
 The [request and coverage matrix](docs/ber-coverage-matrix.md) lists the registered
-and undecided requests and the boundaries that the cases have to cover.
+and planned requests and the boundaries that the cases have to cover. The
+[lookup and valid-input assessment](docs/ber-lookup-valid-input-assessment.md) states which
+further requests are planned, deferred, or excluded.
 
 ## Fixed TLV
 

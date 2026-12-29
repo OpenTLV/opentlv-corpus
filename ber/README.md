@@ -45,8 +45,8 @@ The registry lists eight requests, and no case can use another one:
 | `decode-encode`, `strict`, `sequence` or `tree` | The octets after a decode and an encode | [Round trips](round-trip.md) |
 | `encode-decode`, `strict`, `sequence` or `tree` | The elements after an encode and a decode | [Round trips](round-trip.md) |
 
-The [request matrix](../docs/ber-coverage-matrix.md#request-matrix) describes the
-requests that are undecided. They have no effect until they are registered.
+The [request matrix](../docs/ber-coverage-matrix.md#request-matrix) also lists the requests
+that are planned, deferred, or excluded. They have no effect unless they are registered.
 
 A registered request never changes its meaning, as the
 [universal contract](../docs/test-case-contract.md#operations) defines.
@@ -355,7 +355,8 @@ indefinite form does not implement this request and does not declare it.
 - **Lenient decoding**, partial results, recovery, and trailing data. Octets after a
   complete element are the next element.
 - **Encoding and round trips**, which have their [own](encoding.md) [documents](round-trip.md).
-- **Lookup and `valid-input` requests**, which are not registered.
+- **Lookup and `valid-input` requests**, which are not registered. An
+  [assessment](../docs/ber-lookup-valid-input-assessment.md) records which of them are planned.
 
 ## Adding a request
 
