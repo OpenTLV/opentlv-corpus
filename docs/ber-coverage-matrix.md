@@ -24,7 +24,8 @@ adapters until its issue registers it, and that issue can change the plan.
 - the two strict lookups `first` and `all` with their cases (#139), recorded in
   [lookup coverage](ber-lookup-coverage.md).
 
-Every other lookup and every `valid-input` request is deferred or excluded (#132).
+Every other lookup and every `valid-input` request is deferred or excluded (#132). The
+[coverage audit](ber-coverage-audit.md) (#133) maps all targets to their cases.
 
 Merging the pull request that registers a request approves its targets. A later change to them
 needs its own reviewed pull request that states the reason.
