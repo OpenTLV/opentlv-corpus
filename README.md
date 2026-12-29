@@ -5,8 +5,8 @@ SPDX-License-Identifier: MIT
 
 # OpenTLV Corpus
 
-**Conformance cases for type-length-value (TLV) formats, as JSON files with
-reviewed expected results.**
+**Conformance cases for type-length-value (TLV) formats, as JSON files that
+explain each expected result.**
 
 [Validation](docs/integrity.md)
 · [Releases](https://github.com/OpenTLV/opentlv-corpus/releases)
@@ -20,8 +20,8 @@ contract, not from the output of a library. You can therefore test any TLV
 implementation, in any language, against the same data, and a disagreement points to
 a rule that you can read.
 
-The `main` branch has 1,173 cases for [Fixed TLV](#fixed-tlv) and 796 for
-[BER-TLV](#ber-tlv). The latest release has fewer; see [coverage](#coverage).
+It covers [Fixed TLV](#fixed-tlv) and [BER-TLV](#ber-tlv). See
+[coverage](#coverage) for the number of cases in each snapshot.
 
 ## Read a case
 
@@ -221,35 +221,15 @@ lists the requests that are deferred or excluded. They have no cases.
 - **Compatibility:** the [release-scoped contract](docs/release-scoped-contract.md)
   explains the model, and the [migration guide](docs/migration-0.3.0.md) the change
   after `v0.2.0`. The [changelog](CHANGELOG.md) lists notable changes.
-- **Design:** the [architecture](docs/architecture.md) defines the responsibilities of
-  the Corpus and its consumers.
+- **Design:** the [architecture](docs/architecture.md) defines the
+  [repository layout](docs/architecture.md#repository-layout) and the responsibilities
+  of the Corpus and its consumers. The repository holds data and contributor checks only,
+  and no runner or adapter.
 - **Checks:** the [integrity rules](docs/integrity.md) protect the collection and its
   history. [Expectation consistency](docs/expectation-consistency.md) compares the
   expected results of related checks. [Continuous integration](docs/ci.md) runs both.
 - **Maintenance:** see the [development guide](docs/development.md),
   [releasing](docs/releasing.md), and the [governance record](docs/governance.md).
-
-### Repository layout
-
-| Path | Contents |
-| --- | --- |
-| `fixed/` | The Fixed TLV domain: its normative contract in `README.md`, and one conformance test case per file in `cases/` |
-| `ber/` | The BER-TLV domain, with the same layout |
-| `<domain>/` | Reserved for one directory per further TLV domain, with the same layout as `fixed/` |
-| `schemas/` | The case, registry, and lifecycle JSON Schemas, and one payload schema for each format, named `<name>.schema.json`. Each one is checked against the meta-schema it declares |
-| `registry.json` | The shared registry of normative formats, ID namespaces, rejection reasons, capabilities, and licenses |
-| `lifecycle.json` | The append-only lifecycle log of conformance cases |
-| [examples/](examples/README.md) | Complete illustrative cases in `examples/cases/` and their lifecycle log |
-| [tests/](tests/README.md) | Positive and negative fixtures for validating the Corpus schemas, and the tests of the integrity and consistency checks |
-| `scripts/` | The contributor checks: `integrity.py` for the [integrity rules](docs/integrity.md), and `consistency.py` for the [consistency of expected results](docs/expectation-consistency.md) |
-| `docs/` | Contributor and maintainer documentation |
-| `LICENSES/` | License texts referenced by the SPDX metadata |
-| `.github/` | Workflows and Dependabot configuration |
-
-The repository holds data and contributor checks only. It has no runtime
-code, runner, or language-specific adapters, and the contributor tools and the
-checks in `scripts/` are not runtime dependencies of any consumer. The [architecture](docs/architecture.md)
-describes these boundaries.
 
 ## Contributing
 

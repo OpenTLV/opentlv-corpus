@@ -65,7 +65,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- Reorganized `README.md` around a real case: it walks through `fixed.flat.000002`, gives short paths to browse, pin, run and contribute cases, names the release or commit of each coverage count, and separates conformance cases from examples and schema fixtures. No data, schema, contract or tool changed. (#140)
+- Reorganized `README.md` around a real case: it walks through `fixed.flat.000002`, gives short paths to browse, pin, run and contribute cases, names the release or commit of each coverage count, and separates conformance cases from examples and schema fixtures. The repository layout is now only in `docs/architecture.md`, and `docs/migration-0.3.0.md` names the Probe commit that reads the new layout. No data, schema, contract or tool changed. (#140)
 
 ## [0.2.0] - 2026-12-21
 
