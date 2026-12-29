@@ -1,0 +1,58 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case",
+  "id": "ber.framing.000098",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:ber",
+      "rules": "framing"
+    },
+    "configuration": {},
+    "input": {
+      "octets": "04"
+    },
+    "assertions": [
+      {
+        "key": "decode",
+        "request": {
+          "operation": "decode",
+          "strictness": "strict",
+          "view": "sequence"
+        },
+        "clauses": [
+          "element.layout",
+          "decode.reject"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "reject",
+            "reason": "truncated.header.length"
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Length is missing, first element",
+    "tags": [
+      "truncated-length"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "Length octets follow the identifier 04 (element.layout), but the input ends. The decode rejects the input with truncated.header.length (decode.reject).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-29"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

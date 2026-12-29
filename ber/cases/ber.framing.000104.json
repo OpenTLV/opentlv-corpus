@@ -1,0 +1,59 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case",
+  "id": "ber.framing.000104",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:ber",
+      "rules": "framing"
+    },
+    "configuration": {},
+    "input": {
+      "octets": "048201"
+    },
+    "assertions": [
+      {
+        "key": "decode",
+        "request": {
+          "operation": "decode",
+          "strictness": "strict",
+          "view": "sequence"
+        },
+        "clauses": [
+          "length.long",
+          "decode.reject"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "reject",
+            "reason": "truncated.header.length"
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Input ends after 1 of 2 count octets, first element",
+    "tags": [
+      "long-length",
+      "truncated-length"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "The first length octet 82 announces two count octets (length.long), but only one follows, 01, and the input ends. The decode rejects the input with truncated.header.length (decode.reject).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-29"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

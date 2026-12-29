@@ -1,0 +1,59 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case",
+  "id": "ber.framing.000149",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:ber",
+      "rules": "framing"
+    },
+    "configuration": {},
+    "input": {
+      "octets": "0480"
+    },
+    "assertions": [
+      {
+        "key": "decode",
+        "request": {
+          "operation": "decode",
+          "strictness": "strict",
+          "view": "sequence"
+        },
+        "clauses": [
+          "length.indefinite",
+          "decode.reject"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "reject",
+            "reason": "malformed.length.indefinite-primitive"
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Indefinite primitive before missing end-of-contents octets",
+    "tags": [
+      "defect-order",
+      "indefinite-primitive"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "The element 04 is primitive and has the first length octet 80, but only a constructed element can have the indefinite form (length.indefinite). The input also ends without end-of-contents octets, which is found later. The decode reports the first defect, malformed.length.indefinite-primitive (decode.reject).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-29"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

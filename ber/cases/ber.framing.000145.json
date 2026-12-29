@@ -1,0 +1,60 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case",
+  "id": "ber.framing.000145",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:ber",
+      "rules": "framing"
+    },
+    "configuration": {},
+    "input": {
+      "octets": "30800401aa0001bb0000"
+    },
+    "assertions": [
+      {
+        "key": "decode",
+        "request": {
+          "operation": "decode",
+          "strictness": "strict",
+          "view": "sequence"
+        },
+        "clauses": [
+          "end-of-contents.match",
+          "end-of-contents.octets",
+          "decode.reject"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "reject",
+            "reason": "malformed.end-of-contents"
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "End-of-contents octets 00 01 after a child",
+    "tags": [
+      "indefinite-length",
+      "malformed-end-of-contents"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "At the child boundary after the child 04 01 aa the octet 00 starts end-of-contents octets and never the identifier of a child (end-of-contents.match). The second octet has to be 00 too (end-of-contents.octets), but it is 01. The decode rejects the input with malformed.end-of-contents (decode.reject).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-29"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

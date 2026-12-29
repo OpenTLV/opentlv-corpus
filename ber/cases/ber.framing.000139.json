@@ -1,0 +1,59 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case",
+  "id": "ber.framing.000139",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:ber",
+      "rules": "framing"
+    },
+    "configuration": {},
+    "input": {
+      "octets": "30800401aa00"
+    },
+    "assertions": [
+      {
+        "key": "decode",
+        "request": {
+          "operation": "decode",
+          "strictness": "strict",
+          "view": "sequence"
+        },
+        "clauses": [
+          "end-of-contents.octets",
+          "decode.reject"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "reject",
+            "reason": "truncated.end-of-contents"
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Only the first end-of-contents octet",
+    "tags": [
+      "indefinite-length",
+      "truncated-end-of-contents"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "The octet 00 at the child boundary after 04 01 aa starts the end-of-contents octets, which are two octets (end-of-contents.octets). The input ends directly after the first one. The decode rejects the input with truncated.end-of-contents (decode.reject).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-29"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

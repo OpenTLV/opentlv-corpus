@@ -1,0 +1,61 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case",
+  "id": "ber.framing.000140",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:ber",
+      "rules": "framing"
+    },
+    "configuration": {},
+    "input": {
+      "octets": "308030800401aa0000"
+    },
+    "assertions": [
+      {
+        "key": "decode",
+        "request": {
+          "operation": "decode",
+          "strictness": "strict",
+          "view": "sequence"
+        },
+        "clauses": [
+          "end-of-contents.match",
+          "end-of-contents.octets",
+          "decode.reject"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "reject",
+            "reason": "truncated.end-of-contents"
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "One pair of end-of-contents octets for depth 2",
+    "tags": [
+      "indefinite-length",
+      "nested",
+      "truncated-end-of-contents"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "Two elements with the indefinite form are open when the pair of zero octets is read. It ends the inner one (end-of-contents.match). The outer one needs a pair of its own (end-of-contents.octets), but the input ends at its child boundary. The decode rejects the input with truncated.end-of-contents (decode.reject).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-29"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

@@ -1,0 +1,68 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case",
+  "id": "ber.framing.000019",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:ber",
+      "rules": "framing"
+    },
+    "configuration": {},
+    "input": {
+      "octets": "9e01aa"
+    },
+    "assertions": [
+      {
+        "key": "decode",
+        "request": {
+          "operation": "decode",
+          "strictness": "strict",
+          "view": "sequence"
+        },
+        "clauses": [
+          "identifier.low",
+          "representation.identifier",
+          "decode.accept"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "elements": [
+              {
+                "identifier": "9e",
+                "length_form": "definite",
+                "contents": "aa"
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Tag number 30, context-specific class, primitive",
+    "tags": [
+      "class-context-specific",
+      "low-tag-number",
+      "primitive",
+      "tag-number-boundary"
+    ],
+    "oracle": {
+      "kind": "specification",
+      "rationale": "Bits 5 to 1 of the identifier octet 9e are the number 30, the greatest that one octet holds (identifier.low). The class is context-specific, and the element is primitive. The length and contents follow and end the input, so the decode accepts the element (decode.accept). The result has all identifier octets, 9e (representation.identifier).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-29"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

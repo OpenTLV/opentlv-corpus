@@ -1,0 +1,58 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case",
+  "id": "ber.framing.000091",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:ber",
+      "rules": "framing"
+    },
+    "configuration": {},
+    "input": {
+      "octets": "05000000"
+    },
+    "assertions": [
+      {
+        "key": "decode",
+        "request": {
+          "operation": "decode",
+          "strictness": "strict",
+          "view": "sequence"
+        },
+        "clauses": [
+          "identifier.reserved",
+          "decode.reject"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "reject",
+            "reason": "malformed.tag.reserved"
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Reserved tag with empty contents, second element",
+    "tags": [
+      "reserved-tag"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "After the complete element 05 00, the next element starts. The octet 00 is not at a child boundary of an open element, so it is an identifier and not the start of end-of-contents octets. It has the number 0 of the universal class, which is reserved (identifier.reserved). The length and the contents after it are complete, so this is the only defect. The decode rejects the input with malformed.tag.reserved (decode.reject).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-29"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

@@ -1,0 +1,68 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case",
+  "id": "ber.framing.000061",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:ber",
+      "rules": "framing"
+    },
+    "configuration": {},
+    "input": {
+      "octets": "3080308030803080308030803080308030803080308030803080308030803080308030803080308030803080308030803080308030803080308030803080308000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+    },
+    "assertions": [
+      {
+        "key": "decode",
+        "request": {
+          "operation": "decode",
+          "strictness": "strict",
+          "view": "sequence"
+        },
+        "clauses": [
+          "end-of-contents.match",
+          "decode.scan",
+          "element.contents",
+          "decode.accept"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "elements": [
+              {
+                "identifier": "30",
+                "length_form": "indefinite",
+                "contents": "30803080308030803080308030803080308030803080308030803080308030803080308030803080308030803080308030803080308030803080308030800000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Indefinite elements nested to depth 32",
+    "description": "The format has no nesting limit. An implementation that cannot process this depth reports a limit and not a rejection.",
+    "tags": [
+      "indefinite-length",
+      "nested"
+    ],
+    "oracle": {
+      "kind": "specification",
+      "rationale": "The input has 32 times 30 80 and then 32 pairs of zero octets, so 32 elements are open when the first pair is read (decode.scan). Each pair ends the innermost open element, and the last pair the outermost one (end-of-contents.match). The contents are the other 31 headers and 31 pairs (element.contents). The decode accepts one element (decode.accept).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-29"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

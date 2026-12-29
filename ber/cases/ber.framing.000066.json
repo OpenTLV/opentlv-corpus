@@ -1,0 +1,71 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case",
+  "id": "ber.framing.000066",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:ber",
+      "rules": "framing"
+    },
+    "configuration": {},
+    "input": {
+      "octets": "050030800401bb0000"
+    },
+    "assertions": [
+      {
+        "key": "decode",
+        "request": {
+          "operation": "decode",
+          "strictness": "strict",
+          "view": "sequence"
+        },
+        "clauses": [
+          "element.extent",
+          "sequence.layout",
+          "decode.accept"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "elements": [
+              {
+                "identifier": "05",
+                "length_form": "definite",
+                "contents": ""
+              },
+              {
+                "identifier": "30",
+                "length_form": "indefinite",
+                "contents": "0401bb"
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Indefinite element after a definite one",
+    "tags": [
+      "indefinite-length",
+      "multiple-elements"
+    ],
+    "oracle": {
+      "kind": "specification",
+      "rationale": "The extent of the first element is 05 00 (element.extent). The second one starts directly after it (sequence.layout), and its end-of-contents octets end the input. The zero octet of the first element is its length. The decode accepts both elements (decode.accept).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-29"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

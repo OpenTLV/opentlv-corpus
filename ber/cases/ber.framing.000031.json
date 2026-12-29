@@ -1,0 +1,67 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case",
+  "id": "ber.framing.000031",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:ber",
+      "rules": "framing"
+    },
+    "configuration": {},
+    "input": {
+      "octets": "9f8fffffff7f01aa"
+    },
+    "assertions": [
+      {
+        "key": "decode",
+        "request": {
+          "operation": "decode",
+          "strictness": "strict",
+          "view": "sequence"
+        },
+        "clauses": [
+          "identifier.high",
+          "representation.identifier",
+          "decode.accept"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "elements": [
+              {
+                "identifier": "9f8fffffff7f",
+                "length_form": "definite",
+                "contents": "aa"
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Tag number 2^32 - 1",
+    "description": "An implementation that cannot process a number or an identifier of this size reports a limit and not a rejection.",
+    "tags": [
+      "high-tag-number",
+      "large-tag-number"
+    ],
+    "oracle": {
+      "kind": "specification",
+      "rationale": "The leading octet 9f is followed by 5 subsequent octets, 8f ff ff ff 7f: the digit 15 and four digits 127, which is 4 + 28 one bits. The first digit is not zero, and only the last octet has bit 8 zero. The number has no upper limit (identifier.high). The length 01 and one content octet end the input, and the decode accepts the element (decode.accept). The result states the identifier octets and not the number (representation.identifier).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-29"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

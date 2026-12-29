@@ -1,0 +1,68 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case",
+  "id": "ber.framing.000010",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:ber",
+      "rules": "framing"
+    },
+    "configuration": {},
+    "input": {
+      "octets": "a1030401aa"
+    },
+    "assertions": [
+      {
+        "key": "decode",
+        "request": {
+          "operation": "decode",
+          "strictness": "strict",
+          "view": "sequence"
+        },
+        "clauses": [
+          "identifier.class",
+          "identifier.form",
+          "identifier.low",
+          "decode.accept"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "elements": [
+              {
+                "identifier": "a1",
+                "length_form": "definite",
+                "contents": "0401aa"
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Low tag number 1, context-specific class, constructed",
+    "tags": [
+      "class-context-specific",
+      "constructed",
+      "low-tag-number"
+    ],
+    "oracle": {
+      "kind": "specification",
+      "rationale": "The identifier octet a1 has the class bits 10, which is the context-specific class (identifier.class), and bit 6 is 1, so the element is constructed (identifier.form). Bits 5 to 1 are the tag number 1, which needs no other octet (identifier.low). The next octet is the length 3, and its contents end the input, so the decode accepts one element (decode.accept).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-29"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

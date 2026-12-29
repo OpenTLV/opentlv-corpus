@@ -550,7 +550,7 @@
           "rules": "framing"
         }
       ],
-      "highest_serial": 0,
+      "highest_serial": 150,
       "status": "open"
     }
   ],
