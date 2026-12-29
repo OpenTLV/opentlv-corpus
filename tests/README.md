@@ -6,8 +6,9 @@ SPDX-License-Identifier: MIT
 # Schema tests
 
 These fixtures show what each JSON Schema in `schemas/` accepts and
-rejects, and `test_integrity.py` tests the
-[integrity checks](../docs/integrity.md). The tests validate Corpus
+rejects, `test_integrity.py` tests the
+[integrity checks](../docs/integrity.md), and `test_consistency.py` tests the
+[consistency check](../docs/expectation-consistency.md). The tests validate Corpus
 documents. Consumers execute and evaluate TLV implementations using cases in
 the domain directories.
 
@@ -20,6 +21,7 @@ the domain directories.
 | `invalid/<schema>.schema.json` | A schema that accepts exactly the documents that `schemas/<schema>.schema.json` rejects | Draft 2020-12 meta-schema |
 | `payload.schema.json` | A schema that applies to each case the payload schema of its edition | Draft 2020-12 meta-schema |
 | `test_integrity.py` | Tests of `scripts/integrity.py`, run by the `integrity-tests` hook | None; see [tests](../docs/integrity.md#tests) |
+| `test_consistency.py` | Tests of `scripts/consistency.py`, run by the same hook | None; see [command](../docs/expectation-consistency.md#command) |
 
 `<schema>` is the file name of a schema without `.schema.json`, such as
 `case-1`, `fixed-1`, `fixed-2`, `fixed-3`, `fixed-4`, `fixed-5`,

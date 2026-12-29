@@ -149,7 +149,9 @@ redistribution terms were not confirmed.
 
 ## Tests
 
-`tests/test_integrity.py` uses `unittest` from the standard library. Each
+`tests/test_integrity.py` uses `unittest` from the standard library. The
+command below also runs the tests of the
+[expectation consistency](expectation-consistency.md#command) check. Each
 test builds a synthetic snapshot in memory, with its own registry and the
 synthetic conformance namespace `test.flat`, and applies one change. The
 command-line tests create temporary Git repositories with an isolated Git
@@ -202,7 +204,8 @@ python -m unittest discover -s tests
   that precedes the phase boundary. CI fetches every tag.
 - The checks do not compare the expected results of different cases.
   [Expectation consistency](expectation-consistency.md) defines such a
-  comparison, which is not implemented yet (#114 to #116).
+  comparison. `scripts/consistency.py` implements it for strict decode and
+  lookup.
 - The checks cannot decide whether a schema change is compatible. Review
   of the classification that the pull request states decides it.
 - A manual run of the `Quality` or `Full CI` workflow on a branch other
