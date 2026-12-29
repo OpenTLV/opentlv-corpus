@@ -105,12 +105,13 @@ python scripts/integrity.py history --base origin/main
 The [integrity checks](integrity.md) describe both commands and their
 findings.
 
-No hook compares the expected results of different cases yet. After adding or
-changing a Fixed case, also run the
-[consistency check](expectation-consistency.md#command):
+The `consistency` hook compares the expected results of different Fixed cases. It
+shows its output only if it fails. After adding or changing a Fixed case, run the
+[command](expectation-consistency.md#command) itself to see which subjects have a
+counterpart:
 
 ```sh
-python scripts/consistency.py
+python scripts/consistency.py --unmatched
 ```
 
 On a pull request, the
@@ -140,6 +141,7 @@ results in the pull request, separately from the CI results.
 | `lifecycle-schema` | `lifecycle.json`, `examples/lifecycle.json`, `tests/valid/lifecycle-1/` | Rejects a document that is invalid against `schemas/lifecycle-1.schema.json` |
 | `case-schema-invalid-fixtures`, `fixed-payload-schema-invalid-fixtures`, `fixed-2-payload-schema-invalid-fixtures`, `fixed-3-payload-schema-invalid-fixtures`, `fixed-4-payload-schema-invalid-fixtures`, `fixed-5-payload-schema-invalid-fixtures`, `fixed-6-payload-schema-invalid-fixtures`, `fixed-7-payload-schema-invalid-fixtures`, `fixed-8-payload-schema-invalid-fixtures`, `registry-schema-invalid-fixtures`, `lifecycle-schema-invalid-fixtures` | `tests/invalid/<schema>/` | Rejects an invalid fixture that the schema accepts, with patterns evaluated as Python regular expressions. See the [fixtures](../tests/README.md#checks) |
 | `integrity` | Whole repository | Rejects a working tree that breaks a [collection rule](integrity.md#collection-rules), such as a duplicate ID, an unregistered reference, a wrong member order, or a lifecycle log whose projection does not match the case files |
+| `consistency` | Whole repository | Rejects expected results of Fixed cases that [contradict each other](expectation-consistency.md#contradictions), and names both checks. An expected result without a counterpart passes. It also fails if a collection rule does |
 | `integrity-tests` | Whole repository | Fails when a test in `tests/test_integrity.py` or `tests/test_consistency.py` fails |
 | `check-toml` | TOML | Rejects invalid TOML |
 | `yamllint` | YAML | Rejects syntax errors and style warnings |

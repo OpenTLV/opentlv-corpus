@@ -60,8 +60,9 @@ findings, 1 with findings, and 2 when a revision cannot be resolved or Git
 cannot run.
 
 The `integrity` pre-commit hook runs `check` on every commit and full run,
-and `integrity-tests` runs the tests. The history rules need a base, so
-run them before opening a pull request:
+and `integrity-tests` runs the tests of this check and of
+[expectation consistency](expectation-consistency.md). The history rules need a
+base, so run them before opening a pull request:
 
 ```sh
 git fetch origin
@@ -204,7 +205,7 @@ python -m unittest discover -s tests
   that precedes the phase boundary. CI fetches every tag.
 - The checks do not compare the expected results of different cases.
   [Expectation consistency](expectation-consistency.md) defines such a
-  comparison, and `scripts/consistency.py` implements it.
+  comparison, and the `consistency` hook runs it.
 - The checks cannot decide whether a schema change is compatible. Review
   of the classification that the pull request states decides it.
 - A manual run of the `Quality` or `Full CI` workflow on a branch other

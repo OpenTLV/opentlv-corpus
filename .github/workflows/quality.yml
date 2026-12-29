@@ -62,6 +62,13 @@ jobs:
         run: |
           . .venv/bin/activate
           pre-commit run --all-files --show-diff-on-failure
+      # The consistency hook already fails on a contradiction, but pre-commit
+      # hides the output of a passing hook. This step shows the counts of
+      # pairs and gaps. See docs/ci.md#consistency-counts.
+      - name: Report the consistency counts
+        run: |
+          . .venv/bin/activate
+          python scripts/consistency.py
       # Compares the checked-out commit with its trusted base and fails when
       # the base cannot be resolved. See docs/ci.md#history-check.
       - name: Check history against the trusted base

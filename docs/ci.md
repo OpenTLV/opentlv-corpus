@@ -13,7 +13,7 @@ them locally.
 
 | Workflow | File | Triggers | Job (check name) | Checks |
 | --- | --- | --- | --- | --- |
-| Quality | `.github/workflows/quality.yml` | Pull requests targeting `main`, pushes to `main`, manual dispatch, calls from Full CI | `quality` | Checks that the checkout is the commit of the run, installs the hash-locked contributor tools, runs `pip check`, runs every pre-commit hook on all files, and checks the conformance history against the trusted base |
+| Quality | `.github/workflows/quality.yml` | Pull requests targeting `main`, pushes to `main`, manual dispatch, calls from Full CI | `quality` | Checks that the checkout is the commit of the run, installs the hash-locked contributor tools, runs `pip check`, runs every pre-commit hook on all files, reports the consistency counts, and checks the conformance history against the trusted base |
 | Workflow analyzers | `.github/workflows/workflow-analyzers.yml` | Pull requests targeting `main`, pushes to `main`, manual dispatch, calls from Full CI | `workflow-analyzers` | Checks that the checkout is the commit of the run, checks every workflow with actionlint, and every workflow and the Dependabot configuration with zizmor |
 | Full CI | `.github/workflows/full-ci.yml` | Manual dispatch, calls from a workflow of this repository | `quality / quality`, `workflow-analyzers / workflow-analyzers`, `full-ci` | Runs the two workflows above for one exact revision, in that order and with the online zizmor audits, then requires both to pass and records the evidence; see [Full CI](#full-ci) |
 | Release | `.github/workflows/release.yml` | Manual dispatch on `main` | `candidate`, Full CI, `release-gate`, `publish` | Requires the reviewed candidate, runs Full CI for it, fails unless Full CI validated that commit, and only with `publish` signs the tag and publishes the Release; see [releasing](releasing.md#release-workflow) |
@@ -35,15 +35,31 @@ python -m pip check
 pre-commit run --all-files --show-diff-on-failure
 ```
 
-Every hook is a `language: system` hook that runs a tool from the lock or
-`scripts/integrity.py`, which uses only the Python standard library, so
-the job downloads only the locked wheels from PyPI. A hook that modifies a
-file fails the job, and `--show-diff-on-failure` prints the change it would
-make.
+Every hook is a `language: system` hook that runs a tool from the lock,
+`scripts/integrity.py`, or `scripts/consistency.py`. The scripts use only the
+Python standard library, so the job downloads only the locked wheels from PyPI.
+A hook that modifies a file fails the job, and `--show-diff-on-failure` prints
+the change it would make.
+
+### Consistency counts
+
+The `consistency` hook fails the job if two expected results
+[contradict each other](expectation-consistency.md). pre-commit shows the output
+of a hook only if it fails, so a separate step runs the same command again:
+
+```sh
+python scripts/consistency.py
+```
+
+Its log shows the pairs and the subjects without a counterpart for each
+relation, including relations without any pair. Only a contradiction, or a check
+that cannot run, fails the step. A lower number of pairs does not, so compare the
+counts with the [baseline](expectation-consistency.md#baseline) when cases change.
+The step runs no TLV implementation, adapter, or Probe.
 
 ### History check
 
-After the hooks, the `quality` job runs the
+After the hooks and the consistency counts, the `quality` job runs the
 [history rules](integrity.md#history-rules) against the trusted base of the
 run:
 
@@ -171,7 +187,7 @@ the required checks, or on a schedule, for which the
 
 | Order | Job | Runs | Validates |
 | --- | --- | --- | --- |
-| 1 | `quality / quality` | `quality.yml` | Every pre-commit hook on all files: the schemas against their meta-schemas; every case, the registry, and both lifecycle logs against their schemas; the positive and negative schema fixtures; the [collection rules](integrity.md#collection-rules), including lifecycle transitions, the projection, and definition digests; the integrity tests; and the JSON, YAML, Markdown, and REUSE checks. Then the [history rules](integrity.md#history-rules) against the trusted base: the first parent on `main`, or the merge base with `main` on another branch |
+| 1 | `quality / quality` | `quality.yml` | Every pre-commit hook on all files: the schemas against their meta-schemas; every case, the registry, and both lifecycle logs against their schemas; the positive and negative schema fixtures; the [collection rules](integrity.md#collection-rules), including lifecycle transitions, the projection, and definition digests; the [consistency of expected results](expectation-consistency.md); the tests of both scripts; and the JSON, YAML, Markdown, and REUSE checks. Then the [consistency counts](#consistency-counts), and the [history rules](integrity.md#history-rules) against the trusted base: the first parent on `main`, or the merge base with `main` on another branch |
 | 2 | `workflow-analyzers / workflow-analyzers` | `workflow-analyzers.yml` with `online: true`, only after `quality` passes | actionlint, and zizmor with the online audits |
 | 3 | `full-ci` | After both, whatever their result | Fails unless both succeeded, then records the evidence |
 

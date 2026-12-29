@@ -166,8 +166,16 @@ repos:
         language: system
         pass_filenames: false
         always_run: true
+      # Compares the expected results of different Fixed checks. A missing
+      # counterpart passes. See docs/expectation-consistency.md.
+      - id: consistency
+        name: Check that expected results do not contradict each other
+        entry: python scripts/consistency.py
+        language: system
+        pass_filenames: false
+        always_run: true
       - id: integrity-tests
-        name: Test the integrity checks
+        name: Test the integrity and consistency checks
         entry: python -m unittest discover -s tests
         language: system
         pass_filenames: false
