@@ -134,6 +134,15 @@ def lookup(serial, view, octets, tag, *results, configuration=BIG, strictness="s
                 {"octets": octets, "tag": tag}, *results, key=f"lookup-{view}")
 
 
+def expecting(document, *results):
+    """The same case with other expected results, and no other change."""
+    altered = copy.deepcopy(document)
+    altered["normative"]["assertions"][0]["expect"] = (
+        {"result": results[0]} if len(results) == 1
+        else {"one_of": list(results), "basis": "permitted-alternatives"})
+    return altered
+
+
 def renumbered(document, serial):
     return {**document, "id": f"test.flat.{serial:06}"}
 
@@ -353,6 +362,145 @@ WRONG_SEQUENCES = {
         "round-trip.encode-decode.decode", decode(1, "341201ab", accept(*CORRECT), LITTLE_TAG),
         encode_decode(2, CORRECT, SWAPPED, LITTLE_TAG), [("tag", "elements[0].tag")]),
 }
+
+
+# A collection in which every relation has a pair and all pairs agree. The
+# little-endian tag 1234 occurs three times, the last time with the first
+# value. The octet 34 is half of a tag.
+OCTETS = "341201ab341201cd341201ab"
+ELEMENTS = (("1234", "ab"), ("1234", "cd"), ("1234", "ab"))
+HALF_TAG = reject("truncated.header.tag")
+BOTH = (selected("ab"), selected("cd"))
+SELECTIONS = {"first": (selected("ab"),), "last": (selected("ab"),), "any": BOTH,
+              "all": (selected("ab", "cd", "ab"),)}
+COLLECTION = (
+    decode(1, OCTETS, accept(*ELEMENTS), LITTLE_TAG),
+    decode(2, OCTETS, accept(*ELEMENTS), LITTLE_TAG, "valid-input"),
+    encode(3, ELEMENTS, encoded(OCTETS), LITTLE_TAG),
+    encode(4, ELEMENTS, encoded(OCTETS), LITTLE_TAG, "valid-input"),
+    *(lookup(serial, view, OCTETS, "1234", *SELECTIONS[view], configuration=LITTLE_TAG)
+      for serial, view in enumerate(VIEWS, 5)),
+    *(lookup(serial, view, OCTETS, "1234", *SELECTIONS[view], configuration=LITTLE_TAG,
+             strictness="valid-input")
+      for serial, view in enumerate(VIEWS, 9)),
+    decode_encode(13, OCTETS, OCTETS, LITTLE_TAG),
+    encode_decode(14, ELEMENTS, ELEMENTS, LITTLE_TAG),
+    decode(15, "34", HALF_TAG, LITTLE_TAG),
+    decode(16, "34", HALF_TAG, LITTLE_TAG),
+    *(lookup(serial, view, "34", "1234", HALF_TAG, configuration=LITTLE_TAG)
+      for serial, view in enumerate(VIEWS, 17)),
+)
+COLLECTION_PAIRS = {
+    # One accepted pair, and one with each of the two rejecting decodes.
+    **{f"decode-lookup.strict.{view}": 3 for view in VIEWS},
+    **{f"decode-lookup.valid-input.{view}": 1 for view in VIEWS},
+    "strictness.decode.sequence": 1, "strictness.encode.sequence": 1,
+    **{f"strictness.lookup.{view}": 1 for view in VIEWS},
+    "inverse.strict": 1, "inverse.valid-input": 1,
+    "round-trip.decode-encode.decode": 1, "round-trip.decode-encode.encode": 1,
+    "round-trip.encode-decode.encode": 1, "round-trip.encode-decode.decode": 1,
+    "repeated-subject": 1,
+}
+
+# One altered expectation of the collection: the serial of its case, the wrong
+# results, and every contradiction in the order of the report. Each one names
+# the relation, the serials of both checks, the code, and the location.
+ALTERED = {
+    "strict decode, dropped duplicate": (1, [accept(*ELEMENTS[:2])], [
+        ("decode-lookup.strict.last", 1, 6, "value", "selected[0]"),
+        ("decode-lookup.strict.all", 1, 8, "count", "selected[2]"),
+        ("strictness.decode.sequence", 1, 2, "count", "elements[2]"),
+        ("inverse.strict", 1, 3, "count", "elements[2]")]),
+    "strict decode, byte order": (
+        1, [accept(("3412", "ab"), ("3412", "cd"), ("3412", "ab"))], [
+            ("decode-lookup.strict.first", 1, 5, "presence", "selected"),
+            ("decode-lookup.strict.last", 1, 6, "presence", "selected"),
+            ("decode-lookup.strict.any", 1, 7, "presence", "selected"),
+            ("decode-lookup.strict.all", 1, 8, "presence", "selected"),
+            ("strictness.decode.sequence", 1, 2, "tag", "elements[0].tag"),
+            ("inverse.strict", 1, 3, "tag", "elements[0].tag")]),
+    "strict decode, rejected valid input": (1, [reject("truncated.value")], [
+        ("decode-lookup.strict.first", 1, 5, "outcome", "outcome"),
+        ("decode-lookup.strict.last", 1, 6, "outcome", "outcome"),
+        ("decode-lookup.strict.any", 1, 7, "outcome", "outcome"),
+        ("decode-lookup.strict.all", 1, 8, "outcome", "outcome"),
+        ("strictness.decode.sequence", 1, 2, "outcome", "outcome"),
+        ("inverse.strict", 1, 3, "outcome", "outcome"),
+        ("round-trip.decode-encode.decode", 1, 13, "outcome", "outcome")]),
+    "strict decode, wrong reason": (16, [reject("truncated.header.length")], [
+        ("decode-lookup.strict.first", 16, 17, "reason", "reason"),
+        ("decode-lookup.strict.last", 16, 18, "reason", "reason"),
+        ("decode-lookup.strict.any", 16, 19, "reason", "reason"),
+        ("decode-lookup.strict.all", 16, 20, "reason", "reason"),
+        ("repeated-subject", 15, 16, "reason", "reason")]),
+    "valid-input decode, last value": (2, [accept(*ELEMENTS[:2], ("1234", "ee"))], [
+        ("decode-lookup.valid-input.last", 2, 10, "value", "selected[0]"),
+        ("decode-lookup.valid-input.any", 2, 11, "alternative-missing", "alternatives[2]"),
+        ("decode-lookup.valid-input.all", 2, 12, "value", "selected[2]"),
+        ("strictness.decode.sequence", 1, 2, "value", "elements[2].value"),
+        ("inverse.valid-input", 2, 4, "value", "elements[2].value")]),
+    "strict encode, byte order": (3, [encoded("123401ab123401cd123401ab")], [
+        ("strictness.encode.sequence", 3, 4, "octets", "octets[0]"),
+        ("inverse.strict", 1, 3, "octets", "octets[0]")]),
+    "strict encode, rejected representable elements": (3, [reject("unrepresentable.length")], [
+        ("strictness.encode.sequence", 3, 4, "outcome", "outcome"),
+        ("inverse.strict", 1, 3, "outcome", "outcome"),
+        ("round-trip.encode-decode.encode", 3, 14, "outcome", "outcome")]),
+    "valid-input encode, lost element": (4, [encoded("341201ab341201cd")], [
+        ("strictness.encode.sequence", 3, 4, "octets", "octets[8]"),
+        ("inverse.valid-input", 2, 4, "octets", "octets[8]")]),
+    "strict first, later occurrence": (5, [selected("cd")], [
+        ("decode-lookup.strict.first", 1, 5, "value", "selected[0]"),
+        ("strictness.lookup.first", 5, 9, "value", "selected[0]")]),
+    "strict last, absent": (6, [selected()], [
+        ("decode-lookup.strict.last", 1, 6, "presence", "selected"),
+        ("strictness.lookup.last", 6, 10, "presence", "selected")]),
+    "strict any, missing alternative": (7, [selected("ab")], [
+        ("decode-lookup.strict.any", 1, 7, "alternative-missing", "alternatives[1]"),
+        ("strictness.lookup.any", 7, 11, "alternative-extra", "alternatives[1]")]),
+    "strict all, dropped occurrence": (8, [selected("ab", "ab")], [
+        ("decode-lookup.strict.all", 1, 8, "count", "selected[1]"),
+        ("strictness.lookup.all", 8, 12, "count", "selected[1]")]),
+    "valid-input first, empty value": (9, [selected("")], [
+        ("decode-lookup.valid-input.first", 2, 9, "value", "selected[0]"),
+        ("strictness.lookup.first", 5, 9, "value", "selected[0]")]),
+    "valid-input last, earlier occurrence": (10, [selected("cd")], [
+        ("decode-lookup.valid-input.last", 2, 10, "value", "selected[0]"),
+        ("strictness.lookup.last", 6, 10, "value", "selected[0]")]),
+    "valid-input any, extra alternative": (11, [*BOTH, selected("ee")], [
+        ("decode-lookup.valid-input.any", 2, 11, "alternative-extra", "alternatives[2]"),
+        ("strictness.lookup.any", 7, 11, "alternative-extra", "alternatives[2]")]),
+    "valid-input any, other order": (11, BOTH[::-1], [
+        ("decode-lookup.valid-input.any", 2, 11, "alternative-order", "alternatives[0]"),
+        ("strictness.lookup.any", 7, 11, "alternative-order", "alternatives[0]")]),
+    "valid-input all, other order": (12, [selected("ab", "ab", "cd")], [
+        ("decode-lookup.valid-input.all", 2, 12, "value", "selected[1]"),
+        ("strictness.lookup.all", 8, 12, "value", "selected[1]")]),
+    "decode and encode, lost element": (13, [encoded("341201ab341201cd")], [
+        ("round-trip.decode-encode.decode", 1, 13, "octets", "octets[8]"),
+        ("round-trip.decode-encode.encode", 3, 13, "octets", "octets[8]")]),
+    "encode and decode, byte order": (
+        14, [accept(("3412", "ab"), ("3412", "cd"), ("3412", "ab"))], [
+            ("round-trip.encode-decode.encode", 3, 14, "tag", "elements[0].tag"),
+            ("round-trip.encode-decode.decode", 1, 14, "tag", "elements[0].tag")]),
+    **{f"strict {view}, accepted half of a tag": (serial, [selected()], [
+        (f"decode-lookup.strict.{view}", 15, serial, "outcome", "outcome"),
+        (f"decode-lookup.strict.{view}", 16, serial, "outcome", "outcome")])
+       for serial, view in enumerate(VIEWS, 17)},
+}
+
+
+def altered_collection(serial, results):
+    """A copy of the collection in which one case expects other results."""
+    return [expecting(document, *results) if number == serial else copy.deepcopy(document)
+            for number, document in enumerate(COLLECTION, 1)]
+
+
+def located(comparison):
+    """The contradictions in the form of ALTERED."""
+    return [(item.relation, int(item.first[10:16]), int(item.second[10:16]),
+             item.difference.code.removeprefix("consistency."), item.difference.location)
+            for item in comparison.contradictions]
 
 
 class LookupRelationTests(unittest.TestCase):
@@ -804,6 +952,57 @@ class MatchingTests(unittest.TestCase):
                       consistency.report_lines(consistency.compare_checks(checks, unclassified)))
 
 
+class AlteredExpectationTests(unittest.TestCase):
+    """One altered expectation at a time in a collection that agrees."""
+
+    def test_the_unaltered_collection_agrees_in_every_relation(self):
+        comparison = compare(*COLLECTION)
+        self.assertEqual(comparison.contradictions, [])
+        self.assertEqual({item.name: item.pairs for item in comparison.outcomes}, COLLECTION_PAIRS)
+        self.assertEqual({item.status for item in comparison.outcomes}, {"agreement"})
+
+    def test_each_altered_expectation_is_found(self):
+        for name, (serial, results, expected) in ALTERED.items():
+            with self.subTest(name):
+                self.assertEqual(located(compare(*altered_collection(serial, results))), expected)
+
+    def test_every_relation_request_and_code_is_altered(self):
+        found = [item for _, _, expected in ALTERED.values() for item in expected]
+        self.assertEqual({item[0] for item in found}, set(COLLECTION_PAIRS))
+        self.assertEqual({f"consistency.{item[3]}" for item in found}, set(consistency.CODES))
+        checks, _, _ = consistency.read_checks(
+            COLLECTION[serial - 1] for serial, _, _ in ALTERED.values())
+        self.assertEqual({check.request for check in checks}, set(consistency.REQUESTS))
+
+    def test_other_changes_are_no_contradiction(self):
+        expected = consistency.report_lines(compare(*COLLECTION))
+        for index in range(len(COLLECTION)):
+            documents = copy.deepcopy(list(COLLECTION))
+            informative = documents[index]["informative"]
+            informative.update(title="Another title", tags=["other"], related=["test.flat.000099"])
+            informative["oracle"]["rationale"] = "Another rationale."
+            documents[index]["normative"]["standard"]["ref"] = STANDARD.format(99)
+            with self.subTest("not compared", serial=index + 1):
+                self.assertEqual(consistency.report_lines(compare(*documents)), expected)
+            # Another spelling of the same length field is another subject.
+            documents[index]["normative"]["configuration"]["length"]["byte_order"] = "little-endian"
+            with self.subTest("configuration", serial=index + 1):
+                comparison = compare(*documents)
+                self.assertEqual(comparison.contradictions, [])
+                self.assertLess(sum(compared(comparison).values()), sum(COLLECTION_PAIRS.values()))
+
+    def test_order_of_documents_is_irrelevant(self):
+        generator = random.Random(116)
+        for name, (serial, results, _) in ALTERED.items():
+            documents = altered_collection(serial, results)
+            expected = consistency.report_lines(compare(*documents), list_unmatched=True)
+            for _ in range(3):
+                generator.shuffle(documents)
+                with self.subTest(name):
+                    self.assertEqual(
+                        consistency.report_lines(compare(*documents), list_unmatched=True), expected)
+
+
 class ReportTests(unittest.TestCase):
     """The statuses, and the order of the output."""
 
@@ -894,7 +1093,7 @@ class CommandTests(unittest.TestCase):
             "id": "test.flat", "collection": "conformance", "purpose": "Synthetic cases",
             "standards": [{"ref": STANDARD.format(edition), "rules": "flat"}
                           for edition in range(1, 9)],
-            "highest_serial": 9, "status": "open"})
+            "highest_serial": 20, "status": "open"})
         for source in (*ROOT.glob("schemas/*.json"), *ROOT.glob("fixed/*.md")):
             self.write(source.relative_to(ROOT).as_posix(), source.read_bytes())
         self.write_json("registry.json", self.registry)
@@ -918,9 +1117,12 @@ class CommandTests(unittest.TestCase):
         paths = []
         for document in documents:
             clause = {("decode", "strict"): "decode.accept", ("lookup", "strict"): "lookup.accept",
+                      ("lookup", "valid-input"): "valid-input.guarantee",
                       ("encode", "strict"): "encode.accept",
                       ("decode", "valid-input"): "valid-input.decode",
-                      ("decode-encode", "strict"): "decode-encode.result"}
+                      ("encode", "valid-input"): "valid-input.encode",
+                      ("decode-encode", "strict"): "decode-encode.result",
+                      ("encode-decode", "strict"): "encode-decode.result"}
             assertion = document["normative"]["assertions"][0]
             request = assertion["request"]
             assertion["clauses"] = [clause[request["operation"], request["strictness"]]]
@@ -978,6 +1180,21 @@ class CommandTests(unittest.TestCase):
                      "test.flat.000004/decode-encode has ac (3 octets)\n",
                      "consistency check: 4 pairs, 2 contradicting; 17 relations without pairs\n"):
             self.assertIn(line, output)
+
+    def test_each_altered_expectation_fails(self):
+        self.write_cases(*copy.deepcopy(COLLECTION))
+        status, output, errors = self.run_command()
+        self.assertEqual((status, errors), (0, ""))
+        self.assertTrue(output.endswith("consistency check: 29 pairs, 0 contradicting; "
+                                        "0 relations without pairs\n"), output)
+        for name, (serial, results, expected) in ALTERED.items():
+            with self.subTest(name):
+                self.write_cases(*altered_collection(serial, results))
+                status, output, errors = self.run_command()
+                self.assertEqual((status, errors), (1, ""))
+                lines = output.partition("\ncontradictions:\n")[2].splitlines()[:-1]
+                self.assertEqual([line.split(": ")[0].strip() for line in lines],
+                                 [item[0] for item in expected])
 
     def test_only_active_cases_are_compared(self):
         first = decode(1, *EMPTY)

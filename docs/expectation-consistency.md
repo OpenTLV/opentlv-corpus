@@ -17,8 +17,8 @@ repository. It is not part of the
 requires nothing of consumers, Probe, or adapters.
 
 The relations are defined here (#113), and `scripts/consistency.py` implements all
-of them (#114, #115). The hook and the CI step follow in #116. Until then, run the
-[command](#command) by hand.
+of them (#114, #115). A pre-commit hook and CI run it (#116), as
+[described below](#hook-and-ci).
 
 ## Command
 
@@ -45,9 +45,37 @@ A contradiction is one line. Each check ID is followed by what the check states:
 decode-lookup.strict.last: consistency.value at selected[0]: test.flat.000001/decode has "ab" (derived), test.flat.000002/lookup-last has "cd"
 ```
 
+### Hook and CI
+
+| Where | What runs | Output |
+| --- | --- | --- |
+| Local | The `consistency` hook, on every commit after `pre-commit install`, and in `pre-commit run --all-files` | Only if it fails |
+| CI | The same hook, in the required [`quality` job](ci.md#quality) | Only if it fails |
+| CI | The [consistency counts](ci.md#consistency-counts) step of the same job | Always |
+
+The hook always reads the whole collection, not only the changed files, because
+the counterpart of a changed case can be in any other file. The check needs only
+Python and Git. It runs no TLV implementation, adapter, or Probe, and makes no
+network requests.
+
+### Tests
+
 `tests/test_consistency.py` tests the check with synthetic cases, whose expected
-results were written by hand. They cover every code, and agreement and a
-contradiction for every relation. The `integrity-tests` hook runs them.
+results were written by hand. The `integrity-tests` hook runs them. They never read
+the conformance cases, so they also cover relations that have few pairs or none in
+the [baseline](#baseline):
+
+- **Positive control.** A collection of 20 cases has a pair in every relation,
+  including `repeated-subject`, and no contradiction.
+- **One altered expectation at a time.** 23 variants of this collection each change
+  the expected result of one case. For each variant, the test states every
+  contradiction with its relation, both checks, code, and location, and the command
+  has to fail. Together, the variants alter every request, and cover every
+  relation and every code.
+- **Negative controls.** Other titles, tags, related cases, and edition numbers
+  change nothing. Another spelling of the configuration gives fewer pairs and no
+  contradiction.
+- **Order.** The report stays the same if the cases are read in another order.
 
 ## What a comparison shows
 
@@ -96,6 +124,12 @@ The number of an edition and the ID of a schema are not part of the descriptor.
 Today, each Fixed descriptor is registered by exactly one edition. With one
 current schema for each format (#102), only the way to read the format changes.
 The descriptors, relations, and identifiers below stay the same.
+
+In the script, one statement of `read_checks` reads the format from
+`normative.standard`. In its tests, only the synthetic cases name editions. The
+migration in #102 has to change these two places, and to record the
+[baseline](#baseline) for the migrated snapshot. If it keeps every case and
+expected result, the counts stay the same.
 
 A descriptor has one meaning. A request with another meaning needs another
 descriptor before its expectations can be compared.
@@ -445,8 +479,13 @@ The altered side is marked with an asterisk. The other side is correct:
 ## Baseline
 
 This section is informative. It records the result for the 1173 cases at commit
-`c710b7ce36e26fe6cec72244de614efd3e639feb`, all of them active, with 1596 checks.
-None is unclassified. The 776 pairs have no contradiction:
+`0b2e3b52ab770c81babcd000133346f328a9f6da`, all of them active, with 1596 checks.
+None is unclassified. To reproduce it, check out this commit and run the
+[command](#command). The numbers describe this snapshot only. No check compares
+them with the current collection, whose counts are in the CI log. A pull request
+that adds or changes many cases should record them again, with the new commit.
+
+The 776 pairs have no contradiction:
 
 | Relation | Pairs | Agreeing rejections | First side: matched, outside, unmatched | Second side: matched, outside, unmatched |
 | --- | ---: | ---: | --- | --- |
@@ -471,14 +510,33 @@ None is unclassified. The 776 pairs have no contradiction:
 | `round-trip.encode-decode.encode` | 62 | 0 | 62, 20, 0 | 62, 0, 0 |
 | `round-trip.encode-decode.decode` | 54 | 0 | 54, 93, 263 | 54, 0, 8 |
 
-`repeated-subject` is `not-compared`: no subject has more than one check.
+`repeated-subject` is `not-compared`: it has zero pairs, because no subject has more
+than one check. It is the only relation without pairs.
+
+For each request, these subjects have no pair in any relation between different
+requests:
+
+| Request | Subjects | Without a pair | Of these, rejecting |
+| --- | ---: | ---: | ---: |
+| `decode`, `strict`, `sequence` | 410 | 353 | 91 |
+| `decode`, `valid-input`, `sequence` | 122 | 0 | 0 |
+| `encode`, `strict`, `sequence` | 82 | 20 | 20 |
+| `encode`, `valid-input`, `sequence` | 127 | 5 | 0 |
+| `lookup`, `strict`, `first` | 96 | 24 | 24 |
+| `lookup`, `strict`, `last` | 96 | 24 | 24 |
+| `lookup`, `strict`, `any` | 96 | 24 | 24 |
+| `lookup`, `strict`, `all` | 144 | 46 | 46 |
+| `lookup`, `valid-input`, `first` | 68 | 0 | 0 |
+| `lookup`, `valid-input`, `last` | 68 | 0 | 0 |
+| `lookup`, `valid-input`, `any` | 68 | 0 | 0 |
+| `lookup`, `valid-input`, `all` | 95 | 0 | 0 |
+| `decode-encode`, `strict`, `sequence` | 62 | 0 | 0 |
+| `encode-decode`, `strict`, `sequence` | 62 | 0 | 0 |
 
 The unmatched subjects show what these numbers do not cover:
 
 - **Strict decodes are mostly unmatched.** 353 of the 410 subjects have no pair in
-  any relation, 91 of which reject. The other requests without a pair are 20
-  strict encodes, all of which reject, 5 `valid-input` encodes, and strict lookups:
-  24 each for `first`, `last`, and `any`, and 46 for `all`.
+  any relation, so nothing in the collection could contradict them.
 - **Strict lookups that select a value have no strict decode.** The pairs of
   `decode-lookup.strict` use four decodes: two of empty input and two that reject,
   with `truncated.header.tag` and `truncated.header.length`. Such lookups are
@@ -513,6 +571,8 @@ of correctness, and agreement counts as no evidence for either side.
 - **Two decodes are not compared with each other** unless they have the same
   octets. Two different octet strings with the same expected elements under one
   configuration are found only if an encode of these elements exists.
+- **A lost pair does not fail.** If a changed input or configuration removes a
+  counterpart, the check still passes with fewer pairs. Only the counts show it.
 - **Agreement is not a conformance result.** It says nothing about an
   implementation, and never counts as evidence for another request.
 
@@ -531,4 +591,5 @@ This section is informative.
 | Repeated subjects | Compare all, and with each other | Selecting one, which would make the result depend on the order; an error, although a repeated subject is not wrong |
 | Subjects without a counterpart | Counted, never a failure | A failure, which would force cases to be added only to satisfy the check |
 | Rejected subjects without a counterpart | A separate count where none can exist | Counting them as unmatched, which would show gaps that no case can close |
+| Counts in CI | A step that always prints them | A minimum number of pairs, which would have to change with the cases and says nothing about correctness; the hook alone, whose output is hidden if it passes |
 | List differences | The first one, with both lengths | Every position, which would report one dropped element many times |

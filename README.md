@@ -79,8 +79,8 @@ are reported, and `scripts/consistency.py` checks this for decode, lookup, encod
 and round trips. The contributor tooling checks JSON syntax and formatting, the
 JSON Schemas against their meta-schemas, the registry, lifecycle logs,
 cases, and fixtures against the schemas, the collection and history
-[integrity rules](docs/integrity.md), YAML, Markdown, and licensing
-metadata, with the same checks in continuous integration.
+[integrity rules](docs/integrity.md), the consistency of expected results, YAML,
+Markdown, and licensing metadata, with the same checks in continuous integration.
 
 ## Repository layout
 

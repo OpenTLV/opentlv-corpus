@@ -21,7 +21,7 @@ the domain directories.
 | `invalid/<schema>.schema.json` | A schema that accepts exactly the documents that `schemas/<schema>.schema.json` rejects | Draft 2020-12 meta-schema |
 | `payload.schema.json` | A schema that applies to each case the payload schema of its edition | Draft 2020-12 meta-schema |
 | `test_integrity.py` | Tests of `scripts/integrity.py`, run by the `integrity-tests` hook | None; see [tests](../docs/integrity.md#tests) |
-| `test_consistency.py` | Tests of `scripts/consistency.py`, run by the same hook | None; see [command](../docs/expectation-consistency.md#command) |
+| `test_consistency.py` | Tests of `scripts/consistency.py`, run by the same hook, with a synthetic collection in which one expected result at a time is altered | None; see [tests](../docs/expectation-consistency.md#tests) |
 
 `<schema>` is the file name of a schema without `.schema.json`, such as
 `case-1`, `fixed-1`, `fixed-2`, `fixed-3`, `fixed-4`, `fixed-5`,
