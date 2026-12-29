@@ -204,8 +204,7 @@ python -m unittest discover -s tests
   that precedes the phase boundary. CI fetches every tag.
 - The checks do not compare the expected results of different cases.
   [Expectation consistency](expectation-consistency.md) defines such a
-  comparison. `scripts/consistency.py` implements it for strict decode and
-  lookup.
+  comparison, and `scripts/consistency.py` implements it.
 - The checks cannot decide whether a schema change is compatible. Review
   of the classification that the pull request states decides it.
 - A manual run of the `Quality` or `Full CI` workflow on a branch other

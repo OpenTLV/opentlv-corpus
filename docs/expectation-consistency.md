@@ -16,10 +16,9 @@ repository. It is not part of the
 [Fixed TLV contract](../fixed/README.md), changes no expected result, and
 requires nothing of consumers, Probe, or adapters.
 
-The relations are defined here (#113). `scripts/consistency.py` implements
-`decode-lookup.strict` for the four lookup views (#114) and reports every other
-relation as `not-implemented`. Those follow in #115, and the hook and the CI step
-in #116. Until then, run the [command](#command) by hand.
+The relations are defined here (#113), and `scripts/consistency.py` implements all
+of them (#114, #115). The hook and the CI step follow in #116. Until then, run the
+[command](#command) by hand.
 
 ## Command
 
@@ -47,8 +46,8 @@ decode-lookup.strict.last: consistency.value at selected[0]: test.flat.000001/de
 ```
 
 `tests/test_consistency.py` tests the check with synthetic cases, whose expected
-results were written by hand. They cover every code of `decode-lookup.strict`, and
-agreement and contradictions for each view. The `integrity-tests` hook runs them.
+results were written by hand. They cover every code, and agreement and a
+contradiction for every relation. The `integrity-tests` hook runs them.
 
 ## What a comparison shows
 
@@ -313,9 +312,8 @@ of pairs can be higher than the number of matched subjects.
 - **For `repeated-subject`,** only the pairs, the agreeing and contradicting
   pairs, and the number of subjects with more than one check are reported.
 - **By operation.** For each request, the check also reports its subjects and how
-  many of them no relation between different requests matches. Only implemented
-  relations count. A request without one is reported as having no implemented
-  relation, which is not a gap.
+  many of them no relation between different requests matches. This includes
+  subjects that are outside.
 - **Other formats.** The number of checks of other formats is reported. They are
   not compared and not unclassified.
 - **Which subjects.** On request, the check lists the check IDs of the unmatched
@@ -328,7 +326,6 @@ of pairs can be higher than the number of matched subjects.
 | `contradiction` | At least one pair contradicts |
 | `agreement` | At least one pair, and none contradicts |
 | `not-compared` | No pairs |
-| `not-implemented` | The check does not support the relation yet |
 
 - **Zero is visible.** A relation without pairs is always listed as
   `not-compared`. It is never omitted, and never counted or worded as an
@@ -379,7 +376,7 @@ if both sides accept, and the reasons only if both reject:
 - **The first difference.** For lists and octets, *i* is the first position at
   which the two sides differ. If one side ends there, *i* is its length. Later
   positions are not reported, because one dropped element moves all that follow.
-  For `consistency.count`, the report shows both lengths.
+  For `consistency.count` and `consistency.octets`, the report shows both lengths.
 - **One code for each pair.** The exceptions are missing and extra alternatives:
   each of them is reported, and a pair can have both.
 - **Elements with the same index.** The fields are compared in wire order, so a
@@ -449,30 +446,56 @@ The altered side is marked with an asterisk. The other side is correct:
 
 This section is informative. It records the result for the 1173 cases at commit
 `c710b7ce36e26fe6cec72244de614efd3e639feb`, all of them active, with 1596 checks.
-None is unclassified, and no pair contradicts:
+None is unclassified. The 776 pairs have no contradiction:
 
-| Relation | Pairs | Agreeing rejections | Decode subjects: matched, unmatched | Lookup subjects: matched, unmatched |
+| Relation | Pairs | Agreeing rejections | First side: matched, outside, unmatched | Second side: matched, outside, unmatched |
 | --- | ---: | ---: | --- | --- |
-| `decode-lookup.strict.first` | 6 | 4 | 4, 406 | 6, 90 |
-| `decode-lookup.strict.last` | 6 | 4 | 4, 406 | 6, 90 |
-| `decode-lookup.strict.any` | 6 | 4 | 4, 406 | 6, 90 |
-| `decode-lookup.strict.all` | 5 | 3 | 4, 406 | 5, 139 |
+| `decode-lookup.strict.first` | 6 | 4 | 4, 0, 406 | 6, 0, 90 |
+| `decode-lookup.strict.last` | 6 | 4 | 4, 0, 406 | 6, 0, 90 |
+| `decode-lookup.strict.any` | 6 | 4 | 4, 0, 406 | 6, 0, 90 |
+| `decode-lookup.strict.all` | 5 | 3 | 4, 0, 406 | 5, 0, 139 |
+| `decode-lookup.valid-input.first` | 7 | 0 | 7, 0, 115 | 7, 0, 61 |
+| `decode-lookup.valid-input.last` | 7 | 0 | 7, 0, 115 | 7, 0, 61 |
+| `decode-lookup.valid-input.any` | 7 | 0 | 7, 0, 115 | 7, 0, 61 |
+| `decode-lookup.valid-input.all` | 19 | 0 | 19, 0, 103 | 19, 0, 76 |
+| `strictness.decode.sequence` | 3 | 0 | 3, 93, 314 | 3, 0, 119 |
+| `strictness.encode.sequence` | 3 | 0 | 3, 20, 59 | 3, 0, 124 |
+| `strictness.lookup.first` | 68 | 0 | 68, 28, 0 | 68, 0, 0 |
+| `strictness.lookup.last` | 68 | 0 | 68, 28, 0 | 68, 0, 0 |
+| `strictness.lookup.any` | 68 | 0 | 68, 28, 0 | 68, 0, 0 |
+| `strictness.lookup.all` | 95 | 0 | 95, 49, 0 | 95, 0, 0 |
+| `inverse.strict` | 54 | 0 | 54, 93, 263 | 54, 20, 8 |
+| `inverse.valid-input` | 122 | 0 | 122, 0, 0 | 122, 0, 5 |
+| `round-trip.decode-encode.decode` | 54 | 0 | 54, 93, 263 | 54, 0, 8 |
+| `round-trip.decode-encode.encode` | 62 | 0 | 62, 20, 0 | 62, 0, 0 |
+| `round-trip.encode-decode.encode` | 62 | 0 | 62, 20, 0 | 62, 0, 0 |
+| `round-trip.encode-decode.decode` | 54 | 0 | 54, 93, 263 | 54, 0, 8 |
 
-No subject is outside. The 23 pairs use only four decodes:
+`repeated-subject` is `not-compared`: no subject has more than one check.
 
-| Decode | Input | Expectation | Lookups |
-| --- | --- | --- | --- |
-| `fixed.flat.000001` | Empty | No elements | `fixed.flat.000415`, `fixed.flat.000781` |
-| `fixed.flat.000283` | Empty | No elements | `fixed.flat.000416`, `fixed.flat.000782` |
-| `fixed.flat.000013` | `123401ab56` | `truncated.header.tag` | `fixed.flat.000468`, `fixed.flat.000469`, `fixed.flat.000882` |
-| `fixed.flat.000014` | `1001ab20` | `truncated.header.length` | `fixed.flat.000472`, `fixed.flat.000473`, `fixed.flat.000883`, `fixed.flat.000889` |
+The unmatched subjects show what these numbers do not cover:
 
-- **No selected value is compared.** The accepted pairs have an empty input, so
-  every tag is absent. The collection has no strict decode of the inputs of the
-  lookups that select a value. For these, and for `truncated.value`, only the
-  synthetic tests show that the check finds a contradiction.
-- **The gap is in the data.** A strict decode case with the input of such a lookup
-  would close it for all views of that input.
+- **Strict decodes are mostly unmatched.** 353 of the 410 subjects have no pair in
+  any relation, 91 of which reject. The other requests without a pair are 20
+  strict encodes, all of which reject, 5 `valid-input` encodes, and strict lookups:
+  24 each for `first`, `last`, and `any`, and 46 for `all`.
+- **Strict lookups that select a value have no strict decode.** The pairs of
+  `decode-lookup.strict` use four decodes: two of empty input and two that reject,
+  with `truncated.header.tag` and `truncated.header.length`. Such lookups are
+  compared only with their `valid-input` counterparts. Only the synthetic tests
+  show that a wrong value or `truncated.value` is found in this relation.
+- **Few `valid-input` decodes meet a lookup.** A value is selected in 4 of the 7
+  pairs of `first`, `last`, and `any` each, and in 14 of the 19 pairs of `all`.
+- **Few strict and `valid-input` sequences share an input.** Three pairs exist for
+  each operation, and two of them are the empty input or sequence.
+- **Seven strict encodes meet only round trips.** These are `fixed.flat.000502`,
+  `fixed.flat.000534` to `fixed.flat.000536`, `fixed.flat.000538`,
+  `fixed.flat.000543`, and `fixed.flat.000544`. No decode has their octets, so a
+  wrong expected octet string would be a gap and not a contradiction, as
+  [described above](#round-trips).
+
+A case with the missing input would close such a gap. The numbers are no measure
+of correctness, and agreement counts as no evidence for either side.
 
 ## Limitations
 

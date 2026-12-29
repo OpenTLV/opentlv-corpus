@@ -106,7 +106,7 @@ The [integrity checks](integrity.md) describe both commands and their
 findings.
 
 No hook compares the expected results of different cases yet. After adding or
-changing a Fixed decode or lookup case, also run the
+changing a Fixed case, also run the
 [consistency check](expectation-consistency.md#command):
 
 ```sh

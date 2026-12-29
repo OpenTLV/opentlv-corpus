@@ -3,10 +3,10 @@
 
 """Compare the expected results of different Corpus checks.
 
-A strict Fixed TLV decode and a strict lookup in the same octets describe the
-same elements, but their expected results are written separately. This
-contributor check reports expectations that contradict each other, and
-subjects without a counterpart. Agreement does not show that an expectation is
+Several Fixed TLV requests describe the same data from different sides, such as
+a decode and an encode of the same elements, but their expected results are
+written separately. This contributor check reports expectations that contradict
+each other, and subjects without a counterpart. Agreement does not show that an expectation is
 correct. docs/expectation-consistency.md defines the relations, the counts,
 and the codes.
 
@@ -23,6 +23,8 @@ on it.
 import argparse
 from collections.abc import Callable
 from dataclasses import dataclass, field
+from functools import cached_property
+from itertools import combinations
 import json
 import sys
 from typing import NamedTuple
@@ -86,10 +88,43 @@ class Check:
     input: dict
     results: tuple
 
-    @property
+    @cached_property
     def subject(self):
         members = {name: self.input[name] for name in SUBJECT[self.request.operation]}
         return integrity.canonical([self.configuration, members])
+
+    @property
+    def result(self):
+        """The expected result, or the first alternative of `any`."""
+        return self.results[0]
+
+    @property
+    def rejects(self):
+        return self.result["outcome"] == "reject"
+
+    @property
+    def octets(self):
+        """The octets that the check states for its elements, or None.
+
+        For a round trip, these are the octets that it starts with.
+        """
+        if "octets" in SUBJECT[self.request.operation]:
+            return self.input["octets"]
+        if self.request.operation == "encode" and not self.rejects:
+            return self.result["octets"]
+        return None
+
+    @property
+    def elements(self):
+        """The elements that the check states for its octets, or None.
+
+        For a round trip, these are the elements that it starts with.
+        """
+        if "elements" in SUBJECT[self.request.operation]:
+            return self.input["elements"]
+        if self.request.operation == "decode" and not self.rejects:
+            return self.result["elements"]
+        return None
 
 
 class Difference(NamedTuple):
@@ -116,16 +151,19 @@ class Contradiction(NamedTuple):
 
 @dataclass(frozen=True)
 class Relation:
-    """Two requests, the key that links their checks, and their comparison.
+    """Two requests, the keys that link their checks, and their comparison.
 
-    A relation without a comparison is defined but not implemented.
+    Two checks are a pair if they have a key in common. The comparison is
+    called only if both checks accept.
     """
 
     name: str
-    first: Request | None = None
-    second: Request | None = None
-    key: Callable | None = None
-    compare: Callable | None = None
+    first: Request
+    second: Request
+    keys: Callable
+    compare: Callable
+    # Whether a check that rejects cannot have a counterpart, for each side.
+    needs_accepted: tuple = (False, False)
 
 
 @dataclass
@@ -144,17 +182,17 @@ class Side:
 class Outcome:
     """The result of one relation."""
 
-    relation: Relation
+    name: str
     pairs: int = 0
     rejections: int = 0
     contradicting: int = 0
     contradictions: list = field(default_factory=list)
-    sides: tuple = ()
+    sides: list = field(default_factory=list)
+    # The number of subjects with more than one check, only for repeated-subject.
+    repeated: int | None = None
 
     @property
     def status(self):
-        if self.relation.compare is None:
-            return "not-implemented"
         if self.contradicting:
             return "contradiction"
         return "agreement" if self.pairs else "not-compared"
@@ -162,12 +200,11 @@ class Outcome:
 
 @dataclass
 class Usage:
-    """The subjects of one request over all implemented relations."""
+    """The subjects of one request over all relations between different requests."""
 
     request: Request
     subjects: int
-    # None if no implemented relation has the request.
-    unmatched: int | None
+    unmatched: int
 
 
 @dataclass
@@ -181,54 +218,90 @@ class Comparison:
         return [item for outcome in self.outcomes for item in outcome.contradictions]
 
 
-# Comparison of a decode with a lookup
+# Keys
 
-def octets_key(check):
-    """The configuration and the input octets, as they are written."""
-    return integrity.canonical([check.configuration, check.input["octets"]])
+def octets_keys(check):
+    """The configuration and the stated octets, as they are written."""
+    if check.octets is None:
+        return ()
+    return (integrity.canonical([check.configuration, {"octets": check.octets}]),)
 
 
-def single(check):
-    """The only expected result of a check that permits no alternatives."""
-    if len(check.results) != 1:
-        raise ConsistencyError(f"{check.id}: {check.request} permits no alternatives")
-    return check.results[0]
+def elements_keys(check):
+    """The configuration and the stated elements, as they are written."""
+    if check.elements is None:
+        return ()
+    return (integrity.canonical([check.configuration, {"elements": check.elements}]),)
+
+
+def inverse_keys(check):
+    return octets_keys(check) + elements_keys(check)
+
+
+def subject_keys(check):
+    return (check.subject,)
+
+
+# Comparison of two expectations
+
+def compare_expectations(compare, first, second):
+    """Compare the outcomes, then the reasons or, with compare, the results."""
+    if first.rejects != second.rejects:
+        return [Difference("consistency.outcome", "outcome", 0,
+                           outcome_text(first.result), outcome_text(second.result))]
+    if first.rejects:
+        reasons = first.result["reason"], second.result["reason"]
+        if reasons[0] != reasons[1]:
+            return [Difference("consistency.reason", "reason", 0, *reasons)]
+        return []
+    return compare(first, second)
 
 
 def compare_lookup(decode, lookup):
     """Compare the projection of a decode with the expectation of a lookup."""
-    view = lookup.request.view
-    expected = single(decode)
-    results = lookup.results if view == "any" else (single(lookup),)
-    outcomes = {result["outcome"] for result in results}
-    if len(outcomes) != 1:
-        raise ConsistencyError(f"{lookup.id}: the alternatives have different outcomes")
-    outcome = outcomes.pop()
-    if expected["outcome"] != outcome:
-        return [Difference("consistency.outcome", "outcome", 0,
-                           outcome_text(expected), outcome_text(results[0]))]
-    if outcome == "reject":
-        reason = single(lookup)["reason"]
-        if expected["reason"] != reason:
-            return [Difference("consistency.reason", "reason", 0, expected["reason"], reason)]
-        return []
-
-    tag = lookup.input["tag"]
-    values = [element["value"] for element in expected["elements"] if element["tag"] == tag]
+    tag, view = lookup.input["tag"], lookup.request.view
+    values = [element["value"] for element in decode.elements if element["tag"] == tag]
     if view == "any":
         # A dictionary keeps the order of first occurrence.
         projected = [[value] for value in dict.fromkeys(values)] or [[]]
-        return compare_alternatives(projected, [result["selected"] for result in results])
+        return compare_alternatives(projected, selections(lookup), " (derived)")
     projected = {"first": values[:1], "last": values[-1:], "all": values}[view]
-    return compare_selected(projected, results[0]["selected"])
+    return compare_selected(projected, lookup.result["selected"], " (derived)")
+
+
+def compare_results(first, second):
+    """Compare the expectations of the same operation and view."""
+    if first.request.view == "any":
+        return compare_alternatives(selections(first), selections(second))
+    for member, compare in (("selected", compare_selected), ("elements", compare_elements),
+                            ("octets", compare_octets)):
+        if member in first.result:
+            return compare(first.result[member], second.result[member])
+    raise ConsistencyError(f"{first.id}: unknown result")
+
+
+def compare_inverse(decode, encode):
+    """One half of the two pairs is equal, so at most one comparison differs."""
+    return (compare_elements(decode.elements, encode.elements)
+            or compare_octets(decode.octets, encode.octets))
+
+
+def compare_octets_end(single, round_trip):
+    """Compare the octets of a single operation with the end of a round trip."""
+    return compare_octets(single.octets, round_trip.result["octets"])
+
+
+def compare_elements_end(single, round_trip):
+    """Compare the elements of a single operation with the end of a round trip."""
+    return compare_elements(single.elements, round_trip.result["elements"])
+
+
+def selections(lookup):
+    return [result["selected"] for result in lookup.results]
 
 
 def outcome_text(result):
     return "reject with " + result["reason"] if result["outcome"] == "reject" else "accept"
-
-
-def derived(value):
-    return f"{json.dumps(value)} (derived)"
 
 
 def first_difference(first, second):
@@ -239,47 +312,82 @@ def first_difference(first, second):
     return min(len(first), len(second))
 
 
-def compare_selected(projected, selected):
-    if projected == selected:
+# The mark follows each value of the first side. It shows that the value is
+# derived from the expectation and not a part of it.
+
+def compare_selected(first, second, mark=""):
+    if first == second:
         return []
-    if not projected or not selected:
-        return [presence(projected, selected)]
-    index = first_difference(projected, selected)
+    if not first or not second:
+        return [presence(first, second, mark)]
+    index = first_difference(first, second)
     location = f"selected[{index}]"
-    if len(projected) != len(selected):
+    if len(first) != len(second):
         return [Difference("consistency.count", location, index,
-                           f"{len(projected)} values {derived(projected)}",
-                           f"{len(selected)} values {json.dumps(selected)}")]
+                           f"{len(first)} values {json.dumps(first)}{mark}",
+                           f"{len(second)} values {json.dumps(second)}")]
     return [Difference("consistency.value", location, index,
-                       derived(projected[index]), json.dumps(selected[index]))]
+                       json.dumps(first[index]) + mark, json.dumps(second[index]))]
 
 
-def presence(projected, selected):
+def presence(first, second, mark):
     return Difference("consistency.presence", "selected", 0,
-                      derived(projected), json.dumps(selected))
+                      json.dumps(first) + mark, json.dumps(second))
 
 
-def compare_alternatives(projected, alternatives):
-    if projected == alternatives:
+def compare_alternatives(first, second, mark=""):
+    if first == second:
         return []
-    if projected == [[]] and [] not in alternatives:
-        return [presence([], alternatives)]
-    if alternatives == [[]]:
-        return [presence(projected, [])]
+    if first == [[]] and [] not in second:
+        return [presence([], second, mark)]
+    if second == [[]] and [] not in first:
+        return [presence(first, [], mark)]
     differences = [
         Difference("consistency.alternative-missing", f"alternatives[{index}]", index,
-                   derived(value), "no such alternative")
-        for index, value in enumerate(projected) if value not in alternatives]
+                   json.dumps(value) + mark, "no such alternative")
+        for index, value in enumerate(first) if value not in second]
     differences += [
         Difference("consistency.alternative-extra", f"alternatives[{index}]", index,
-                   "no such alternative (derived)", json.dumps(value))
-        for index, value in enumerate(alternatives) if value not in projected]
+                   "no such alternative" + mark, json.dumps(value))
+        for index, value in enumerate(second) if value not in first]
     if not differences:
-        index = first_difference(projected, alternatives)
+        index = first_difference(first, second)
         differences.append(Difference(
             "consistency.alternative-order", f"alternatives[{index}]", index,
-            derived(projected[index]), json.dumps(alternatives[index])))
+            json.dumps(first[index]) + mark, json.dumps(second[index])))
     return differences
+
+
+def compare_elements(first, second):
+    first, second = ([(element["tag"], element["value"]) for element in side]
+                     for side in (first, second))
+    if first == second:
+        return []
+    index = first_difference(first, second)
+    location = f"elements[{index}]"
+    if len(first) != len(second):
+        texts = (position_text(["/".join(element) for element in side], index, "elements")
+                 for side in (first, second))
+        return [Difference("consistency.count", location, index, *texts)]
+    member = 0 if first[index][0] != second[index][0] else 1
+    name = ("tag", "value")[member]
+    return [Difference(f"consistency.{name}", f"{location}.{name}", index,
+                       *(json.dumps(side[index][member]) for side in (first, second)))]
+
+
+def compare_octets(first, second):
+    first, second = ([side[start:start + 2] for start in range(0, len(side), 2)]
+                     for side in (first, second))
+    if first == second:
+        return []
+    index = first_difference(first, second)
+    return [Difference("consistency.octets", f"octets[{index}]", index,
+                       *(position_text(side, index, "octets") for side in (first, second)))]
+
+
+def position_text(items, index, unit):
+    """The item at a position, and the length of its list."""
+    return f"{items[index] if index < len(items) else 'nothing'} ({len(items)} {unit})"
 
 
 # Relations, in the order of the report
@@ -296,21 +404,37 @@ REQUESTS = (
     fixed("encode-decode", "strict"),
 )
 
+STRICT_DECODE, VALID_DECODE = (fixed("decode", strictness) for strictness in STRICTNESS)
+STRICT_ENCODE, VALID_ENCODE = (fixed("encode", strictness) for strictness in STRICTNESS)
+DECODE_ENCODE = fixed("decode-encode", "strict")
+ENCODE_DECODE = fixed("encode-decode", "strict")
+
 RELATIONS = (
-    *(Relation(f"decode-lookup.strict.{view}", fixed("decode", "strict"),
-               fixed("lookup", "strict", view), octets_key, compare_lookup)
+    *(Relation(f"decode-lookup.{strictness}.{view}", fixed("decode", strictness),
+               fixed("lookup", strictness, view), octets_keys, compare_lookup)
+      for strictness in STRICTNESS for view in LOOKUP_VIEWS),
+    Relation("strictness.decode.sequence", STRICT_DECODE, VALID_DECODE,
+             subject_keys, compare_results, (True, False)),
+    Relation("strictness.encode.sequence", STRICT_ENCODE, VALID_ENCODE,
+             subject_keys, compare_results, (True, False)),
+    *(Relation(f"strictness.lookup.{view}", fixed("lookup", "strict", view),
+               fixed("lookup", "valid-input", view), subject_keys, compare_results, (True, False))
       for view in LOOKUP_VIEWS),
-    *(Relation(f"decode-lookup.valid-input.{view}") for view in LOOKUP_VIEWS),
-    Relation("strictness.decode.sequence"),
-    Relation("strictness.encode.sequence"),
-    *(Relation(f"strictness.lookup.{view}") for view in LOOKUP_VIEWS),
-    *(Relation(f"inverse.{strictness}") for strictness in STRICTNESS),
-    Relation("round-trip.decode-encode.decode"),
-    Relation("round-trip.decode-encode.encode"),
-    Relation("round-trip.encode-decode.encode"),
-    Relation("round-trip.encode-decode.decode"),
-    Relation("repeated-subject"),
+    Relation("inverse.strict", STRICT_DECODE, STRICT_ENCODE,
+             inverse_keys, compare_inverse, (True, True)),
+    Relation("inverse.valid-input", VALID_DECODE, VALID_ENCODE,
+             inverse_keys, compare_inverse, (True, True)),
+    Relation("round-trip.decode-encode.decode", STRICT_DECODE, DECODE_ENCODE,
+             octets_keys, compare_octets_end, (True, False)),
+    Relation("round-trip.decode-encode.encode", STRICT_ENCODE, DECODE_ENCODE,
+             octets_keys, compare_octets_end, (True, False)),
+    Relation("round-trip.encode-decode.encode", STRICT_ENCODE, ENCODE_DECODE,
+             elements_keys, compare_elements_end, (True, False)),
+    Relation("round-trip.encode-decode.decode", STRICT_DECODE, ENCODE_DECODE,
+             elements_keys, compare_elements_end, (True, False)),
 )
+# This relation compares the checks of each request with each other.
+REPEATED_SUBJECT = "repeated-subject"
 
 
 # Comparison of a collection
@@ -344,6 +468,10 @@ def read_checks(documents):
             results = tuple(expect["one_of"]) if "one_of" in expect else (expect["result"],)
             if any(result in results[:index] for index, result in enumerate(results)):
                 raise ConsistencyError(f"{check_id}: the alternatives are not distinct")
+            if len(results) > 1 and request.view != "any":
+                raise ConsistencyError(f"{check_id}: {request} permits no alternatives")
+            if len({result["outcome"] for result in results}) > 1:
+                raise ConsistencyError(f"{check_id}: the alternatives have different outcomes")
             checks.append(Check(check_id, request, normative["configuration"],
                                 normative["input"], results))
     return checks, sorted(unclassified), other_formats
@@ -352,57 +480,87 @@ def read_checks(documents):
 def by_subject(checks):
     subjects = {}
     for check in checks:
-        subjects.setdefault(check.subject, []).append(check.id)
+        subjects.setdefault(check.subject, []).append(check)
     return subjects
 
 
+def compare_pair(outcome, compare, first, second):
+    """Compare a pair, and count it in the outcome."""
+    differences = compare_expectations(compare, first, second)
+    outcome.pairs += 1
+    if differences:
+        outcome.contradicting += 1
+    elif first.rejects:
+        outcome.rejections += 1
+    differences.sort(key=lambda item: (CODES.index(item.code), item.index))
+    outcome.contradictions += [Contradiction(outcome.name, first.id, second.id, item)
+                               for item in differences]
+
+
 def compare_relation(relation, checks):
-    """Compare every pair of a relation. The checks are sorted by ID."""
-    outcome = Outcome(relation)
-    if relation.compare is None:
-        return outcome, {}
-    sides = [[check for check in checks if check.request == request]
-             for request in (relation.first, relation.second)]
+    """Compare every pair of a relation. The checks are sorted by ID.
+
+    Returns the outcome, and the matched subjects of each request.
+    """
+    outcome = Outcome(relation.name)
+    requests = (relation.first, relation.second)
+    sides = [[check for check in checks if check.request == request] for request in requests]
     counterparts = {}
     for second in sides[1]:
-        counterparts.setdefault(relation.key(second), []).append(second)
+        for key in relation.keys(second):
+            counterparts.setdefault(key, []).append(second)
     matched = (set(), set())
     for first in sides[0]:
-        for second in counterparts.get(relation.key(first), ()):
-            outcome.pairs += 1
+        # Two checks with several common keys are one pair.
+        found = {second.id: second for key in relation.keys(first)
+                 for second in counterparts.get(key, ())}
+        for _, second in sorted(found.items()):
+            compare_pair(outcome, relation.compare, first, second)
             matched[0].add(first.subject)
             matched[1].add(second.subject)
-            differences = relation.compare(first, second)
-            if differences:
-                outcome.contradicting += 1
-            elif first.results[0]["outcome"] == "reject":
-                outcome.rejections += 1
-            differences.sort(key=lambda item: (CODES.index(item.code), item.index))
-            outcome.contradictions += [Contradiction(relation.name, first.id, second.id, item)
-                                       for item in differences]
-    found = {}
-    for request, members, seen in zip((relation.first, relation.second), sides, matched):
-        subjects = by_subject(members)
-        unmatched = sorted(ids for subject, ids in subjects.items() if subject not in seen)
-        outcome.sides += (Side(request, len(subjects), len(seen), 0, unmatched),)
-        found[request] = seen
-    return outcome, found
+    for request, members, seen, needs_accepted in zip(requests, sides, matched,
+                                                      relation.needs_accepted):
+        side = Side(request, matched=len(seen))
+        for subject, repeated in by_subject(members).items():
+            side.subjects += 1
+            if subject in seen:
+                continue
+            if needs_accepted and all(check.rejects for check in repeated):
+                side.outside += 1
+            else:
+                side.unmatched.append([check.id for check in repeated])
+        side.unmatched.sort()
+        outcome.sides.append(side)
+    return outcome, dict(zip(requests, matched))
+
+
+def compare_repeated(checks):
+    """Compare the checks of each request that have the same subject."""
+    outcome = Outcome(REPEATED_SUBJECT, repeated=0)
+    for request in REQUESTS:
+        for repeated in by_subject(check for check in checks if check.request == request).values():
+            outcome.repeated += len(repeated) > 1
+            for first, second in combinations(repeated, 2):
+                compare_pair(outcome, compare_results, first, second)
+    # The sort is stable, so the differences of a pair keep their order.
+    outcome.contradictions.sort(key=lambda item: (item.first, item.second))
+    return outcome
 
 
 def compare_checks(checks, unclassified=()):
     """Compare all checks. The result does not depend on their order."""
     checks = sorted(checks, key=lambda check: check.id)
-    outcomes, matched = [], {}
+    outcomes, matched = [], {request: set() for request in REQUESTS}
     for relation in RELATIONS:
         outcome, found = compare_relation(relation, checks)
         outcomes.append(outcome)
         for request, subjects in found.items():
-            matched.setdefault(request, set()).update(subjects)
+            matched[request] |= subjects
+    outcomes.append(compare_repeated(checks))
     requests = []
     for request in REQUESTS:
-        subjects = by_subject(check for check in checks if check.request == request)
-        unmatched = len(subjects) - len(matched[request]) if request in matched else None
-        requests.append(Usage(request, len(subjects), unmatched))
+        subjects = {check.subject for check in checks if check.request == request}
+        requests.append(Usage(request, len(subjects), len(subjects - matched[request])))
     return Comparison(outcomes, requests, sorted(unclassified))
 
 
@@ -412,11 +570,14 @@ def report_lines(comparison, list_unmatched=False):
     """The report of a comparison, in the documented order."""
     lines = ["relations:"]
     for outcome in comparison.outcomes:
-        lines.append(f"  {outcome.relation.name}: {outcome.status}")
-        if outcome.relation.compare is None:
-            continue
-        lines.append(f"    pairs: {outcome.pairs}, {outcome.pairs - outcome.contradicting} agreeing "
-                     f"({outcome.rejections} rejections), {outcome.contradicting} contradicting")
+        lines.append(f"  {outcome.name}: {outcome.status}")
+        agreeing = f"{outcome.pairs - outcome.contradicting} agreeing"
+        if outcome.repeated is None:
+            agreeing += f" ({outcome.rejections} rejections)"
+        lines.append(f"    pairs: {outcome.pairs}, {agreeing}, "
+                     f"{outcome.contradicting} contradicting")
+        if outcome.repeated is not None:
+            lines.append(f"    subjects with several checks: {outcome.repeated}")
         for side in outcome.sides:
             lines.append(f"    {side.request}: {side.subjects} subjects, {side.matched} matched, "
                          f"{side.outside} outside, {len(side.unmatched)} unmatched")
@@ -424,9 +585,8 @@ def report_lines(comparison, list_unmatched=False):
                 lines += [f"      unmatched: {', '.join(ids)}" for ids in side.unmatched]
     lines.append("requests:")
     for usage in comparison.requests:
-        compared = ("no implemented relation" if usage.unmatched is None
-                    else f"{usage.unmatched} without a pair")
-        lines.append(f"  {usage.request}: {usage.subjects} subjects, {compared}")
+        lines.append(f"  {usage.request}: {usage.subjects} subjects, "
+                     f"{usage.unmatched} without a pair")
     if comparison.unclassified:
         lines.append("unclassified checks:")
         lines += [f"  {check_id}" for check_id in comparison.unclassified]
@@ -464,11 +624,9 @@ def command(args):
     for line in report_lines(comparison, args.unmatched):
         print(line)
     outcomes = comparison.outcomes
-    statuses = [outcome.status for outcome in outcomes]
     print(f"consistency check: {sum(outcome.pairs for outcome in outcomes)} pairs, "
           f"{sum(outcome.contradicting for outcome in outcomes)} contradicting; "
-          f"{statuses.count('not-compared')} relations without pairs, "
-          f"{statuses.count('not-implemented')} not implemented")
+          f"{sum(not outcome.pairs for outcome in outcomes)} relations without pairs")
     return 1 if comparison.contradictions else 0
 
 
