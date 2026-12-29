@@ -200,6 +200,9 @@ python -m unittest discover -s tests
 - The release tag rule reads the tags in the local repository. A local run
   without the tags, such as a shallow clone, cannot detect a release tag
   that precedes the phase boundary. CI fetches every tag.
+- The checks do not compare the expected results of different cases.
+  [Expectation consistency](expectation-consistency.md) defines such a
+  comparison, which is not implemented yet (#114 to #116).
 - The checks cannot decide whether a schema change is compatible. Review
   of the classification that the pull request states decides it.
 - A manual run of the `Quality` or `Full CI` workflow on a branch other
