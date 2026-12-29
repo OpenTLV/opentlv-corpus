@@ -1,0 +1,88 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case:1",
+  "id": "fixed.flat.000951",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:fixed:7",
+      "rules": "flat"
+    },
+    "configuration": {
+      "tag": {
+        "width": 1,
+        "byte_order": "big-endian"
+      },
+      "length": {
+        "width": 1,
+        "byte_order": "big-endian"
+      }
+    },
+    "input": {
+      "octets": "1003cc01022001ee1002bb011001aa"
+    },
+    "assertions": [
+      {
+        "key": "decode",
+        "request": {
+          "operation": "decode",
+          "strictness": "valid-input",
+          "view": "sequence"
+        },
+        "clauses": [
+          "sequence.layout",
+          "valid-input.guarantee",
+          "valid-input.decode",
+          "representation.result"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "elements": [
+              {
+                "tag": "10",
+                "value": "cc0102"
+              },
+              {
+                "tag": "20",
+                "value": "ee"
+              },
+              {
+                "tag": "10",
+                "value": "bb01"
+              },
+              {
+                "tag": "10",
+                "value": "aa"
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Valid-input decode: descending values of different lengths",
+    "tags": [
+      "repeated-tag",
+      "unsorted-tags",
+      "valid-input"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "From offset 0, the input is exactly 4 complete elements: tag 10 with the value cc0102 at offsets 0 to 4, tag 20 with the value ee at offsets 5 to 7, tag 10 with the value bb01 at offsets 8 to 11 and tag 10 with the value aa at offsets 12 to 14. The input ends there, after 15 octets, so the guarantee holds (valid-input.guarantee). The tags repeat and are not in ascending order, which a sequence permits, and the order is significant (sequence.layout). The decode accepts the input and lists each of the 4 elements once, in input order (valid-input.decode), with its tag and value (representation.result).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-29"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

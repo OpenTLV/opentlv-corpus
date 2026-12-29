@@ -288,6 +288,40 @@
         "truncated.value"
       ],
       "capabilities": []
+    },
+    {
+      "ref": "urn:opentlv:corpus:standard:fixed:7",
+      "title": "Fixed TLV, edition 7: valid-input sequence decoding",
+      "contract": "fixed/README.md",
+      "payload_schema": "urn:opentlv:corpus:schema:fixed:7",
+      "rules": [
+        "flat"
+      ],
+      "requests": [
+        {
+          "operation": "decode",
+          "strictness": "valid-input",
+          "view": "sequence"
+        }
+      ],
+      "clauses": [
+        "configuration.tag",
+        "configuration.length",
+        "element.layout",
+        "element.tag",
+        "element.length",
+        "element.value",
+        "sequence.layout",
+        "sequence.empty",
+        "decode.subject",
+        "valid-input.guarantee",
+        "valid-input.decode",
+        "representation.octets",
+        "representation.tag",
+        "representation.result"
+      ],
+      "reasons": [],
+      "capabilities": []
     }
   ],
   "namespaces": [
@@ -319,9 +353,13 @@
         {
           "ref": "urn:opentlv:corpus:standard:fixed:6",
           "rules": "flat"
+        },
+        {
+          "ref": "urn:opentlv:corpus:standard:fixed:7",
+          "rules": "flat"
         }
       ],
-      "highest_serial": 924,
+      "highest_serial": 1046,
       "status": "open"
     },
     {
@@ -352,9 +390,13 @@
         {
           "ref": "urn:opentlv:corpus:standard:fixed:6",
           "rules": "flat"
+        },
+        {
+          "ref": "urn:opentlv:corpus:standard:fixed:7",
+          "rules": "flat"
         }
       ],
-      "highest_serial": 10,
+      "highest_serial": 11,
       "status": "open"
     }
   ],

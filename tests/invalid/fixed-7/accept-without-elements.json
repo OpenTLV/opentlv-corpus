@@ -1,0 +1,67 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case:1",
+  "id": "example.case.900700",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:fixed:7",
+      "rules": "flat"
+    },
+    "configuration": {
+      "tag": {
+        "width": 1,
+        "byte_order": "big-endian"
+      },
+      "length": {
+        "width": 1,
+        "byte_order": "big-endian"
+      }
+    },
+    "input": {
+      "octets": "0201bb0101aa02000101aa"
+    },
+    "assertions": [
+      {
+        "key": "decode",
+        "request": {
+          "operation": "decode",
+          "strictness": "valid-input",
+          "view": "sequence"
+        },
+        "clauses": [
+          "valid-input.guarantee",
+          "valid-input.decode",
+          "representation.result"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept"
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Unsorted and repeated tags",
+    "tags": [
+      "valid-input"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "The input is the complete elements 02 01 bb, 01 01 aa, 02 00, and 01 01 aa. Each is listed once, in input order.",
+      "review": {
+        "status": "peer-reviewed",
+        "reviewers": [
+          "example-reviewer"
+        ],
+        "date": "2026-12-29"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "example-author"
+      ],
+      "license": "MIT"
+    }
+  }
+}

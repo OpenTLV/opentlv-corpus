@@ -1,0 +1,106 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case:1",
+  "id": "fixed.flat.001001",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:fixed:7",
+      "rules": "flat"
+    },
+    "configuration": {
+      "tag": {
+        "width": 7,
+        "byte_order": "little-endian"
+      },
+      "length": {
+        "width": 5,
+        "byte_order": "little-endian"
+      }
+    },
+    "input": {
+      "octets": "ffffffffffffff0000000000000000000000000100000000ab000000000000800000000000ffffffffffff7f0100000000cdffffffffffffff0100000000ef000000000000000000000000"
+    },
+    "assertions": [
+      {
+        "key": "decode",
+        "request": {
+          "operation": "decode",
+          "strictness": "valid-input",
+          "view": "sequence"
+        },
+        "clauses": [
+          "configuration.tag",
+          "configuration.length",
+          "element.tag",
+          "element.length",
+          "element.value",
+          "sequence.layout",
+          "valid-input.guarantee",
+          "valid-input.decode",
+          "representation.tag",
+          "representation.result"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "elements": [
+              {
+                "tag": "ffffffffffffff",
+                "value": ""
+              },
+              {
+                "tag": "00000000000000",
+                "value": "ab"
+              },
+              {
+                "tag": "80000000000000",
+                "value": ""
+              },
+              {
+                "tag": "7fffffffffffff",
+                "value": "cd"
+              },
+              {
+                "tag": "ffffffffffffff",
+                "value": "ef"
+              },
+              {
+                "tag": "00000000000000",
+                "value": ""
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Valid-input decode: boundary tags: 7-octet little-endian tags and 5-octet little-endian lengths",
+    "tags": [
+      "boundary-tag",
+      "empty-value",
+      "equal-values",
+      "repeated-tag",
+      "unsorted-tags",
+      "valid-input",
+      "zero-tag"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "The tag field is seven-octet little-endian (configuration.tag). The length field is five-octet little-endian (configuration.length). The tag fields ffffffffffffff, 00000000000000, 00000000000080, ffffffffffff7f, ffffffffffffff and 00000000000000 hold the integers 0xffffffffffffff, 0x00000000000000, 0x80000000000000, 0x7fffffffffffff, 0xffffffffffffff and 0x00000000000000 (element.tag). The length fields 0000000000, 0100000000, 0000000000, 0100000000, 0100000000 and 0000000000 hold 0, 1, 0, 1, 1 and 0 (element.length). From offset 0, the input is exactly 6 complete elements: tag ffffffffffffff with an empty value at offsets 0 to 11, tag 00000000000000 with the value ab at offsets 12 to 24, tag 80000000000000 with an empty value at offsets 25 to 36, tag 7fffffffffffff with the value cd at offsets 37 to 49, tag ffffffffffffff with the value ef at offsets 50 to 62 and tag 00000000000000 with an empty value at offsets 63 to 74. The input ends there, after 75 octets, so the guarantee holds (valid-input.guarantee). The tags repeat and are not in ascending order, which a sequence permits, and the order is significant (sequence.layout). Each length 0 gives an empty value (element.value), and an element with an empty value is listed like any other. The decode accepts the input and lists each of the 6 elements once, in input order (valid-input.decode), with its tag and value (representation.result). Each tag has 14 digits, most significant octet first (representation.tag).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-29"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

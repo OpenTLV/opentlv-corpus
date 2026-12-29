@@ -1,0 +1,114 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case:1",
+  "id": "fixed.flat.000980",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:fixed:7",
+      "rules": "flat"
+    },
+    "configuration": {
+      "tag": {
+        "width": 2,
+        "byte_order": "little-endian"
+      },
+      "length": {
+        "width": 2,
+        "byte_order": "little-endian"
+      }
+    },
+    "input": {
+      "octets": "22910200020322110100cd22110100ab11220100012311000022110100cd229100002311010004"
+    },
+    "assertions": [
+      {
+        "key": "decode",
+        "request": {
+          "operation": "decode",
+          "strictness": "valid-input",
+          "view": "sequence"
+        },
+        "clauses": [
+          "configuration.tag",
+          "configuration.length",
+          "element.layout",
+          "element.tag",
+          "element.length",
+          "element.value",
+          "sequence.layout",
+          "valid-input.guarantee",
+          "valid-input.decode",
+          "representation.tag",
+          "representation.result"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "elements": [
+              {
+                "tag": "9122",
+                "value": "0203"
+              },
+              {
+                "tag": "1122",
+                "value": "cd"
+              },
+              {
+                "tag": "1122",
+                "value": "ab"
+              },
+              {
+                "tag": "2211",
+                "value": "01"
+              },
+              {
+                "tag": "1123",
+                "value": ""
+              },
+              {
+                "tag": "1122",
+                "value": "cd"
+              },
+              {
+                "tag": "9122",
+                "value": ""
+              },
+              {
+                "tag": "1123",
+                "value": "04"
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Valid-input decode: unsorted and repeated similar tags: 2-octet little-endian tags and 2-octet little-endian lengths",
+    "tags": [
+      "empty-value",
+      "equal-values",
+      "repeated-tag",
+      "similar-tags",
+      "unsorted-tags",
+      "valid-input"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "The tag field is two-octet little-endian (configuration.tag). The length field is two-octet little-endian (configuration.length). The tag fields 2291, 2211, 2211, 1122, 2311, 2211, 2291 and 2311 hold the integers 0x9122, 0x1122, 0x1122, 0x2211, 0x1123, 0x1122, 0x9122 and 0x1123 (element.tag). The length fields 0200, 0100, 0100, 0100, 0000, 0100, 0000 and 0100 hold 2, 1, 1, 1, 0, 1, 0 and 1 (element.length). From offset 0, the input is exactly 8 complete elements: tag 9122 with the value 0203 at offsets 0 to 5, tag 1122 with the value cd at offsets 6 to 10, tag 1122 with the value ab at offsets 11 to 15, tag 2211 with the value 01 at offsets 16 to 20, tag 1123 with an empty value at offsets 21 to 24, tag 1122 with the value cd at offsets 25 to 29, tag 9122 with an empty value at offsets 30 to 33 and tag 1123 with the value 04 at offsets 34 to 38. The input ends there, after 39 octets, so the guarantee holds (valid-input.guarantee). No other octets lie between the fields or the elements (element.layout). The tags repeat and are not in ascending order, which a sequence permits, and the order is significant (sequence.layout). Each length 0 gives an empty value (element.value), and an element with an empty value is listed like any other. The decode accepts the input and lists each of the 8 elements once, in input order (valid-input.decode), with its tag and value (representation.result). Each tag has 4 digits, most significant octet first (representation.tag).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-29"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

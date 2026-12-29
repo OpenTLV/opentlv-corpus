@@ -84,7 +84,7 @@ repos:
         name: Validate cases against the case schema
         entry: check-jsonschema --schemafile schemas/case-1.schema.json
         language: system
-        files: ^([a-z]+/cases|tests/valid/(case-1|fixed-[1-6])|tests/invalid/fixed-[1-6])/[^/]+\.json$
+        files: ^([a-z]+/cases|tests/valid/(case-1|fixed-[1-7])|tests/invalid/fixed-[1-7])/[^/]+\.json$
       - id: case-schema-invalid-fixtures
         name: Check that invalid case fixtures fail the case schema
         entry: check-jsonschema --regex-variant python --schemafile tests/invalid/case-1.schema.json
@@ -94,7 +94,7 @@ repos:
         name: Validate cases against the payload schema of their edition
         entry: check-jsonschema --schemafile tests/payload.schema.json
         language: system
-        files: ^([a-z]+/cases|tests/valid/fixed-[1-6])/[^/]+\.json$
+        files: ^([a-z]+/cases|tests/valid/fixed-[1-7])/[^/]+\.json$
       - id: fixed-payload-schema-invalid-fixtures
         name: Check that invalid Fixed edition 1 fixtures fail the payload schema
         entry: check-jsonschema --regex-variant python --schemafile tests/invalid/fixed-1.schema.json
@@ -125,6 +125,11 @@ repos:
         entry: check-jsonschema --regex-variant python --schemafile tests/invalid/fixed-6.schema.json
         language: system
         files: ^tests/invalid/fixed-6/[^/]+\.json$
+      - id: fixed-7-payload-schema-invalid-fixtures
+        name: Check that invalid Fixed edition 7 fixtures fail the payload schema
+        entry: check-jsonschema --regex-variant python --schemafile tests/invalid/fixed-7.schema.json
+        language: system
+        files: ^tests/invalid/fixed-7/[^/]+\.json$
       - id: registry-schema
         name: Validate the registry against the registry schema
         entry: check-jsonschema --schemafile schemas/registry-1.schema.json

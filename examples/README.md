@@ -20,7 +20,9 @@ and the other is a valid case whose sequence the format rejects.
 subject as `example.case.000004`.
 `example.case.000010` requests the
 [all-occurrences lookup](../fixed/all-occurrences-lookup.md) of edition 6, both
-strict and on valid input. The
+strict and on valid input.
+`example.case.000011` requests the
+[valid-input decode](../fixed/valid-input-sequence.md) of edition 7. The
 [example lifecycle log](lifecycle.json) shows a revision and a deprecation.
 
 The registry counts these cases in the namespace's highest allocated

@@ -23,17 +23,28 @@ marked informative.
 
 ## Status and registration
 
-The requests are defined here (#105) but not registered. Until they are, no case
-can use them, and this contract can still change. The decode request is
-registered with its cases in #106, and the encode request in #107.
+Both requests are defined here (#105). The decode request is registered as
+edition 7 of the Fixed TLV standard (#106):
+
+| Registry entry | Value |
+| --- | --- |
+| `normative.standard.ref` | `urn:opentlv:corpus:standard:fixed:7` |
+| `normative.standard.rules` | `flat` |
+| Payload schema | `urn:opentlv:corpus:schema:fixed:7` |
+| Requests | `decode`, `valid-input`, `sequence` |
+| Reasons and capabilities | None |
+
+[Valid-input decode coverage](../docs/valid-input-decode-coverage.md) describes
+its cases. The encode request is not registered. Until it is, in #107, no case
+can use it, and its part of this contract can still change.
 
 The meaning of the requests does not depend on how the registry represents
-them. That depends on which change lands first:
+them. For the encode request, that depends on which change lands first:
 
-| The Corpus at registration | How the requests are registered |
+| The Corpus at registration | How the encode request is registered |
 | --- | --- |
-| Uses numbered editions | One new edition for each request, with its own payload schema. The numbers are [assigned in order of registration](../docs/strict-encoding-compatibility.md#later-editions), and none is reserved |
-| Has one current schema for each format (#102) | Both requests are added to the Fixed TLV format. No edition or numbered payload schema is created for them |
+| Uses numbered editions | One new edition, separate from edition 7, with its own payload schema. The number is [assigned in order of registration](../docs/strict-encoding-compatibility.md#later-editions), and none is reserved |
+| Has one current schema for each format (#102) | The request is added to the Fixed TLV format, beside the decode request. No edition or numbered payload schema is created for it |
 
 - **Never one numbered edition for both.** Version 1 of the
   [Probe protocol] has one declaration of configurations for each edition. A

@@ -1,0 +1,89 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case:1",
+  "id": "fixed.flat.001028",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:fixed:7",
+      "rules": "flat"
+    },
+    "configuration": {
+      "tag": {
+        "width": 4,
+        "byte_order": "little-endian"
+      },
+      "length": {
+        "width": 4,
+        "byte_order": "little-endian"
+      }
+    },
+    "input": {
+      "octets": "4433221101000000ab4433221101000000ab4433221101000000ab"
+    },
+    "assertions": [
+      {
+        "key": "decode",
+        "request": {
+          "operation": "decode",
+          "strictness": "valid-input",
+          "view": "sequence"
+        },
+        "clauses": [
+          "configuration.tag",
+          "configuration.length",
+          "element.tag",
+          "element.length",
+          "sequence.layout",
+          "valid-input.guarantee",
+          "valid-input.decode",
+          "representation.tag",
+          "representation.result"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "elements": [
+              {
+                "tag": "11223344",
+                "value": "ab"
+              },
+              {
+                "tag": "11223344",
+                "value": "ab"
+              },
+              {
+                "tag": "11223344",
+                "value": "ab"
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Valid-input decode: three equal elements: 4-octet little-endian tags and 4-octet little-endian lengths",
+    "tags": [
+      "equal-values",
+      "repeated-tag",
+      "valid-input"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "The tag field is four-octet little-endian (configuration.tag). The length field is four-octet little-endian (configuration.length). The tag fields 44332211, 44332211 and 44332211 hold the integers 0x11223344, 0x11223344 and 0x11223344 (element.tag). The length fields 01000000, 01000000 and 01000000 hold 1, 1 and 1 (element.length). From offset 0, the input is exactly 3 complete elements: tag 11223344 with the value ab at offsets 0 to 8, tag 11223344 with the value ab at offsets 9 to 17 and tag 11223344 with the value ab at offsets 18 to 26. The input ends there, after 27 octets, so the guarantee holds (valid-input.guarantee). The tags repeat, which a sequence permits, and the order is significant (sequence.layout). The decode accepts the input and lists each of the 3 elements once, in input order (valid-input.decode), with its tag and value (representation.result). Each tag has 8 digits, most significant octet first (representation.tag).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-29"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

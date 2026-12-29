@@ -46,6 +46,7 @@ VALIDATED_SCHEMAS = frozenset({
     "urn:opentlv:corpus:schema:fixed:4",
     "urn:opentlv:corpus:schema:fixed:5",
     "urn:opentlv:corpus:schema:fixed:6",
+    "urn:opentlv:corpus:schema:fixed:7",
 })
 
 REGISTRY_PATH = "registry.json"
@@ -615,6 +616,7 @@ def incomplete_fixed_element(normative):
 COMPLETE_INPUT = {
     ("urn:opentlv:corpus:standard:fixed:5", "valid-input"): incomplete_fixed_element,
     ("urn:opentlv:corpus:standard:fixed:6", "valid-input"): incomplete_fixed_element,
+    ("urn:opentlv:corpus:standard:fixed:7", "valid-input"): incomplete_fixed_element,
 }
 
 

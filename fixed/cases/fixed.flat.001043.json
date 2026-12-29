@@ -1,0 +1,88 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case:1",
+  "id": "fixed.flat.001043",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:fixed:7",
+      "rules": "flat"
+    },
+    "configuration": {
+      "tag": {
+        "width": 4,
+        "byte_order": "big-endian"
+      },
+      "length": {
+        "width": 1,
+        "byte_order": "big-endian"
+      }
+    },
+    "input": {
+      "octets": "1122334401cdaabb334401ee1122334401ab"
+    },
+    "assertions": [
+      {
+        "key": "decode",
+        "request": {
+          "operation": "decode",
+          "strictness": "valid-input",
+          "view": "sequence"
+        },
+        "clauses": [
+          "configuration.tag",
+          "element.tag",
+          "sequence.layout",
+          "valid-input.guarantee",
+          "valid-input.decode",
+          "representation.tag",
+          "representation.result"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "elements": [
+              {
+                "tag": "11223344",
+                "value": "cd"
+              },
+              {
+                "tag": "aabb3344",
+                "value": "ee"
+              },
+              {
+                "tag": "11223344",
+                "value": "ab"
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Valid-input decode: 4-octet tags with the same low 16 bits",
+    "tags": [
+      "repeated-tag",
+      "similar-tags",
+      "unsorted-tags",
+      "valid-input"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "The tag field is four-octet big-endian (configuration.tag). The tag fields 11223344, aabb3344 and 11223344 hold the integers 0x11223344, 0xaabb3344 and 0x11223344 (element.tag). From offset 0, the input is exactly 3 complete elements: tag 11223344 with the value cd at offsets 0 to 5, tag aabb3344 with the value ee at offsets 6 to 11 and tag 11223344 with the value ab at offsets 12 to 17. The input ends there, after 18 octets, so the guarantee holds (valid-input.guarantee). The tags repeat and are not in ascending order, which a sequence permits, and the order is significant (sequence.layout). The decode accepts the input and lists each of the 3 elements once, in input order (valid-input.decode), with its tag and value (representation.result). Each tag has 8 digits, most significant octet first (representation.tag).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-29"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}
