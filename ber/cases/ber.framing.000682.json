@@ -1,0 +1,78 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case",
+  "id": "ber.framing.000682",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:ber",
+      "rules": "framing"
+    },
+    "configuration": {},
+    "input": {
+      "elements": [
+        {
+          "identifier": "04",
+          "length_form": "definite",
+          "contents": "0102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f80"
+        }
+      ]
+    },
+    "assertions": [
+      {
+        "key": "encode-decode",
+        "request": {
+          "operation": "encode-decode",
+          "strictness": "strict",
+          "view": "sequence"
+        },
+        "clauses": [
+          "encode.length",
+          "length.long",
+          "encode-decode.subject",
+          "round-trip.steps",
+          "encode-decode.result"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "elements": [
+              {
+                "identifier": "04",
+                "length_form": "definite",
+                "contents": "0102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f80"
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Primitive element with 128 content octets, encoded and decoded flat",
+    "tags": [
+      "length-boundary",
+      "long-length",
+      "primitive"
+    ],
+    "related": [
+      "ber.framing.000416"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "The contents have 128 octets. The short form ends at 127, so the shortest length is the long form 81 80 with 1 count octet (encode.length, length.long). The decode has to read the same number. Both steps accept this input (encode-decode.subject), and the result has to equal it (round-trip.steps, encode-decode.result).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-29"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

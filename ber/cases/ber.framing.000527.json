@@ -1,0 +1,80 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case",
+  "id": "ber.framing.000527",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:ber",
+      "rules": "framing"
+    },
+    "configuration": {},
+    "input": {
+      "elements": [
+        {
+          "identifier": "04",
+          "length_form": "definite",
+          "contents": "aa"
+        },
+        {
+          "identifier": "02",
+          "length_form": "definite",
+          "contents": "bb"
+        },
+        {
+          "identifier": "04",
+          "length_form": "definite",
+          "contents": "cc"
+        }
+      ]
+    },
+    "assertions": [
+      {
+        "key": "encode-tree",
+        "request": {
+          "operation": "encode",
+          "strictness": "strict",
+          "view": "tree"
+        },
+        "clauses": [
+          "encode.order",
+          "sequence.layout",
+          "encode-tree.accept"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "octets": "0401aa0201bb0401cc"
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Primitive elements with a repeated identifier are encoded in order, nested",
+    "tags": [
+      "multiple-elements",
+      "primitive",
+      "repeated-identifier"
+    ],
+    "related": [
+      "ber.framing.000152"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "Each outermost element is written once and in the order of the input (encode.order), directly one after another (sequence.layout). The encode accepts it, as every nested input (encode-tree.accept).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-29"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

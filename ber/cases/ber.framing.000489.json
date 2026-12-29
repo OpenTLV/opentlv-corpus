@@ -1,0 +1,68 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case",
+  "id": "ber.framing.000489",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:ber",
+      "rules": "framing"
+    },
+    "configuration": {},
+    "input": {
+      "elements": [
+        {
+          "identifier": "30",
+          "length_form": "definite",
+          "contents": "04ff"
+        }
+      ]
+    },
+    "assertions": [
+      {
+        "key": "encode",
+        "request": {
+          "operation": "encode",
+          "strictness": "strict",
+          "view": "sequence"
+        },
+        "clauses": [
+          "encode.contents",
+          "structure.children",
+          "length.reserved",
+          "encode.reject"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "reject",
+            "reason": "invalid-contents"
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "First length octet ff inside a definite element",
+    "tags": [
+      "constructed",
+      "invalid-contents",
+      "reserved-length"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "The contents 04 ff of the definite element 30 have to be zero or more complete elements (encode.contents, structure.children). The first length octet ff is not permitted (length.reserved). The encoder neither repairs nor writes such contents, and rejects the sequence with invalid-contents (encode.reject).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-29"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

@@ -1,0 +1,71 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case",
+  "id": "ber.framing.000517",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:ber",
+      "rules": "framing"
+    },
+    "configuration": {},
+    "input": {
+      "elements": [
+        {
+          "identifier": "30",
+          "length_form": "indefinite",
+          "contents": "a1030402aa05"
+        }
+      ]
+    },
+    "assertions": [
+      {
+        "key": "encode",
+        "request": {
+          "operation": "encode",
+          "strictness": "strict",
+          "view": "sequence"
+        },
+        "clauses": [
+          "encode.contents",
+          "structure.children",
+          "structure.boundary",
+          "encode.reject"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "reject",
+            "reason": "invalid-contents"
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Grandchild that crosses a definite child and has the next octet inside an indefinite element",
+    "tags": [
+      "constructed",
+      "crosses-parent",
+      "indefinite-length",
+      "invalid-contents",
+      "nested",
+      "octets-after-parent"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "The contents a1 03 04 02 aa 05 of the indefinite element 30 have to be zero or more complete elements (encode.contents, structure.children). The grandchild 04 states two content octets. The octet 05 exists, but it lies after the end of the child a1 and is no part of it (structure.boundary). The encoder neither repairs nor writes such contents, and rejects the sequence with invalid-contents (encode.reject).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-29"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

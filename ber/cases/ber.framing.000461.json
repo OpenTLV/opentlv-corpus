@@ -1,0 +1,68 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case",
+  "id": "ber.framing.000461",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:ber",
+      "rules": "framing"
+    },
+    "configuration": {},
+    "input": {
+      "elements": [
+        {
+          "identifier": "04",
+          "length_form": "definite",
+          "contents": "048101aa"
+        }
+      ]
+    },
+    "assertions": [
+      {
+        "key": "encode",
+        "request": {
+          "operation": "encode",
+          "strictness": "strict",
+          "view": "sequence"
+        },
+        "clauses": [
+          "element.contents",
+          "encode.contents",
+          "encode.preserve",
+          "encode.accept"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "octets": "0404048101aa"
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Primitive contents with a longer length than necessary are encoded unchanged",
+    "tags": [
+      "opaque-contents",
+      "padded-length",
+      "primitive"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "The element 04 is primitive, so its contents are opaque and need no structure (element.contents, encode.contents). They are an element whose length could be shorter, and are copied without a check or change (encode.preserve). The encode accepts the sequence (encode.accept).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-29"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

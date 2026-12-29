@@ -1,0 +1,69 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case",
+  "id": "ber.framing.000611",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:ber",
+      "rules": "framing"
+    },
+    "configuration": {},
+    "input": {
+      "octets": "04fe000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001aa"
+    },
+    "assertions": [
+      {
+        "key": "decode-encode",
+        "request": {
+          "operation": "decode-encode",
+          "strictness": "strict",
+          "view": "sequence"
+        },
+        "clauses": [
+          "length.long",
+          "encode.length",
+          "decode-encode.shortest",
+          "decode-encode.subject",
+          "round-trip.intermediate",
+          "round-trip.steps",
+          "decode-encode.result"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "octets": "0401aa"
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Primitive element with 126 count octets, decoded and encoded flat",
+    "tags": [
+      "padded-length",
+      "primitive",
+      "shortest-output"
+    ],
+    "related": [
+      "ber.framing.000047",
+      "ber.framing.000652"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "The length has 126 count octets, of which only the last one is not zero, and is valid (length.long). The encode writes the shortest length of one content octet, 01 (encode.length, decode-encode.shortest). Both steps accept this input (decode-encode.subject), and the encode step gets only the decoded elements (round-trip.intermediate). The result is what the encode step writes (round-trip.steps, decode-encode.result).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-29"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

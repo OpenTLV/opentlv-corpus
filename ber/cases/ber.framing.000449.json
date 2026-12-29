@@ -1,0 +1,68 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case",
+  "id": "ber.framing.000449",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:ber",
+      "rules": "framing"
+    },
+    "configuration": {},
+    "input": {
+      "elements": [
+        {
+          "identifier": "30",
+          "length_form": "indefinite",
+          "contents": "a08005000000"
+        }
+      ]
+    },
+    "assertions": [
+      {
+        "key": "encode",
+        "request": {
+          "operation": "encode",
+          "strictness": "strict",
+          "view": "sequence"
+        },
+        "clauses": [
+          "element.extent",
+          "encode.indefinite",
+          "encode.preserve",
+          "encode.accept"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "octets": "3080a080050000000000"
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Indefinite element with an indefinite child is encoded, flat",
+    "tags": [
+      "constructed",
+      "indefinite-length",
+      "nested"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "The contents are a complete child with the indefinite form, and its end-of-contents octets belong to it (element.extent). The element 30 gets its own end-of-contents octets after them (encode.indefinite). The form of the child is not changed (encode.preserve). The encode accepts the sequence (encode.accept).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-29"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

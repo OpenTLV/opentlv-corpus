@@ -34,15 +34,19 @@ the [source clauses](#source-clauses), and the parts marked informative.
 | `normative.standard.ref` | `urn:opentlv:corpus:standard:ber` | The BER-TLV format |
 | `normative.standard.rules` | `framing` | The only rule set: the framing of encodings, with opaque primitive contents |
 
-The registry lists two requests, and no case can use another one:
+The registry lists eight requests, and no case can use another one:
 
 | Request | Result | Defined in |
 | --- | --- | --- |
 | `decode`, `strict`, `sequence` | The outermost elements | [Decode](#decode) |
 | `decode`, `strict`, `tree` | Every element, nested | [Structural decode](structural-decode.md) |
+| `encode`, `strict`, `sequence` | The octets of flat elements | [Encoding](encoding.md#view-sequence) |
+| `encode`, `strict`, `tree` | The octets of nested elements | [Encoding](encoding.md#view-tree) |
+| `decode-encode`, `strict`, `sequence` or `tree` | The octets after a decode and an encode | [Round trips](round-trip.md) |
+| `encode-decode`, `strict`, `sequence` or `tree` | The elements after an encode and a decode | [Round trips](round-trip.md) |
 
 The [request matrix](../docs/ber-coverage-matrix.md#request-matrix) describes the
-requests that are planned or undecided. They have no effect until they are registered.
+requests that are undecided. They have no effect until they are registered.
 
 A registered request never changes its meaning, as the
 [universal contract](../docs/test-case-contract.md#operations) defines.
@@ -306,7 +310,9 @@ The five reasons `truncated`, `truncated.header`, `truncated.header.tag`,
 meaning. For BER, the tag field is the identifier octets, and the value is the contents.
 
 The structural decode has one [more reason](structural-decode.md#rejection-reasons), `nesting`.
-It is never expected for the view `sequence`.
+It is never expected for the view `sequence`. The flat encode has the only reason
+[`invalid-contents`](encoding.md#rejection-reasons), and a round trip only the observed reasons of
+[`round-trip`](round-trip.md#failures).
 
 ## Format rules and implementation limits
 
@@ -348,11 +354,12 @@ indefinite form does not implement this request and does not declare it.
   [structural decode](structural-decode.md) examines the contents of a definite element.
 - **Lenient decoding**, partial results, recovery, and trailing data. Octets after a
   complete element are the next element.
-- **Encoding, lookup, round trips, and `valid-input` requests.**
+- **Encoding and round trips**, which have their [own](encoding.md) [documents](round-trip.md).
+- **Lookup and `valid-input` requests**, which are not registered.
 
 ## Adding a request
 
-The planned requests extend this format. They need no other schema file and no number:
+A later request extends this format. It needs no other schema file and no number:
 
 1. **Contract.** Define the input, the guarantee, the result, the reasons, and the
    applicability in a document in `ber/`, and list the request in
@@ -425,9 +432,9 @@ This mapping is informative.
 
 | Kind | Entries |
 | --- | --- |
-| Format | `urn:opentlv:corpus:standard:ber` with the rule set `framing`, the requests `decode`, `strict`, `sequence`, with the 24 clause IDs of this document, and `decode`, `strict`, `tree`, with the 27 clause IDs that the [structural decode](structural-decode.md) defines or uses, and the payload schema `urn:opentlv:corpus:schema:ber` |
+| Format | `urn:opentlv:corpus:standard:ber` with the rule set `framing`, the requests `decode`, `strict`, `sequence`, with the 24 clause IDs of this document, and `decode`, `strict`, `tree`, with the 27 clause IDs that the [structural decode](structural-decode.md) defines or uses, the six requests of the [encoding](encoding.md) and the [round trips](round-trip.md), whose clause IDs `registry.json` lists, and the payload schema `urn:opentlv:corpus:schema:ber` |
 | Case ID namespace | `ber.framing`, for conformance cases with the rule set `framing` |
-| Rejection reasons | The 14 reasons in [rejection reasons](#rejection-reasons), of which 9 are leaves, and `nesting` only for the view `tree` |
+| Rejection reasons | The 14 reasons in [rejection reasons](#rejection-reasons), of which 9 are leaves, `nesting` only for the decode with the view `tree`, `invalid-contents` only for the flat encode, and the three reasons of `round-trip` for the round trips |
 | Capabilities | None |
 
 [X.690]: https://www.itu.int/rec/T-REC-X.690-202102-I/en

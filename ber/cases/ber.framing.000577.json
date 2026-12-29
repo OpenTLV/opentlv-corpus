@@ -1,0 +1,257 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case",
+  "id": "ber.framing.000577",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:ber",
+      "rules": "framing"
+    },
+    "configuration": {},
+    "input": {
+      "elements": [
+        {
+          "identifier": "30",
+          "length_form": "indefinite",
+          "elements": [
+            {
+              "identifier": "30",
+              "length_form": "indefinite",
+              "elements": [
+                {
+                  "identifier": "30",
+                  "length_form": "indefinite",
+                  "elements": [
+                    {
+                      "identifier": "30",
+                      "length_form": "indefinite",
+                      "elements": [
+                        {
+                          "identifier": "30",
+                          "length_form": "indefinite",
+                          "elements": [
+                            {
+                              "identifier": "30",
+                              "length_form": "indefinite",
+                              "elements": [
+                                {
+                                  "identifier": "30",
+                                  "length_form": "indefinite",
+                                  "elements": [
+                                    {
+                                      "identifier": "30",
+                                      "length_form": "indefinite",
+                                      "elements": [
+                                        {
+                                          "identifier": "30",
+                                          "length_form": "indefinite",
+                                          "elements": [
+                                            {
+                                              "identifier": "30",
+                                              "length_form": "indefinite",
+                                              "elements": [
+                                                {
+                                                  "identifier": "30",
+                                                  "length_form": "indefinite",
+                                                  "elements": [
+                                                    {
+                                                      "identifier": "30",
+                                                      "length_form": "indefinite",
+                                                      "elements": [
+                                                        {
+                                                          "identifier": "30",
+                                                          "length_form": "indefinite",
+                                                          "elements": [
+                                                            {
+                                                              "identifier": "30",
+                                                              "length_form": "indefinite",
+                                                              "elements": [
+                                                                {
+                                                                  "identifier": "30",
+                                                                  "length_form": "indefinite",
+                                                                  "elements": [
+                                                                    {
+                                                                      "identifier": "30",
+                                                                      "length_form": "indefinite",
+                                                                      "elements": [
+                                                                        {
+                                                                          "identifier": "30",
+                                                                          "length_form": "indefinite",
+                                                                          "elements": [
+                                                                            {
+                                                                              "identifier": "30",
+                                                                              "length_form": "indefinite",
+                                                                              "elements": [
+                                                                                {
+                                                                                  "identifier": "30",
+                                                                                  "length_form": "indefinite",
+                                                                                  "elements": [
+                                                                                    {
+                                                                                      "identifier": "30",
+                                                                                      "length_form": "indefinite",
+                                                                                      "elements": [
+                                                                                        {
+                                                                                          "identifier": "30",
+                                                                                          "length_form": "indefinite",
+                                                                                          "elements": [
+                                                                                            {
+                                                                                              "identifier": "30",
+                                                                                              "length_form": "indefinite",
+                                                                                              "elements": [
+                                                                                                {
+                                                                                                  "identifier": "30",
+                                                                                                  "length_form": "indefinite",
+                                                                                                  "elements": [
+                                                                                                    {
+                                                                                                      "identifier": "30",
+                                                                                                      "length_form": "indefinite",
+                                                                                                      "elements": [
+                                                                                                        {
+                                                                                                          "identifier": "30",
+                                                                                                          "length_form": "indefinite",
+                                                                                                          "elements": [
+                                                                                                            {
+                                                                                                              "identifier": "30",
+                                                                                                              "length_form": "indefinite",
+                                                                                                              "elements": [
+                                                                                                                {
+                                                                                                                  "identifier": "30",
+                                                                                                                  "length_form": "indefinite",
+                                                                                                                  "elements": [
+                                                                                                                    {
+                                                                                                                      "identifier": "30",
+                                                                                                                      "length_form": "indefinite",
+                                                                                                                      "elements": [
+                                                                                                                        {
+                                                                                                                          "identifier": "30",
+                                                                                                                          "length_form": "indefinite",
+                                                                                                                          "elements": [
+                                                                                                                            {
+                                                                                                                              "identifier": "30",
+                                                                                                                              "length_form": "indefinite",
+                                                                                                                              "elements": [
+                                                                                                                                {
+                                                                                                                                  "identifier": "30",
+                                                                                                                                  "length_form": "indefinite",
+                                                                                                                                  "elements": [
+                                                                                                                                    {
+                                                                                                                                      "identifier": "30",
+                                                                                                                                      "length_form": "indefinite",
+                                                                                                                                      "elements": []
+                                                                                                                                    }
+                                                                                                                                  ]
+                                                                                                                                }
+                                                                                                                              ]
+                                                                                                                            }
+                                                                                                                          ]
+                                                                                                                        }
+                                                                                                                      ]
+                                                                                                                    }
+                                                                                                                  ]
+                                                                                                                }
+                                                                                                              ]
+                                                                                                            }
+                                                                                                          ]
+                                                                                                        }
+                                                                                                      ]
+                                                                                                    }
+                                                                                                  ]
+                                                                                                }
+                                                                                              ]
+                                                                                            }
+                                                                                          ]
+                                                                                        }
+                                                                                      ]
+                                                                                    }
+                                                                                  ]
+                                                                                }
+                                                                              ]
+                                                                            }
+                                                                          ]
+                                                                        }
+                                                                      ]
+                                                                    }
+                                                                  ]
+                                                                }
+                                                              ]
+                                                            }
+                                                          ]
+                                                        }
+                                                      ]
+                                                    }
+                                                  ]
+                                                }
+                                              ]
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "assertions": [
+      {
+        "key": "encode-tree",
+        "request": {
+          "operation": "encode",
+          "strictness": "strict",
+          "view": "tree"
+        },
+        "clauses": [
+          "encode.indefinite",
+          "encode-tree.contents",
+          "encode-tree.accept"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "octets": "3080308030803080308030803080308030803080308030803080308030803080308030803080308030803080308030803080308030803080308030803080308000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "32 indefinite levels are encoded",
+    "tags": [
+      "constructed",
+      "deep-nesting",
+      "indefinite-length",
+      "nested"
+    ],
+    "related": [
+      "ber.framing.000178"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "32 headers 30 80 are followed by 32 pairs 00 00, one for each element (encode.indefinite, encode-tree.contents). The encode accepts it, as every nested input (encode-tree.accept).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-29"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

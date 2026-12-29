@@ -1,0 +1,69 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case",
+  "id": "ber.framing.000403",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:ber",
+      "rules": "framing"
+    },
+    "configuration": {},
+    "input": {
+      "elements": [
+        {
+          "identifier": "a0",
+          "length_form": "definite",
+          "contents": "0500"
+        }
+      ]
+    },
+    "assertions": [
+      {
+        "key": "encode",
+        "request": {
+          "operation": "encode",
+          "strictness": "strict",
+          "view": "sequence"
+        },
+        "clauses": [
+          "representation.identifier",
+          "identifier.form",
+          "identifier.reserved",
+          "encode.identifier",
+          "encode.accept"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "octets": "a0020500"
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Number 0 of the context-specific class, constructed, is encoded unchanged",
+    "tags": [
+      "class-context-specific",
+      "constructed",
+      "tag-number-zero"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "The input states the identifier a0, whose bit 6 is one (representation.identifier, identifier.form). Only the number 0 of the universal class is reserved (identifier.reserved). The octet is an identifier and not a length. The encoder writes its octets as they are given (encode.identifier). The encode accepts the sequence (encode.accept).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-29"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

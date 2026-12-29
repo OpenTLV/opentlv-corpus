@@ -1,0 +1,64 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case",
+  "id": "ber.framing.000377",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:ber",
+      "rules": "framing"
+    },
+    "configuration": {},
+    "input": {
+      "elements": []
+    },
+    "assertions": [
+      {
+        "key": "encode",
+        "request": {
+          "operation": "encode",
+          "strictness": "strict",
+          "view": "sequence"
+        },
+        "clauses": [
+          "encode.subject",
+          "sequence.empty",
+          "representation.octets",
+          "representation.encoded",
+          "encode.accept"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "octets": ""
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Empty sequence is encoded as zero octets, flat",
+    "tags": [
+      "empty-input"
+    ],
+    "related": [
+      "ber.framing.000001"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "The input lists no elements, which is the empty sequence (encode.subject, sequence.empty). Its encoding has zero octets, and the result states them as an empty string (representation.octets, representation.encoded). The encode accepts the sequence (encode.accept).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-29"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

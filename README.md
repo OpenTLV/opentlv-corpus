@@ -30,15 +30,17 @@ consumer: follow the [migration guide](docs/migration-0.3.0.md), or keep your pi
 
 The [BER-TLV contract](ber/README.md) defines the framing of BER encodings after ITU-T X.690:
 identifier octets, definite and indefinite lengths, and end-of-contents octets. The
-reviewed cases of both requests are in `ber/cases/`:
+reviewed cases of all eight requests are in `ber/cases/`:
 
 | Request | Contract | Record |
 | --- | --- | --- |
 | Strict decode of a flat sequence | [BER-TLV](ber/README.md#decode) | [Coverage](docs/ber-sequence-coverage.md) |
 | Strict decode of the nested structure | [Structural decode](ber/structural-decode.md) | [Coverage](docs/ber-structural-coverage.md) |
+| Strict encode of flat and nested elements | [Encoding](ber/encoding.md) | [Coverage](docs/ber-writing-coverage.md) |
+| Round trips in both directions and views | [Round trips](ber/round-trip.md) | [Coverage](docs/ber-writing-coverage.md) |
 
-The [request and coverage matrix](docs/ber-coverage-matrix.md) lists the planned
-requests and the boundaries that the cases have to cover.
+The [request and coverage matrix](docs/ber-coverage-matrix.md) lists the registered
+and undecided requests and the boundaries that the cases have to cover.
 
 ## Fixed TLV
 

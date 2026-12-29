@@ -1,0 +1,71 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case",
+  "id": "ber.framing.000604",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:ber",
+      "rules": "framing"
+    },
+    "configuration": {},
+    "input": {
+      "octets": "048100"
+    },
+    "assertions": [
+      {
+        "key": "decode-encode",
+        "request": {
+          "operation": "decode-encode",
+          "strictness": "strict",
+          "view": "sequence"
+        },
+        "clauses": [
+          "length.long",
+          "encode.length",
+          "decode-encode.shortest",
+          "decode-encode.subject",
+          "round-trip.intermediate",
+          "round-trip.steps",
+          "decode-encode.result"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "octets": "0400"
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Primitive element with the length 81 00, decoded and encoded flat",
+    "tags": [
+      "empty-contents",
+      "length-boundary",
+      "padded-length",
+      "primitive",
+      "shortest-output"
+    ],
+    "related": [
+      "ber.framing.000043",
+      "ber.framing.000645"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "The length 81 00 is valid (length.long), and the decode result does not contain it. The encode writes the shortest length of the same number, 00 (encode.length, decode-encode.shortest). Both steps accept this input (decode-encode.subject), and the encode step gets only the decoded elements (round-trip.intermediate). The result is what the encode step writes (round-trip.steps, decode-encode.result).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-29"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

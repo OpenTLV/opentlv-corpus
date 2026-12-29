@@ -1,0 +1,97 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case",
+  "id": "ber.framing.000700",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:ber",
+      "rules": "framing"
+    },
+    "configuration": {},
+    "input": {
+      "elements": [
+        {
+          "identifier": "04",
+          "length_form": "definite",
+          "contents": "aa"
+        },
+        {
+          "identifier": "02",
+          "length_form": "definite",
+          "contents": "bb"
+        },
+        {
+          "identifier": "04",
+          "length_form": "definite",
+          "contents": "cc"
+        }
+      ]
+    },
+    "assertions": [
+      {
+        "key": "encode-decode-tree",
+        "request": {
+          "operation": "encode-decode",
+          "strictness": "strict",
+          "view": "tree"
+        },
+        "clauses": [
+          "round-trip.order",
+          "encode-decode.subject",
+          "round-trip.steps",
+          "encode-decode.result"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "elements": [
+              {
+                "identifier": "04",
+                "length_form": "definite",
+                "contents": "aa"
+              },
+              {
+                "identifier": "02",
+                "length_form": "definite",
+                "contents": "bb"
+              },
+              {
+                "identifier": "04",
+                "length_form": "definite",
+                "contents": "cc"
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Three primitive elements with a repeated identifier, encoded and decoded nested",
+    "tags": [
+      "multiple-elements",
+      "primitive",
+      "repeated-identifier"
+    ],
+    "related": [
+      "ber.framing.000527"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "Every element is kept in its position, also the second 04 (round-trip.order). Both steps accept this input (encode-decode.subject), and the result has to equal it (round-trip.steps, encode-decode.result).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-29"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

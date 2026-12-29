@@ -1,0 +1,71 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case",
+  "id": "ber.framing.000462",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:ber",
+      "rules": "framing"
+    },
+    "configuration": {},
+    "input": {
+      "elements": [
+        {
+          "identifier": "30",
+          "length_form": "indefinite",
+          "contents": "04020000"
+        }
+      ]
+    },
+    "assertions": [
+      {
+        "key": "encode",
+        "request": {
+          "operation": "encode",
+          "strictness": "strict",
+          "view": "sequence"
+        },
+        "clauses": [
+          "end-of-contents.match",
+          "encode.preserve",
+          "encode.indefinite",
+          "encode.accept"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "octets": "3080040200000000"
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Zero octets in the contents of a child do not end an indefinite element",
+    "tags": [
+      "constructed",
+      "indefinite-length",
+      "zero-octets"
+    ],
+    "related": [
+      "ber.framing.000056"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "The first 00 00 are the two content octets of the child 04, not end-of-contents octets, because they are not at a child boundary (end-of-contents.match). The contents are copied (encode.preserve), and the end-of-contents octets of 30 follow (encode.indefinite). The encode accepts the sequence (encode.accept).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-29"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

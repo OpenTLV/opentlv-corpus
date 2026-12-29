@@ -283,9 +283,8 @@ def compare_results(first, second):
     """Compare the expectations of the same operation and view."""
     if first.request.view == "any":
         return compare_alternatives(selections(first), selections(second))
-    if first.request.format == "ber":
-        return compare_ber_elements(first.elements, second.elements)
-    for member, compare in (("selected", compare_selected), ("elements", compare_elements),
+    elements = compare_ber_elements if first.request.format == "ber" else compare_elements
+    for member, compare in (("selected", compare_selected), ("elements", elements),
                             ("octets", compare_octets)):
         if member in first.result:
             return compare(first.result[member], second.result[member])
@@ -327,6 +326,49 @@ def compare_inverse(decode, encode):
     """One half of the two pairs is equal, so at most one comparison differs."""
     return (compare_elements(decode.elements, encode.elements)
             or compare_octets(decode.octets, encode.octets))
+
+
+def compare_ber_inverse(decode, encode):
+    """Compare a decode with an encode of the same view.
+
+    The pair has equal octets or equal elements. Equal octets have equal elements.
+    Equal elements can have different octets, because a decode accepts longer
+    lengths than the encode writes.
+    """
+    return (compare_ber_elements(decode.elements, encode.elements)
+            or compare_shortened(decode.octets, encode.octets))
+
+
+def judge_ber_inverse(compare, decode, encode):
+    """A flat encode can reject the contents of an element that a flat decode accepts."""
+    if (encode.rejects and not decode.rejects
+            and any(constructed(element) and element["contents"] for element in decode.elements)):
+        return []
+    return compare_expectations(compare, decode, encode)
+
+
+def compare_shortened_end(single, round_trip):
+    """Compare the start of a BER round trip with its end."""
+    return compare_shortened(single.octets, round_trip.result["octets"])
+
+
+def compare_shortened_views(flat, tree):
+    """Compare the ends of two BER round trips. The tree view shortens more lengths."""
+    return compare_shortened(flat.result["octets"], tree.result["octets"])
+
+
+def compare_shortened(longer, shorter):
+    """Compare octets with the same elements written with lengths that are not longer.
+
+    If no length became shorter, both have the same size and are equal.
+    Otherwise nothing is compared, because that would need a decoder.
+    """
+    return compare_octets(longer, shorter) if len(shorter) >= len(longer) else []
+
+
+def compare_ber_elements_end(single, round_trip):
+    """Compare the elements of a single operation with the end of a round trip."""
+    return compare_ber_elements(single.elements, round_trip.result["elements"])
 
 
 def compare_octets_end(single, round_trip):
@@ -487,6 +529,7 @@ def ber(operation, strictness, view):
 
 FLAT_DECODE = ber("decode", "strict", "sequence")
 TREE_DECODE = ber("decode", "strict", "tree")
+BER_VIEWS = ("sequence", "tree")
 
 REQUESTS = (
     *(fixed("decode", strictness) for strictness in STRICTNESS),
@@ -494,8 +537,9 @@ REQUESTS = (
     *(fixed("lookup", strictness, view) for strictness in STRICTNESS for view in LOOKUP_VIEWS),
     fixed("decode-encode", "strict"),
     fixed("encode-decode", "strict"),
-    FLAT_DECODE,
-    TREE_DECODE,
+    *(ber(operation, "strict", view)
+      for operation in ("decode", "encode", "decode-encode", "encode-decode")
+      for view in BER_VIEWS),
 )
 # The formats of these requests. Checks of other formats are only counted.
 FORMATS = {request.format for request in REQUESTS}
@@ -530,6 +574,29 @@ RELATIONS = (
              elements_keys, compare_elements_end, (True, False)),
     Relation("view.decode.strict", FLAT_DECODE, TREE_DECODE,
              octets_keys, compare_flat_with_tree, judge=compare_views),
+    *(Relation(f"inverse.ber.{view}", ber("decode", "strict", view), ber("encode", "strict", view),
+               inverse_keys, compare_ber_inverse, (True, True),
+               judge_ber_inverse if view == "sequence" else None)
+      for view in BER_VIEWS),
+    # The start of a round trip has to be a valid structure in both views.
+    *(Relation(f"round-trip.ber.decode-encode.decode.{view}", TREE_DECODE,
+               ber("decode-encode", "strict", view), octets_keys, compare_shortened_end,
+               (True, False))
+      for view in BER_VIEWS),
+    # The octets of an encode have the shortest lengths, so its round trip changes nothing.
+    *(Relation(f"round-trip.ber.decode-encode.encode.{view}", ber("encode", "strict", view),
+               ber("decode-encode", "strict", view), octets_keys, compare_octets_end, (True, False))
+      for view in BER_VIEWS),
+    *(Relation(f"round-trip.ber.encode-decode.encode.{view}", ber("encode", "strict", view),
+               ber("encode-decode", "strict", view), elements_keys, compare_ber_elements_end,
+               (True, False))
+      for view in BER_VIEWS),
+    *(Relation(f"round-trip.ber.encode-decode.decode.{view}", ber("decode", "strict", view),
+               ber("encode-decode", "strict", view), elements_keys, compare_ber_elements_end,
+               (True, False))
+      for view in BER_VIEWS),
+    Relation("view.decode-encode.strict", ber("decode-encode", "strict", "sequence"),
+             ber("decode-encode", "strict", "tree"), octets_keys, compare_shortened_views),
 )
 # This relation compares the checks of each request with each other.
 REPEATED_SUBJECT = "repeated-subject"

@@ -1,0 +1,71 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case",
+  "id": "ber.framing.000659",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:ber",
+      "rules": "framing"
+    },
+    "configuration": {},
+    "input": {
+      "octets": "30803181000000"
+    },
+    "assertions": [
+      {
+        "key": "decode-encode-tree",
+        "request": {
+          "operation": "decode-encode",
+          "strictness": "strict",
+          "view": "tree"
+        },
+        "clauses": [
+          "decode-encode.shortest",
+          "encode.length",
+          "encode-tree.contents",
+          "encode.indefinite",
+          "decode-encode.subject",
+          "round-trip.intermediate",
+          "round-trip.steps",
+          "decode-encode.result"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "octets": "308031000000"
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Constructed child with the length 81 00 in an indefinite element, decoded and encoded nested",
+    "tags": [
+      "constructed",
+      "indefinite-length",
+      "nested",
+      "padded-length",
+      "shortest-output"
+    ],
+    "related": [
+      "ber.framing.000618"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "The nested decode returns the descendants without their length octets, so each definite length is written again with the shortest form (decode-encode.shortest, encode.length). The length of each definite ancestor counts the shorter encoding of its children (encode-tree.contents). The indefinite form of 30 is written again (encode.indefinite). Both steps accept this input (decode-encode.subject), and the encode step gets only the decoded elements (round-trip.intermediate). The result is what the encode step writes (round-trip.steps, decode-encode.result).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-29"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

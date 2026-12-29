@@ -1,0 +1,89 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case",
+  "id": "ber.framing.000570",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:ber",
+      "rules": "framing"
+    },
+    "configuration": {},
+    "input": {
+      "elements": [
+        {
+          "identifier": "30",
+          "length_form": "definite",
+          "elements": [
+            {
+              "identifier": "a1",
+              "length_form": "indefinite",
+              "elements": [
+                {
+                  "identifier": "a2",
+                  "length_form": "definite",
+                  "elements": [
+                    {
+                      "identifier": "05",
+                      "length_form": "definite",
+                      "contents": ""
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "assertions": [
+      {
+        "key": "encode-tree",
+        "request": {
+          "operation": "encode",
+          "strictness": "strict",
+          "view": "tree"
+        },
+        "clauses": [
+          "representation.length-form",
+          "encode.length",
+          "encode-tree.contents",
+          "encode.indefinite",
+          "element.layout",
+          "encode-tree.accept"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "octets": "3008a180a20205000000"
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Forms definite, indefinite, definite at three levels are encoded",
+    "tags": [
+      "constructed",
+      "indefinite-length",
+      "mixed-forms",
+      "nested"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "The forms from the outside in are definite, indefinite, definite, as the input states them (representation.length-form). Each definite length counts all octets of the child (encode.length, encode-tree.contents). Each indefinite element is closed by its own 00 00, the innermost one first (encode.indefinite, element.layout). The encode accepts it, as every nested input (encode-tree.accept).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-29"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

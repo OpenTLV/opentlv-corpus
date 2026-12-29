@@ -17,7 +17,8 @@ repository. It is not part of the
 expected result, and requires nothing of consumers, Probe, or adapters.
 
 The relations are defined here (#113), and `scripts/consistency.py` implements all
-of them (#114, #115). The relation of the two BER-TLV decodes was added in #130. A
+of them (#114, #115). The relation of the two BER-TLV decodes was added in #130, and
+those of the BER-TLV encodes and round trips in #131. A
 pre-commit hook and CI run it (#116), as
 [described below](#hook-and-ci).
 
@@ -66,9 +67,9 @@ results were written by hand. The `integrity-tests` hook runs them. They never r
 the conformance cases, so they also cover relations that have few pairs or none in
 the [baseline](#baseline):
 
-- **Positive control.** A collection of 27 cases has a pair in every relation,
+- **Positive control.** A collection of 33 cases has a pair in every relation,
   including `repeated-subject`, and no contradiction.
-- **One altered expectation at a time.** 35 variants of this collection each change
+- **One altered expectation at a time.** 43 variants of this collection each change
   the expected result of one case. For each variant, the test states every
   contradiction with its relation, both checks, code, and location, and the command
   has to fail. Together, the variants alter every request, and cover every
@@ -156,8 +157,9 @@ A check has one *subject*, which consists of these members of its case:
 
 A *relation* names two requests, the key that links their checks, and the
 compared fields. Every pair of checks with the same key is compared. A relation
-changes either the operation, the strictness, or, for the two BER-TLV decodes, the view,
-and never the format. A report names the format of a request only for BER-TLV.
+changes either the operation, the strictness, or, for some of BER-TLV, the view, and
+never the format. `round-trip.ber.decode-encode.decode.sequence` changes the operation and the view, as
+[explained below](#ber-tlv-encodes-and-round-trips). A report names the format of a request only for BER-TLV.
 
 The order of the two sides is fixed, and a report always names the first side
 first. It does not mean that the first side is right.
@@ -172,17 +174,25 @@ first. It does not mean that the first side is right.
 | `round-trip.encode-decode.encode` | `encode`, `strict`, `sequence` | `encode-decode`, `strict`, `sequence` |
 | `round-trip.encode-decode.decode` | `decode`, `strict`, `sequence` | `encode-decode`, `strict`, `sequence` |
 | `view.decode.strict` | BER-TLV `decode`, `strict`, `sequence` | BER-TLV `decode`, `strict`, `tree` |
+| `inverse.ber.<view>` | BER-TLV `decode`, `strict`, `<view>` | BER-TLV `encode`, `strict`, `<view>` |
+| `round-trip.ber.decode-encode.decode.<view>` | BER-TLV `decode`, `strict`, `tree` | BER-TLV `decode-encode`, `strict`, `<view>` |
+| `round-trip.ber.decode-encode.encode.<view>` | BER-TLV `encode`, `strict`, `<view>` | BER-TLV `decode-encode`, `strict`, `<view>` |
+| `round-trip.ber.encode-decode.encode.<view>` | BER-TLV `encode`, `strict`, `<view>` | BER-TLV `encode-decode`, `strict`, `<view>` |
+| `round-trip.ber.encode-decode.decode.<view>` | BER-TLV `decode`, `strict`, `<view>` | BER-TLV `encode-decode`, `strict`, `<view>` |
+| `view.decode-encode.strict` | BER-TLV `decode-encode`, `strict`, `sequence` | BER-TLV `decode-encode`, `strict`, `tree` |
 | `repeated-subject` | Any request | The same request |
 
-All rows except the last two are relations of Fixed TLV. The placeholders give 21 relations between different requests:
+The first seven rows are relations of Fixed TLV. The placeholders give 32 relations between different requests:
 
 | Relation | Values | Number |
 | --- | --- | ---: |
 | `decode-lookup` | `strict` and `valid-input`, each with `first`, `last`, `any`, and `all` | 8 |
 | `strictness` | `decode.sequence`, `encode.sequence`, and `lookup` with `first`, `last`, `any`, and `all` | 6 |
 | `inverse` | `strict` and `valid-input` | 2 |
-| `round-trip` | The four rows above | 4 |
-| `view` | `decode.strict` of BER-TLV | 1 |
+| `round-trip` | The four rows of Fixed TLV above | 4 |
+| `view` | `decode.strict` and `decode-encode.strict` of BER-TLV | 2 |
+| `inverse.ber` | `sequence` and `tree` | 2 |
+| `round-trip.ber` | The four rows above, each with `sequence` and `tree` | 8 |
 
 The names are stable. A relation keeps its name and meaning, and a name is never
 used for another relation.
@@ -202,6 +212,7 @@ accepted expected result. *Input* means the member of `input`.
 | `round-trip.encode-decode.encode` | Input `elements` of both | The outcome, and the encode input `elements` with the round-trip expected `elements` |
 | `round-trip.encode-decode.decode` | Decode expected `elements` = round-trip input `elements` | The expected `elements` of both |
 | `view.decode.strict` | Input `octets` of both | [Below](#flat-and-structural-decodes) |
+| `inverse.ber`, `round-trip.ber`, `view.decode-encode.strict` | [Below](#ber-tlv-encodes-and-round-trips) | [Below](#ber-tlv-encodes-and-round-trips) |
 | `repeated-subject` | The whole input | The outcome, the reason, and the whole accepted result |
 
 The rows without a comparison of the outcome need no such comparison: their key
@@ -251,7 +262,8 @@ octets, a strict decode and a strict lookup of every tag and view have to agree:
   is a contradiction, although it would not change the verdict of a consumer.
 
 Only `view.decode.strict`, with [its own rules](#flat-and-structural-decodes), and
-`repeated-subject` can also have a rejection on both sides.
+`repeated-subject` can also have a rejection on both sides. `inverse.ber.sequence` can have one on
+[one side](#ber-tlv-encodes-and-round-trips) without a contradiction.
 
 ### Strict and valid-input
 
@@ -321,6 +333,38 @@ contradiction. The relation compares only what
   `malformed`, is not found here.
 - **An agreeing pair can have two outcomes.** A flat acceptance with a structural rejection is
   not counted under the agreeing rejections.
+
+### BER-TLV encodes and round trips
+
+A BER-TLV decode accepts longer lengths than the [encode](../ber/encoding.md#output-policies) writes. Equal octets
+therefore have equal elements, but equal elements can have different octets. The relations of Fixed TLV do not hold,
+and these compare only what follows from the contracts:
+
+| Relation | Key | Compared |
+| --- | --- | --- |
+| `inverse.ber.<view>` | Decode input `octets` = encode expected `octets`, or decode expected `elements` = encode input `elements` | The outcome, the `elements`, and the [size rule](#size-rule) from the decode input to the encode result |
+| `round-trip.ber.decode-encode.decode.<view>` | Input `octets` of both | The outcome, and the size rule from the input to the result |
+| `round-trip.ber.decode-encode.encode.<view>` | Encode expected `octets` = round-trip input `octets` | The expected `octets` of both. The octets of an encode already have the lengths that the same encode writes, so they do not change |
+| `round-trip.ber.encode-decode.encode.<view>` | Input `elements` of both | The outcome, and the encode input `elements` with the round-trip expected `elements` |
+| `round-trip.ber.encode-decode.decode.<view>` | Decode expected `elements` = round-trip input `elements` | The expected `elements` of both |
+| `view.decode-encode.strict` | Input `octets` of both | The size rule from the flat result to the nested one, which has all its lengths written again |
+
+- **The structural decode is used for both views.** The start of each decode→encode round trip has to be a
+  [valid structure](../ber/round-trip.md#requests), which only the view `tree` examines.
+- **A flat encode can reject what a flat decode accepts.** The decode does not examine the contents of a definite
+  constructed element. If the decoded elements have a constructed one with contents, a rejecting encode is no
+  contradiction.
+
+#### Size rule
+
+Two octet strings have the same elements, and no length of the second one is longer than in the first. The second string
+is then shorter, or both are equal. A longer second string, or another one of the same size, is a contradiction with the
+code `consistency.octets`.
+
+- **A shorter string is not examined.** The check does not calculate the expected octets, because that would need a decoder
+  and an encoder. Lost octets are found only through another relation.
+- **A missing change is not found.** If a round trip expects its input `04 81 01 aa` again, the sizes are equal, and nothing
+  is reported. The [review](ber-writing-coverage.md#review) of the cases covers this.
 
 ### Repeated subjects
 
@@ -456,8 +500,8 @@ which files are read, the platform, or the order of the assertions in a case:
 
 1. Relations are listed in the order of the [table](#relations), with `strict`
    before `valid-input`, the operations in the order `decode`, `encode`, `lookup`,
-   and the views in the order `first`, `last`, `any`, `all`. `view.decode.strict` follows
-   the relations of Fixed TLV.
+   and the views in the order `first`, `last`, `any`, `all`. The relations of BER-TLV follow
+   those of Fixed TLV, with `sequence` before `tree`.
 2. Contradictions are sorted by relation, first check ID, second check ID, code in
    the order of the table above, and index as a number.
 3. Check IDs are sorted by their octets in ASCII. For `repeated-subject`, the
@@ -511,9 +555,9 @@ The altered side is marked with an asterisk. The other side is correct:
 
 This section is informative. It records the result for the 1173 cases at commit
 `0b2e3b52ab770c81babcd000133346f328a9f6da`, all of them active, with 1596 checks.
-None is unclassified. The commit has no BER-TLV case and precedes the relation
-`view.decode.strict`, whose first counts are in
-[structural decode coverage](ber-structural-coverage.md#consistency-with-the-sequence-decode).
+None is unclassified. The commit has no BER-TLV case and precedes the relations of BER-TLV, whose first
+counts are in [structural decode coverage](ber-structural-coverage.md#consistency-with-the-sequence-decode)
+and [encoding and round-trip coverage](ber-writing-coverage.md#consistency).
 To reproduce the baseline, check out this commit and run the
 [command](#command). The numbers describe this snapshot only. No check compares
 them with the current collection, whose counts are in the CI log. A pull request

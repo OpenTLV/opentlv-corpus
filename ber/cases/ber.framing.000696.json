@@ -1,0 +1,78 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case",
+  "id": "ber.framing.000696",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:ber",
+      "rules": "framing"
+    },
+    "configuration": {},
+    "input": {
+      "elements": [
+        {
+          "identifier": "30",
+          "length_form": "definite",
+          "contents": "048101aa"
+        }
+      ]
+    },
+    "assertions": [
+      {
+        "key": "encode-decode",
+        "request": {
+          "operation": "encode-decode",
+          "strictness": "strict",
+          "view": "sequence"
+        },
+        "clauses": [
+          "encode.preserve",
+          "length.long",
+          "encode-decode.subject",
+          "round-trip.steps",
+          "encode-decode.result"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "elements": [
+              {
+                "identifier": "30",
+                "length_form": "definite",
+                "contents": "048101aa"
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Child with the length 81 01 in a definite element, encoded and decoded flat",
+    "tags": [
+      "constructed",
+      "padded-length",
+      "preserved-contents"
+    ],
+    "related": [
+      "ber.framing.000434"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "The contents 04 81 01 aa are copied by the encode and not examined by the decode, so 81 01 stays (encode.preserve, length.long). Both steps accept this input (encode-decode.subject), and the result has to equal it (round-trip.steps, encode-decode.result).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-29"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

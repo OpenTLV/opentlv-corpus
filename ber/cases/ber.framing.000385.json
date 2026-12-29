@@ -1,0 +1,69 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case",
+  "id": "ber.framing.000385",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:ber",
+      "rules": "framing"
+    },
+    "configuration": {},
+    "input": {
+      "elements": [
+        {
+          "identifier": "82",
+          "length_form": "definite",
+          "contents": "aa"
+        }
+      ]
+    },
+    "assertions": [
+      {
+        "key": "encode",
+        "request": {
+          "operation": "encode",
+          "strictness": "strict",
+          "view": "sequence"
+        },
+        "clauses": [
+          "representation.identifier",
+          "identifier.class",
+          "identifier.low",
+          "encode.identifier",
+          "encode.accept"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "octets": "8201aa"
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Context-specific class, primitive, is encoded unchanged",
+    "tags": [
+      "class-context-specific",
+      "low-tag-number",
+      "primitive"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "The input states the identifier 82 (representation.identifier). The class bits are 10 and the number is below 31 (identifier.class, identifier.low). The encoder writes its octets as they are given (encode.identifier). The encode accepts the sequence (encode.accept).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-29"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

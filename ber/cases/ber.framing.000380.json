@@ -1,0 +1,563 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case",
+  "id": "ber.framing.000380",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:ber",
+      "rules": "framing"
+    },
+    "configuration": {},
+    "input": {
+      "elements": [
+        {
+          "identifier": "05",
+          "length_form": "definite",
+          "contents": ""
+        },
+        {
+          "identifier": "05",
+          "length_form": "definite",
+          "contents": ""
+        },
+        {
+          "identifier": "05",
+          "length_form": "definite",
+          "contents": ""
+        },
+        {
+          "identifier": "05",
+          "length_form": "definite",
+          "contents": ""
+        },
+        {
+          "identifier": "05",
+          "length_form": "definite",
+          "contents": ""
+        },
+        {
+          "identifier": "05",
+          "length_form": "definite",
+          "contents": ""
+        },
+        {
+          "identifier": "05",
+          "length_form": "definite",
+          "contents": ""
+        },
+        {
+          "identifier": "05",
+          "length_form": "definite",
+          "contents": ""
+        },
+        {
+          "identifier": "05",
+          "length_form": "definite",
+          "contents": ""
+        },
+        {
+          "identifier": "05",
+          "length_form": "definite",
+          "contents": ""
+        },
+        {
+          "identifier": "05",
+          "length_form": "definite",
+          "contents": ""
+        },
+        {
+          "identifier": "05",
+          "length_form": "definite",
+          "contents": ""
+        },
+        {
+          "identifier": "05",
+          "length_form": "definite",
+          "contents": ""
+        },
+        {
+          "identifier": "05",
+          "length_form": "definite",
+          "contents": ""
+        },
+        {
+          "identifier": "05",
+          "length_form": "definite",
+          "contents": ""
+        },
+        {
+          "identifier": "05",
+          "length_form": "definite",
+          "contents": ""
+        },
+        {
+          "identifier": "05",
+          "length_form": "definite",
+          "contents": ""
+        },
+        {
+          "identifier": "05",
+          "length_form": "definite",
+          "contents": ""
+        },
+        {
+          "identifier": "05",
+          "length_form": "definite",
+          "contents": ""
+        },
+        {
+          "identifier": "05",
+          "length_form": "definite",
+          "contents": ""
+        },
+        {
+          "identifier": "05",
+          "length_form": "definite",
+          "contents": ""
+        },
+        {
+          "identifier": "05",
+          "length_form": "definite",
+          "contents": ""
+        },
+        {
+          "identifier": "05",
+          "length_form": "definite",
+          "contents": ""
+        },
+        {
+          "identifier": "05",
+          "length_form": "definite",
+          "contents": ""
+        },
+        {
+          "identifier": "05",
+          "length_form": "definite",
+          "contents": ""
+        },
+        {
+          "identifier": "05",
+          "length_form": "definite",
+          "contents": ""
+        },
+        {
+          "identifier": "05",
+          "length_form": "definite",
+          "contents": ""
+        },
+        {
+          "identifier": "05",
+          "length_form": "definite",
+          "contents": ""
+        },
+        {
+          "identifier": "05",
+          "length_form": "definite",
+          "contents": ""
+        },
+        {
+          "identifier": "05",
+          "length_form": "definite",
+          "contents": ""
+        },
+        {
+          "identifier": "05",
+          "length_form": "definite",
+          "contents": ""
+        },
+        {
+          "identifier": "05",
+          "length_form": "definite",
+          "contents": ""
+        },
+        {
+          "identifier": "05",
+          "length_form": "definite",
+          "contents": ""
+        },
+        {
+          "identifier": "05",
+          "length_form": "definite",
+          "contents": ""
+        },
+        {
+          "identifier": "05",
+          "length_form": "definite",
+          "contents": ""
+        },
+        {
+          "identifier": "05",
+          "length_form": "definite",
+          "contents": ""
+        },
+        {
+          "identifier": "05",
+          "length_form": "definite",
+          "contents": ""
+        },
+        {
+          "identifier": "05",
+          "length_form": "definite",
+          "contents": ""
+        },
+        {
+          "identifier": "05",
+          "length_form": "definite",
+          "contents": ""
+        },
+        {
+          "identifier": "05",
+          "length_form": "definite",
+          "contents": ""
+        },
+        {
+          "identifier": "05",
+          "length_form": "definite",
+          "contents": ""
+        },
+        {
+          "identifier": "05",
+          "length_form": "definite",
+          "contents": ""
+        },
+        {
+          "identifier": "05",
+          "length_form": "definite",
+          "contents": ""
+        },
+        {
+          "identifier": "05",
+          "length_form": "definite",
+          "contents": ""
+        },
+        {
+          "identifier": "05",
+          "length_form": "definite",
+          "contents": ""
+        },
+        {
+          "identifier": "05",
+          "length_form": "definite",
+          "contents": ""
+        },
+        {
+          "identifier": "05",
+          "length_form": "definite",
+          "contents": ""
+        },
+        {
+          "identifier": "05",
+          "length_form": "definite",
+          "contents": ""
+        },
+        {
+          "identifier": "05",
+          "length_form": "definite",
+          "contents": ""
+        },
+        {
+          "identifier": "05",
+          "length_form": "definite",
+          "contents": ""
+        },
+        {
+          "identifier": "05",
+          "length_form": "definite",
+          "contents": ""
+        },
+        {
+          "identifier": "05",
+          "length_form": "definite",
+          "contents": ""
+        },
+        {
+          "identifier": "05",
+          "length_form": "definite",
+          "contents": ""
+        },
+        {
+          "identifier": "05",
+          "length_form": "definite",
+          "contents": ""
+        },
+        {
+          "identifier": "05",
+          "length_form": "definite",
+          "contents": ""
+        },
+        {
+          "identifier": "05",
+          "length_form": "definite",
+          "contents": ""
+        },
+        {
+          "identifier": "05",
+          "length_form": "definite",
+          "contents": ""
+        },
+        {
+          "identifier": "05",
+          "length_form": "definite",
+          "contents": ""
+        },
+        {
+          "identifier": "05",
+          "length_form": "definite",
+          "contents": ""
+        },
+        {
+          "identifier": "05",
+          "length_form": "definite",
+          "contents": ""
+        },
+        {
+          "identifier": "05",
+          "length_form": "definite",
+          "contents": ""
+        },
+        {
+          "identifier": "05",
+          "length_form": "definite",
+          "contents": ""
+        },
+        {
+          "identifier": "05",
+          "length_form": "definite",
+          "contents": ""
+        },
+        {
+          "identifier": "05",
+          "length_form": "definite",
+          "contents": ""
+        },
+        {
+          "identifier": "05",
+          "length_form": "definite",
+          "contents": ""
+        },
+        {
+          "identifier": "05",
+          "length_form": "definite",
+          "contents": ""
+        },
+        {
+          "identifier": "05",
+          "length_form": "definite",
+          "contents": ""
+        },
+        {
+          "identifier": "05",
+          "length_form": "definite",
+          "contents": ""
+        },
+        {
+          "identifier": "05",
+          "length_form": "definite",
+          "contents": ""
+        },
+        {
+          "identifier": "05",
+          "length_form": "definite",
+          "contents": ""
+        },
+        {
+          "identifier": "05",
+          "length_form": "definite",
+          "contents": ""
+        },
+        {
+          "identifier": "05",
+          "length_form": "definite",
+          "contents": ""
+        },
+        {
+          "identifier": "05",
+          "length_form": "definite",
+          "contents": ""
+        },
+        {
+          "identifier": "05",
+          "length_form": "definite",
+          "contents": ""
+        },
+        {
+          "identifier": "05",
+          "length_form": "definite",
+          "contents": ""
+        },
+        {
+          "identifier": "05",
+          "length_form": "definite",
+          "contents": ""
+        },
+        {
+          "identifier": "05",
+          "length_form": "definite",
+          "contents": ""
+        },
+        {
+          "identifier": "05",
+          "length_form": "definite",
+          "contents": ""
+        },
+        {
+          "identifier": "05",
+          "length_form": "definite",
+          "contents": ""
+        },
+        {
+          "identifier": "05",
+          "length_form": "definite",
+          "contents": ""
+        },
+        {
+          "identifier": "05",
+          "length_form": "definite",
+          "contents": ""
+        },
+        {
+          "identifier": "05",
+          "length_form": "definite",
+          "contents": ""
+        },
+        {
+          "identifier": "05",
+          "length_form": "definite",
+          "contents": ""
+        },
+        {
+          "identifier": "05",
+          "length_form": "definite",
+          "contents": ""
+        },
+        {
+          "identifier": "05",
+          "length_form": "definite",
+          "contents": ""
+        },
+        {
+          "identifier": "05",
+          "length_form": "definite",
+          "contents": ""
+        },
+        {
+          "identifier": "05",
+          "length_form": "definite",
+          "contents": ""
+        },
+        {
+          "identifier": "05",
+          "length_form": "definite",
+          "contents": ""
+        },
+        {
+          "identifier": "05",
+          "length_form": "definite",
+          "contents": ""
+        },
+        {
+          "identifier": "05",
+          "length_form": "definite",
+          "contents": ""
+        },
+        {
+          "identifier": "05",
+          "length_form": "definite",
+          "contents": ""
+        },
+        {
+          "identifier": "05",
+          "length_form": "definite",
+          "contents": ""
+        },
+        {
+          "identifier": "05",
+          "length_form": "definite",
+          "contents": ""
+        },
+        {
+          "identifier": "05",
+          "length_form": "definite",
+          "contents": ""
+        },
+        {
+          "identifier": "05",
+          "length_form": "definite",
+          "contents": ""
+        },
+        {
+          "identifier": "05",
+          "length_form": "definite",
+          "contents": ""
+        },
+        {
+          "identifier": "05",
+          "length_form": "definite",
+          "contents": ""
+        },
+        {
+          "identifier": "05",
+          "length_form": "definite",
+          "contents": ""
+        },
+        {
+          "identifier": "05",
+          "length_form": "definite",
+          "contents": ""
+        },
+        {
+          "identifier": "05",
+          "length_form": "definite",
+          "contents": ""
+        }
+      ]
+    },
+    "assertions": [
+      {
+        "key": "encode",
+        "request": {
+          "operation": "encode",
+          "strictness": "strict",
+          "view": "sequence"
+        },
+        "clauses": [
+          "encode.order",
+          "encode.length",
+          "encode.accept"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "octets": "0500050005000500050005000500050005000500050005000500050005000500050005000500050005000500050005000500050005000500050005000500050005000500050005000500050005000500050005000500050005000500050005000500050005000500050005000500050005000500050005000500050005000500050005000500050005000500050005000500050005000500050005000500050005000500050005000500050005000500050005000500050005000500050005000500050005000500"
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "100 empty elements are encoded",
+    "tags": [
+      "empty-contents",
+      "multiple-elements",
+      "primitive",
+      "repeated-identifier"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "Each of the 100 equal elements is written as 05 00 (encode.order, encode.length). The encode accepts the sequence (encode.accept).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-29"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

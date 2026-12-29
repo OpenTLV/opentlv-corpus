@@ -1,0 +1,69 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case",
+  "id": "ber.framing.000443",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:ber",
+      "rules": "framing"
+    },
+    "configuration": {},
+    "input": {
+      "elements": [
+        {
+          "identifier": "30",
+          "length_form": "indefinite",
+          "contents": "3104048101aa"
+        }
+      ]
+    },
+    "assertions": [
+      {
+        "key": "encode",
+        "request": {
+          "operation": "encode",
+          "strictness": "strict",
+          "view": "sequence"
+        },
+        "clauses": [
+          "length.long",
+          "encode.preserve",
+          "encode.indefinite",
+          "encode.accept"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "octets": "30803104048101aa0000"
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Longer length is kept, a grandchild with the length 81 01 of an indefinite element",
+    "tags": [
+      "constructed",
+      "indefinite-length",
+      "padded-length",
+      "preserved-contents"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "The length 81 01 of the grandchild states the same number as 01, and both are valid (length.long). The contents of a constructed element are copied, and no length inside them is written again (encode.preserve). The end-of-contents octets follow them (encode.indefinite). The encode accepts the sequence (encode.accept).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-29"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

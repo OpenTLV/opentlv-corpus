@@ -1,0 +1,75 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case",
+  "id": "example.case.900970",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:ber",
+      "rules": "framing"
+    },
+    "configuration": {},
+    "input": {
+      "elements": [
+        {
+          "identifier": "30",
+          "length_form": "definite",
+          "elements": [
+            {
+              "identifier": "a0",
+              "length_form": "indefinite",
+              "elements": [
+                {
+                  "identifier": "05",
+                  "length_form": "definite",
+                  "contents": ""
+                }
+              ],
+              "contents": "0500"
+            }
+          ]
+        }
+      ]
+    },
+    "assertions": [
+      {
+        "key": "encode-tree",
+        "request": {
+          "operation": "encode",
+          "strictness": "strict",
+          "view": "tree"
+        },
+        "clauses": [
+          "encode.length",
+          "encode.indefinite"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "octets": "3006a08005000000"
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "An indefinite child in a definite element",
+    "tags": [],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "The contents have at most 127 octets, so the length has one octet (encode.length). The indefinite form has the length octet 80 and ends with 00 00 (encode.indefinite).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "example-author"
+        ],
+        "date": "2026-12-29"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "example-author"
+      ],
+      "license": "MIT"
+    }
+  }
+}

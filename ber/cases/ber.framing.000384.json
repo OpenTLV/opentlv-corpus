@@ -1,0 +1,72 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case",
+  "id": "ber.framing.000384",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:ber",
+      "rules": "framing"
+    },
+    "configuration": {},
+    "input": {
+      "elements": [
+        {
+          "identifier": "41",
+          "length_form": "definite",
+          "contents": "aa"
+        }
+      ]
+    },
+    "assertions": [
+      {
+        "key": "encode",
+        "request": {
+          "operation": "encode",
+          "strictness": "strict",
+          "view": "sequence"
+        },
+        "clauses": [
+          "representation.identifier",
+          "identifier.class",
+          "identifier.low",
+          "encode.identifier",
+          "encode.accept"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "octets": "4101aa"
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Application class, primitive, is encoded unchanged",
+    "tags": [
+      "class-application",
+      "low-tag-number",
+      "primitive"
+    ],
+    "related": [
+      "ber.framing.000007"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "The input states the identifier 41 (representation.identifier). The class bits are 01 and the number is 1 (identifier.class, identifier.low). The encoder writes its octets as they are given (encode.identifier). The encode accepts the sequence (encode.accept).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-29"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

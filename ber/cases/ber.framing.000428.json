@@ -1,0 +1,73 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case",
+  "id": "ber.framing.000428",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:ber",
+      "rules": "framing"
+    },
+    "configuration": {},
+    "input": {
+      "elements": [
+        {
+          "identifier": "30",
+          "length_form": "indefinite",
+          "contents": ""
+        }
+      ]
+    },
+    "assertions": [
+      {
+        "key": "encode",
+        "request": {
+          "operation": "encode",
+          "strictness": "strict",
+          "view": "sequence"
+        },
+        "clauses": [
+          "representation.length-form",
+          "encode.indefinite",
+          "length.indefinite",
+          "encode.preserve",
+          "end-of-contents.octets",
+          "encode.accept"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "octets": "30800000"
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Indefinite element with no children is encoded without a stated number",
+    "tags": [
+      "constructed",
+      "empty-contents",
+      "indefinite-length"
+    ],
+    "related": [
+      "ber.framing.000053"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "The input asks for the indefinite form (representation.length-form), so the length octet is 80, whatever the number of content octets (encode.indefinite, length.indefinite). The contents follow unchanged (encode.preserve), and then the end-of-contents octets 00 00 (end-of-contents.octets). The encode accepts the sequence (encode.accept).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-29"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}
