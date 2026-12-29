@@ -75,7 +75,8 @@ there too, and
 pinned revision, targets, limits, and reviews.
 [Expectation consistency](docs/expectation-consistency.md) defines when the
 expected results of different checks are compared and how contradictions and gaps
-are reported; the check itself is not implemented yet. The contributor tooling checks JSON syntax and formatting, the
+are reported, and `scripts/consistency.py` checks this for strict decode and
+lookup. The contributor tooling checks JSON syntax and formatting, the
 JSON Schemas against their meta-schemas, the registry, lifecycle logs,
 cases, and fixtures against the schemas, the collection and history
 [integrity rules](docs/integrity.md), YAML, Markdown, and licensing
@@ -91,15 +92,15 @@ metadata, with the same checks in continuous integration.
 | `registry.json` | The shared registry of normative formats, ID namespaces, rejection reasons, capabilities, and licenses |
 | `lifecycle.json` | The append-only lifecycle log of conformance cases |
 | [examples/](examples/README.md) | Complete illustrative cases in `examples/cases/` and their lifecycle log |
-| [tests/](tests/README.md) | Positive and negative fixtures for validating the Corpus schemas, and the tests of the integrity checks |
-| `scripts/` | `integrity.py`, the contributor check of the [integrity rules](docs/integrity.md) |
+| [tests/](tests/README.md) | Positive and negative fixtures for validating the Corpus schemas, and the tests of the integrity and consistency checks |
+| `scripts/` | The contributor checks: `integrity.py` for the [integrity rules](docs/integrity.md), and `consistency.py` for the [consistency of expected results](docs/expectation-consistency.md) |
 | `docs/` | Contributor and maintainer documentation |
 | `LICENSES/` | License texts referenced by the SPDX metadata |
 | `.github/` | Workflows and Dependabot configuration |
 
 The repository holds data and contributor checks only. It has no runtime
-code, runner, or language-specific adapters, and the contributor tools and
-`scripts/integrity.py` are not runtime dependencies of any consumer. The [architecture](docs/architecture.md)
+code, runner, or language-specific adapters, and the contributor tools and the
+checks in `scripts/` are not runtime dependencies of any consumer. The [architecture](docs/architecture.md)
 describes these boundaries.
 
 ## Development

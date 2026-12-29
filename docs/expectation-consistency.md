@@ -16,9 +16,39 @@ repository. It is not part of the
 [Fixed TLV contract](../fixed/README.md), changes no expected result, and
 requires nothing of consumers, Probe, or adapters.
 
-The relations are defined here (#113). The check is not implemented yet: strict
-decode and lookup follow in #114, the other relations in #115, and the hook, the
-CI step, and the recorded counts in #116.
+The relations are defined here (#113). `scripts/consistency.py` implements
+`decode-lookup.strict` for the four lookup views (#114) and reports every other
+relation as `not-implemented`. Those follow in #115, and the hook and the CI step
+in #116. Until then, run the [command](#command) by hand.
+
+## Command
+
+Run the check from the repository root with the contributor environment active:
+
+```sh
+python scripts/consistency.py
+```
+
+It reads the working tree: tracked files and untracked files that Git does not
+ignore. It prints the numbers of cases and checks, each relation with its
+[counts](#counts) and [status](#status), the subjects of each request, the
+unclassified checks, the [contradictions](#contradictions), and a summary. With
+`--unmatched`, it also lists the check IDs of every unmatched subject.
+
+The exit status is 0 without contradictions, 1 with contradictions, and 2 if the
+check cannot run. The [collection rules](integrity.md#collection-rules) run
+first. If one fails, its findings are printed, nothing is compared, and the exit
+status is 2. The schema hooks do not run, so run them as well.
+
+A contradiction is one line. Each check ID is followed by what the check states:
+
+```text
+decode-lookup.strict.last: consistency.value at selected[0]: test.flat.000001/decode has "ab" (derived), test.flat.000002/lookup-last has "cd"
+```
+
+`tests/test_consistency.py` tests the check with synthetic cases, whose expected
+results were written by hand. They cover every code of `decode-lookup.strict`, and
+agreement and contradictions for each view. The `integrity-tests` hook runs them.
 
 ## What a comparison shows
 
@@ -283,7 +313,11 @@ of pairs can be higher than the number of matched subjects.
 - **For `repeated-subject`,** only the pairs, the agreeing and contradicting
   pairs, and the number of subjects with more than one check are reported.
 - **By operation.** For each request, the check also reports its subjects and how
-  many of them no relation between different requests matches.
+  many of them no relation between different requests matches. Only implemented
+  relations count. A request without one is reported as having no implemented
+  relation, which is not a gap.
+- **Other formats.** The number of checks of other formats is reported. They are
+  not compared and not unclassified.
 - **Which subjects.** On request, the check lists the check IDs of the unmatched
   subjects.
 
@@ -410,6 +444,35 @@ The altered side is marked with an asterisk. The other side is correct:
 | A strict decode that rejects `1001`, and no lookup in `1001` | Unmatched in `decode-lookup.strict` |
 | The same decode, and no encode | Outside in `inverse.strict`: no encode can produce these octets |
 | A strict `any` lookup, for which one implementation returns `ab`, and a valid-input one, for which it returns `cd` | Not a subject of this check, which reads no execution results |
+
+## Baseline
+
+This section is informative. It records the result for the 1173 cases at commit
+`c710b7ce36e26fe6cec72244de614efd3e639feb`, all of them active, with 1596 checks.
+None is unclassified, and no pair contradicts:
+
+| Relation | Pairs | Agreeing rejections | Decode subjects: matched, unmatched | Lookup subjects: matched, unmatched |
+| --- | ---: | ---: | --- | --- |
+| `decode-lookup.strict.first` | 6 | 4 | 4, 406 | 6, 90 |
+| `decode-lookup.strict.last` | 6 | 4 | 4, 406 | 6, 90 |
+| `decode-lookup.strict.any` | 6 | 4 | 4, 406 | 6, 90 |
+| `decode-lookup.strict.all` | 5 | 3 | 4, 406 | 5, 139 |
+
+No subject is outside. The 23 pairs use only four decodes:
+
+| Decode | Input | Expectation | Lookups |
+| --- | --- | --- | --- |
+| `fixed.flat.000001` | Empty | No elements | `fixed.flat.000415`, `fixed.flat.000781` |
+| `fixed.flat.000283` | Empty | No elements | `fixed.flat.000416`, `fixed.flat.000782` |
+| `fixed.flat.000013` | `123401ab56` | `truncated.header.tag` | `fixed.flat.000468`, `fixed.flat.000469`, `fixed.flat.000882` |
+| `fixed.flat.000014` | `1001ab20` | `truncated.header.length` | `fixed.flat.000472`, `fixed.flat.000473`, `fixed.flat.000883`, `fixed.flat.000889` |
+
+- **No selected value is compared.** The accepted pairs have an empty input, so
+  every tag is absent. The collection has no strict decode of the inputs of the
+  lookups that select a value. For these, and for `truncated.value`, only the
+  synthetic tests show that the check finds a contradiction.
+- **The gap is in the data.** A strict decode case with the input of such a lookup
+  would close it for all views of that input.
 
 ## Limitations
 
