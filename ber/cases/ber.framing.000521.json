@@ -1,0 +1,79 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case",
+  "id": "ber.framing.000521",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:ber",
+      "rules": "framing"
+    },
+    "configuration": {},
+    "input": {
+      "elements": [
+        {
+          "identifier": "04",
+          "length_form": "definite",
+          "contents": "aa"
+        },
+        {
+          "identifier": "30",
+          "length_form": "definite",
+          "contents": "0500"
+        },
+        {
+          "identifier": "31",
+          "length_form": "definite",
+          "contents": "04"
+        }
+      ]
+    },
+    "assertions": [
+      {
+        "key": "encode",
+        "request": {
+          "operation": "encode",
+          "strictness": "strict",
+          "view": "sequence"
+        },
+        "clauses": [
+          "encode.contents",
+          "element.layout",
+          "encode.reject",
+          "representation.encoded"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "reject",
+            "reason": "invalid-contents"
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Invalid contents in the last of three elements",
+    "tags": [
+      "constructed",
+      "invalid-contents",
+      "multiple-elements",
+      "truncated-length"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "The first two elements could be encoded. The contents 04 of the third one are a child without a length (encode.contents, element.layout). The whole sequence is rejected with invalid-contents, and no octets are part of the result (encode.reject, representation.encoded).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-29"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

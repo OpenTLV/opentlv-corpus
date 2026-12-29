@@ -1,0 +1,69 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case",
+  "id": "ber.framing.000515",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:ber",
+      "rules": "framing"
+    },
+    "configuration": {},
+    "input": {
+      "elements": [
+        {
+          "identifier": "30",
+          "length_form": "definite",
+          "contents": "a180a2030402000000"
+        }
+      ]
+    },
+    "assertions": [
+      {
+        "key": "encode",
+        "request": {
+          "operation": "encode",
+          "strictness": "strict",
+          "view": "sequence"
+        },
+        "clauses": [
+          "encode.contents",
+          "structure.children",
+          "structure.boundary",
+          "encode.reject"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "reject",
+            "reason": "invalid-contents"
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Defect at depth 4 inside a definite element",
+    "tags": [
+      "constructed",
+      "crosses-parent",
+      "invalid-contents",
+      "nested"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "The contents a1 80 a2 03 04 02 00 00 00 of the definite element 30 have to be zero or more complete elements (encode.contents, structure.children). The element a2 has three content octets, in which 04 states two and one is left (structure.boundary). The defect is found only if every level is examined. The encoder neither repairs nor writes such contents, and rejects the sequence with invalid-contents (encode.reject).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-29"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

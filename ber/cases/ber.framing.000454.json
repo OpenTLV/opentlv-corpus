@@ -1,0 +1,71 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case",
+  "id": "ber.framing.000454",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:ber",
+      "rules": "framing"
+    },
+    "configuration": {},
+    "input": {
+      "elements": [
+        {
+          "identifier": "30",
+          "length_form": "definite",
+          "contents": "a08000000401aaa0800000"
+        }
+      ]
+    },
+    "assertions": [
+      {
+        "key": "encode",
+        "request": {
+          "operation": "encode",
+          "strictness": "strict",
+          "view": "sequence"
+        },
+        "clauses": [
+          "structure.children",
+          "end-of-contents.match",
+          "encode.preserve",
+          "encode.length",
+          "encode.accept"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "octets": "300ba08000000401aaa0800000"
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Siblings after an indefinite child are kept",
+    "tags": [
+      "constructed",
+      "indefinite-length",
+      "mixed-forms",
+      "multiple-children",
+      "nested"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "The contents are three complete children, of which the first and the last have the indefinite form (structure.children, end-of-contents.match). Their 11 octets are copied (encode.preserve), and the length is 0b (encode.length). The encode accepts the sequence (encode.accept).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-29"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

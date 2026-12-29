@@ -1,0 +1,55 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case",
+  "id": "example.case.900944",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:ber",
+      "rules": "framing"
+    },
+    "configuration": {},
+    "input": {
+      "octets": "308005000000"
+    },
+    "assertions": [
+      {
+        "key": "decode-encode-tree",
+        "request": {
+          "operation": "decode-encode",
+          "strictness": "strict",
+          "view": "tree"
+        },
+        "clauses": [
+          "decode-encode.result"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "octets": "308005000000"
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "The indefinite form is kept",
+    "tags": [],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "The round trip returns what the second step writes (decode-encode.result).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "example-author"
+        ],
+        "date": "2026-12-29"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "example-author"
+      ],
+      "license": "MIT"
+    }
+  }
+}

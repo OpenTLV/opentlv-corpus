@@ -1,0 +1,68 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case",
+  "id": "ber.framing.000486",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:ber",
+      "rules": "framing"
+    },
+    "configuration": {},
+    "input": {
+      "elements": [
+        {
+          "identifier": "30",
+          "length_form": "definite",
+          "contents": "1f801f00"
+        }
+      ]
+    },
+    "assertions": [
+      {
+        "key": "encode",
+        "request": {
+          "operation": "encode",
+          "strictness": "strict",
+          "view": "sequence"
+        },
+        "clauses": [
+          "encode.contents",
+          "structure.children",
+          "identifier.high",
+          "encode.reject"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "reject",
+            "reason": "invalid-contents"
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Tag number with a leading zero digit inside a definite element",
+    "tags": [
+      "constructed",
+      "invalid-contents",
+      "non-minimal-tag"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "The contents 1f 80 1f 00 of the definite element 30 have to be zero or more complete elements (encode.contents, structure.children). The first digit of the tag number is zero, so 1f 80 1f is invalid (identifier.high). The encoder neither repairs nor writes such contents, and rejects the sequence with invalid-contents (encode.reject).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-29"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

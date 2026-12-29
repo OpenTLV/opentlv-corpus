@@ -1,0 +1,69 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case",
+  "id": "ber.framing.000463",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:ber",
+      "rules": "framing"
+    },
+    "configuration": {},
+    "input": {
+      "elements": [
+        {
+          "identifier": "30",
+          "length_form": "indefinite",
+          "contents": "0500"
+        }
+      ]
+    },
+    "assertions": [
+      {
+        "key": "encode",
+        "request": {
+          "operation": "encode",
+          "strictness": "strict",
+          "view": "sequence"
+        },
+        "clauses": [
+          "length.short",
+          "end-of-contents.match",
+          "encode.preserve",
+          "encode.indefinite",
+          "encode.accept"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "octets": "308005000000"
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Zero length at the end of the contents is not an end-of-contents octet",
+    "tags": [
+      "constructed",
+      "indefinite-length",
+      "zero-octets"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "The last content octet 00 is the length of the child 05 (length.short, end-of-contents.match). The contents are copied (encode.preserve), and the end-of-contents octets of 30 follow (encode.indefinite). The encode accepts the sequence (encode.accept).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-29"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

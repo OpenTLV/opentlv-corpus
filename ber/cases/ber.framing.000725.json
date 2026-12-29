@@ -1,0 +1,76 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case",
+  "id": "ber.framing.000725",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:ber",
+      "rules": "framing"
+    },
+    "configuration": {},
+    "input": {
+      "elements": [
+        {
+          "identifier": "9f82808080808080808000",
+          "length_form": "definite",
+          "contents": "aa"
+        }
+      ]
+    },
+    "assertions": [
+      {
+        "key": "encode-decode-tree",
+        "request": {
+          "operation": "encode-decode",
+          "strictness": "strict",
+          "view": "tree"
+        },
+        "clauses": [
+          "encode.identifier",
+          "representation.identifier",
+          "encode-decode.subject",
+          "round-trip.steps",
+          "encode-decode.result"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "elements": [
+              {
+                "identifier": "9f82808080808080808000",
+                "length_form": "definite",
+                "contents": "aa"
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Primitive element with the tag number 2^64, encoded and decoded nested",
+    "tags": [
+      "class-context-specific",
+      "high-tag-number",
+      "large-tag-number",
+      "primitive"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "All 11 identifier octets are written and returned unchanged (encode.identifier, representation.identifier). Both steps accept this input (encode-decode.subject), and the result has to equal it (round-trip.steps, encode-decode.result).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-29"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

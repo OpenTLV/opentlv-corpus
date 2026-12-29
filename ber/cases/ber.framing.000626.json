@@ -1,0 +1,68 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case",
+  "id": "ber.framing.000626",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:ber",
+      "rules": "framing"
+    },
+    "configuration": {},
+    "input": {
+      "octets": ""
+    },
+    "assertions": [
+      {
+        "key": "decode-encode-tree",
+        "request": {
+          "operation": "decode-encode",
+          "strictness": "strict",
+          "view": "tree"
+        },
+        "clauses": [
+          "sequence.empty",
+          "representation.octets",
+          "representation.encoded",
+          "decode-encode.subject",
+          "round-trip.intermediate",
+          "round-trip.steps",
+          "decode-encode.result"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "octets": ""
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Empty input, decoded and encoded nested",
+    "tags": [
+      "empty-input"
+    ],
+    "related": [
+      "ber.framing.000001",
+      "ber.framing.000151",
+      "ber.framing.000585"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "Zero octets are the empty sequence (sequence.empty). The decode returns no elements, and the encode writes nothing (representation.octets, representation.encoded). Both steps accept this input (decode-encode.subject), and the encode step gets only the decoded elements (round-trip.intermediate). The result is what the encode step writes (round-trip.steps, decode-encode.result).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-29"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

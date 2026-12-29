@@ -1,0 +1,86 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case",
+  "id": "ber.framing.000575",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:ber",
+      "rules": "framing"
+    },
+    "configuration": {},
+    "input": {
+      "elements": [
+        {
+          "identifier": "30",
+          "length_form": "indefinite",
+          "elements": [
+            {
+              "identifier": "a1",
+              "length_form": "indefinite",
+              "elements": [
+                {
+                  "identifier": "a2",
+                  "length_form": "indefinite",
+                  "elements": [
+                    {
+                      "identifier": "05",
+                      "length_form": "definite",
+                      "contents": ""
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "assertions": [
+      {
+        "key": "encode-tree",
+        "request": {
+          "operation": "encode",
+          "strictness": "strict",
+          "view": "tree"
+        },
+        "clauses": [
+          "representation.length-form",
+          "encode.indefinite",
+          "element.layout",
+          "encode-tree.accept"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "octets": "3080a180a2800500000000000000"
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Forms indefinite, indefinite, indefinite at three levels are encoded",
+    "tags": [
+      "constructed",
+      "indefinite-length",
+      "nested"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "The forms from the outside in are indefinite, indefinite, indefinite, as the input states them (representation.length-form). Each indefinite element is closed by its own 00 00, the innermost one first (encode.indefinite, element.layout). The encode accepts it, as every nested input (encode-tree.accept).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-29"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

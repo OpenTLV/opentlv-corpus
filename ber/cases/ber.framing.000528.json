@@ -1,0 +1,92 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case",
+  "id": "ber.framing.000528",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:ber",
+      "rules": "framing"
+    },
+    "configuration": {},
+    "input": {
+      "elements": [
+        {
+          "identifier": "30",
+          "length_form": "indefinite",
+          "elements": [
+            {
+              "identifier": "04",
+              "length_form": "definite",
+              "contents": "aa"
+            }
+          ]
+        },
+        {
+          "identifier": "05",
+          "length_form": "definite",
+          "contents": ""
+        },
+        {
+          "identifier": "31",
+          "length_form": "definite",
+          "elements": [
+            {
+              "identifier": "02",
+              "length_form": "definite",
+              "contents": "bb"
+            }
+          ]
+        }
+      ]
+    },
+    "assertions": [
+      {
+        "key": "encode-tree",
+        "request": {
+          "operation": "encode",
+          "strictness": "strict",
+          "view": "tree"
+        },
+        "clauses": [
+          "encode.indefinite",
+          "element.layout",
+          "sequence.layout",
+          "end-of-contents.octets",
+          "encode-tree.accept"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "octets": "30800401aa0000050031030201bb"
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Elements of both forms are encoded next to each other, nested",
+    "tags": [
+      "constructed",
+      "indefinite-length",
+      "mixed-forms",
+      "multiple-elements"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "The element 30 ends with its end-of-contents octets (encode.indefinite), and 05 starts directly after them (element.layout, sequence.layout). The definite element 31 has none (end-of-contents.octets). The encode accepts it, as every nested input (encode-tree.accept).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-29"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

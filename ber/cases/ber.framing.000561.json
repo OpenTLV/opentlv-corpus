@@ -1,0 +1,88 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case",
+  "id": "ber.framing.000561",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:ber",
+      "rules": "framing"
+    },
+    "configuration": {},
+    "input": {
+      "elements": [
+        {
+          "identifier": "30",
+          "length_form": "definite",
+          "elements": [
+            {
+              "identifier": "30",
+              "length_form": "definite",
+              "elements": [
+                {
+                  "identifier": "30",
+                  "length_form": "definite",
+                  "elements": [
+                    {
+                      "identifier": "04",
+                      "length_form": "definite",
+                      "contents": "0102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "assertions": [
+      {
+        "key": "encode-tree",
+        "request": {
+          "operation": "encode",
+          "strictness": "strict",
+          "view": "tree"
+        },
+        "clauses": [
+          "encode.length",
+          "length.short",
+          "length.long",
+          "encode-tree.contents",
+          "element.extent",
+          "encode-tree.accept"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "octets": "308183308180307e047c0102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c"
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Lengths of three ancestors follow a child of 124 octets",
+    "tags": [
+      "constructed",
+      "length-boundary",
+      "nested"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "The primitive element has 124 content octets. From the inside out, the lengths are 7c, 7e, 81 80, and 81 83 (encode.length, length.short, length.long). Each one counts all octets of the child, including the length octets that the child needs (encode-tree.contents, element.extent). The encode accepts it, as every nested input (encode-tree.accept).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-29"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

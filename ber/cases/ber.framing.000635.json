@@ -1,0 +1,67 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case",
+  "id": "ber.framing.000635",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:ber",
+      "rules": "framing"
+    },
+    "configuration": {},
+    "input": {
+      "octets": "0481800102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f80"
+    },
+    "assertions": [
+      {
+        "key": "decode-encode-tree",
+        "request": {
+          "operation": "decode-encode",
+          "strictness": "strict",
+          "view": "tree"
+        },
+        "clauses": [
+          "encode.length",
+          "decode-encode.subject",
+          "round-trip.intermediate",
+          "round-trip.steps",
+          "decode-encode.result"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "octets": "0481800102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f80"
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Primitive element with 128 content octets, decoded and encoded nested",
+    "tags": [
+      "length-boundary",
+      "long-length",
+      "primitive"
+    ],
+    "related": [
+      "ber.framing.000038",
+      "ber.framing.000594"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "Every definite length of the input is already the shortest one (encode.length), so the result equals the input. Both steps accept this input (decode-encode.subject), and the encode step gets only the decoded elements (round-trip.intermediate). The result is what the encode step writes (round-trip.steps, decode-encode.result).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-29"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

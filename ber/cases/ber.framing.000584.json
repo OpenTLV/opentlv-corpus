@@ -1,0 +1,73 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case",
+  "id": "ber.framing.000584",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:ber",
+      "rules": "framing"
+    },
+    "configuration": {},
+    "input": {
+      "elements": [
+        {
+          "identifier": "30",
+          "length_form": "definite",
+          "elements": [
+            {
+              "identifier": "04",
+              "length_form": "definite",
+              "contents": "048101aa"
+            }
+          ]
+        }
+      ]
+    },
+    "assertions": [
+      {
+        "key": "encode-tree",
+        "request": {
+          "operation": "encode",
+          "strictness": "strict",
+          "view": "tree"
+        },
+        "clauses": [
+          "element.contents",
+          "encode-tree.contents",
+          "encode-tree.accept"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "octets": "30060404048101aa"
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Longer length in primitive contents is not written again",
+    "tags": [
+      "constructed",
+      "opaque-contents",
+      "padded-length"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "The contents of the primitive child 04 are opaque (element.contents). Their octets 81 01 look like a length, but belong to no element of the input. They are copied, and the parent counts them (encode-tree.contents). The encode accepts it, as every nested input (encode-tree.accept).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-29"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

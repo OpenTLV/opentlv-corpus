@@ -1,0 +1,68 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case",
+  "id": "ber.framing.000440",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:ber",
+      "rules": "framing"
+    },
+    "configuration": {},
+    "input": {
+      "elements": [
+        {
+          "identifier": "30",
+          "length_form": "definite",
+          "contents": "3181030401aa"
+        }
+      ]
+    },
+    "assertions": [
+      {
+        "key": "encode",
+        "request": {
+          "operation": "encode",
+          "strictness": "strict",
+          "view": "sequence"
+        },
+        "clauses": [
+          "length.long",
+          "encode.preserve",
+          "encode.length",
+          "encode.accept"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "octets": "30063181030401aa"
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Longer length is kept, a constructed child with the length 81 03 of a definite element",
+    "tags": [
+      "constructed",
+      "padded-length",
+      "preserved-contents"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "81 03 states the same number as 03, and both are valid (length.long). The contents of a constructed element are copied, and no length inside them is written again (encode.preserve). Only the new length of 30 is the shortest one, 06 (encode.length). The encode accepts the sequence (encode.accept).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-29"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

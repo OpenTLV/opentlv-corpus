@@ -1,0 +1,70 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case",
+  "id": "ber.framing.000412",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:ber",
+      "rules": "framing"
+    },
+    "configuration": {},
+    "input": {
+      "elements": [
+        {
+          "identifier": "bf82808080808080808000",
+          "length_form": "definite",
+          "contents": "0500"
+        }
+      ]
+    },
+    "assertions": [
+      {
+        "key": "encode",
+        "request": {
+          "operation": "encode",
+          "strictness": "strict",
+          "view": "sequence"
+        },
+        "clauses": [
+          "representation.identifier",
+          "identifier.form",
+          "identifier.high",
+          "encode.identifier",
+          "encode.accept"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "octets": "bf82808080808080808000020500"
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Tag number 2^64, constructed, is encoded unchanged",
+    "tags": [
+      "class-context-specific",
+      "constructed",
+      "high-tag-number",
+      "large-tag-number"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "The input states the identifier bf 82 80 80 80 80 80 80 80 80 00, whose bit 6 is one (representation.identifier, identifier.form). The number needs 65 bits, and a tag number has no upper limit (identifier.high). The encoder writes its octets as they are given (encode.identifier). The encode accepts the sequence (encode.accept).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-29"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

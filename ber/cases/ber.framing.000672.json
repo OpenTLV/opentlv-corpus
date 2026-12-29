@@ -1,0 +1,77 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case",
+  "id": "ber.framing.000672",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:ber",
+      "rules": "framing"
+    },
+    "configuration": {},
+    "input": {
+      "elements": [
+        {
+          "identifier": "30",
+          "length_form": "indefinite",
+          "contents": "0401aa"
+        }
+      ]
+    },
+    "assertions": [
+      {
+        "key": "encode-decode",
+        "request": {
+          "operation": "encode-decode",
+          "strictness": "strict",
+          "view": "sequence"
+        },
+        "clauses": [
+          "representation.length-form",
+          "end-of-contents.octets",
+          "encode-decode.subject",
+          "round-trip.steps",
+          "encode-decode.result"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "elements": [
+              {
+                "identifier": "30",
+                "length_form": "indefinite",
+                "contents": "0401aa"
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Indefinite element with one child, encoded and decoded flat",
+    "tags": [
+      "constructed",
+      "indefinite-length"
+    ],
+    "related": [
+      "ber.framing.000429"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "The form stays indefinite (representation.length-form). The end-of-contents octets that the encode adds are not part of the result (end-of-contents.octets). Both steps accept this input (encode-decode.subject), and the result has to equal it (round-trip.steps, encode-decode.result).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-29"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

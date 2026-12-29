@@ -1,0 +1,77 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case",
+  "id": "ber.framing.000544",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:ber",
+      "rules": "framing"
+    },
+    "configuration": {},
+    "input": {
+      "elements": [
+        {
+          "identifier": "30",
+          "length_form": "definite",
+          "elements": [
+            {
+              "identifier": "bf82808080808080808000",
+              "length_form": "definite",
+              "elements": []
+            }
+          ]
+        }
+      ]
+    },
+    "assertions": [
+      {
+        "key": "encode-tree",
+        "request": {
+          "operation": "encode",
+          "strictness": "strict",
+          "view": "tree"
+        },
+        "clauses": [
+          "representation.identifier",
+          "identifier.high",
+          "encode.identifier",
+          "encode-tree.contents",
+          "encode.length",
+          "encode-tree.accept"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "octets": "300cbf8280808080808080800000"
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Tag number 2^64 of a constructed child is encoded unchanged",
+    "tags": [
+      "class-context-specific",
+      "constructed",
+      "high-tag-number",
+      "large-tag-number"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "The child has the identifier bf 82 80 80 80 80 80 80 80 80 00 (representation.identifier). The number needs 65 bits, and a tag number has no upper limit (identifier.high). It is written as given, with the length 00 (encode.identifier, encode-tree.contents). The length of 30 counts all 12 octets of the child (encode.length). The encode accepts it, as every nested input (encode-tree.accept).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-29"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

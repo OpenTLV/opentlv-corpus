@@ -1,0 +1,77 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case",
+  "id": "ber.framing.000695",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:ber",
+      "rules": "framing"
+    },
+    "configuration": {},
+    "input": {
+      "elements": [
+        {
+          "identifier": "30",
+          "length_form": "indefinite",
+          "contents": "04020000"
+        }
+      ]
+    },
+    "assertions": [
+      {
+        "key": "encode-decode",
+        "request": {
+          "operation": "encode-decode",
+          "strictness": "strict",
+          "view": "sequence"
+        },
+        "clauses": [
+          "end-of-contents.match",
+          "encode-decode.subject",
+          "round-trip.steps",
+          "encode-decode.result"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "elements": [
+              {
+                "identifier": "30",
+                "length_form": "indefinite",
+                "contents": "04020000"
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Zero octets in a child of an indefinite element, encoded and decoded flat",
+    "tags": [
+      "constructed",
+      "indefinite-length",
+      "zero-octets"
+    ],
+    "related": [
+      "ber.framing.000462"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "The first 00 00 of the encoding are the contents of the child 04 and end nothing (end-of-contents.match). Both steps accept this input (encode-decode.subject), and the result has to equal it (round-trip.steps, encode-decode.result).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-29"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

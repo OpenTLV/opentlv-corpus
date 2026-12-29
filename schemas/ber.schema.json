@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "urn:opentlv:corpus:schema:ber",
   "title": "BER-TLV payload",
-  "description": "The members of a case that the format urn:opentlv:corpus:standard:ber defines, as in the BER-TLV contract (ber/README.md) and its structural decode (ber/structural-decode.md). It validates and closes the configuration, the input, each request, and each expected result. It cannot decide whether an expected result is correct for the input, or whether the contents of an element of a flat sequence are complete encodings. A new request extends this file: its constant is added to request and distinct_requests, and its input and result to the conditions of normative and assertion. It applies to the whole case document and leaves every other member to the case schema.",
+  "description": "The members of a case that the format urn:opentlv:corpus:standard:ber defines, as in the BER-TLV contract (ber/README.md), its structural decode (ber/structural-decode.md), its encoding (ber/encoding.md), and its round trips (ber/round-trip.md). It validates and closes the configuration, the input, each request, and each expected result. It cannot decide whether an expected result is correct for the input, whether the contents of an element of a flat sequence are complete encodings, or whether both steps of a round trip accept the input. A new request extends this file: its constant is added to request and distinct_requests, and its input and result to the conditions of normative and assertion. It applies to the whole case document and leaves every other member to the case schema.",
   "type": "object",
   "required": [
     "normative"
@@ -111,6 +111,273 @@
               }
             }
           }
+        },
+        {
+          "if": {
+            "properties": {
+              "assertions": {
+                "contains": {
+                  "properties": {
+                    "request": {
+                      "properties": {
+                        "operation": {
+                          "const": "encode"
+                        }
+                      },
+                      "required": [
+                        "operation"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "request"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "assertions"
+            ]
+          },
+          "then": {
+            "properties": {
+              "input": {
+                "type": "object",
+                "required": [
+                  "elements"
+                ],
+                "properties": {
+                  "elements": {
+                    "type": "array"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "assertions": {
+                "items": {
+                  "properties": {
+                    "request": {
+                      "properties": {
+                        "operation": {
+                          "const": "encode"
+                        }
+                      },
+                      "required": [
+                        "operation"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "request"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "assertions": {
+                "contains": {
+                  "properties": {
+                    "request": {
+                      "properties": {
+                        "operation": {
+                          "const": "decode-encode"
+                        }
+                      },
+                      "required": [
+                        "operation"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "request"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "assertions"
+            ]
+          },
+          "then": {
+            "properties": {
+              "input": {
+                "type": "object",
+                "required": [
+                  "octets"
+                ],
+                "properties": {
+                  "octets": {
+                    "$ref": "#/$defs/octets"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "assertions": {
+                "items": {
+                  "properties": {
+                    "request": {
+                      "properties": {
+                        "operation": {
+                          "const": "decode-encode"
+                        }
+                      },
+                      "required": [
+                        "operation"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "request"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "assertions": {
+                "contains": {
+                  "properties": {
+                    "request": {
+                      "properties": {
+                        "operation": {
+                          "const": "encode-decode"
+                        }
+                      },
+                      "required": [
+                        "operation"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "request"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "assertions"
+            ]
+          },
+          "then": {
+            "properties": {
+              "input": {
+                "type": "object",
+                "required": [
+                  "elements"
+                ],
+                "properties": {
+                  "elements": {
+                    "type": "array"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "assertions": {
+                "items": {
+                  "properties": {
+                    "request": {
+                      "properties": {
+                        "operation": {
+                          "const": "encode-decode"
+                        }
+                      },
+                      "required": [
+                        "operation"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "request"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "assertions": {
+                "contains": {
+                  "properties": {
+                    "request": {
+                      "anyOf": [
+                        {
+                          "$ref": "#/$defs/encode_strict_sequence"
+                        },
+                        {
+                          "$ref": "#/$defs/encode_decode_strict_sequence"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "request"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "assertions"
+            ]
+          },
+          "then": {
+            "properties": {
+              "input": {
+                "properties": {
+                  "elements": {
+                    "$ref": "#/$defs/elements"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "assertions": {
+                "contains": {
+                  "properties": {
+                    "request": {
+                      "anyOf": [
+                        {
+                          "$ref": "#/$defs/encode_strict_tree"
+                        },
+                        {
+                          "$ref": "#/$defs/encode_decode_strict_tree"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "request"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "assertions"
+            ]
+          },
+          "then": {
+            "properties": {
+              "input": {
+                "properties": {
+                  "elements": {
+                    "$ref": "#/$defs/tree_elements"
+                  }
+                }
+              }
+            }
+          }
         }
       ]
     }
@@ -128,6 +395,22 @@
         },
         "elements": {
           "$ref": "#/$defs/elements"
+        }
+      },
+      "additionalProperties": false
+    },
+    "accept_octets": {
+      "type": "object",
+      "required": [
+        "outcome",
+        "octets"
+      ],
+      "properties": {
+        "outcome": {
+          "const": "accept"
+        },
+        "octets": {
+          "$ref": "#/$defs/octets"
         }
       },
       "additionalProperties": false
@@ -249,8 +532,206 @@
               }
             }
           }
+        },
+        {
+          "if": {
+            "properties": {
+              "request": {
+                "$ref": "#/$defs/encode_strict_sequence"
+              }
+            },
+            "required": [
+              "request"
+            ]
+          },
+          "then": {
+            "properties": {
+              "expect": {
+                "type": "object",
+                "required": [
+                  "result"
+                ],
+                "properties": {
+                  "result": {
+                    "type": "object",
+                    "if": {
+                      "properties": {
+                        "outcome": {
+                          "const": "reject"
+                        }
+                      },
+                      "required": [
+                        "outcome"
+                      ]
+                    },
+                    "then": {
+                      "$ref": "#/$defs/reject_encode"
+                    },
+                    "else": {
+                      "$ref": "#/$defs/accept_octets"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "request": {
+                "$ref": "#/$defs/encode_strict_tree"
+              }
+            },
+            "required": [
+              "request"
+            ]
+          },
+          "then": {
+            "properties": {
+              "expect": {
+                "type": "object",
+                "required": [
+                  "result"
+                ],
+                "properties": {
+                  "result": {
+                    "$ref": "#/$defs/accept_octets"
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "request": {
+                "$ref": "#/$defs/decode_encode_strict_sequence"
+              }
+            },
+            "required": [
+              "request"
+            ]
+          },
+          "then": {
+            "properties": {
+              "expect": {
+                "type": "object",
+                "required": [
+                  "result"
+                ],
+                "properties": {
+                  "result": {
+                    "$ref": "#/$defs/accept_octets"
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "request": {
+                "$ref": "#/$defs/decode_encode_strict_tree"
+              }
+            },
+            "required": [
+              "request"
+            ]
+          },
+          "then": {
+            "properties": {
+              "expect": {
+                "type": "object",
+                "required": [
+                  "result"
+                ],
+                "properties": {
+                  "result": {
+                    "$ref": "#/$defs/accept_octets"
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "request": {
+                "$ref": "#/$defs/encode_decode_strict_sequence"
+              }
+            },
+            "required": [
+              "request"
+            ]
+          },
+          "then": {
+            "properties": {
+              "expect": {
+                "type": "object",
+                "required": [
+                  "result"
+                ],
+                "properties": {
+                  "result": {
+                    "$ref": "#/$defs/accept_elements"
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "request": {
+                "$ref": "#/$defs/encode_decode_strict_tree"
+              }
+            },
+            "required": [
+              "request"
+            ]
+          },
+          "then": {
+            "properties": {
+              "expect": {
+                "type": "object",
+                "required": [
+                  "result"
+                ],
+                "properties": {
+                  "result": {
+                    "$ref": "#/$defs/accept_tree"
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
         }
       ]
+    },
+    "decode_encode_strict_sequence": {
+      "const": {
+        "operation": "decode-encode",
+        "strictness": "strict",
+        "view": "sequence"
+      }
+    },
+    "decode_encode_strict_tree": {
+      "const": {
+        "operation": "decode-encode",
+        "strictness": "strict",
+        "view": "tree"
+      }
     },
     "decode_strict_sequence": {
       "const": {
@@ -288,6 +769,90 @@
             "properties": {
               "request": {
                 "$ref": "#/$defs/decode_strict_tree"
+              }
+            },
+            "required": [
+              "request"
+            ]
+          },
+          "minContains": 0,
+          "maxContains": 1
+        },
+        {
+          "contains": {
+            "properties": {
+              "request": {
+                "$ref": "#/$defs/encode_strict_sequence"
+              }
+            },
+            "required": [
+              "request"
+            ]
+          },
+          "minContains": 0,
+          "maxContains": 1
+        },
+        {
+          "contains": {
+            "properties": {
+              "request": {
+                "$ref": "#/$defs/encode_strict_tree"
+              }
+            },
+            "required": [
+              "request"
+            ]
+          },
+          "minContains": 0,
+          "maxContains": 1
+        },
+        {
+          "contains": {
+            "properties": {
+              "request": {
+                "$ref": "#/$defs/decode_encode_strict_sequence"
+              }
+            },
+            "required": [
+              "request"
+            ]
+          },
+          "minContains": 0,
+          "maxContains": 1
+        },
+        {
+          "contains": {
+            "properties": {
+              "request": {
+                "$ref": "#/$defs/decode_encode_strict_tree"
+              }
+            },
+            "required": [
+              "request"
+            ]
+          },
+          "minContains": 0,
+          "maxContains": 1
+        },
+        {
+          "contains": {
+            "properties": {
+              "request": {
+                "$ref": "#/$defs/encode_decode_strict_sequence"
+              }
+            },
+            "required": [
+              "request"
+            ]
+          },
+          "minContains": 0,
+          "maxContains": 1
+        },
+        {
+          "contains": {
+            "properties": {
+              "request": {
+                "$ref": "#/$defs/encode_decode_strict_tree"
               }
             },
             "required": [
@@ -339,10 +904,38 @@
       }
     },
     "elements": {
-      "description": "The whole sequence in input order.",
+      "description": "A whole flat sequence in order: the result of a decode, or the input of an encode.",
       "type": "array",
       "items": {
         "$ref": "#/$defs/element"
+      }
+    },
+    "encode_decode_strict_sequence": {
+      "const": {
+        "operation": "encode-decode",
+        "strictness": "strict",
+        "view": "sequence"
+      }
+    },
+    "encode_decode_strict_tree": {
+      "const": {
+        "operation": "encode-decode",
+        "strictness": "strict",
+        "view": "tree"
+      }
+    },
+    "encode_strict_sequence": {
+      "const": {
+        "operation": "encode",
+        "strictness": "strict",
+        "view": "sequence"
+      }
+    },
+    "encode_strict_tree": {
+      "const": {
+        "operation": "encode",
+        "strictness": "strict",
+        "view": "tree"
       }
     },
     "identifier": {
@@ -426,6 +1019,23 @@
       },
       "additionalProperties": false
     },
+    "reject_encode": {
+      "type": "object",
+      "required": [
+        "outcome",
+        "reason"
+      ],
+      "properties": {
+        "outcome": {
+          "const": "reject"
+        },
+        "reason": {
+          "description": "The leaf reason of the strict encode of a flat sequence.",
+          "const": "invalid-contents"
+        }
+      },
+      "additionalProperties": false
+    },
     "request": {
       "description": "The registered requests. Every other combination of operation, strictness, and view is rejected.",
       "anyOf": [
@@ -434,6 +1044,24 @@
         },
         {
           "$ref": "#/$defs/decode_strict_tree"
+        },
+        {
+          "$ref": "#/$defs/encode_strict_sequence"
+        },
+        {
+          "$ref": "#/$defs/encode_strict_tree"
+        },
+        {
+          "$ref": "#/$defs/decode_encode_strict_sequence"
+        },
+        {
+          "$ref": "#/$defs/decode_encode_strict_tree"
+        },
+        {
+          "$ref": "#/$defs/encode_decode_strict_sequence"
+        },
+        {
+          "$ref": "#/$defs/encode_decode_strict_tree"
         }
       ]
     },

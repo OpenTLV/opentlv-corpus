@@ -1,0 +1,71 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case",
+  "id": "ber.framing.000625",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:ber",
+      "rules": "framing"
+    },
+    "configuration": {},
+    "input": {
+      "octets": "30815d30815a30815730815430815130814e30814b30814830814530814230813f30813c30813930813630813330813030812d30812a30812730812430812130811e30811b30811830811530811230810f30810c308109308106308103308100"
+    },
+    "assertions": [
+      {
+        "key": "decode-encode",
+        "request": {
+          "operation": "decode-encode",
+          "strictness": "strict",
+          "view": "sequence"
+        },
+        "clauses": [
+          "decode-encode.preserve",
+          "decode-encode.shortest",
+          "encode.length",
+          "decode-encode.subject",
+          "round-trip.intermediate",
+          "round-trip.steps",
+          "decode-encode.result"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "octets": "305d30815a30815730815430815130814e30814b30814830814530814230813f30813c30813930813630813330813030812d30812a30812730812430812130811e30811b30811830811530811230810f30810c308109308106308103308100"
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "32 definite levels with one count octet each, decoded and encoded flat",
+    "tags": [
+      "constructed",
+      "deep-nesting",
+      "nested",
+      "padded-length",
+      "preserved-contents",
+      "shortest-output"
+    ],
+    "related": [
+      "ber.framing.000666"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "The flat decode returns the contents of 30 as octets, and the encode copies them, so the longer lengths inside stay (decode-encode.preserve). Only the outermost length 81 5d is written as 5d (decode-encode.shortest, encode.length). Both steps accept this input (decode-encode.subject), and the encode step gets only the decoded elements (round-trip.intermediate). The result is what the encode step writes (round-trip.steps, decode-encode.result).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-29"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

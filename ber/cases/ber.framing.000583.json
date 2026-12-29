@@ -1,0 +1,78 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case",
+  "id": "ber.framing.000583",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:ber",
+      "rules": "framing"
+    },
+    "configuration": {},
+    "input": {
+      "elements": [
+        {
+          "identifier": "30",
+          "length_form": "indefinite",
+          "elements": [
+            {
+              "identifier": "04",
+              "length_form": "definite",
+              "contents": "0000"
+            }
+          ]
+        }
+      ]
+    },
+    "assertions": [
+      {
+        "key": "encode-tree",
+        "request": {
+          "operation": "encode",
+          "strictness": "strict",
+          "view": "tree"
+        },
+        "clauses": [
+          "element.contents",
+          "encode.indefinite",
+          "encode-tree.contents",
+          "encode-tree.accept"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "octets": "3080040200000000"
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Zero octets of a primitive child are encoded in an indefinite element",
+    "tags": [
+      "constructed",
+      "indefinite-length",
+      "opaque-contents",
+      "zero-octets"
+    ],
+    "related": [
+      "ber.framing.000191"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "The first 00 00 are the contents of the primitive child 04 (element.contents), and the second ones end 30 (encode.indefinite). They are copied, and the parent counts them (encode-tree.contents). The encode accepts it, as every nested input (encode-tree.accept).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-29"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

@@ -1,0 +1,76 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case",
+  "id": "ber.framing.000538",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:ber",
+      "rules": "framing"
+    },
+    "configuration": {},
+    "input": {
+      "elements": [
+        {
+          "identifier": "30",
+          "length_form": "definite",
+          "elements": [
+            {
+              "identifier": "a0",
+              "length_form": "definite",
+              "elements": []
+            }
+          ]
+        }
+      ]
+    },
+    "assertions": [
+      {
+        "key": "encode-tree",
+        "request": {
+          "operation": "encode",
+          "strictness": "strict",
+          "view": "tree"
+        },
+        "clauses": [
+          "representation.identifier",
+          "identifier.reserved",
+          "encode.identifier",
+          "encode-tree.contents",
+          "encode.length",
+          "encode-tree.accept"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "octets": "3002a000"
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Number 0 of the context-specific class of a constructed child is encoded unchanged",
+    "tags": [
+      "class-context-specific",
+      "constructed",
+      "tag-number-zero"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "The child has the identifier a0 (representation.identifier). Only the number 0 of the universal class is reserved (identifier.reserved). The octet is an identifier and not a length. It is written as given, with the length 00 (encode.identifier, encode-tree.contents). The length of 30 counts all 2 octets of the child (encode.length). The encode accepts it, as every nested input (encode-tree.accept).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-29"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

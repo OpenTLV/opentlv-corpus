@@ -1,0 +1,67 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case",
+  "id": "ber.framing.000654",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:ber",
+      "rules": "framing"
+    },
+    "configuration": {},
+    "input": {
+      "octets": "3081030401aa"
+    },
+    "assertions": [
+      {
+        "key": "decode-encode-tree",
+        "request": {
+          "operation": "decode-encode",
+          "strictness": "strict",
+          "view": "tree"
+        },
+        "clauses": [
+          "encode.length",
+          "decode-encode.shortest",
+          "decode-encode.subject",
+          "round-trip.intermediate",
+          "round-trip.steps",
+          "decode-encode.result"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "octets": "30030401aa"
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Definite constructed element with the length 81 03, decoded and encoded nested",
+    "tags": [
+      "constructed",
+      "padded-length",
+      "shortest-output"
+    ],
+    "related": [
+      "ber.framing.000613"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "The length 81 03 of 30 is written as 03 (encode.length, decode-encode.shortest). The child already has the shortest length. Both steps accept this input (decode-encode.subject), and the encode step gets only the decoded elements (round-trip.intermediate). The result is what the encode step writes (round-trip.steps, decode-encode.result).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-29"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

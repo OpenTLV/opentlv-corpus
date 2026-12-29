@@ -1,0 +1,199 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case",
+  "id": "ber.framing.000728",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:ber",
+      "rules": "framing"
+    },
+    "configuration": {},
+    "input": {
+      "elements": [
+        {
+          "identifier": "30",
+          "length_form": "definite",
+          "elements": [
+            {
+              "identifier": "a0",
+              "length_form": "indefinite",
+              "elements": [
+                {
+                  "identifier": "a1",
+                  "length_form": "definite",
+                  "elements": [
+                    {
+                      "identifier": "a2",
+                      "length_form": "indefinite",
+                      "elements": [
+                        {
+                          "identifier": "a3",
+                          "length_form": "definite",
+                          "elements": [
+                            {
+                              "identifier": "a4",
+                              "length_form": "indefinite",
+                              "elements": [
+                                {
+                                  "identifier": "05",
+                                  "length_form": "definite",
+                                  "contents": ""
+                                }
+                              ]
+                            },
+                            {
+                              "identifier": "05",
+                              "length_form": "definite",
+                              "contents": ""
+                            }
+                          ]
+                        },
+                        {
+                          "identifier": "05",
+                          "length_form": "definite",
+                          "contents": ""
+                        }
+                      ]
+                    },
+                    {
+                      "identifier": "05",
+                      "length_form": "definite",
+                      "contents": ""
+                    }
+                  ]
+                },
+                {
+                  "identifier": "05",
+                  "length_form": "definite",
+                  "contents": ""
+                }
+              ]
+            },
+            {
+              "identifier": "05",
+              "length_form": "definite",
+              "contents": ""
+            }
+          ]
+        }
+      ]
+    },
+    "assertions": [
+      {
+        "key": "encode-decode-tree",
+        "request": {
+          "operation": "encode-decode",
+          "strictness": "strict",
+          "view": "tree"
+        },
+        "clauses": [
+          "encode-tree.contents",
+          "structure.children",
+          "encode-decode.subject",
+          "round-trip.steps",
+          "encode-decode.result"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "elements": [
+              {
+                "identifier": "30",
+                "length_form": "definite",
+                "elements": [
+                  {
+                    "identifier": "a0",
+                    "length_form": "indefinite",
+                    "elements": [
+                      {
+                        "identifier": "a1",
+                        "length_form": "definite",
+                        "elements": [
+                          {
+                            "identifier": "a2",
+                            "length_form": "indefinite",
+                            "elements": [
+                              {
+                                "identifier": "a3",
+                                "length_form": "definite",
+                                "elements": [
+                                  {
+                                    "identifier": "a4",
+                                    "length_form": "indefinite",
+                                    "elements": [
+                                      {
+                                        "identifier": "05",
+                                        "length_form": "definite",
+                                        "contents": ""
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "identifier": "05",
+                                    "length_form": "definite",
+                                    "contents": ""
+                                  }
+                                ]
+                              },
+                              {
+                                "identifier": "05",
+                                "length_form": "definite",
+                                "contents": ""
+                              }
+                            ]
+                          },
+                          {
+                            "identifier": "05",
+                            "length_form": "definite",
+                            "contents": ""
+                          }
+                        ]
+                      },
+                      {
+                        "identifier": "05",
+                        "length_form": "definite",
+                        "contents": ""
+                      }
+                    ]
+                  },
+                  {
+                    "identifier": "05",
+                    "length_form": "definite",
+                    "contents": ""
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Six levels of both forms with a sibling at each level, encoded and decoded nested",
+    "tags": [
+      "constructed",
+      "indefinite-length",
+      "mixed-forms",
+      "multiple-children",
+      "nested"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "Each sibling 05 follows the end of the element before it, so it has to stay at its own level (encode-tree.contents, structure.children). Both steps accept this input (encode-decode.subject), and the result has to equal it (round-trip.steps, encode-decode.result).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-29"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

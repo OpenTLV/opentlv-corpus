@@ -1,0 +1,67 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case",
+  "id": "ber.framing.000587",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:ber",
+      "rules": "framing"
+    },
+    "configuration": {},
+    "input": {
+      "octets": "0401aa0401aa"
+    },
+    "assertions": [
+      {
+        "key": "decode-encode",
+        "request": {
+          "operation": "decode-encode",
+          "strictness": "strict",
+          "view": "sequence"
+        },
+        "clauses": [
+          "round-trip.order",
+          "encode.length",
+          "decode-encode.subject",
+          "round-trip.intermediate",
+          "round-trip.steps",
+          "decode-encode.result"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "octets": "0401aa0401aa"
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Two equal adjacent elements, decoded and encoded flat",
+    "tags": [
+      "multiple-elements",
+      "primitive",
+      "repeated-identifier"
+    ],
+    "related": [
+      "ber.framing.000628"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "Both elements are kept, although they are equal (round-trip.order). Every definite length of the input is already the shortest one (encode.length), so the result equals the input. Both steps accept this input (decode-encode.subject), and the encode step gets only the decoded elements (round-trip.intermediate). The result is what the encode step writes (round-trip.steps, decode-encode.result).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-29"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

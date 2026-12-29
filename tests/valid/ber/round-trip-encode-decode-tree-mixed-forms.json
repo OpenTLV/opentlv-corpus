@@ -1,0 +1,89 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case",
+  "id": "example.case.900946",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:ber",
+      "rules": "framing"
+    },
+    "configuration": {},
+    "input": {
+      "elements": [
+        {
+          "identifier": "30",
+          "length_form": "definite",
+          "elements": [
+            {
+              "identifier": "a0",
+              "length_form": "indefinite",
+              "elements": []
+            },
+            {
+              "identifier": "04",
+              "length_form": "definite",
+              "contents": "aa"
+            }
+          ]
+        }
+      ]
+    },
+    "assertions": [
+      {
+        "key": "encode-decode-tree",
+        "request": {
+          "operation": "encode-decode",
+          "strictness": "strict",
+          "view": "tree"
+        },
+        "clauses": [
+          "encode-decode.result"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "elements": [
+              {
+                "identifier": "30",
+                "length_form": "definite",
+                "elements": [
+                  {
+                    "identifier": "a0",
+                    "length_form": "indefinite",
+                    "elements": []
+                  },
+                  {
+                    "identifier": "04",
+                    "length_form": "definite",
+                    "contents": "aa"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Nested elements of both forms",
+    "tags": [],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "The round trip returns what the second step writes (encode-decode.result).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "example-author"
+        ],
+        "date": "2026-12-29"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "example-author"
+      ],
+      "license": "MIT"
+    }
+  }
+}

@@ -1,0 +1,82 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case",
+  "id": "ber.framing.000566",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:ber",
+      "rules": "framing"
+    },
+    "configuration": {},
+    "input": {
+      "elements": [
+        {
+          "identifier": "30",
+          "length_form": "indefinite",
+          "elements": [
+            {
+              "identifier": "a0",
+              "length_form": "definite",
+              "elements": [
+                {
+                  "identifier": "05",
+                  "length_form": "definite",
+                  "contents": ""
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "assertions": [
+      {
+        "key": "encode-tree",
+        "request": {
+          "operation": "encode",
+          "strictness": "strict",
+          "view": "tree"
+        },
+        "clauses": [
+          "representation.length-form",
+          "encode.length",
+          "encode.indefinite",
+          "encode-tree.contents",
+          "encode-tree.accept"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "octets": "3080a00205000000"
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Indefinite element with a definite child is encoded, nested",
+    "tags": [
+      "constructed",
+      "indefinite-length",
+      "mixed-forms",
+      "nested"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "Each element is written in its own form (representation.length-form). The definite form states the number of content octets (encode.length). The indefinite form ends with its own end-of-contents octets (encode.indefinite). The contents of 30 are the encoding of a0 (encode-tree.contents). The encode accepts it, as every nested input (encode-tree.accept).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-29"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}
