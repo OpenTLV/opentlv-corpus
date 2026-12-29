@@ -48,6 +48,7 @@ TestLab.
 | `lifecycle.json` | The append-only lifecycle log of conformance cases | Corpus metadata |
 | `examples/` | Complete illustrative cases in `cases/` and their own `lifecycle.json` | Documentation |
 | `tests/` | Positive and negative schema fixtures in `valid/` and `invalid/` | Contributor tests |
+| `scripts/` | The [integrity](integrity.md) and [consistency](expectation-consistency.md) checks | Contributor tools |
 | `docs/` | Contributor and maintainer documentation, including this document | Documentation |
 
 Decisions:
@@ -80,9 +81,6 @@ Decisions:
   lifecycle log. Only the files in `examples/cases/` count toward that
   namespace's allocation. Schema fixtures exercise individual validation
   rules outside both collections.
-
-The README layout table lists the same paths. Paths that have no content yet
-are reserved there.
 
 ## Test case envelope
 

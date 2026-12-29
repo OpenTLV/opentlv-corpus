@@ -63,6 +63,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Added 49 accepted Fixed TLV cases, `fixed.flat.000283` to `fixed.flat.000331`, that meet the valid-input coverage targets V1 to V6: empty input with the widest fields, sequence structure and boundary tags across field interpretations, sequences of 2 and 257 elements, a value with every octet, and accepted lengths up to 258. (#44)
 - Audited the Fixed TLV cases of v0.2.0 against edition 1 and defined measurable coverage targets, representative configurations and justified exclusions for new cases in `docs/fixed-coverage-targets.md`. (#43)
 
+### Changed
+
+- Reorganized `README.md` around a real case: it walks through `fixed.flat.000002`, gives short paths to browse, pin, run and contribute cases, names the release or commit of each coverage count, and separates conformance cases from examples and schema fixtures. The repository layout is now only in `docs/architecture.md`, and `docs/migration-0.3.0.md` names the Probe commit that reads the new layout. No data, schema, contract or tool changed. (#140)
+
 ## [0.2.0] - 2026-12-21
 
 ### Added

@@ -33,7 +33,8 @@ To stay, keep the whole set of pins, not only that of the Corpus:
 | Corpus `v0.2.0` with Probe `v0.1.0`, as pinned by TestLab `v0.2.0` | Reproduce published results |
 | Corpus `cdae3e72d27352200f5e15d0036792328e6eb1a9` with Probe `v0.1.0`, or with Probe at `4aa412a7dbb5371dc606980f51f619b266b8b82b` | Run every request with the old layout |
 
-Probe cannot read the new layout yet; see [consumer status](#consumer-status).
+To move, use Probe at `45acf36b596d3ef0c4b5e8357dbc1f8d72c0750f` or later. Probe `v0.1.0`
+cannot read the new layout; see [consumer status](#consumer-status).
 
 ## What changed
 
@@ -137,6 +138,29 @@ complete.
 
 ## Consumer status
 
+Probe reads the new layout since OpenTLV/opentlv-probe#83. No Probe release contains this
+change yet, so pin a commit. TestLab `main` pins the Corpus
+`44a0a7e36f51ed8c184e5421658b55aca58b0a82` with the Probe
+`45acf36b596d3ef0c4b5e8357dbc1f8d72c0750f`. Its
+[migration guide](https://github.com/OpenTLV/opentlv-testlab/blob/main/docs/migration-0.3.0.md#what-was-verified)
+records the results of concrete libraries, and the
+[Probe upgrade guide](https://github.com/OpenTLV/opentlv-probe/blob/main/docs/release-scoped-upgrade.md)
+has the steps for adapters and reports.
+
+### Probe with the new layout
+
+Measured on 2026-12-29 on Windows with CPython 3.11, with `opentlv-probe select` of Probe
+`45acf36b596d3ef0c4b5e8357dbc1f8d72c0750f`. This command loads and verifies a snapshot
+and selects its checks, but runs no adapter:
+
+| Corpus snapshot | Result |
+| --- | --- |
+| `08f8de2cfd68fd50843d77780705dc3639d1d51f` and `44a0a7e36f51ed8c184e5421658b55aca58b0a82` | 1,596 checks of 1,173 cases selected, exit code 0 |
+| `v0.2.0` and `cdae3e72d27352200f5e15d0036792328e6eb1a9` | Rejected, exit code 1: `snapshot.numbered-identity` |
+| The new snapshot with one case of the old layout, and the reverse | Both rejected in the same way |
+
+### Probe with the old layout
+
 Measured on 2026-12-29 on Windows with CPython 3.11, with the conformance collection
 and a synthetic adapter that supports all requests of the old layout. The two Probe
 versions gave the same results:
@@ -150,11 +174,8 @@ versions gave the same results:
 | The old snapshot with one case of the new layout | **Not rejected.** The case is excluded as unsupported, the other 1,595 checks passed, exit code 0 |
 
 - **Old tools with the new layout fail safely.** They run no check.
-- **One mixture passes unnoticed.** The last row is why step 3 asks for a check of the
-  whole snapshot. OpenTLV/opentlv-probe#83 has to add it.
-- **No Probe runs the new layout yet.** OpenTLV/opentlv-probe#83 adopts it and records
-  the first verified pair of Corpus and Probe revisions. OpenTLV/opentlv-testlab#95
-  then adopts that pair.
+- **One mixture passes unnoticed in these versions.** The last row is why step 3 asks for
+  a check of the whole snapshot. Probe has this check since OpenTLV/opentlv-probe#83.
 
 ## Readiness for the release
 
@@ -164,7 +185,7 @@ versions gave the same results:
 | Every case is equivalent to its old definition | Met: a separate script compared all 1,173 cases and both digests of each event |
 | Published tags are unchanged | Met: `v0.1.0-rc.1`, `v0.1.0`, and `v0.2.0` name the same tag objects on GitHub and in an earlier clone |
 | The changelog has **Breaking Changes** and names this guide | Met, under `Unreleased` |
-| Probe verified all requests with the new layout | Open: OpenTLV/opentlv-probe#83 |
+| Probe verified all requests with the new layout | Met: the tests of OpenTLV/opentlv-probe#83 check the counts of all 14 Fixed TLV requests at `44a0a7e36f51ed8c184e5421658b55aca58b0a82`, and run and replay each request with the example cases and a scripted adapter |
 | The changelog has a dated `0.3.0` section, and a rehearsal without publishing passed | Open: part of [preparing the release](releasing.md#publish-a-release) |
 
 Publishing 0.3.0 is a separate decision of the maintainer.
