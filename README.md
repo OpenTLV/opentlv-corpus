@@ -72,7 +72,10 @@ decode cases of edition 7 are also there, and
 pinned revision, targets, limits, and reviews. The valid-input encode cases of edition 8 are
 there too, and
 [valid-input encode coverage](docs/valid-input-encode-coverage.md) records their
-pinned revision, targets, limits, and reviews. The contributor tooling checks JSON syntax and formatting, the
+pinned revision, targets, limits, and reviews.
+[Expectation consistency](docs/expectation-consistency.md) defines when the
+expected results of different checks are compared and how contradictions and gaps
+are reported; the check itself is not implemented yet. The contributor tooling checks JSON syntax and formatting, the
 JSON Schemas against their meta-schemas, the registry, lifecycle logs,
 cases, and fixtures against the schemas, the collection and history
 [integrity rules](docs/integrity.md), YAML, Markdown, and licensing
