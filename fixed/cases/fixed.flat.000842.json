@@ -1,0 +1,115 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case:1",
+  "id": "fixed.flat.000842",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:fixed:6",
+      "rules": "flat"
+    },
+    "configuration": {
+      "tag": {
+        "width": 1,
+        "byte_order": "big-endian"
+      },
+      "length": {
+        "width": 4,
+        "byte_order": "big-endian"
+      }
+    },
+    "input": {
+      "octets": "1100000001cd9100000002020311000000001000000001041100000001ab1100000001cd",
+      "tag": "11"
+    },
+    "assertions": [
+      {
+        "key": "lookup-all-strict",
+        "request": {
+          "operation": "lookup",
+          "strictness": "strict",
+          "view": "all"
+        },
+        "clauses": [
+          "configuration.length",
+          "element.length",
+          "lookup.match",
+          "lookup.accept",
+          "lookup.all",
+          "representation.tag",
+          "representation.query",
+          "representation.selected-all"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "selected": [
+              "cd",
+              "",
+              "ab",
+              "cd"
+            ]
+          }
+        }
+      },
+      {
+        "key": "lookup-all-valid-input",
+        "request": {
+          "operation": "lookup",
+          "strictness": "valid-input",
+          "view": "all"
+        },
+        "clauses": [
+          "configuration.length",
+          "element.length",
+          "valid-input.guarantee",
+          "valid-input.accept-all",
+          "lookup.match",
+          "lookup.all",
+          "representation.tag",
+          "representation.query",
+          "representation.selected-all"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "selected": [
+              "cd",
+              "",
+              "ab",
+              "cd"
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "All occurrences: four occurrences among similar tags: one-octet tags and 4-octet big-endian lengths",
+    "tags": [
+      "all-occurrences",
+      "empty-value",
+      "equal-values",
+      "keyed-lookup",
+      "repeated-tag",
+      "similar-tags",
+      "valid-input"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "The length field is four-octet big-endian (configuration.length). The length fields 00000001, 00000002, 00000000, 00000001, 00000001 and 00000001 hold 1, 2, 0, 1, 1 and 1 (element.length). From offset 0, the input is exactly 6 complete elements: tag 11 with the value cd at offsets 0 to 5, tag 91 with the value 0203 at offsets 6 to 12, tag 11 with an empty value at offsets 13 to 17, tag 10 with the value 04 at offsets 18 to 23, tag 11 with the value ab at offsets 24 to 29 and tag 11 with the value cd at offsets 30 to 35. The input ends there, after 36 octets, so the guarantee holds (valid-input.guarantee). The strict request accepts the input (lookup.accept), and so does the valid-input request (valid-input.accept-all). The queried tag 11 is the integer 0x11, most significant octet first, whatever the tag byte order is (representation.query). It has two digits per octet of the tag width (representation.tag). Elements 1, 3, 5 and 6 have the queried tag 11 (lookup.match). Both requests select each of these occurrences once, in wire order (lookup.all), so selected has 4 entries: cd, the empty value, ab and cd (representation.selected-all).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-29"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

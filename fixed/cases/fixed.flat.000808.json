@@ -1,0 +1,104 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case:1",
+  "id": "fixed.flat.000808",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:fixed:6",
+      "rules": "flat"
+    },
+    "configuration": {
+      "tag": {
+        "width": 1,
+        "byte_order": "big-endian"
+      },
+      "length": {
+        "width": 1,
+        "byte_order": "big-endian"
+      }
+    },
+    "input": {
+      "octets": "2001e11001ab3001e21001cd0501e3",
+      "tag": "10"
+    },
+    "assertions": [
+      {
+        "key": "lookup-all-strict",
+        "request": {
+          "operation": "lookup",
+          "strictness": "strict",
+          "view": "all"
+        },
+        "clauses": [
+          "lookup.match",
+          "lookup.accept",
+          "lookup.all",
+          "representation.selected-all"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "selected": [
+              "ab",
+              "cd"
+            ]
+          }
+        }
+      },
+      {
+        "key": "lookup-all-valid-input",
+        "request": {
+          "operation": "lookup",
+          "strictness": "valid-input",
+          "view": "all"
+        },
+        "clauses": [
+          "valid-input.guarantee",
+          "valid-input.accept-all",
+          "lookup.match",
+          "lookup.all",
+          "representation.selected-all"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "selected": [
+              "ab",
+              "cd"
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "All occurrences: two occurrences between elements with other tags",
+    "tags": [
+      "all-occurrences",
+      "keyed-lookup",
+      "repeated-tag",
+      "valid-input"
+    ],
+    "related": [
+      "fixed.flat.000460",
+      "fixed.flat.000762"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "From offset 0, the input is exactly 5 complete elements: tag 20 with the value e1 at offsets 0 to 2, tag 10 with the value ab at offsets 3 to 5, tag 30 with the value e2 at offsets 6 to 8, tag 10 with the value cd at offsets 9 to 11 and tag 05 with the value e3 at offsets 12 to 14. The input ends there, after 15 octets, so the guarantee holds (valid-input.guarantee). The strict request accepts the input (lookup.accept), and so does the valid-input request (valid-input.accept-all). Elements 2 and 4 have the queried tag 10 (lookup.match). Both requests select each of these occurrences once, in wire order (lookup.all), so selected has 2 entries: ab and cd (representation.selected-all).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-29"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

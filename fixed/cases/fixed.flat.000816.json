@@ -1,0 +1,100 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case:1",
+  "id": "fixed.flat.000816",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:fixed:6",
+      "rules": "flat"
+    },
+    "configuration": {
+      "tag": {
+        "width": 1,
+        "byte_order": "big-endian"
+      },
+      "length": {
+        "width": 1,
+        "byte_order": "big-endian"
+      }
+    },
+    "input": {
+      "octets": "100101",
+      "tag": "01"
+    },
+    "assertions": [
+      {
+        "key": "lookup-all-strict",
+        "request": {
+          "operation": "lookup",
+          "strictness": "strict",
+          "view": "all"
+        },
+        "clauses": [
+          "element.layout",
+          "lookup.match",
+          "lookup.accept",
+          "lookup.absent",
+          "representation.selected-all"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "selected": []
+          }
+        }
+      },
+      {
+        "key": "lookup-all-valid-input",
+        "request": {
+          "operation": "lookup",
+          "strictness": "valid-input",
+          "view": "all"
+        },
+        "clauses": [
+          "element.layout",
+          "valid-input.guarantee",
+          "valid-input.accept-all",
+          "lookup.match",
+          "lookup.absent",
+          "representation.selected-all"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "selected": []
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "All occurrences: queried tag that occurs only as a length octet and a value octet",
+    "tags": [
+      "absent-tag",
+      "all-occurrences",
+      "keyed-lookup",
+      "valid-input"
+    ],
+    "related": [
+      "fixed.flat.000418",
+      "fixed.flat.000720"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "From offset 0, the input is exactly 1 complete element: tag 10 with the value 01 at offsets 0 to 2. The input ends there, after 3 octets, so the guarantee holds (valid-input.guarantee). The strict request accepts the input (lookup.accept), and so does the valid-input request (valid-input.accept-all). The octets 01 after the tag are a length and a value, not tags (element.layout). No element has the queried tag 01 (lookup.match), so the tag is absent (lookup.absent), and selected is an empty array for both requests (representation.selected-all).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-29"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

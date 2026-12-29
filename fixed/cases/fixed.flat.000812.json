@@ -1,0 +1,107 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case:1",
+  "id": "fixed.flat.000812",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:fixed:6",
+      "rules": "flat"
+    },
+    "configuration": {
+      "tag": {
+        "width": 1,
+        "byte_order": "big-endian"
+      },
+      "length": {
+        "width": 1,
+        "byte_order": "big-endian"
+      }
+    },
+    "input": {
+      "octets": "1001b32001c13001d21001b12001c33001d11001b22001c23001d3",
+      "tag": "20"
+    },
+    "assertions": [
+      {
+        "key": "lookup-all-strict",
+        "request": {
+          "operation": "lookup",
+          "strictness": "strict",
+          "view": "all"
+        },
+        "clauses": [
+          "lookup.match",
+          "lookup.accept",
+          "lookup.all",
+          "representation.selected-all"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "selected": [
+              "c1",
+              "c3",
+              "c2"
+            ]
+          }
+        }
+      },
+      {
+        "key": "lookup-all-valid-input",
+        "request": {
+          "operation": "lookup",
+          "strictness": "valid-input",
+          "view": "all"
+        },
+        "clauses": [
+          "valid-input.guarantee",
+          "valid-input.accept-all",
+          "lookup.match",
+          "lookup.all",
+          "representation.selected-all"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "selected": [
+              "c1",
+              "c3",
+              "c2"
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "All occurrences: second of three evenly interleaved tags",
+    "tags": [
+      "all-occurrences",
+      "interleaved-tags",
+      "keyed-lookup",
+      "repeated-tag",
+      "valid-input"
+    ],
+    "related": [
+      "fixed.flat.000811",
+      "fixed.flat.000813"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "From offset 0, the input is exactly 9 complete elements: tag 10 with the value b3 at offsets 0 to 2, tag 20 with the value c1 at offsets 3 to 5, tag 30 with the value d2 at offsets 6 to 8, tag 10 with the value b1 at offsets 9 to 11, tag 20 with the value c3 at offsets 12 to 14, tag 30 with the value d1 at offsets 15 to 17, tag 10 with the value b2 at offsets 18 to 20, tag 20 with the value c2 at offsets 21 to 23 and tag 30 with the value d3 at offsets 24 to 26. The input ends there, after 27 octets, so the guarantee holds (valid-input.guarantee). The strict request accepts the input (lookup.accept), and so does the valid-input request (valid-input.accept-all). Elements 2, 5 and 8 have the queried tag 20 (lookup.match). Both requests select each of these occurrences once, in wire order (lookup.all), so selected has 3 entries: c1, c3 and c2 (representation.selected-all).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-29"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

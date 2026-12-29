@@ -1,0 +1,119 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case:1",
+  "id": "fixed.flat.000830",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:fixed:6",
+      "rules": "flat"
+    },
+    "configuration": {
+      "tag": {
+        "width": 3,
+        "byte_order": "little-endian"
+      },
+      "length": {
+        "width": 5,
+        "byte_order": "little-endian"
+      }
+    },
+    "input": {
+      "octets": "1122330100000000013322110100000000cd3322910200000000020333221100000000003222110100000000043322110100000000ab3322110100000000cd",
+      "tag": "112233"
+    },
+    "assertions": [
+      {
+        "key": "lookup-all-strict",
+        "request": {
+          "operation": "lookup",
+          "strictness": "strict",
+          "view": "all"
+        },
+        "clauses": [
+          "configuration.tag",
+          "configuration.length",
+          "element.tag",
+          "element.length",
+          "lookup.match",
+          "lookup.accept",
+          "lookup.all",
+          "representation.tag",
+          "representation.query",
+          "representation.selected-all"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "selected": [
+              "cd",
+              "",
+              "ab",
+              "cd"
+            ]
+          }
+        }
+      },
+      {
+        "key": "lookup-all-valid-input",
+        "request": {
+          "operation": "lookup",
+          "strictness": "valid-input",
+          "view": "all"
+        },
+        "clauses": [
+          "configuration.tag",
+          "configuration.length",
+          "element.tag",
+          "element.length",
+          "valid-input.guarantee",
+          "valid-input.accept-all",
+          "lookup.match",
+          "lookup.all",
+          "representation.tag",
+          "representation.query",
+          "representation.selected-all"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "selected": [
+              "cd",
+              "",
+              "ab",
+              "cd"
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "All occurrences: four occurrences among similar tags: 3-octet little-endian tags and 5-octet little-endian lengths",
+    "tags": [
+      "all-occurrences",
+      "empty-value",
+      "equal-values",
+      "keyed-lookup",
+      "repeated-tag",
+      "similar-tags",
+      "valid-input"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "The tag field is three-octet little-endian (configuration.tag). The length field is five-octet little-endian (configuration.length). The tag fields 112233, 332211, 332291, 332211, 322211, 332211 and 332211 hold the integers 0x332211, 0x112233, 0x912233, 0x112233, 0x112232, 0x112233 and 0x112233 (element.tag). The length fields 0100000000, 0100000000, 0200000000, 0000000000, 0100000000, 0100000000 and 0100000000 hold 1, 1, 2, 0, 1, 1 and 1 (element.length). From offset 0, the input is exactly 7 complete elements: tag 332211 with the value 01 at offsets 0 to 8, tag 112233 with the value cd at offsets 9 to 17, tag 912233 with the value 0203 at offsets 18 to 27, tag 112233 with an empty value at offsets 28 to 35, tag 112232 with the value 04 at offsets 36 to 44, tag 112233 with the value ab at offsets 45 to 53 and tag 112233 with the value cd at offsets 54 to 62. The input ends there, after 63 octets, so the guarantee holds (valid-input.guarantee). The strict request accepts the input (lookup.accept), and so does the valid-input request (valid-input.accept-all). The queried tag 112233 is the integer 0x112233, most significant octet first, whatever the tag byte order is (representation.query). It has two digits per octet of the tag width (representation.tag). Elements 2, 4, 6 and 7 have the queried tag 112233 (lookup.match). Both requests select each of these occurrences once, in wire order (lookup.all), so selected has 4 entries: cd, the empty value, ab and cd (representation.selected-all).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-29"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

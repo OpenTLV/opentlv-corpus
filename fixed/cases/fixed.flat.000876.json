@@ -1,0 +1,76 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case:1",
+  "id": "fixed.flat.000876",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:fixed:6",
+      "rules": "flat"
+    },
+    "configuration": {
+      "tag": {
+        "width": 8,
+        "byte_order": "little-endian"
+      },
+      "length": {
+        "width": 8,
+        "byte_order": "big-endian"
+      }
+    },
+    "input": {
+      "octets": "88776655443322",
+      "tag": "1122334455667788"
+    },
+    "assertions": [
+      {
+        "key": "lookup-all-strict",
+        "request": {
+          "operation": "lookup",
+          "strictness": "strict",
+          "view": "all"
+        },
+        "clauses": [
+          "configuration.tag",
+          "configuration.length",
+          "element.layout",
+          "lookup.subject",
+          "lookup.reject"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "reject",
+            "reason": "truncated.header.tag"
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "All occurrences: first element ends inside its tag",
+    "tags": [
+      "all-occurrences",
+      "keyed-lookup",
+      "truncated-tag"
+    ],
+    "related": [
+      "fixed.flat.000467"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "The tag field is eight-octet little-endian (configuration.tag). The length field is eight-octet big-endian (configuration.length). The input is the incomplete element 88776655443322. Only seven of the eight tag octets are there. An element needs a complete tag and length field (element.layout). The subject of the lookup is the whole input (lookup.subject), so it is rejected with truncated.header.tag (lookup.reject), whatever tag is queried, and not accepted as absence. The input is not a complete sequence, so the case has no valid-input assertion.",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-29"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

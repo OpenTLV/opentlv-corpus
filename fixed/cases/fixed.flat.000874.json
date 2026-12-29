@@ -1,0 +1,103 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case:1",
+  "id": "fixed.flat.000874",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:fixed:6",
+      "rules": "flat"
+    },
+    "configuration": {
+      "tag": {
+        "width": 8,
+        "byte_order": "little-endian"
+      },
+      "length": {
+        "width": 8,
+        "byte_order": "big-endian"
+      }
+    },
+    "input": {
+      "octets": "feffffffffffffff0000000000000001aaffffffffffffff7f0000000000000001bbfeffffffffffffff0000000000000001cc",
+      "tag": "ffffffffffffffff"
+    },
+    "assertions": [
+      {
+        "key": "lookup-all-strict",
+        "request": {
+          "operation": "lookup",
+          "strictness": "strict",
+          "view": "all"
+        },
+        "clauses": [
+          "configuration.tag",
+          "configuration.length",
+          "element.tag",
+          "element.length",
+          "lookup.match",
+          "lookup.accept",
+          "lookup.absent",
+          "representation.selected-all"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "selected": []
+          }
+        }
+      },
+      {
+        "key": "lookup-all-valid-input",
+        "request": {
+          "operation": "lookup",
+          "strictness": "valid-input",
+          "view": "all"
+        },
+        "clauses": [
+          "configuration.tag",
+          "configuration.length",
+          "element.tag",
+          "element.length",
+          "valid-input.guarantee",
+          "valid-input.accept-all",
+          "lookup.match",
+          "lookup.absent",
+          "representation.selected-all"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "selected": []
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "All occurrences: absent 8-octet tag of all ones",
+    "tags": [
+      "absent-tag",
+      "all-occurrences",
+      "boundary-tag",
+      "keyed-lookup",
+      "valid-input"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "The tag field is eight-octet little-endian (configuration.tag). The length field is eight-octet big-endian (configuration.length). The tag fields feffffffffffffff, ffffffffffffff7f and feffffffffffffff hold the integers 0xfffffffffffffffe, 0x7fffffffffffffff and 0xfffffffffffffffe (element.tag). The length fields 0000000000000001, 0000000000000001 and 0000000000000001 hold 1, 1 and 1 (element.length). From offset 0, the input is exactly 3 complete elements: tag fffffffffffffffe with the value aa at offsets 0 to 16, tag 7fffffffffffffff with the value bb at offsets 17 to 33 and tag fffffffffffffffe with the value cc at offsets 34 to 50. The input ends there, after 51 octets, so the guarantee holds (valid-input.guarantee). The strict request accepts the input (lookup.accept), and so does the valid-input request (valid-input.accept-all). No element has the queried tag ffffffffffffffff (lookup.match), so the tag is absent (lookup.absent), and selected is an empty array for both requests (representation.selected-all).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-29"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

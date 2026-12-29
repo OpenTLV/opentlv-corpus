@@ -1,0 +1,74 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case:1",
+  "id": "fixed.flat.000900",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:fixed:6",
+      "rules": "flat"
+    },
+    "configuration": {
+      "tag": {
+        "width": 1,
+        "byte_order": "big-endian"
+      },
+      "length": {
+        "width": 2,
+        "byte_order": "big-endian"
+      }
+    },
+    "input": {
+      "octets": "100001cd100001ab20ffffef",
+      "tag": "10"
+    },
+    "assertions": [
+      {
+        "key": "lookup-all-strict",
+        "request": {
+          "operation": "lookup",
+          "strictness": "strict",
+          "view": "all"
+        },
+        "clauses": [
+          "configuration.length",
+          "element.length",
+          "lookup.subject",
+          "lookup.reject"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "reject",
+            "reason": "truncated.value"
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "All occurrences: declared length of 2^16 - 1 after two occurrences: one-octet tags and 2-octet big-endian lengths",
+    "tags": [
+      "all-occurrences",
+      "keyed-lookup",
+      "large-length",
+      "repeated-tag",
+      "truncated-value"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "The length field is two-octet big-endian (configuration.length). The length fields 0001 and 0001 hold 1 and 1 (element.length). From offset 0, the input has 2 complete elements: tag 10 with the value cd at offsets 0 to 3 and tag 10 with the value ab at offsets 4 to 7. The rest from offset 8 is the incomplete element 20ffffef. It has tag 20 and the length 2^16 - 1 (element.length), but only one value octet is there. The subject of the lookup is the whole input (lookup.subject), so it is rejected with truncated.value (lookup.reject), and the two complete occurrences before the incomplete element are not reported. The input is not a complete sequence, so the case has no valid-input assertion.",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-29"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

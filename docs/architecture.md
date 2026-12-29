@@ -319,6 +319,7 @@ It can enter the Corpus in two ways:
 | [Round-trip coverage](round-trip-coverage.md) | The edition 4 cases: pinned revision, targets in each direction, standalone counterparts, exclusions, limits, and reviews | Record (#81, #82) |
 | [Valid-input lookup compatibility](valid-input-lookup-compatibility.md) | How Probe handles edition 5, what an adapter has to do, how valid-input and strict results are reported separately, which implementations are eligible, and the follow-ups | Record (#91) |
 | [Valid-input lookup coverage](valid-input-lookup-coverage.md) | The edition 5 cases: pinned revision, selection of the subjects, targets, exclusions, limits, and reviews | Record (#90, #91) |
+| [All-occurrences lookup coverage](all-occurrences-lookup-coverage.md) | The edition 6 cases: targets for each request, exclusions, limits, and review | Record (#98) |
 | [Universal test case contract](test-case-contract.md) | Member names, canonical representation, identity, digest, lifecycle, registry, compatibility, and versioning | Version 1 (#6), approved (#9) |
 | JSON Schemas (`schemas/`) | The machine-readable case, domain payload, registry, and lifecycle log schemas | Version 1 (#7), approved (#9) |
 | [Integrity checks](integrity.md) | Collection and history checks, with contributor tests under `tests/` | Version 1 (#8) |
