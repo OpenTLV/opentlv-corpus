@@ -12,6 +12,12 @@ specifies how lookup results are reported beside decode results, and lists
 the follow-ups in Probe and TestLab (#59). It is informative. The contracts
 define the behavior, and Probe owns its protocol and reports.
 
+**Status.** This record describes consumers of the numbered layout, at the revisions
+that it names. Edition numbers and the declarations of an adapter below are those of
+that layout. The [table of requests](../fixed/README.md#identity-and-requests) shows
+what each edition is called now. OpenTLV/opentlv-probe#83 defines the declarations for
+the current layout, and the [migration guide](migration-0.3.0.md) describes the change.
+
 ## Case contract
 
 The common envelope expresses lookup without a change:

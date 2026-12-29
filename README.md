@@ -9,82 +9,48 @@ OpenTLV Corpus will provide a curated collection of TLV test vectors,
 reference samples, and malformed data for testing, validation, and fuzzing,
 stored as JSON data and described by JSON Schema.
 
-This repository is being set up. The [Corpus architecture](docs/architecture.md)
-defines its data layout, the common test case envelope, the responsibilities
-of the Corpus and its consumers, and the oracle-blind consumer contract. The
-[Fixed TLV contract](fixed/README.md) defines the first domain: its wire
-format, format configuration, strict decode, logical result, and rejection
-reasons. The [keyed lookup contract](fixed/keyed-lookup.md) defines lookup by
-tag for Fixed TLV edition 2, and
-[keyed lookup compatibility](docs/keyed-lookup-compatibility.md) records how
-Probe handles it and how lookup results are reported separately from decode
-results. The [strict encoding contract](fixed/strict-encoding.md) defines
-encoding of a complete sequence for Fixed TLV edition 3, and
-[strict encoding compatibility](docs/strict-encoding-compatibility.md) records
-how consumers handle it and how encode results are reported separately. The
-[round-trip contract](fixed/round-trip.md) defines decode→encode and
-encode→decode round trips for Fixed TLV edition 4, and
-[round-trip compatibility](docs/round-trip-compatibility.md) records how
-consumers handle them and how each direction is reported separately. The
-[valid-input lookup contract](fixed/valid-input-lookup.md) defines lookup by
-tag on input that the Corpus guarantees to be complete, for Fixed TLV edition
-5, and
-[valid-input lookup compatibility](docs/valid-input-lookup-compatibility.md)
-records how consumers handle it and how its results are reported separately. The
-[all-occurrences lookup contract](fixed/all-occurrences-lookup.md) defines
-lookup of every occurrence of a tag, for Fixed TLV edition 6, and
-[all-occurrences lookup compatibility](docs/all-occurrences-lookup-compatibility.md)
-records how consumers handle it and how its results are reported separately. The
-[valid-input sequence contract](fixed/valid-input-sequence.md) defines decoding
-and encoding of a complete sequence on input that the Corpus guarantees to be
-valid, as two independent requests. Decoding is Fixed TLV edition 7, and
-encoding is edition 8.
-[Valid-input sequence compatibility](docs/valid-input-sequence-compatibility.md)
-records how consumers handle them and how their results are reported separately. The
-[universal test case contract](docs/test-case-contract.md)
-defines the case format, case and check identity, the definition digest,
-the lifecycle, revision, and versioning rules, and the shared registry. The
-JSON Schemas in `schemas/` encode these contracts, and the
-[schema tests](tests/README.md) show what they accept and reject. These
-version 1 contracts and schemas are the approved implementation baseline,
-as the [contract approval](docs/contract-approval.md) records. The first
-reviewed Fixed TLV conformance cases are in `fixed/cases/`, and
-[Fixed TLV coverage](docs/fixed-coverage.md) records the pinned dataset, its
-coverage and limits, and the execution evidence, and
-[Fixed TLV coverage targets](docs/fixed-coverage-targets.md) defines the
-completion targets. The keyed lookup cases of edition 2 are in the same
-directory, and [keyed lookup coverage](docs/keyed-lookup-coverage.md) records
-their pinned revision, targets, limits, and review. The strict encoding cases
-of edition 3 are there too, and
-[strict encoding coverage](docs/strict-encoding-coverage.md) records their
-pinned revision, targets, limits, and reviews. The round-trip cases of
-edition 4 are there as well, and
-[round-trip coverage](docs/round-trip-coverage.md) records their pinned
-revision, targets, limits, and reviews. The valid-input lookup cases of
-edition 5 are in the same place, and
-[valid-input lookup coverage](docs/valid-input-lookup-coverage.md) records
-their pinned revision, targets, limits, and reviews. The all-occurrences lookup
-cases of edition 6 are there too, and
-[all-occurrences lookup coverage](docs/all-occurrences-lookup-coverage.md)
-records their pinned revision, targets, limits, and reviews. The valid-input
-decode cases of edition 7 are also there, and
-[valid-input decode coverage](docs/valid-input-decode-coverage.md) records their
-pinned revision, targets, limits, and reviews. The valid-input encode cases of edition 8 are
-there too, and
-[valid-input encode coverage](docs/valid-input-encode-coverage.md) records their
-pinned revision, targets, limits, and reviews.
-Schemas and formats have no numbers. A Corpus release is the only unit of
-compatibility, and the [release-scoped contract](docs/release-scoped-contract.md)
-explains this model. The edition numbers above are
-[former names](fixed/README.md#identity-and-requests) for groups of requests.
-[Expectation consistency](docs/expectation-consistency.md) defines when the
-expected results of different checks are compared and how contradictions and gaps
-are reported, and `scripts/consistency.py` checks this for decode, lookup, encode,
-and round trips. The contributor tooling checks JSON syntax and formatting, the
-JSON Schemas against their meta-schemas, the registry, lifecycle logs,
-cases, and fixtures against the schemas, the collection and history
-[integrity rules](docs/integrity.md), the consistency of expected results, YAML,
+The [Corpus architecture](docs/architecture.md) defines the data layout, the common
+test case envelope, the responsibilities of the Corpus and its consumers, and the
+oracle-blind consumer contract. The
+[universal test case contract](docs/test-case-contract.md) defines the case format,
+case and check identity, the definition digest, the lifecycle, revision, and
+versioning rules, and the shared registry. The JSON Schemas in `schemas/` encode it,
+and the [schema tests](tests/README.md) show what they accept and reject.
+
+## Compatibility
+
+A Corpus release is the only unit of compatibility. Schemas and formats have no
+numbers. The [release-scoped contract](docs/release-scoped-contract.md) explains this
+model.
+
+Up to `v0.2.0`, schemas and formats were numbered. The change is breaking for every
+consumer: follow the [migration guide](docs/migration-0.3.0.md), or keep your pins.
+
+## Fixed TLV
+
+The [Fixed TLV contract](fixed/README.md) defines the first format: its wire format,
+its configuration, the strict decode, and the rejection reasons. Further contracts
+define its other requests. The reviewed cases of all requests are in `fixed/cases/`.
+The coverage and compatibility records describe the pinned revision that they name:
+
+| Requests | Contract | Records |
+| --- | --- | --- |
+| Strict decode | [Fixed TLV](fixed/README.md) | [Coverage](docs/fixed-coverage.md), [coverage targets](docs/fixed-coverage-targets.md) |
+| Strict lookup of one occurrence | [Keyed lookup](fixed/keyed-lookup.md) | [Coverage](docs/keyed-lookup-coverage.md), [compatibility](docs/keyed-lookup-compatibility.md) |
+| Strict encode | [Strict encoding](fixed/strict-encoding.md) | [Coverage](docs/strict-encoding-coverage.md), [compatibility](docs/strict-encoding-compatibility.md) |
+| Decode→encode and encode→decode | [Round trips](fixed/round-trip.md) | [Coverage](docs/round-trip-coverage.md), [compatibility](docs/round-trip-compatibility.md) |
+| Lookup of one occurrence on guaranteed valid input | [Valid-input lookup](fixed/valid-input-lookup.md) | [Coverage](docs/valid-input-lookup-coverage.md), [compatibility](docs/valid-input-lookup-compatibility.md) |
+| Lookup of every occurrence, strict and on guaranteed valid input | [All-occurrences lookup](fixed/all-occurrences-lookup.md) | [Coverage](docs/all-occurrences-lookup-coverage.md), [compatibility](docs/all-occurrences-lookup-compatibility.md) |
+| Decode and encode on guaranteed valid input | [Valid-input sequences](fixed/valid-input-sequence.md) | [Decode coverage](docs/valid-input-decode-coverage.md), [encode coverage](docs/valid-input-encode-coverage.md), [compatibility](docs/valid-input-sequence-compatibility.md) |
+
+## Checks
+
+The contributor tooling checks JSON syntax and formatting, the JSON Schemas against
+their meta-schemas, the registry, lifecycle logs, cases, and fixtures against the
+schemas, the collection and history [integrity rules](docs/integrity.md), YAML,
 Markdown, and licensing metadata, with the same checks in continuous integration.
+[Expectation consistency](docs/expectation-consistency.md) defines when the expected
+results of different checks are compared, and `scripts/consistency.py` checks it.
 
 ## Repository layout
 

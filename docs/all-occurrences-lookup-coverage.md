@@ -14,6 +14,12 @@ and `valid-input`, and this document counts them separately. The
 [valid-input](valid-input-lookup-coverage.md) cases that select one occurrence
 belong to other editions.
 
+**Status.** This record describes its pinned revision, which has the numbered layout.
+Edition numbers, numbered identities, and definition digests below are those of the
+pin. The [table of requests](../fixed/README.md#identity-and-requests) shows what each
+edition is called now, and the [migration guide](migration-0.3.0.md) how to find the
+current digests. The cases, their IDs, and their expected results did not change.
+
 ## Dataset
 
 The [pinned corpus revision] is `6493aa136b7a8fc8794c792c51f184fbcc74f8f9`,

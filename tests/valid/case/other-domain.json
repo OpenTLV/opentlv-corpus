@@ -118,7 +118,7 @@
   },
   "informative": {
     "title": "Hypothetical domain with several assertions and alternatives",
-    "description": "A structural fixture for the case schema only. Its edition, configuration, result members, clauses, capabilities, and reasons are hypothetical and not registered, so no payload schema accepts it.",
+    "description": "A structural fixture for the case schema only. Its format, configuration, result members, clauses, capabilities, and reasons are hypothetical and not registered, so no payload schema accepts it.",
     "tags": [
       "alternatives",
       "capability"

@@ -88,10 +88,6 @@ TRANSITIONS = {
     "revise": {"active", "deprecated"},
 }
 
-# The commit that the change to the release-scoped contract was made from. It
-# is the only base with numbered identities that the history check reads.
-TRANSITION_PARENT = "cdae3e72d27352200f5e15d0036792328e6eb1a9"
-
 
 class DocumentError(ValueError):
     """A document that cannot be read under the representation rules."""
@@ -1033,16 +1029,13 @@ def check_history(base, head, base_release_tags=()):
         report.findings.sort()
         return report
     layout = Report()
-    if check_layout(old, layout) and base.label != TRANSITION_PARENT:
+    if check_layout(old, layout):
         for finding in layout.findings:
             report.error(finding.path, "history.base", f"the base revision {base.label} has another layout: {finding.message}")
         report.findings.sort()
         return report
     try:
-        if layout.findings:
-            compare_transition(old, new, report)
-        else:
-            compare(old, new, report, base_release_tags)
+        compare(old, new, report, base_release_tags)
     except (KeyError, TypeError, AttributeError, IndexError, ValueError) as error:
         report.error("(history)", "history.structure", f"the revisions cannot be compared ({error!r}); fix the collection findings first")
     report.findings.sort()
@@ -1210,85 +1203,6 @@ def compare_registry(old, new, report):
                                      ("license", old.licenses, new.licenses)):
         for identity in sorted(old_ids - new_ids):
             report.error(path, "history.registry-removed", f"the {member} {identity} was removed")
-
-
-# Transition to the release-scoped contract
-#
-# This section is used only for the base TRANSITION_PARENT, and nothing else
-# reads the numbered layout. It can be removed after the transition is on main.
-# See docs/release-scoped-contract.md#transition.
-
-def unnumbered(identity):
-    return identity.rpartition(":")[0]
-
-
-def transform_case(document):
-    """Return a case of the parent with identities without numbers."""
-    normative = document["normative"]
-    standard = {**normative["standard"], "ref": unnumbered(normative["standard"]["ref"])}
-    return {**document, "schema": unnumbered(document["schema"]),
-            "normative": {**normative, "standard": standard}}
-
-
-def transform_registry(document):
-    """Return the registry of the parent with one entry for each format.
-
-    Each request receives the lists of the edition that registered it.
-    """
-    formats = {}
-    for edition in document["standards"]:
-        ref = unnumbered(edition["ref"])
-        entry = formats.setdefault(ref, {
-            "ref": ref, "contract": edition["contract"],
-            "payload_schema": unnumbered(edition["payload_schema"]), "rules": {}})
-        lists = {name: edition[name] for name in ("clauses", "reasons", "capabilities")}
-        for rules in edition["rules"]:
-            entry["rules"].setdefault(rules, []).extend({**request, **lists} for request in edition["requests"])
-    namespaces = []
-    for entry in document["namespaces"]:
-        pairs = {(unnumbered(pair["ref"]), pair["rules"]): None for pair in entry["standards"]}
-        namespaces.append({**entry, "standards": [{"ref": ref, "rules": rules} for ref, rules in pairs]})
-    return {**document, "schema": unnumbered(document["schema"]), "namespaces": namespaces,
-            "standards": [{**entry, "rules": [{"id": rules, "requests": requests}
-                                              for rules, requests in entry["rules"].items()]}
-                          for entry in formats.values()]}
-
-
-def without_order(registry):
-    """Return a registry without titles, and with requests in a fixed order."""
-    standards = [{**{name: value for name, value in entry.items() if name != "title"},
-                  "rules": [{**rules, "requests": sorted(rules["requests"], key=request_key)}
-                            for rules in entry["rules"]]}
-                 for entry in registry["standards"]]
-    return {**registry, "standards": standards}
-
-
-def compare_transition(old, new, report):
-    """Permit only the defined change of representation from the parent."""
-    if canonical(without_order(new.registry)) != canonical(without_order(transform_registry(old.registry))):
-        report.error(REGISTRY_PATH, "transition.registry", "the registry is not the registry of the parent with one entry for each format; no other entry changes")
-    detail = f"Representation-only transition to the release-scoped contract from parent {old.snapshot.label}."
-    for collection, log_path in LOGS.items():
-        old_cases, new_cases = old.cases[collection], new.cases[collection]
-        for path in sorted(set(old_cases) ^ set(new_cases)):
-            report.error(path, "transition.case", "the transition adds, removes, and moves no case")
-        expected = []
-        for path in sorted(set(old_cases) & set(new_cases), key=lambda path: old_cases[path].id):
-            before, after = old_cases[path], new_cases[path]
-            if canonical(after.document) != canonical(transform_case(before.document)):
-                report.error(path, "transition.case", "the case differs from the case of the parent in more than its numbered identities")
-            expected.append(("revise", before.id, before.digest, after.digest, "migration", detail))
-        old_log, new_log = old.logs[collection], new.logs[collection]
-        count = len(old_log["events"])
-        kept = {**new_log, "schema": old_log["schema"], "events": new_log["events"][:count]}
-        if canonical(kept) != canonical(old_log):
-            report.error(log_path, "transition.log", "the events of the parent, or another member of the log, changed")
-        members = ("event", "case", "digest", "revised_digest", "reason", "detail")
-        appended = [tuple(event.get(name) for name in members) for event in new_log["events"][count:]]
-        if appended != expected:
-            index = next((index for index, pair in enumerate(zip(appended, expected)) if pair[0] != pair[1]),
-                         min(len(appended), len(expected)))
-            report.error(log_path, "transition.log", f"the log must gain exactly one migration event for each case, in ascending order of the IDs, with the old and new digests and the detail {detail!r}; there are {len(appended)} new events for {len(expected)} cases, and the first difference is at seq {count + index + 1}")
 
 
 # Command line

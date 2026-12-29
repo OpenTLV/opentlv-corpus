@@ -8,10 +8,9 @@ SPDX-License-Identifier: MIT
 This document is the normative contract of round trips in the Fixed TLV
 domain: what an implementation returns when its strict decode and its strict
 encode run one after the other, the second on the actual result of the first. It
-defines edition 4 of the [Fixed TLV contract](README.md), with one request
-for each direction. It changes nothing in the strict decode of edition 1, the
-[keyed lookup](keyed-lookup.md) of edition 2, or the
-[strict encoding](strict-encoding.md) of edition 3.
+defines one request of the [Fixed TLV contract](README.md) for each direction. It
+changes nothing in the strict decode, which that contract defines, the
+[keyed lookup](keyed-lookup.md), or the [strict encoding](strict-encoding.md).
 
 The contract is implementation-neutral. No library API or observed output
 defines what a round trip is. Everything in this document is normative except
@@ -23,30 +22,31 @@ informative.
 | Member | Value |
 | --- | --- |
 | `normative.standard.ref` | `urn:opentlv:corpus:standard:fixed` |
-| `normative.standard.rules` | `flat`, with the same meaning as in edition 1 |
+| `normative.standard.rules` | `flat`, as the [Fixed TLV contract](README.md#identity-and-requests) defines it |
 | Payload schema | `urn:opentlv:corpus:schema:fixed` |
 
-This document also calls it the round-trip edition. It is defined here (#79)
-and registered (#80). Its requests, clauses, reasons, and capabilities
-therefore [never change](../docs/test-case-contract.md#registry). The registry
-names `fixed/README.md`, the entry point of the domain, as its contract; that
-document refers to this one for edition 4.
+Both requests are defined here (#79) and registered (#80). Their meaning,
+clauses, reasons, and capabilities therefore
+[never change](../docs/test-case-contract.md#registry). The registry names
+`fixed/README.md`, the entry point of the domain, as the contract of the format;
+that document refers to this one for these requests.
 
-### Rules taken from other editions
+### Rules taken from other contracts
 
-The round-trip edition uses these clauses with the same IDs and meaning:
+The round trips use these clauses with the same IDs and meaning:
 
-| Edition | Clauses |
+| Defined in | Clauses |
 | --- | --- |
-| 1 | `configuration.tag`, `configuration.length`, `element.layout`, `element.tag`, `element.length`, `element.value`, `sequence.layout`, `sequence.empty`, `representation.octets`, `representation.tag` |
-| 3 | `representation.sequence` |
+| [Fixed TLV contract](README.md) | `configuration.tag`, `configuration.length`, `element.layout`, `element.tag`, `element.length`, `element.value`, `sequence.layout`, `sequence.empty`, `representation.octets`, `representation.tag` |
+| [Strict encoding](strict-encoding.md) | `representation.sequence` |
 
 The two operations that a round trip combines keep their definitions:
 
 - **`round-trip.steps`.** A round trip has two steps under the one case
-  configuration. The decode step is the `decode`, `strict`, `sequence`
-  operation of [edition 1](README.md#decode). The encode step is the `encode`,
-  `strict`, `sequence` operation of [edition 3](strict-encoding.md#request).
+  configuration. The decode step is the operation `decode`, `strict`, `sequence`
+  of the [Fixed TLV contract](README.md#decode). The encode step is the operation
+  `encode`, `strict`, `sequence` of the
+  [strict encoding contract](strict-encoding.md#request).
   The request gives their order.
 
 ## Requests
@@ -73,11 +73,11 @@ cases.
 
 - **`decode-encode.subject`.** The subject of a decode→encode round trip is
   the whole of `input.octets` under the case configuration. It is an input
-  that `decode.accept` of edition 1 accepts: the concatenation of zero or more
+  that `decode.accept` of the strict decode accepts: the concatenation of zero or more
   complete elements.
 - **`encode-decode.subject`.** The subject of an encode→decode round trip is
   the whole of `input.elements` under the case configuration. It is a sequence
-  that `encode.accept` of edition 3 accepts: every tag and every value length
+  that `encode.accept` of the strict encode accepts: every tag and every value length
   fits its field. Every tag therefore has the form of `representation.tag`.
 
 Both domains include the empty input, empty values, repeated tags, tags in any
@@ -91,8 +91,8 @@ Corpus, not a test of rejection:
 | `01`/`aa`, `02`/`bb`, `01`/`cc` | Encode→decode | Valid |
 | Tag `0100`, or a value of 256 octets | Encode→decode | Invalid document |
 
-Rejection of such inputs is tested by the decode cases of edition 1 and the
-encode cases of edition 3. The payload schema rejects a tag of another width
+Rejection of such inputs is tested by the strict decode cases and the strict
+encode cases. The payload schema rejects a tag of another width
 than the configured one, and a value that is too long for a length field of
 one or two octets. It cannot decide whether octets end inside an element, and
 it does not limit values for wider length fields. The review of the case, or a
@@ -179,7 +179,7 @@ The adapter knows which step it called, so it always reports one of the two
 leaf reasons. The request gives the direction, so the reason also tells
 whether the decode or the encode step rejected. A reason or error code of the
 implementation itself is a diagnostic. The `truncated` and `unrepresentable`
-reasons are not reasons of this edition.
+reasons are not reasons of these requests.
 
 Every subject is valid, so a rejection by either step never matches the
 expectation:
@@ -190,7 +190,7 @@ expectation:
 | Both steps accept, and the result differs, for example because an element was lost or moved | Fail | The result, as observed |
 | The first step rejects the input | Fail | `round-trip.first-step` |
 | The first step accepts, and the second step rejects the intermediate result | Fail | `round-trip.second-step` |
-| The adapter does not support the edition, the configuration, or the direction | Unsupported | Nothing is executed |
+| The adapter does not support the format, the configuration, or the direction | Unsupported | Nothing is executed |
 | The input of either step exceeds a stated limit of the implementation | Unsupported | The limit and, as a diagnostic, the step |
 | Either step crashes, times out, or returns a malformed result | Error | The failed execution and, as a diagnostic, the step |
 
@@ -202,18 +202,18 @@ expectation:
   steps and loses or reorders an element fails. It is never reported as
   unsupported because of the observed loss.
 - **Limits are stated, not inferred.** The
-  [rules of edition 3](strict-encoding.md#invalid-documents-rejections-and-other-results)
+  [rules of the strict encode](strict-encoding.md#invalid-documents-rejections-and-other-results)
   for limits, native tag types, and output space apply to both steps. A
   refusal that no stated limit explains is a rejection.
 
 ## Applicability
 
-The registered requests are the capability declaration. The round-trip edition
-defines no capabilities, so its assertions omit `requires`.
+The registered requests are the capability declaration. They have no
+capabilities, so their assertions omit `requires`.
 
 - **Both operations.** An implementation supports a direction under a
   configuration only if it supports, under that configuration, the strict
-  sequence decode of edition 1 and the strict encode of edition 3, including
+  sequence decode and the strict encode, including
   the [applicability rules](strict-encoding.md#applicability) of the latter. An
   implementation with only one of the operations, or with different
   configurations for each, supports round trips only where both exist.
@@ -231,11 +231,11 @@ defines no capabilities, so its assertions omit `requires`.
 
 | Operation | Input | Accepted result | Defined by |
 | --- | --- | --- | --- |
-| `decode`, `strict`, `sequence` | Wire octets | The complete sequence | [Edition 1](README.md#decode) |
-| `lookup`, `strict`, and a view | Wire octets and a queried tag | At most one value | [Edition 2](keyed-lookup.md) |
-| `encode`, `strict`, `sequence` | The complete sequence | Wire octets | [Edition 3](strict-encoding.md) |
-| `decode-encode`, `strict`, `sequence` | Valid wire octets | The same wire octets | The round-trip edition |
-| `encode-decode`, `strict`, `sequence` | A representable sequence | The same sequence | The round-trip edition |
+| `decode`, `strict`, `sequence` | Wire octets | The complete sequence | [Fixed TLV contract](README.md#decode) |
+| `lookup`, `strict`, and a view | Wire octets and a queried tag | At most one value | [Keyed lookup](keyed-lookup.md) |
+| `encode`, `strict`, `sequence` | The complete sequence | Wire octets | [Strict encoding](strict-encoding.md) |
+| `decode-encode`, `strict`, `sequence` | Valid wire octets | The same wire octets | This document |
+| `encode-decode`, `strict`, `sequence` | A representable sequence | The same sequence | This document |
 
 A round trip compares the output of the implementation with its input. It
 shows that the two operations are consistent for one subject, not that either
@@ -244,8 +244,8 @@ check compares one operation with an independently derived result, so it
 detects them.
 
 - **Standalone checks stay necessary.** A pass in one or both directions is
-  not evidence of a correct decode or encode, and it never replaces a decode
-  check of edition 1 or an encode check of edition 3. A published round-trip
+  not evidence of a correct decode or encode, and it never replaces a strict
+  decode check or a strict encode check. A published round-trip
   result states the results of both standalone operations for the same
   implementation beside it, or states that they were not run.
 - **Passing standalone checks is not a round trip.** They cover their own
@@ -275,10 +275,9 @@ In the third row, the two operations agree on wrong octets, so encode→decode
 passes. Decode→encode starts with correct octets: the decoder reads the length
 1 as 256 and rejects them in the first step.
 
-## Not part of the round-trip edition
+## Not part of these requests
 
-The round-trip edition defines none of the following. A case cannot request
-them:
+The two requests define none of the following:
 
 - Inputs that the first step has to reject, and any expected rejection.
 - Round trips on input that is guaranteed to be valid with operations that
@@ -408,9 +407,8 @@ This section is informative.
 
 | Decision | Selected | Not selected, and why |
 | --- | --- | --- |
-| Editions | One edition with a request for each direction | One edition for each direction. Both need the same two operations and configurations, so nothing is gained; the requests already separate support and results |
-| Name of a direction | Two operations, `decode-encode` and `encode-decode` | One operation `round-trip` with two views. The directions have different inputs and results, which a view does not change in any other edition |
+| Documents | One contract with a request for each direction | One contract for each direction. Both need the same two operations and configurations, so nothing is gained; the requests already separate support and results |
+| Name of a direction | Two operations, `decode-encode` and `encode-decode` | One operation `round-trip` with two views. The directions have different inputs and results, which a view does not change in any other request |
 | Input domain | Only inputs that a correct first step accepts | Inputs with an expected rejection, which would repeat the standalone checks and count a failed first step as a passed round trip |
 | Failed step | A rejection whose reason names the step | A new outcome or member, which would change the common contract and the adapter protocol; the `truncated` and `unrepresentable` reasons, which do not name the step when an implementation refuses for another cause |
 | Intermediate result | Not part of the observation | A member of the result. The check would then also judge the first step, and mix standalone and round-trip evidence |
-| Edition number | 4, assigned at registration in order | A reserved number, which would make editions wait for each other |

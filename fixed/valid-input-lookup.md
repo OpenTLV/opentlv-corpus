@@ -8,11 +8,11 @@ SPDX-License-Identifier: MIT
 This document is the normative contract of keyed lookup on guaranteed valid
 input in the Fixed TLV domain: which value a lookup returns, or that the tag is
 absent, when the Corpus guarantees that the input is a complete sequence. It
-defines edition 5 of the [Fixed TLV contract](README.md) for
-implementations whose lookup relies on such a guarantee, for example because
-they cannot report malformed input. It selects occurrences exactly as the
-[keyed lookup](keyed-lookup.md) of edition 2 does, and changes nothing in
-editions 1 to 4.
+defines the `valid-input` lookup requests of the [Fixed TLV contract](README.md)
+that select one occurrence. They are for implementations whose lookup relies on
+such a guarantee, for example because they cannot report malformed input. They
+select occurrences exactly as the `strict` [keyed lookup](keyed-lookup.md) does,
+and change nothing in any other request.
 
 The contract is implementation-neutral. No library API or observed behavior
 defines what a lookup means. Everything in this document is normative except
@@ -24,26 +24,25 @@ informative.
 | Member | Value |
 | --- | --- |
 | `normative.standard.ref` | `urn:opentlv:corpus:standard:fixed` |
-| `normative.standard.rules` | `flat`, with the same meaning as in edition 1 |
+| `normative.standard.rules` | `flat`, as the [Fixed TLV contract](README.md#identity-and-requests) defines it |
 | Payload schema | `urn:opentlv:corpus:schema:fixed` |
 
-This document also calls it the valid-input lookup edition. It is defined here
-(#88) and registered (#89). Its requests, clauses, reasons, and capabilities
-therefore [never change](../docs/test-case-contract.md#registry). The registry
-names `fixed/README.md`, the entry point of the domain, as its contract; that
-document refers to this one for edition 5.
+The three requests are defined here (#88) and registered (#89). Their meaning,
+clauses, reasons, and capabilities therefore
+[never change](../docs/test-case-contract.md#registry). The registry names
+`fixed/README.md`, the entry point of the domain, as the contract of the format;
+that document refers to this one for these requests.
 
-### Rules taken from other editions
+### Rules taken from other contracts
 
-The valid-input lookup edition uses these clauses with the same IDs and
-meaning:
+The valid-input lookup uses these clauses with the same IDs and meaning:
 
-| Edition | Clauses |
+| Defined in | Clauses |
 | --- | --- |
-| 1 | `configuration.tag`, `configuration.length`, `element.layout`, `element.tag`, `element.length`, `element.value`, `sequence.layout`, `sequence.empty`, `representation.octets`, `representation.tag` |
-| 2 | `lookup.subject`, `lookup.match`, `lookup.absent`, `lookup.first`, `lookup.last`, `lookup.any`, `representation.query`, `representation.selected` |
+| [Fixed TLV contract](README.md) | `configuration.tag`, `configuration.length`, `element.layout`, `element.tag`, `element.length`, `element.value`, `sequence.layout`, `sequence.empty`, `representation.octets`, `representation.tag` |
+| [Keyed lookup](keyed-lookup.md) | `lookup.subject`, `lookup.match`, `lookup.absent`, `lookup.first`, `lookup.last`, `lookup.any`, `representation.query`, `representation.selected` |
 
-It does not include `lookup.accept` and `lookup.reject` of edition 2, which
+It does not include `lookup.accept` and `lookup.reject` of the strict lookup, which
 decide between a complete and an incomplete input. The clauses
 `valid-input.guarantee` and `valid-input.accept` below take their place.
 
@@ -51,9 +50,9 @@ decide between a complete and an incomplete input. The clauses
 
 | Member | Value |
 | --- | --- |
-| `configuration` | As in edition 1 |
+| `configuration` | As in the [Fixed TLV contract](README.md#configuration) |
 | `input.octets` | The whole input, a complete sequence, as an octet string |
-| `input.tag` | The queried tag, as in edition 2 |
+| `input.tag` | The queried tag, as in the [strict lookup](keyed-lookup.md#request) |
 | `request.operation` | `lookup` |
 | `request.strictness` | `valid-input` |
 | `request.view` | `first`, `last`, or `any` |
@@ -73,15 +72,14 @@ rely on it. The value does not permit any other result for a complete input: a
 
 The domain therefore includes the empty input, empty values, every tag that the
 configured width can hold, repeated tags, tags in any order, and any value
-content. It is the set of inputs that `decode.accept` of edition 1 and
-`lookup.accept` of edition 2 accept.
+content. It is the set of inputs that `decode.accept` of the strict decode and
+`lookup.accept` of the strict lookup accept.
 
 An input that ends inside an element is outside the domain, even if a complete
 occurrence of the queried tag comes before the incomplete element. A case with
 such an input is an invalid document and a defect of the Corpus. It is never an
 expected rejection, and it is not made valid by an expectation that names the
-earlier occurrence. Incomplete inputs are tested only by the strict requests of
-editions 1 and 2.
+earlier occurrence. Incomplete inputs are tested only by `strict` requests.
 
 ### Verifying the guarantee
 
@@ -101,12 +99,12 @@ implementation under test:
 
 These rules apply to the verification:
 
-- **Independent.** It follows from the element rules of edition 1. The result
+- **Independent.** It follows from the [element rules](README.md#element). The result
   of an implementation under test, or agreement between implementations, never
   establishes that an input is valid.
 - **Recorded.** `informative.oracle.rationale` states the elements of the
   input, or their boundaries, up to the end of the input. The expected results
-  follow from the same list of elements. A reviewed case of edition 1 or 2 that
+  follow from the same list of elements. A reviewed `strict` decode or lookup case that
   accepts the same octets under the same configuration can support the
   verification.
 - **Checked for every case.** The payload schema cannot decide whether octets
@@ -132,7 +130,8 @@ for it, including a pass, is evidence.
   one occurrence if the queried tag occurs, and none if it does not. No
   assertion expects a rejection.
 
-The selection, the canonical result, and its comparison are those of edition 2:
+The selection, the canonical result, and its comparison are those of the
+[strict lookup](keyed-lookup.md#occurrence-selection):
 
 | Occurrences of the queried tag | `first` | `last` | `any` |
 | --- | --- | --- | --- |
@@ -147,14 +146,14 @@ The selection, the canonical result, and its comparison are those of edition 2:
 - **Absent is not empty.** `selected: []` means that the tag does not occur.
   `selected: [""]` means that the selected occurrence has an empty value. They
   are never equal, and one is never reported for the other.
-- **Same expectation as edition 2.** For the same configuration, octets, queried
-  tag, and view, the expected result is the one that edition 2 defines. They
-  are still two checks of two requests.
+- **Same expectation as the strict lookup.** For the same configuration, octets,
+  queried tag, and view, the expected result is the one that the strict lookup
+  defines. They are still two checks of two requests.
 
 ## Unexpected rejections and other results
 
-Every input is valid, so a rejection never matches the expectation. The edition
-registers no rejection reasons. If the implementation rejects an input, the
+Every input is valid, so a rejection never matches the expectation. The requests
+have no rejection reasons. If the implementation rejects an input, the
 adapter reports `{"outcome": "reject"}` without a reason. An error code of the
 implementation is a diagnostic.
 
@@ -163,7 +162,7 @@ implementation is a diagnostic.
 | The implementation reports a present tag as absent, an absent tag as present, or another value than the selected one | Fail |
 | The implementation reports an empty value as absent, or an absent tag as an empty value | Fail |
 | The implementation rejects the input or the query, and no stated limit explains it | Fail |
-| The adapter does not support the edition, the configuration, or the view | Unsupported |
+| The adapter does not support the format, the configuration, or the view | Unsupported |
 | The input or the queried tag exceeds a stated limit of the implementation | Unsupported |
 | The implementation crashes, times out, or returns a malformed response | Error |
 
@@ -179,13 +178,13 @@ implementation is a diagnostic.
 
 ## Applicability
 
-The registered requests are the capability declaration. The edition defines no
-capabilities, so its assertions omit `requires`. Support is declared for each
+The registered requests are the capability declaration. They have no
+capabilities, so their assertions omit `requires`. Support is declared for each
 view and independently of every other request, including the `strict` lookup
 with the same view.
 
 - **Declare the specified behavior.** As in
-  [edition 2](keyed-lookup.md#applicability), `first` or `last` is declared when
+  the [strict lookup](keyed-lookup.md#applicability), `first` or `last` is declared when
   the implementation specifies that selection, by its documentation or its
   design, and `any` when it returns one occurrence without specifying which. The
   declaration never depends on the results of individual checks.
@@ -232,15 +231,15 @@ presence test, and a read of the value. It then reports what they returned:
   never receives the expected result or its alternatives. That the input is
   complete follows from the request, not from the expectation.
 
-A consumer selects cases by edition, request, and declared support. It never
+A consumer selects cases by format, rule set, request, and declared support. It never
 inspects `expect` to find inputs that an adapter can handle. In particular, the
-accepted cases of a `strict` request are not a substitute for this edition: an
+accepted cases of a `strict` request are not a substitute for these requests: an
 adapter that cannot reject never receives a `strict` request.
 
 ## Evidence and reporting
 
 What a passing check shows about the selected occurrence is defined by the
-[observability rules](keyed-lookup.md#observability) of edition 2. They apply
+[observability rules](keyed-lookup.md#observability) of the strict lookup. They apply
 unchanged. In particular, equal values hide which occurrence was selected, and
 no lookup shows the number of occurrences or whether the others were retained.
 
@@ -253,14 +252,14 @@ A `valid-input` result shows less than a `strict` one:
 | `first` or `last` selects the first or last occurrence | Only if a check passes in which their values differ |
 | The implementation rejects malformed input, or handles it safely | No |
 | The implementation examined the input after the match | No |
-| The implementation conforms to the `strict` lookup of edition 2 | No |
+| The implementation conforms to the `strict` lookup | No |
 | Every occurrence was retained, or the wire order was preserved | No |
 | The implementation decodes sequences, or conforms to Fixed TLV as a whole | No |
 
 - **An absence is weak evidence alone.** An implementation that failed to read
   the input, and has no way to say so, can also report the tag as absent. Checks
   of present tags show whether it reads such inputs.
-- **Separate results.** Results are stated for each edition, request, and view.
+- **Separate results.** Results are stated for each request, with its strictness and view.
   A `valid-input` result is never added to a `strict` one, and neither replaces
   the other, even for the same octets and the same tag.
 - **Named guarantee.** A published statement says that the input was guaranteed
@@ -268,13 +267,12 @@ A `valid-input` result shows less than a `strict` one:
   as unsupported if the adapter does not declare them. They are not passed,
   failed, or omitted.
 - **Strict checks stay in use.** An implementation that supports the `strict`
-  lookup is still tested with edition 2. This edition is not an easier
-  alternative to it.
+  lookup is still tested with it. The `valid-input` lookup is not an easier
+  alternative.
 
-## Not part of this edition
+## Not part of these requests
 
-The valid-input lookup edition defines none of the following. A case cannot
-request them:
+The three requests define none of the following:
 
 - Any expected rejection, and any input that is not a complete sequence.
 - A weaker guarantee, such as an input that is complete only up to the match.
@@ -309,8 +307,8 @@ element with the tag `20`, but no element has that tag.
 
 ### Excluded inputs
 
-None of these inputs can be used in a case of this edition, for any view. The
-last column is the result of the `strict` lookup of edition 2, which tests them:
+None of these inputs can be used in a case with a `valid-input` request, for any
+view. The last column is the result of the `strict` lookup, which tests them:
 
 | Configuration | Input | Tag | Complete occurrence before the end | `strict` result |
 | --- | --- | --- | --- | --- |
@@ -390,9 +388,7 @@ This section is informative.
 
 | Decision | Selected | Not selected, and why |
 | --- | --- | --- |
-| Where it is defined | A new edition with the three requests | New requests in edition 2, whose lists never change |
 | How the guarantee is stated | In `request.strictness` | A capability, which would let an adapter without rejections declare `strict` and be excused from some of its checks; a new view, which would mix the guarantee with the selection |
 | Incomplete input after a match | An invalid document | A valid case that expects the match, which would make validity depend on the queried tag and on how far an implementation reads |
 | Unexpected rejection | A failed check without a registered reason | The `truncated` reasons, which are never true for a valid input; unsupported, which would hide a wrong rejection |
-| Reuse of the accepted edition 2 cases | New cases with their own IDs, which can use the same inputs | Selecting them by their expectation, which would leak the oracle into the selection and count a partial run as strict lookup |
-| Edition number | 5, assigned at registration in order | A reserved number, which would make editions wait for each other |
+| Reuse of the accepted strict lookup cases | New cases with their own IDs, which can use the same inputs | Selecting them by their expectation, which would leak the oracle into the selection and count a partial run as strict lookup |

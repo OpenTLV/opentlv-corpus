@@ -7,10 +7,10 @@ SPDX-License-Identifier: MIT
 
 This document is the normative contract of strict sequence encoding in the
 Fixed TLV domain: given an ordered sequence of tags and values, which octets
-an encoder produces, and when it rejects the sequence. It defines edition 3
-of the [Fixed TLV contract](README.md), which adds encoding beside the strict
-decode of edition 1 and the [keyed lookup](keyed-lookup.md) of edition 2 and
-changes nothing in either.
+an encoder produces, and when it rejects the sequence. It defines the request
+`encode`, `strict`, `sequence` of the [Fixed TLV contract](README.md). It changes
+nothing in the strict decode, which that contract defines, or in the
+[keyed lookup](keyed-lookup.md).
 
 The contract is implementation-neutral. No library API or observed output
 defines what an encoding is. Everything in this document is normative except
@@ -22,24 +22,22 @@ informative.
 | Member | Value |
 | --- | --- |
 | `normative.standard.ref` | `urn:opentlv:corpus:standard:fixed` |
-| `normative.standard.rules` | `flat`, with the same meaning as in edition 1 |
+| `normative.standard.rules` | `flat`, as the [Fixed TLV contract](README.md#identity-and-requests) defines it |
 | Payload schema | `urn:opentlv:corpus:schema:fixed` |
 
-The requests, clauses, reasons, and capabilities of a registered edition
-[never change](../docs/test-case-contract.md#registry), so encoding cannot be
-added to edition 1 or 2. Edition 3 defines only the encode request, and no
-case of another edition moves to it.
-
-Edition 3 is defined here (#66) and registered (#67). Its requests, clauses,
-reasons, and capabilities are therefore fixed. The registry names
-`fixed/README.md`, the entry point of the domain, as its contract; that
-document refers to this one for edition 3.
+The request is defined here (#66) and registered (#67). Its meaning, clauses,
+reasons, and capabilities therefore
+[never change](../docs/test-case-contract.md#registry). It is independent of
+every other request of the format. The registry names `fixed/README.md`, the entry
+point of the domain, as the contract of the format; that document refers to this
+one for this request.
 [Strict encoding compatibility](../docs/strict-encoding-compatibility.md)
-describes how consumers handle the edition.
+records how consumers handle it.
 
-### Rules taken from edition 1
+### Rules taken from the Fixed TLV contract
 
-Edition 3 uses these clauses of edition 1 with the same IDs and meaning:
+The strict encode uses these clauses of the [Fixed TLV contract](README.md) with
+the same IDs and meaning:
 
 - `configuration.tag` and `configuration.length`
 - `element.layout`, `element.tag`, `element.length`, and `element.value`
@@ -47,7 +45,7 @@ Edition 3 uses these clauses of edition 1 with the same IDs and meaning:
 - `representation.octets` and `representation.tag`
 
 The widths and byte orders of the tag and length fields are therefore
-independent of each other. Edition 3 does not include the `decode.*` clauses,
+independent of each other. The request does not include the `decode.*` clauses,
 `representation.result`, or the `truncated` reasons, which describe reading
 octets.
 
@@ -57,7 +55,7 @@ An encode has two inputs: a format configuration and a logical sequence.
 
 | Member | Value |
 | --- | --- |
-| `configuration` | As in edition 1 |
+| `configuration` | As in the [Fixed TLV contract](README.md#configuration) |
 | `input.elements` | The whole logical sequence, as an array of elements |
 | `request.operation` | `encode` |
 | `request.strictness` | `strict` |
@@ -132,7 +130,7 @@ subject has exactly one correct result. An encode assertion always uses
 
 ## Rejection reasons
 
-Edition 3 defines the reasons below. They describe the logical sequence and
+The strict encode has the reasons below. They describe the logical sequence and
 the configuration and assume nothing about an implementation's API. An
 expected rejection always names a leaf reason.
 
@@ -142,7 +140,7 @@ expected rejection always names a leaf reason.
 | `unrepresentable.tag` | `unrepresentable` | A tag is greater than its field can hold |
 | `unrepresentable.length` | `unrepresentable` | A value has more octets than its length field can state |
 
-As in edition 1, the verdict of an expected rejection depends only on the
+As in the strict decode, the verdict of an expected rejection depends only on the
 outcome. The reason match is reported separately, so an encoder that checks
 the fields in another order still passes.
 
@@ -184,7 +182,7 @@ keep all other situations distinct from it:
 
 | Situation | Consumer result |
 | --- | --- |
-| The adapter does not support edition 3, the configuration, or the request | Unsupported |
+| The adapter does not support the format, the configuration, or the request | Unsupported |
 | The sequence exceeds a limit of the implementation, such as a native tag type or a maximum output size | Unsupported |
 | The implementation crashes, times out, or returns a malformed response | Error |
 | The implementation produces octets that differ from the expected ones in any way | Fail |
@@ -207,8 +205,8 @@ keep all other situations distinct from it:
 
 ## Applicability
 
-The registered request is the capability declaration for encoding. Edition 3
-defines no capabilities, so its assertions omit `requires`. Support for
+The registered request is the capability declaration for encoding. It has no
+capabilities, so its assertions omit `requires`. Support for
 encoding is declared independently of decode and lookup, with its own
 configurations: an implementation can support any of them without the others.
 
@@ -243,12 +241,12 @@ configurations: an implementation can support any of them without the others.
 
 | Operation | Input | Accepted result | Defined by |
 | --- | --- | --- | --- |
-| `decode`, `strict`, `sequence` | Wire octets | The complete sequence | [Edition 1](README.md#decode) |
-| `lookup`, `strict`, and a view | Wire octets and a queried tag | At most one value | [Edition 2](keyed-lookup.md) |
-| `encode`, `strict`, `sequence` | The complete sequence | Wire octets | Edition 3 |
-| Round trip, in either direction | Wire octets or the complete sequence | The same as the input | Edition 4, the [round-trip contract](round-trip.md) |
+| `decode`, `strict`, `sequence` | Wire octets | The complete sequence | [Fixed TLV contract](README.md#decode) |
+| `lookup`, `strict`, and a view | Wire octets and a queried tag | At most one value | [Keyed lookup](keyed-lookup.md) |
+| `encode`, `strict`, `sequence` | The complete sequence | Wire octets | This document |
+| Round trip, in either direction | Wire octets or the complete sequence | The same as the input | [Round trips](round-trip.md) |
 
-The editions share one wire format. Under one configuration, the encoding of
+All requests share one wire format. Under one configuration, the encoding of
 a representable sequence is the only input that a strict decode accepts with
 exactly that sequence, and every accepted input is the encoding of the
 sequence it decodes to. This follows from the contracts and is not a separate
@@ -257,7 +255,7 @@ requirement.
 - **Vectors can be shared.** The input and result of a reviewed decode case
   can serve as the expected octets and the input of an encode case. It is a
   new case with its own ID, and its rationale derives the octets from the
-  clauses of this edition.
+  clauses of the encode request.
 - **Results are not shared.** An encode check shows only that the encoder
   produced the correct result for one sequence and configuration. It does not
   establish decode, lookup, or round-trip behavior, and checks of those
@@ -268,9 +266,9 @@ requirement.
   check compares with independently derived octets, so it detects them. An
   adapter never decodes the output to decide the result of an encode.
 
-## Not part of edition 3
+## Not part of this request
 
-Edition 3 defines none of the following. A case cannot request them:
+The strict encode defines none of the following:
 
 - Encoding a single element as an operation of its own, or appending to
   existing octets. A sequence with one element is an ordinary subject.
@@ -357,8 +355,8 @@ This section is informative.
 
 | Decision | Selected | Not selected, and why |
 | --- | --- | --- |
-| Where encoding is defined | Edition 3, with the encode request only | An addition to edition 1 or 2, whose lists are fixed; one edition for encoding and round trips, which would make this contract wait for #52 |
-| Form of the sequence | `elements`, as in an edition 1 result | A new form, which would express the same sequence in two ways |
+| Documents | One contract for encoding | One contract for encoding and round trips, which would make this one wait for #52 |
+| Form of the sequence | `elements`, as in the result of a decode | A new form, which would express the same sequence in two ways |
 | Stated length | None; it is derived from the value | A `length` member, which could contradict the value and would test the adapter instead of the encoder |
 | Tag that does not fit | A valid input in a longer form | An invalid document, which would leave tag overflow untestable; padding to a fixed greater width, which would give one tag several forms |
 | Several fields that do not fit | The reason of the first one in wire order | Any of them through `one_of`, although the reason never affects the verdict |

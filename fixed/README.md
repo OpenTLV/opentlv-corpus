@@ -43,11 +43,10 @@ rule set, and its request: the operation, strictness, and view. The registry lis
 | `decode`, `valid-input`, `sequence` | [Valid-input sequences](valid-input-sequence.md) | 7 |
 | `encode`, `valid-input`, `sequence` | [Valid-input sequences](valid-input-sequence.md) | 8 |
 
-Until the [transition](../docs/release-scoped-contract.md#transition), each group of
-requests was a numbered edition. The Fixed documents still use these numbers as
-short names: "edition 5" means the requests in that row. An edition is no longer an
-identity, and no case, schema, or registry entry has one. Where a document says that
-a request needed a new edition, a new request of the same format now does this.
+Until the [transition](../docs/release-scoped-contract.md#transition), each row was a
+numbered edition. The last column is only for reading older material: published
+snapshots, and the coverage and compatibility records of a pinned revision. No
+contract, case, schema, or registry entry uses an edition.
 
 A registered request never changes its meaning: its input, its guarantee, the
 expected result of any input, its reasons, and the rules that its clauses name. A

@@ -12,6 +12,12 @@ reviewed. [Fixed TLV coverage](fixed-coverage.md) describes the strict decode
 cases of edition 1, and [keyed lookup coverage](keyed-lookup-coverage.md) the
 lookup cases of edition 2. The three are counted separately.
 
+**Status.** This record describes its pinned revision, which has the numbered layout.
+Edition numbers, numbered identities, and definition digests below are those of the
+pin. The [table of requests](../fixed/README.md#identity-and-requests) shows what each
+edition is called now, and the [migration guide](migration-0.3.0.md) how to find the
+current digests. The cases, their IDs, and their expected results did not change.
+
 ## Dataset
 
 The [pinned corpus revision] is `370dffda529c8dffac68032422f9560e34b1ec8f`,
@@ -125,7 +131,7 @@ the reason match is reported separately.
 | Precedence, and positions of an overflow, with wider fields | The rule names elements and fields, not widths |
 | Every combination of targets in one sequence | The number of combinations is unbounded |
 | Invalid documents, such as a tag with a wrong number of digits | They are not executable. The [schema fixtures](../tests/README.md#schema-fixtures) test them |
-| Single elements, lenient encoding, guaranteed valid input, and round trips | [Edition 3 does not define them](../fixed/strict-encoding.md#not-part-of-edition-3) |
+| Single elements, lenient encoding, guaranteed valid input, and round trips | [Edition 3 does not define them](../fixed/strict-encoding.md#not-part-of-this-request) |
 
 ## What the cases cannot show
 

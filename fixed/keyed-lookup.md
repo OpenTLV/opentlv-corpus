@@ -7,9 +7,10 @@ SPDX-License-Identifier: MIT
 
 This document is the normative contract of keyed lookup in the Fixed TLV
 domain: given an input and a tag, which value a lookup returns, when the tag
-is absent, and when the input is rejected. It defines edition 2 of the
-[Fixed TLV contract](README.md), which adds lookup beside the strict sequence
-decode of edition 1 and changes nothing in edition 1.
+is absent, and when the input is rejected. It defines the `strict` lookup
+requests of the [Fixed TLV contract](README.md) that select one occurrence, with
+the views `first`, `last`, and `any`. It changes nothing in the strict sequence
+decode, which that contract defines.
 
 The contract is implementation-neutral. No library API or observed behavior
 defines what a lookup means. Everything in this document is normative except
@@ -21,33 +22,30 @@ informative.
 | Member | Value |
 | --- | --- |
 | `normative.standard.ref` | `urn:opentlv:corpus:standard:fixed` |
-| `normative.standard.rules` | `flat`, with the same meaning as in edition 1 |
+| `normative.standard.rules` | `flat`, as the [Fixed TLV contract](README.md#identity-and-requests) defines it |
 | Payload schema | `urn:opentlv:corpus:schema:fixed` |
 
-The requests, clauses, and capabilities of a registered edition
-[never change](../docs/test-case-contract.md#registry), so lookup cannot be
-added to edition 1. Edition 2 defines only lookup requests. It does not
-replace edition 1, which remains the only edition that defines `decode`, and
-no edition 1 case moves to edition 2.
+The three requests are defined here (#56) and registered (#57). Their meaning,
+clauses, reasons, and capabilities therefore
+[never change](../docs/test-case-contract.md#registry). They are independent of
+every other request of the format and replace none of them. The registry names
+`fixed/README.md`, the entry point of the domain, as the contract of the format;
+that document refers to this one for these requests.
+[Keyed lookup compatibility](../docs/keyed-lookup-compatibility.md) records
+how consumers handle them.
 
-Edition 2 is defined here (#56) and registered (#57). Its requests, clauses,
-reasons, and capabilities are therefore fixed. The registry names
-`fixed/README.md`, the entry point of the domain, as its contract; that
-document refers to this one for edition 2.
-[Keyed lookup compatibility](../docs/keyed-lookup-compatibility.md) describes
-how consumers handle the edition.
+### Rules taken from the Fixed TLV contract
 
-### Rules taken from edition 1
-
-Edition 2 uses these clauses of edition 1 with the same IDs and meaning:
+The lookup requests use these clauses of the [Fixed TLV contract](README.md) with
+the same IDs and meaning:
 
 - `configuration.tag` and `configuration.length`
 - `element.layout`, `element.tag`, `element.length`, and `element.value`
 - `sequence.layout` and `sequence.empty`
 - `representation.octets` and `representation.tag`
 
-It also uses the five [rejection reasons](README.md#rejection-reasons) of
-edition 1 unchanged. It does not include the `decode.*` clauses or
+They also use its five [rejection reasons](README.md#rejection-reasons)
+unchanged. They do not include the `decode.*` clauses or
 `representation.result`, which describe the decode operation.
 
 ## Request
@@ -57,7 +55,7 @@ the queried tag. The request states how an occurrence is selected.
 
 | Member | Value |
 | --- | --- |
-| `configuration` | As in edition 1 |
+| `configuration` | As in the [Fixed TLV contract](README.md#configuration) |
 | `input.octets` | The whole input, as an octet string |
 | `input.tag` | The queried tag |
 | `request.operation` | `lookup` |
@@ -116,8 +114,8 @@ A lookup has one of three results. The first two are acceptances:
   acceptance has no other member, and it never states how many occurrences
   there are or where the selected one is.
 
-Edition 1 and edition 2 accept and reject the same octets for the same
-reasons. Fixed TLV has no malformed input other than an incomplete one,
+The strict decode and the strict lookup accept and reject the same octets for the
+same reasons. Fixed TLV has no malformed input other than an incomplete one,
 because every tag and length value is valid.
 
 ## Occurrence selection
@@ -151,8 +149,8 @@ for one view is never reported as a result for another.
 ## Applicability
 
 The supported requests are the capability declaration for lookup: an adapter
-declares each view that its implementation provides. Edition 2 registers no
-capabilities, so its assertions omit `requires`.
+declares each view that its implementation provides. The requests have no
+capabilities, so their assertions omit `requires`.
 
 - **Declare the specified behavior.** `first` or `last` is declared when the
   implementation specifies that selection, by its documentation or its
@@ -175,14 +173,14 @@ capabilities, so its assertions omit `requires`.
 
 | Situation | Consumer result |
 | --- | --- |
-| The adapter does not support edition 2, the configuration, or the requested view | Unsupported |
+| The adapter does not support the format, the configuration, or the requested view | Unsupported |
 | The input or the queried tag exceeds a limit of the implementation | Unsupported |
 | The implementation crashes, times out, or returns a malformed response | Error |
 | The implementation reports a present tag as absent, an absent tag as present, or another value than the selected one | Fail |
 | The implementation accepts an incomplete input, or rejects a complete one | Fail |
 
 An absent tag is an accepted result. It is never reported as unsupported or as
-an error. As in edition 1, a declared length larger than the remaining input
+an error. As in the strict decode, a declared length larger than the remaining input
 is `truncated.value`, never an implementation limit, and the reason match of a
 rejection is reported separately from the verdict.
 
@@ -192,7 +190,7 @@ A check supports a claim only about what its result shows. In this table,
 *distinct* means that all occurrences of the queried tag have pairwise
 different values:
 
-| Property | `lookup` `first` or `last` | `lookup` `any` | `decode` `sequence` (edition 1) |
+| Property | `lookup` `first` or `last` | `lookup` `any` | `decode` `sequence`, `strict` |
 | --- | --- | --- | --- |
 | Whether the queried tag occurs | Observed | Observed | Observed, for every tag |
 | Which occurrence was selected | Observed if distinct | Observed if distinct, but every choice is correct | Not applicable; all are returned |
@@ -226,15 +224,15 @@ applicable lookup check establishes conformance with those checks only. It
 never establishes strict sequence decoding or full Fixed TLV conformance,
 because no lookup observes the number of elements or their order.
 
-The reverse also holds: passing the decode checks of edition 1 does not
+The reverse also holds: passing the strict decode checks does not
 establish lookup behavior. Results for the two operations are therefore
-stated separately, and a statement about lookup names the edition and the
+stated separately, and a statement about lookup names the strictness and the
 view. For an implementation that offers only lookup, strict sequence decoding
 is unsupported. It is not passed, failed, or omitted.
 
-## Not part of edition 2
+## Not part of these requests
 
-Edition 2 defines none of the following. A case cannot request them:
+The three requests define none of the following:
 
 - Returning all occurrences, counting them, or selecting one by position.
 - Rejecting an input because a tag repeats. Repeated tags are valid in Fixed
@@ -310,7 +308,6 @@ This section is informative.
 
 | Decision | Selected | Not selected, and why |
 | --- | --- | --- |
-| Where lookup is defined | Edition 2, with lookup requests only | An addition to edition 1, whose lists are fixed; an edition 2 that repeats `decode`, which would define the same check in two editions |
 | How the selection is stated | In `request.view` | A capability alone: `requires` is never passed to the adapter, so it would not know which occurrence to request. A capability in addition would only repeat the declared request |
 | Where the queried tag is stated | In `input`, whose members the domain defines | In `request`, whose members are the same for every domain and closed |
 | Absent tag | An acceptance with an empty `selected` | A rejection, because the input is valid; an omitted member, which an incomplete response could produce by accident; a separate presence flag, which `selected` already determines |

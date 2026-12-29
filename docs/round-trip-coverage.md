@@ -13,6 +13,12 @@ reviewed. The [strict decode](fixed-coverage.md) cases of edition 1, the
 [strict encoding](strict-encoding-coverage.md) cases of edition 3 are counted
 separately.
 
+**Status.** This record describes its pinned revision, which has the numbered layout.
+Edition numbers, numbered identities, and definition digests below are those of the
+pin. The [table of requests](../fixed/README.md#identity-and-requests) shows what each
+edition is called now, and the [migration guide](migration-0.3.0.md) how to find the
+current digests. The cases, their IDs, and their expected results did not change.
+
 ## Dataset
 
 The [pinned corpus revision] is `592c019a73f963128605fad6c217b393faffe32a`,
@@ -111,7 +117,7 @@ These cases use 1 / 1, except 623 and 685, which use 2B / 1:
 | Lengths above 258, including the greatest length at width 2 or more | At width 2 it is 65535 octets, far beyond the 1,024-octet limit of the [selection rules](fixed-coverage-targets.md#selection-rules), and would often test implementation limits. The higher octets of a wide length field are always zero in these cases |
 | Sequences longer than 257 elements | The format has no element limit, so any larger size is arbitrary |
 | Every combination of targets in one sequence | The number of combinations is unbounded |
-| Different configurations for the steps, normalized equality, changed elements, and guaranteed valid input | [Edition 4 does not define them](../fixed/round-trip.md#not-part-of-the-round-trip-edition) |
+| Different configurations for the steps, normalized equality, changed elements, and guaranteed valid input | [Edition 4 does not define them](../fixed/round-trip.md#not-part-of-these-requests) |
 
 ## What the cases cannot show
 

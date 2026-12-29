@@ -1,0 +1,173 @@
+<!--
+SPDX-FileCopyrightText: 2026 Marek Cingel
+SPDX-License-Identifier: MIT
+-->
+
+# Migrating to Corpus 0.3.0
+
+Corpus 0.3.0 removes the numbered schemas and Fixed TLV editions. This is a
+**breaking change** for every program that reads Corpus files. This guide is for
+the maintainers of such programs: it names the last pins with the old layout and
+the first one with the new layout, and lists the steps between them.
+
+**Status.** 0.3.0 is not released yet. Until then, the new layout is available only
+as a commit. The [release-scoped contract](release-scoped-contract.md) defines the
+layout and gives the reasons for it.
+
+## Stay or move
+
+You do not have to move now. A pin never changes, and published tags stay available.
+Moving is a decision that you make for the Corpus pin and its consumer together,
+because no program reads both layouts by an alias or a fallback.
+
+| Snapshot | Commit | Tree | Content |
+| --- | --- | --- | --- |
+| **Last release with the old layout**, `v0.2.0` | `ec448c7021138d6cb1159bcf07990ad88a4dead6` | `8e6f4e90cfac8e2376d282043cc56c368c422cba` | 282 cases, only the strict decode |
+| **Last commit with the old layout** | `cdae3e72d27352200f5e15d0036792328e6eb1a9` | `e112049eb2dc6dacd69afbc4b4b3797167c5bc9c` | 1,173 cases with 1,596 checks, all 14 requests |
+| **First commit with the new layout** | `08f8de2cfd68fd50843d77780705dc3639d1d51f` | `f5030727e75e1b2275f3688cc2084ffa340ea9de` | The same 1,173 cases and 1,596 checks |
+
+To stay, keep the whole set of pins, not only that of the Corpus:
+
+| Pins | Use |
+| --- | --- |
+| Corpus `v0.2.0` with Probe `v0.1.0`, as pinned by TestLab `v0.2.0` | Reproduce published results |
+| Corpus `cdae3e72d27352200f5e15d0036792328e6eb1a9` with Probe `v0.1.0`, or with Probe at `4aa412a7dbb5371dc606980f51f619b266b8b82b` | Run every request with the old layout |
+
+Probe cannot read the new layout yet; see [consumer status](#consumer-status).
+
+## What changed
+
+| | Old layout | New layout |
+| --- | --- | --- |
+| Schema files | `schemas/case-1.schema.json`, `registry-1`, `lifecycle-1`, and `fixed-1` to `fixed-8` | `schemas/case.schema.json`, `registry`, `lifecycle`, and `fixed` |
+| Schema identity | `urn:opentlv:corpus:schema:case:1` | `urn:opentlv:corpus:schema:case` |
+| Format of a case, `normative.standard.ref` | `urn:opentlv:corpus:standard:fixed:1` to `fixed:8` | `urn:opentlv:corpus:standard:fixed` |
+| Registry | One entry of `standards` for each edition, with its requests and shared lists of clauses, reasons, and capabilities | One entry for the format. `rules` holds rule sets, `requests` their requests, and each request its own lists |
+| What identifies the meaning of a check | The edition and the request | The format, the rule set, and the request: `operation`, `strictness`, and `view` |
+| Definition digests | | All different, because they cover the identities |
+| Compatibility | Stated by each number | Stated only by the version of the release |
+
+These did not change: case IDs, assertion keys, check IDs, configurations, inputs,
+requests, clauses, expected results, lifecycle states, and the way to compute a
+digest.
+
+## Steps for a consumer
+
+1. **Change the pin and the consumer together.** Record the full commit SHA, or the
+   release tag and the commit it names. A schema identity does not tell which
+   snapshot you have.
+2. **Load the four schemas by name.** Read them from the same snapshot as the cases.
+   Remove the resolution of `<name>-<version>.schema.json`.
+3. **Reject the old layout and any mixture.** Check the whole snapshot before you
+   select a case or start an adapter: no `schema`, `$id`, `payload_schema`, or `ref`
+   ends in a number, and `schemas/` has exactly the expected files. Do not skip
+   single files. [Old and mixed snapshots](release-scoped-contract.md#old-and-mixed-snapshots)
+   lists the findings.
+4. **Select by request.** Replace each edition with its requests, from the
+   [table below](#requests-and-expected-counts). Read clauses, reasons, and
+   capabilities from the entry of the request in `registry.json`.
+5. **Declare support for each request.** An adapter states the configurations of each
+   request separately. Do not derive writing from reading, or `strict` from
+   `valid-input`, as [independent support](release-scoped-contract.md#independent-support)
+   explains.
+6. **Update stored digests on purpose.** Declarations of known defects, baselines,
+   and other data with a digest no longer match. [Map them](#map-old-digests), review
+   each one, and record the new digest. Never convert them automatically.
+7. **Keep old reports as they are.** A report belongs to its pins. To compare an old
+   and a new run, match the check IDs, and use the mapping to show that the definition
+   is equivalent.
+8. **Compare the counts** of your selection with the table below.
+
+### Requests and expected counts
+
+Every case is active in both commits, and each count is the number of checks:
+
+| Old edition | Request | Checks |
+| ---: | --- | ---: |
+| 1 | `decode`, `strict`, `sequence` | 410 |
+| 2 | `lookup`, `strict`, `first` | 96 |
+| 2 | `lookup`, `strict`, `last` | 96 |
+| 2 | `lookup`, `strict`, `any` | 96 |
+| 3 | `encode`, `strict`, `sequence` | 82 |
+| 4 | `decode-encode`, `strict`, `sequence` | 62 |
+| 4 | `encode-decode`, `strict`, `sequence` | 62 |
+| 5 | `lookup`, `valid-input`, `first` | 68 |
+| 5 | `lookup`, `valid-input`, `last` | 68 |
+| 5 | `lookup`, `valid-input`, `any` | 68 |
+| 6 | `lookup`, `strict`, `all` | 144 |
+| 6 | `lookup`, `valid-input`, `all` | 95 |
+| 7 | `decode`, `valid-input`, `sequence` | 122 |
+| 8 | `encode`, `valid-input`, `sequence` | 127 |
+| | Total | 1,596 |
+
+If you move from `v0.2.0`, your selection also grows: it had only the first 282
+cases of the strict decode. Record this apart from the change of the layout. You can
+do so by running `cdae3e72d27352200f5e15d0036792328e6eb1a9` with your old consumer
+first.
+
+### Map old digests
+
+`lifecycle.json` has one `migration` event for each case, with the old digest in
+`digest` and the new one in `revised_digest`. This command prints all of them:
+
+```sh
+python -c "import json; [print(e['case'], e['digest'], e['revised_digest']) for e in json.load(open('lifecycle.json', encoding='utf-8'))['events'] if e['reason'] == 'migration']"
+```
+
+For example, `fixed.flat.000001` changed from
+`sha256:2d75aee751e1de7f5a68fd822c681cc930c7f3c03d3b551b650e744568a968fd` to
+`sha256:0b06fa00c1f212d6ec2820c1effae827732470f43ad7f6130cc76fec75153e2b`. The digests
+of the cases in `v0.2.0` are the old ones of this mapping. Test your own computation
+with the [example digests](release-scoped-contract.md#example-digests).
+
+## After the move
+
+The version of a release now tells whether you can take it:
+
+| Release | Before 1.0.0 | From 1.0.0 |
+| --- | --- | --- |
+| Breaking | Minor version, with **Breaking Changes** in the changelog | Major version, with **Breaking Changes** |
+| New cases, requests, or formats | Minor version | Minor version |
+| Fixes, such as a corrected case | Patch version | Patch version |
+
+A new minor version before 1.0.0 can therefore be breaking, so read the
+[changelog](../CHANGELOG.md) before you take one. A commit between two releases makes
+no promise at all. The [versioning rules](test-case-contract.md#versioning) are
+complete.
+
+## Consumer status
+
+Measured on 2026-12-29 on Windows with CPython 3.11, with the conformance collection
+and a synthetic adapter that supports all requests of the old layout. The two Probe
+versions gave the same results:
+
+| Corpus snapshot | Probe `v0.1.0` (`e216e60f4790777e44b1ae5d013dd9c90da312bf`) and `main` at `4aa412a7dbb5371dc606980f51f619b266b8b82b` |
+| --- | --- |
+| `v0.2.0` | 282 checks passed, exit code 0 |
+| `cdae3e72d27352200f5e15d0036792328e6eb1a9` | 1,596 checks passed, exit code 0 |
+| `08f8de2cfd68fd50843d77780705dc3639d1d51f` | Rejected before the adapter started, exit code 1: `schema identity urn:opentlv:corpus:schema:registry is not supported` |
+| The new snapshot with one case of the old layout | Rejected in the same way |
+| The old snapshot with one case of the new layout | **Not rejected.** The case is excluded as unsupported, the other 1,595 checks passed, exit code 0 |
+
+- **Old tools with the new layout fail safely.** They run no check.
+- **One mixture passes unnoticed.** The last row is why step 3 asks for a check of the
+  whole snapshot. OpenTLV/opentlv-probe#83 has to add it.
+- **No Probe runs the new layout yet.** OpenTLV/opentlv-probe#83 adopts it and records
+  the first verified pair of Corpus and Probe revisions. OpenTLV/opentlv-testlab#95
+  then adopts that pair.
+
+## Readiness for the release
+
+| Condition | State on 2026-12-29 |
+| --- | --- |
+| The new layout is on `main`, and hosted checks passed | Met: [Quality] and [Workflow analyzers] at `08f8de2cfd68fd50843d77780705dc3639d1d51f` |
+| Every case is equivalent to its old definition | Met: a separate script compared all 1,173 cases and both digests of each event |
+| Published tags are unchanged | Met: `v0.1.0-rc.1`, `v0.1.0`, and `v0.2.0` name the same tag objects on GitHub and in an earlier clone |
+| The changelog has **Breaking Changes** and names this guide | Met, under `Unreleased` |
+| Probe verified all requests with the new layout | Open: OpenTLV/opentlv-probe#83 |
+| The changelog has a dated `0.3.0` section, and a rehearsal without publishing passed | Open: part of [preparing the release](releasing.md#publish-a-release) |
+
+Publishing 0.3.0 is a separate decision of the maintainer.
+
+[Quality]: https://github.com/OpenTLV/opentlv-corpus/actions/runs/52510156439
+[Workflow analyzers]: https://github.com/OpenTLV/opentlv-corpus/actions/runs/52510156628
