@@ -32,8 +32,15 @@ EDITIONS = {
     ("lookup", "strict", "last"): 2,
     ("lookup", "strict", "any"): 2,
     ("lookup", "strict", "all"): 6,
+    ("lookup", "valid-input", "first"): 5,
+    ("lookup", "valid-input", "last"): 5,
+    ("lookup", "valid-input", "any"): 5,
     ("lookup", "valid-input", "all"): 6,
     ("encode", "strict", "sequence"): 3,
+    ("decode-encode", "strict", "sequence"): 4,
+    ("encode-decode", "strict", "sequence"): 4,
+    ("decode", "valid-input", "sequence"): 7,
+    ("encode", "valid-input", "sequence"): 8,
 }
 
 BIG = {"tag": {"width": 1, "byte_order": "big-endian"},
@@ -47,9 +54,21 @@ OTHER_SPELLING = {"tag": {"width": 1, "byte_order": "big-endian"},
                   "length": {"width": 1, "byte_order": "little-endian"}}
 
 
+# The tag and the length have different byte orders.
+MIXED = {"tag": {"width": 2, "byte_order": "big-endian"},
+         "length": {"width": 2, "byte_order": "little-endian"}}
+
+
+def sequence(*elements):
+    return [{"tag": tag, "value": value} for tag, value in elements]
+
+
 def accept(*elements):
-    return {"outcome": "accept",
-            "elements": [{"tag": tag, "value": value} for tag, value in elements]}
+    return {"outcome": "accept", "elements": sequence(*elements)}
+
+
+def encoded(octets):
+    return {"outcome": "accept", "octets": octets}
 
 
 def selected(*values):
@@ -90,9 +109,24 @@ def case(serial, request, configuration, members, *results, key="check"):
     }
 
 
-def decode(serial, octets, result, configuration=BIG):
-    return case(serial, ("decode", "strict", "sequence"), configuration,
+def decode(serial, octets, result, configuration=BIG, strictness="strict"):
+    return case(serial, ("decode", strictness, "sequence"), configuration,
                 {"octets": octets}, result, key="decode")
+
+
+def encode(serial, elements, result, configuration=BIG, strictness="strict"):
+    return case(serial, ("encode", strictness, "sequence"), configuration,
+                {"elements": sequence(*elements)}, result, key="encode")
+
+
+def decode_encode(serial, octets, end, configuration=BIG):
+    return case(serial, ("decode-encode", "strict", "sequence"), configuration,
+                {"octets": octets}, encoded(end), key="decode-encode")
+
+
+def encode_decode(serial, elements, end, configuration=BIG):
+    return case(serial, ("encode-decode", "strict", "sequence"), configuration,
+                {"elements": sequence(*elements)}, accept(*end), key="encode-decode")
 
 
 def lookup(serial, view, octets, tag, *results, configuration=BIG, strictness="strict"):
@@ -100,14 +134,26 @@ def lookup(serial, view, octets, tag, *results, configuration=BIG, strictness="s
                 {"octets": octets, "tag": tag}, *results, key=f"lookup-{view}")
 
 
+def renumbered(document, serial):
+    return {**document, "id": f"test.flat.{serial:06}"}
+
+
 def compare(*documents):
     checks, unclassified, _ = consistency.read_checks(documents)
     return consistency.compare_checks(checks, unclassified)
 
 
+def relation(comparison, name):
+    return next(item for item in comparison.outcomes if item.name == name)
+
+
 def outcome(comparison, view):
-    name = f"decode-lookup.strict.{view}"
-    return next(item for item in comparison.outcomes if item.relation.name == name)
+    return relation(comparison, f"decode-lookup.strict.{view}")
+
+
+def compared(comparison):
+    """The number of pairs of each relation that has any."""
+    return {item.name: item.pairs for item in comparison.outcomes if item.pairs}
 
 
 def findings(comparison):
@@ -204,8 +250,113 @@ CONTRADICTING = {
 }
 
 
-class RelationTests(unittest.TestCase):
-    """The comparison of one strict decode with one strict lookup."""
+# Configuration, octets, and the elements that they encode.
+SEQUENCES = {
+    "empty sequence": (BIG, "", ()),
+    "empty value": (BIG, "10002001ab", (("10", ""), ("20", "ab"))),
+    "repeated and unsorted tags": (
+        BIG, "2001ab1001cd2001ab", (("20", "ab"), ("10", "cd"), ("20", "ab"))),
+    "little-endian tag": (LITTLE_TAG, "341201ab", (("1234", "ab"),)),
+    "little-endian length": (LITTLE_LENGTH, "100200abcd", (("10", "abcd"),)),
+    "mixed byte orders": (MIXED, "12340100ab", (("1234", "ab"),)),
+}
+PAIR = (("10", "ab"), ("10", "cd"))
+SWAPPED = (("3412", "ab"),)
+CORRECT = (("1234", "ab"),)
+
+# The relation, its two checks, and the expected findings. The first check of
+# each pair is the first side. One of the two is wrong.
+WRONG_SEQUENCES = {
+    "strictness, dropped duplicate": (
+        "strictness.decode.sequence",
+        decode(1, "1001ab1001ab", accept(("10", "ab"), ("10", "ab"))),
+        decode(2, "1001ab1001ab", accept(("10", "ab")), strictness="valid-input"),
+        [("count", "elements[1]")]),
+    "strictness, extra element": (
+        "strictness.decode.sequence", decode(1, "1001ab", accept(("10", "ab"))),
+        decode(2, "1001ab", accept(("10", "ab"), ("10", "")), strictness="valid-input"),
+        [("count", "elements[1]")]),
+    "strictness, decoded byte order": (
+        "strictness.decode.sequence", decode(1, "341201ab", accept(*CORRECT), LITTLE_TAG),
+        decode(2, "341201ab", accept(*SWAPPED), LITTLE_TAG, "valid-input"),
+        [("tag", "elements[0].tag")]),
+    "strictness, decoded value": (
+        "strictness.decode.sequence", decode(1, "1001ab1001cd", accept(*PAIR)),
+        decode(2, "1001ab1001cd", accept(("10", "ab"), ("10", "ce")), strictness="valid-input"),
+        [("value", "elements[1].value")]),
+    "strictness, no elements": (
+        "strictness.decode.sequence", decode(1, "1001ab", accept()),
+        decode(2, "1001ab", accept(("10", "ab")), strictness="valid-input"),
+        [("count", "elements[0]")]),
+    "strictness, rejected valid octets": (
+        "strictness.decode.sequence", decode(1, "1001ab", reject("truncated.value")),
+        decode(2, "1001ab", accept(("10", "ab")), strictness="valid-input"),
+        [("outcome", "outcome")]),
+    "strictness, encoded byte order": (
+        "strictness.encode.sequence", encode(1, CORRECT, encoded("12340100ab"), MIXED),
+        encode(2, CORRECT, encoded("12340001ab"), MIXED, "valid-input"),
+        [("octets", "octets[2]")]),
+    "strictness, missing octets": (
+        "strictness.encode.sequence", encode(1, PAIR, encoded("1001ab1001cd")),
+        encode(2, PAIR, encoded("1001ab"), strictness="valid-input"), [("octets", "octets[3]")]),
+    "strictness, rejected representable elements": (
+        "strictness.encode.sequence", encode(1, PAIR, reject("unrepresentable.length")),
+        encode(2, PAIR, encoded("1001ab1001cd"), strictness="valid-input"),
+        [("outcome", "outcome")]),
+    "inverse, decoded byte order": (
+        "inverse.strict", decode(1, "341201ab", accept(*SWAPPED), LITTLE_TAG),
+        encode(2, CORRECT, encoded("341201ab"), LITTLE_TAG), [("tag", "elements[0].tag")]),
+    "inverse, encoded byte order": (
+        "inverse.strict", decode(1, "341201ab", accept(*CORRECT), LITTLE_TAG),
+        encode(2, CORRECT, encoded("123401ab"), LITTLE_TAG), [("octets", "octets[0]")]),
+    "inverse, decoded value": (
+        "inverse.strict", decode(1, "1001ab1001cd", accept(("10", "ab"), ("10", "ab"))),
+        encode(2, PAIR, encoded("1001ab1001cd")), [("value", "elements[1].value")]),
+    "inverse, dropped duplicate": (
+        "inverse.strict", decode(1, "1001ab1001cd", accept(("10", "ab"))),
+        encode(2, PAIR, encoded("1001ab1001cd")), [("count", "elements[1]")]),
+    "inverse, extra octets": (
+        "inverse.strict", decode(1, "1001ab", accept(("10", "ab"))),
+        encode(2, (("10", "ab"),), encoded("1001ab00")), [("octets", "octets[3]")]),
+    "inverse, rejected octets of an encode": (
+        "inverse.strict", decode(1, "1001ab", reject("truncated.value")),
+        encode(2, (("10", "ab"),), encoded("1001ab")), [("outcome", "outcome")]),
+    "inverse, rejected elements of a decode": (
+        "inverse.strict", decode(1, "1001ab", accept(("10", "ab"))),
+        encode(2, (("10", "ab"),), reject("unrepresentable.tag")), [("outcome", "outcome")]),
+    "inverse of valid input, decoded length": (
+        "inverse.valid-input",
+        decode(1, "100100ab", accept(("10", "ab00")), LITTLE_LENGTH, "valid-input"),
+        encode(2, (("10", "ab"),), encoded("100100ab"), LITTLE_LENGTH, "valid-input"),
+        [("value", "elements[0].value")]),
+    "inverse of valid input, encoded length": (
+        "inverse.valid-input",
+        decode(1, "100100ab", accept(("10", "ab")), LITTLE_LENGTH, "valid-input"),
+        encode(2, (("10", "ab"),), encoded("100001ab"), LITTLE_LENGTH, "valid-input"),
+        [("octets", "octets[1]")]),
+    "decode and encode, lost element": (
+        "round-trip.decode-encode.decode", decode(1, "1001ab1001cd", accept(*PAIR)),
+        decode_encode(2, "1001ab1001cd", "1001ab"), [("octets", "octets[3]")]),
+    "decode and encode, rejected start": (
+        "round-trip.decode-encode.decode", decode(1, "1001ab", reject("truncated.value")),
+        decode_encode(2, "1001ab", "1001ab"), [("outcome", "outcome")]),
+    "decode and encode, byte order of the end": (
+        "round-trip.decode-encode.encode", encode(1, CORRECT, encoded("341201ab"), LITTLE_TAG),
+        decode_encode(2, "341201ab", "123401ab", LITTLE_TAG), [("octets", "octets[0]")]),
+    "encode and decode, lost element": (
+        "round-trip.encode-decode.encode", encode(1, PAIR, encoded("1001ab1001cd")),
+        encode_decode(2, PAIR, (("10", "cd"),)), [("count", "elements[0]")]),
+    "encode and decode, rejected start": (
+        "round-trip.encode-decode.encode", encode(1, PAIR, reject("unrepresentable.tag")),
+        encode_decode(2, PAIR, PAIR), [("outcome", "outcome")]),
+    "encode and decode, byte order of the end": (
+        "round-trip.encode-decode.decode", decode(1, "341201ab", accept(*CORRECT), LITTLE_TAG),
+        encode_decode(2, CORRECT, SWAPPED, LITTLE_TAG), [("tag", "elements[0].tag")]),
+}
+
+
+class LookupRelationTests(unittest.TestCase):
+    """The comparison of one decode with one lookup."""
 
     def test_correct_expectations_agree(self):
         for name, (octets, configuration, decoded, tag, *results) in AGREEING.items():
@@ -232,6 +383,28 @@ class RelationTests(unittest.TestCase):
                 result = outcome(comparison, view)
                 self.assertEqual((result.status, result.pairs, result.contradicting),
                                  ("contradiction", 1, 1))
+
+    def test_valid_input_is_compared_in_the_same_way(self):
+        for name, (octets, configuration, decoded, tag, *results) in AGREEING.items():
+            if decoded["outcome"] == "reject":
+                continue
+            for view, expected in zip(VIEWS, results):
+                with self.subTest(name, view=view):
+                    comparison = compare(
+                        decode(1, octets, decoded, configuration, "valid-input"),
+                        lookup(2, view, octets, tag, *(expected if view == "any" else (expected,)),
+                               configuration=configuration, strictness="valid-input"))
+                    self.assertEqual(compared(comparison), {f"decode-lookup.valid-input.{view}": 1})
+                    self.assertEqual(comparison.contradictions, [])
+        for name, (view, (octets, decoded), tag, wrong, expected) in CONTRADICTING.items():
+            if decoded["outcome"] == "reject" or wrong[0]["outcome"] == "reject":
+                continue
+            with self.subTest(name):
+                comparison = compare(decode(1, octets, decoded, strictness="valid-input"),
+                                     lookup(2, view, octets, tag, *wrong, strictness="valid-input"))
+                self.assertEqual(findings(comparison), expected)
+                self.assertEqual({item.relation for item in comparison.contradictions},
+                                 {f"decode-lookup.valid-input.{view}"})
 
     def test_wrong_decode_is_found(self):
         correct = lookup(2, "all", REPEATED[0], "10", selected("ab", "cd", "ab"))
@@ -286,6 +459,168 @@ class RelationTests(unittest.TestCase):
                     compare(decode(1, *REPEATED), document)
 
 
+class SequenceRelationTests(unittest.TestCase):
+    """The comparisons of decodes, encodes, and round trips."""
+
+    def test_correct_expectations_agree(self):
+        for name, (configuration, octets, elements) in SEQUENCES.items():
+            with self.subTest(name):
+                comparison = compare(
+                    decode(1, octets, accept(*elements), configuration),
+                    decode(2, octets, accept(*elements), configuration, "valid-input"),
+                    encode(3, elements, encoded(octets), configuration),
+                    encode(4, elements, encoded(octets), configuration, "valid-input"),
+                    decode_encode(5, octets, octets, configuration),
+                    encode_decode(6, elements, elements, configuration))
+                self.assertEqual(comparison.contradictions, [])
+                # A decode and an encode have two equal keys, but are one pair.
+                self.assertEqual(compared(comparison), {
+                    "strictness.decode.sequence": 1, "strictness.encode.sequence": 1,
+                    "inverse.strict": 1, "inverse.valid-input": 1,
+                    "round-trip.decode-encode.decode": 1, "round-trip.decode-encode.encode": 1,
+                    "round-trip.encode-decode.encode": 1, "round-trip.encode-decode.decode": 1})
+
+    def test_wrong_expectation_is_found(self):
+        for name, (expected_relation, first, second, expected) in WRONG_SEQUENCES.items():
+            for documents in ((first, second), (second, first)):
+                with self.subTest(name, first=documents[0]["id"]):
+                    comparison = compare(*documents)
+                    self.assertEqual(findings(comparison), expected)
+                    item = comparison.contradictions[0]
+                    self.assertEqual((item.relation, item.first[:16], item.second[:16]),
+                                     (expected_relation, first["id"], second["id"]))
+                    # No other relation compares the two checks.
+                    self.assertEqual(compared(comparison), {expected_relation: 1})
+                    self.assertEqual(relation(comparison, expected_relation).contradicting, 1)
+
+    def test_every_sequence_relation_has_a_contradiction(self):
+        self.assertEqual({item[0] for item in WRONG_SEQUENCES.values()},
+                         {item.name for item in consistency.RELATIONS
+                          if "lookup" not in item.name})
+
+    def test_one_wrong_check_is_named_by_every_relation(self):
+        comparison = compare(
+            decode(1, "341201ab", accept(*CORRECT), LITTLE_TAG),
+            decode(2, "341201ab", accept(*CORRECT), LITTLE_TAG, "valid-input"),
+            encode(3, CORRECT, encoded("123401ab"), LITTLE_TAG),
+            encode(4, CORRECT, encoded("341201ab"), LITTLE_TAG, "valid-input"),
+            decode_encode(5, "341201ab", "341201ab", LITTLE_TAG),
+            encode_decode(6, CORRECT, CORRECT, LITTLE_TAG))
+        self.assertEqual([(item.relation, item.first, item.second)
+                          for item in comparison.contradictions],
+                         [("strictness.encode.sequence", "test.flat.000003/encode",
+                           "test.flat.000004/encode"),
+                          ("inverse.strict", "test.flat.000001/decode", "test.flat.000003/encode")])
+        # The wrong octets are not the start of the round trip, so this is a gap.
+        gap = relation(comparison, "round-trip.decode-encode.encode")
+        self.assertEqual((gap.status, [side.unmatched for side in gap.sides]),
+                         ("not-compared", [[["test.flat.000003/encode"]],
+                                           [["test.flat.000005/decode-encode"]]]))
+
+    def test_diagnostics_show_the_difference_and_the_lengths(self):
+        for name, expected in {
+                "strictness, dropped duplicate":
+                    "strictness.decode.sequence: consistency.count at elements[1]: "
+                    "test.flat.000001/decode has 10/ab (2 elements), "
+                    "test.flat.000002/decode has nothing (1 elements)",
+                "inverse, decoded byte order":
+                    "inverse.strict: consistency.tag at elements[0].tag: "
+                    'test.flat.000001/decode has "3412", test.flat.000002/encode has "1234"',
+                "decode and encode, lost element":
+                    "round-trip.decode-encode.decode: consistency.octets at octets[3]: "
+                    "test.flat.000001/decode has 10 (6 octets), "
+                    "test.flat.000002/decode-encode has nothing (3 octets)"}.items():
+            with self.subTest(name):
+                _, first, second, _ = WRONG_SEQUENCES[name]
+                self.assertEqual([str(item) for item in compare(first, second).contradictions],
+                                 [expected])
+
+
+class StrictnessLookupTests(unittest.TestCase):
+    """The comparison of a strict lookup with a valid-input lookup."""
+
+    def compare(self, view, first, second):
+        return compare(lookup(1, view, REPEATED[0], "10", *first),
+                       lookup(2, view, REPEATED[0], "10", *second, strictness="valid-input"))
+
+    def test_equal_expectations_agree(self):
+        for view, results in {"first": [selected("ab")], "last": [selected()],
+                              "any": [selected("ab"), selected("cd")],
+                              "all": [selected("ab", "cd", "ab")]}.items():
+            with self.subTest(view):
+                comparison = self.compare(view, results, results)
+                self.assertEqual(comparison.contradictions, [])
+                self.assertEqual(compared(comparison), {f"strictness.lookup.{view}": 1})
+
+    def test_different_expectations_are_found(self):
+        both = [selected("ab"), selected("cd")]
+        for view, first, second, expected in (
+                ("first", [selected("ab")], [selected("cd")], [("value", "selected[0]")]),
+                ("last", [selected("")], [selected()], [("presence", "selected")]),
+                ("last", [selected()], [selected("")], [("presence", "selected")]),
+                ("all", [selected("ab", "ab")], [selected("ab")], [("count", "selected[1]")]),
+                ("any", both, both[:1], [("alternative-missing", "alternatives[1]")]),
+                ("any", both[1:], both, [("alternative-extra", "alternatives[0]")]),
+                ("any", both, both[::-1], [("alternative-order", "alternatives[0]")]),
+                ("any", [selected()], both, [("presence", "selected")]),
+                ("any", both, [selected()], [("presence", "selected")]),
+                ("first", [reject("truncated.value")], [selected("ab")], [("outcome", "outcome")]),
+                ("any", [reject("truncated.value")], both, [("outcome", "outcome")])):
+            with self.subTest(view, first=first, second=second):
+                comparison = self.compare(view, first, second)
+                self.assertEqual(findings(comparison), expected)
+                self.assertEqual({item.relation for item in comparison.contradictions},
+                                 {f"strictness.lookup.{view}"})
+                # Both values are stated by a case, so none is marked.
+                self.assertNotIn("derived", str(comparison.contradictions[0]))
+
+
+class RepeatedSubjectTests(unittest.TestCase):
+    """The comparison of the checks of one request with each other."""
+
+    def test_different_expectations_are_found(self):
+        for name, first, second, expected in (
+                ("reason", decode(1, "10", reject("truncated.value")),
+                 decode(2, "10", reject("truncated.header.length")), ("reason", "reason")),
+                ("outcome", encode(1, PAIR, encoded("")),
+                 encode(2, PAIR, reject("unrepresentable.tag")), ("outcome", "outcome")),
+                ("elements", decode(1, "1001ab", accept(("10", "ab")), strictness="valid-input"),
+                 decode(2, "1001ab", accept(("11", "ab")), strictness="valid-input"),
+                 ("tag", "elements[0].tag")),
+                ("octets", decode_encode(1, "1001ab", "1001ab"),
+                 decode_encode(2, "1001ab", "1001ac"), ("octets", "octets[2]")),
+                ("round trip", encode_decode(1, PAIR, PAIR), encode_decode(2, PAIR, PAIR[:1]),
+                 ("count", "elements[1]")),
+                ("alternatives", lookup(1, "any", "1001ab", "10", selected("ab")),
+                 lookup(2, "any", "1001ab", "10", selected("ab"), selected("cd")),
+                 ("alternative-extra", "alternatives[1]"))):
+            with self.subTest(name):
+                comparison = compare(second, first)
+                self.assertEqual(findings(comparison), [expected])
+                item = comparison.contradictions[0]
+                self.assertEqual((item.relation, item.first[:16], item.second[:16]),
+                                 ("repeated-subject", first["id"], second["id"]))
+
+    def test_every_pair_is_compared_and_counted(self):
+        right, wrong = accept(("10", "ab")), accept(("10", "cd"))
+        comparison = compare(
+            decode(4, "1001ab", wrong), decode(3, "1001ab", right), decode(1, "1001ab", right),
+            encode(2, PAIR, encoded("1001ab1001cd")), encode(5, PAIR, encoded("1001ab1001cd")),
+            # Not repeated: another strictness, input, or spelling.
+            decode(6, "1001ab", right, strictness="valid-input"), decode(7, "1001cd", wrong),
+            decode(8, "1001ab", wrong, OTHER_SPELLING))
+        repeated = relation(comparison, "repeated-subject")
+        self.assertEqual((repeated.pairs, repeated.contradicting, repeated.repeated), (4, 2, 2))
+        self.assertEqual([(item.first[10:16], item.second[10:16])
+                          for item in repeated.contradictions],
+                         [("000001", "000004"), ("000003", "000004")])
+        lines = consistency.report_lines(comparison)
+        index = lines.index("  repeated-subject: contradiction")
+        self.assertEqual(lines[index + 1:index + 4],
+                         ["    pairs: 4, 2 agreeing, 2 contradicting",
+                          "    subjects with several checks: 2", "requests:"])
+
+
 class MatchingTests(unittest.TestCase):
     """Which checks are compared, and how the others are counted."""
 
@@ -334,7 +669,7 @@ class MatchingTests(unittest.TestCase):
                              lookup(4, "all", EMPTY[0], "20", selected("cd")))
         result = outcome(comparison, "all")
         self.assertEqual((result.pairs, result.contradicting), (4, 2))
-        self.assertEqual([(item.first, item.second) for item in comparison.contradictions],
+        self.assertEqual([(item.first, item.second) for item in result.contradictions],
                          [("test.flat.000001/decode", "test.flat.000004/lookup-all"),
                           ("test.flat.000003/decode", "test.flat.000004/lookup-all")])
         self.assertEqual(self.side(comparison, "all", 0), (1, 1, []))
@@ -355,14 +690,97 @@ class MatchingTests(unittest.TestCase):
         self.assertEqual(usage["decode strict sequence"], (2, 1))
         self.assertEqual(usage["lookup strict last"], (1, 0))
         self.assertEqual(usage["lookup strict first"], (0, 0))
-        # No implemented relation has this request, so it is not a gap.
-        self.assertEqual(usage["encode strict sequence"], (1, None))
+        self.assertEqual(usage["encode strict sequence"], (1, 1))
 
-    def test_valid_input_is_not_compared_with_a_strict_decode(self):
-        comparison = compare(decode(1, *EMPTY), lookup(2, "all", EMPTY[0], "20", selected("cd"),
-                                                       strictness="valid-input"))
-        self.assertEqual(comparison.contradictions, [])
-        self.assertEqual(outcome(comparison, "all").status, "not-compared")
+    def test_a_repeated_subject_is_no_counterpart_of_a_request(self):
+        comparison = compare(decode(1, *EMPTY), decode(2, *EMPTY))
+        self.assertEqual(compared(comparison), {"repeated-subject": 1})
+        usage = {str(item.request): (item.subjects, item.unmatched) for item in comparison.requests}
+        self.assertEqual(usage["decode strict sequence"], (1, 1))
+
+    def test_other_combinations_are_not_compared(self):
+        # Each pair would contradict if it were compared.
+        for name, first, second in (
+                ("strict decode, valid-input lookup", decode(1, *EMPTY),
+                 lookup(2, "all", EMPTY[0], "20", selected("cd"), strictness="valid-input")),
+                ("strict decode, valid-input encode", decode(1, "1001ab", accept(("10", "ab"))),
+                 encode(2, (("10", "ab"),), encoded("1001ac"), strictness="valid-input")),
+                ("valid-input decode, round trip",
+                 decode(1, "1001ab", accept(("10", "ab")), strictness="valid-input"),
+                 decode_encode(2, "1001ab", "1001ac")),
+                ("valid-input encode, round trip",
+                 encode(1, PAIR, encoded("1001ab1001cd"), strictness="valid-input"),
+                 encode_decode(2, PAIR, PAIR[:1])),
+                ("two views", lookup(1, "first", EMPTY[0], "20", selected("ab")),
+                 lookup(2, "all", EMPTY[0], "20", selected("cd"))),
+                ("two directions", decode_encode(1, "1001ab", "1001ab"),
+                 encode_decode(2, (("10", "ab"),), ()))):
+            with self.subTest(name):
+                self.assertEqual(compared(compare(first, second)), {})
+
+    def test_another_configuration_is_a_gap(self):
+        # The same octets and elements, with a byte order that was changed in
+        # the configuration of one case only.
+        other = copy.deepcopy(MIXED)
+        other["length"]["byte_order"] = "big-endian"
+        octets, elements = "12340000", (("1234", ""),)
+        for name, first, second in (
+                ("strictness.decode.sequence", decode(1, octets, accept(*elements), MIXED),
+                 decode(2, octets, accept(*elements), other, "valid-input")),
+                ("strictness.encode.sequence", encode(1, elements, encoded(octets), MIXED),
+                 encode(2, elements, encoded(octets), other, "valid-input")),
+                ("inverse.strict", decode(1, octets, accept(*elements), MIXED),
+                 encode(2, elements, encoded(octets), other)),
+                ("round-trip.decode-encode.decode", decode(1, octets, accept(*elements), MIXED),
+                 decode_encode(2, octets, octets, other)),
+                ("round-trip.encode-decode.encode", encode(1, elements, encoded(octets), MIXED),
+                 encode_decode(2, elements, elements, other))):
+            with self.subTest(name):
+                comparison = compare(first, second)
+                self.assertEqual(compared(comparison), {})
+                result = relation(comparison, name)
+                self.assertEqual(result.status, "not-compared")
+                self.assertEqual([len(side.unmatched) for side in result.sides], [1, 1])
+
+    def test_rejections_that_cannot_have_a_counterpart_are_outside(self):
+        comparison = compare(
+            decode(1, "10", reject("truncated.header.length")),
+            encode(2, (("1000", ""),), reject("unrepresentable.tag")),
+            lookup(3, "first", "10", "10", reject("truncated.header.length")),
+            decode(4, "1001ab", accept(("10", "ab"))))
+        counts = {item.name: [(side.subjects, side.matched, side.outside, len(side.unmatched))
+                              for side in item.sides] for item in comparison.outcomes}
+        self.assertEqual(counts["decode-lookup.strict.first"], [(2, 1, 0, 1), (1, 1, 0, 0)])
+        self.assertEqual(counts["decode-lookup.strict.last"], [(2, 0, 0, 2), (0, 0, 0, 0)])
+        self.assertEqual(counts["strictness.decode.sequence"], [(2, 0, 1, 1), (0, 0, 0, 0)])
+        self.assertEqual(counts["strictness.encode.sequence"], [(1, 0, 1, 0), (0, 0, 0, 0)])
+        self.assertEqual(counts["strictness.lookup.first"], [(1, 0, 1, 0), (0, 0, 0, 0)])
+        self.assertEqual(counts["inverse.strict"], [(2, 0, 1, 1), (1, 0, 1, 0)])
+        self.assertEqual(counts["round-trip.decode-encode.decode"], [(2, 0, 1, 1), (0, 0, 0, 0)])
+        self.assertEqual(counts["round-trip.encode-decode.encode"], [(1, 0, 1, 0), (0, 0, 0, 0)])
+
+    def test_a_subject_with_an_accepting_check_is_not_outside(self):
+        comparison = compare(decode(1, "1001ab", reject("truncated.value")),
+                             decode(2, "1001ab", accept(("10", "ab"))))
+        side = relation(comparison, "inverse.strict").sides[0]
+        self.assertEqual((side.outside, side.unmatched),
+                         (0, [["test.flat.000001/decode", "test.flat.000002/decode"]]))
+
+    def test_a_contradicting_rejection_is_not_outside(self):
+        comparison = compare(decode(1, "1001ab", reject("truncated.value")),
+                             encode(2, (("10", "ab"),), encoded("1001ab")))
+        self.assertEqual([(side.matched, side.outside)
+                          for side in relation(comparison, "inverse.strict").sides],
+                         [(1, 0), (1, 0)])
+
+    def test_two_checks_can_share_either_half(self):
+        # The first encode has the octets of the decode, the second its elements.
+        comparison = compare(decode(1, "1001ab", accept(("10", "ab"))),
+                             encode(2, (("10", "cd"),), encoded("1001ab")),
+                             encode(3, (("10", "ab"),), encoded("1001ac")))
+        self.assertEqual(findings(comparison),
+                         [("value", "elements[0].value"), ("octets", "octets[2]")])
+        self.assertEqual(compared(comparison), {"inverse.strict": 2})
 
     def test_edition_is_irrelevant(self):
         second = lookup(2, "first", EMPTY[0], "20", selected("cd"))
@@ -397,23 +815,23 @@ class ReportTests(unittest.TestCase):
             "decode-lookup.strict.last: not-compared",
             "decode-lookup.strict.any: not-compared",
             "decode-lookup.strict.all: not-compared",
-            "decode-lookup.valid-input.first: not-implemented",
-            "decode-lookup.valid-input.last: not-implemented",
-            "decode-lookup.valid-input.any: not-implemented",
-            "decode-lookup.valid-input.all: not-implemented",
-            "strictness.decode.sequence: not-implemented",
-            "strictness.encode.sequence: not-implemented",
-            "strictness.lookup.first: not-implemented",
-            "strictness.lookup.last: not-implemented",
-            "strictness.lookup.any: not-implemented",
-            "strictness.lookup.all: not-implemented",
-            "inverse.strict: not-implemented",
-            "inverse.valid-input: not-implemented",
-            "round-trip.decode-encode.decode: not-implemented",
-            "round-trip.decode-encode.encode: not-implemented",
-            "round-trip.encode-decode.encode: not-implemented",
-            "round-trip.encode-decode.decode: not-implemented",
-            "repeated-subject: not-implemented",
+            "decode-lookup.valid-input.first: not-compared",
+            "decode-lookup.valid-input.last: not-compared",
+            "decode-lookup.valid-input.any: not-compared",
+            "decode-lookup.valid-input.all: not-compared",
+            "strictness.decode.sequence: not-compared",
+            "strictness.encode.sequence: not-compared",
+            "strictness.lookup.first: not-compared",
+            "strictness.lookup.last: not-compared",
+            "strictness.lookup.any: not-compared",
+            "strictness.lookup.all: not-compared",
+            "inverse.strict: not-compared",
+            "inverse.valid-input: not-compared",
+            "round-trip.decode-encode.decode: not-compared",
+            "round-trip.decode-encode.encode: not-compared",
+            "round-trip.encode-decode.encode: not-compared",
+            "round-trip.encode-decode.decode: not-compared",
+            "repeated-subject: not-compared",
         ])
 
     def test_order_of_documents_is_irrelevant(self):
@@ -433,7 +851,19 @@ class ReportTests(unittest.TestCase):
              ("first", "000020", "000001"), ("first", "000020", "000032"),
              ("last", "000003", "000033"), ("last", "000020", "000033"),
              *[("any", "000003", "000030")] * 4, *[("any", "000020", "000030")] * 4,
-             ("all", "000003", "000031"), ("all", "000020", "000031")])
+             ("all", "000003", "000031"), ("all", "000020", "000031"),
+             ("repeated-subject", "000001", "000032")])
+        documents += [document for index, (_, first, second, _) in
+                      enumerate(WRONG_SEQUENCES.values())
+                      for document in (renumbered(first, 100 + index),
+                                       renumbered(second, 200 + index))]
+        comparison = compare(*documents)
+        expected = consistency.report_lines(comparison, list_unmatched=True)
+        names = [item.name for item in comparison.outcomes]
+        order = [(names.index(item.relation), item.first, item.second)
+                 for item in comparison.contradictions]
+        self.assertEqual(order, sorted(order))
+        self.assertGreater(len({item.relation for item in comparison.contradictions}), 10)
         generator = random.Random(114)
         for _ in range(20):
             generator.shuffle(documents)
@@ -463,7 +893,7 @@ class CommandTests(unittest.TestCase):
         self.registry["namespaces"].append({
             "id": "test.flat", "collection": "conformance", "purpose": "Synthetic cases",
             "standards": [{"ref": STANDARD.format(edition), "rules": "flat"}
-                          for edition in (1, 2, 6)],
+                          for edition in range(1, 9)],
             "highest_serial": 9, "status": "open"})
         for source in (*ROOT.glob("schemas/*.json"), *ROOT.glob("fixed/*.md")):
             self.write(source.relative_to(ROOT).as_posix(), source.read_bytes())
@@ -487,9 +917,13 @@ class CommandTests(unittest.TestCase):
     def write_cases(self, *documents):
         paths = []
         for document in documents:
-            clause = {"decode": "decode.accept", "lookup": "lookup.accept"}
+            clause = {("decode", "strict"): "decode.accept", ("lookup", "strict"): "lookup.accept",
+                      ("encode", "strict"): "encode.accept",
+                      ("decode", "valid-input"): "valid-input.decode",
+                      ("decode-encode", "strict"): "decode-encode.result"}
             assertion = document["normative"]["assertions"][0]
-            assertion["clauses"] = [clause[assertion["request"]["operation"]]]
+            request = assertion["request"]
+            assertion["clauses"] = [clause[request["operation"], request["strictness"]]]
             paths.append(f"fixed/cases/{document['id']}.json")
             self.write_json(paths[-1], document)
         self.write("REUSE.toml", ("version = 1\n\n[[annotations]]\npath = " + json.dumps(paths)
@@ -513,7 +947,7 @@ class CommandTests(unittest.TestCase):
                       "    lookup strict first: 1 subjects, 1 matched, 0 outside, 0 unmatched\n",
                       output)
         self.assertTrue(output.endswith("consistency check: 1 pairs, 0 contradicting; "
-                                        "3 relations without pairs, 17 not implemented\n"), output)
+                                        "20 relations without pairs\n"), output)
         self.assertNotIn("unmatched: ", output)
         self.assertIn("      unmatched: test.flat.000002/decode\n",
                       self.run_command("--unmatched")[1])
@@ -527,6 +961,23 @@ class CommandTests(unittest.TestCase):
                       'test.flat.000001/decode has [""] (derived), '
                       "test.flat.000002/lookup-all has []\n", output)
         self.assertEqual({path: path.read_bytes() for path in self.root.rglob("*.json")}, before)
+
+    def test_sequences_are_compared(self):
+        self.write_cases(decode(1, "1001ab", accept(("10", "ab"))),
+                         encode(2, (("10", "ab"),), encoded("1001ab")),
+                         decode(3, "1001ab", accept(("10", "ab")), strictness="valid-input"),
+                         decode_encode(4, "1001ab", "1001ac"))
+        status, output, errors = self.run_command()
+        self.assertEqual((status, errors), (1, ""))
+        for line in ("  strictness.decode.sequence: agreement\n", "  inverse.strict: agreement\n",
+                     "  round-trip.decode-encode.decode: contradiction\n",
+                     "  round-trip.decode-encode.encode: contradiction\n",
+                     "  round-trip.encode-decode.encode: not-compared\n",
+                     "  round-trip.decode-encode.encode: consistency.octets at octets[2]: "
+                     "test.flat.000002/encode has ab (3 octets), "
+                     "test.flat.000004/decode-encode has ac (3 octets)\n",
+                     "consistency check: 4 pairs, 2 contradicting; 17 relations without pairs\n"):
+            self.assertIn(line, output)
 
     def test_only_active_cases_are_compared(self):
         first = decode(1, *EMPTY)

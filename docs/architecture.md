@@ -333,5 +333,5 @@ It can enter the Corpus in two ways:
 | [Universal test case contract](test-case-contract.md) | Member names, canonical representation, identity, digest, lifecycle, registry, compatibility, and versioning | Version 1 (#6), approved (#9) |
 | JSON Schemas (`schemas/`) | The machine-readable case, domain payload, registry, and lifecycle log schemas | Version 1 (#7), approved (#9) |
 | [Integrity checks](integrity.md) | Collection and history checks, with contributor tests under `tests/` | Version 1 (#8) |
-| [Expectation consistency](expectation-consistency.md) | Which expected results of different Fixed TLV checks are compared, how contradictions and gaps are reported, and what agreement does not show | Defined (#113); strict decode and lookup implemented (#114), the other relations (#115) and the hook and CI step (#116) not yet |
+| [Expectation consistency](expectation-consistency.md) | Which expected results of different Fixed TLV checks are compared, how contradictions and gaps are reported, and what agreement does not show | Defined (#113) and implemented (#114, #115); the hook and CI step (#116) not yet |
 | [Contract approval](contract-approval.md) | The review that approved the initial data contract, its evidence, and the follow-up scope | Record (#9) |
