@@ -1,0 +1,61 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case",
+  "id": "example.case.900817",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:ber",
+      "rules": "framing"
+    },
+    "configuration": {},
+    "input": {
+      "octets": "048180abababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababab"
+    },
+    "assertions": [
+      {
+        "key": "decode",
+        "request": {
+          "operation": "decode",
+          "strictness": "strict",
+          "view": "sequence"
+        },
+        "clauses": [
+          "length.long"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "elements": [
+              {
+                "identifier": "04",
+                "length_form": "definite",
+                "contents": "abababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababab"
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Smallest length that needs the long form",
+    "tags": [],
+    "oracle": {
+      "kind": "specification",
+      "rationale": "The initial octet 81 announces one count octet with the value 128 (length.long). The 128 octets that follow are the contents.",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "example-author"
+        ],
+        "date": "2026-12-29"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "example-author"
+      ],
+      "license": "MIT"
+    }
+  }
+}

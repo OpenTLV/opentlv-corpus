@@ -22,7 +22,7 @@ the domain directories.
 | `test_integrity.py` | Tests of `scripts/integrity.py`, run by the `integrity-tests` hook | None; see [tests](../docs/integrity.md#tests) |
 | `test_consistency.py` | Tests of `scripts/consistency.py`, run by the same hook, with a synthetic collection in which one expected result at a time is altered | None; see [tests](../docs/expectation-consistency.md#tests) |
 
-`<schema>` is the file name of a schema without `.schema.json`: `case`, `fixed`,
+`<schema>` is the file name of a schema without `.schema.json`: `case`, `fixed`, `ber`,
 `registry`, or `lifecycle`.
 
 ### Schema fixtures
@@ -38,9 +38,11 @@ examples.
 | --- | --- |
 | `valid/case/` | Valid against the case schema. Its format is hypothetical, so no payload schema accepts it: it shows that the envelope names no format |
 | `valid/fixed/` | Valid against the case schema and the Fixed payload schema. The input has every property that a request of the fixture guarantees |
+| `valid/ber/` | Valid against the case schema and the BER payload schema |
 | `valid/registry/`, `valid/lifecycle/` | Valid against the registry or lifecycle schema. The registry fixture has additions that a later release could make |
 | `invalid/case/` | Invalid against the case schema |
 | `invalid/fixed/` | Valid against the case schema and invalid against the Fixed payload schema, so the payload schema alone rejects it |
+| `invalid/ber/` | Valid against the case schema and invalid against the BER payload schema |
 | `invalid/registry/`, `invalid/lifecycle/` | Invalid against the registry or lifecycle schema |
 
 The name of a Fixed fixture starts with the requests that it is about:
@@ -53,6 +55,12 @@ The name of a Fixed fixture starts with the requests that it is about:
 | `encode-strict-`, `encode-valid-input-` | `encode` with this strictness |
 | `round-trip-` | `decode-encode` or `encode-decode` |
 | `*-both-strictnesses` | Both strictness values of an operation in one case |
+
+The name of a BER fixture starts with `decode-strict-`, the only registered request. The rest
+names the subject, or the defect of an invalid fixture. The valid fixtures cover identifiers in
+the shortest, a longer, and an incomplete form, both forms of the length, the
+end-of-contents octets, and each leaf reason. Their expected results follow the
+[BER-TLV contract](../ber/README.md), but they are not conformance cases.
 
 Each invalid fixture is a valid document with one defect, and its file name
 names the defect, for example `width-nine.json`.
@@ -86,6 +94,13 @@ Some differences between requests need several fixtures:
 - **Numbered identities.** `schema-numbered.json`, `standard-ref-numbered.json`, and
   `payload-schema-numbered.json` show that the schemas accept no number in an
   identity. The integrity check rejects the whole snapshot.
+- **BER identifiers.** An input can have an invalid identifier, but an expected element cannot.
+  `valid/ber/decode-strict-tag-non-minimal-low-number.json` expects the rejection of `9f1c`.
+  `invalid/ber/decode-strict-identifier-high-form-number-30.json` has the element `1f1e`, which
+  no decode returns.
+- **BER requests.** `invalid/ber/decode-strict-request-*.json` have requests that BER does not
+  register. Some of them are registered for Fixed or
+  [planned](../docs/ber-coverage-matrix.md#request-matrix), and neither makes them valid.
 - **Expected values.** No fixture shows a wrong selection, such as a dropped or
   reordered value, because a schema cannot decide which values are correct.
 
@@ -98,8 +113,9 @@ repository root.
 
 | Hook | Validates | Against |
 | --- | --- | --- |
-| `case-schema` | `<domain>/cases/`, `examples/cases/`, `tests/valid/case/`, `tests/valid/fixed/`, `tests/invalid/fixed/` | `schemas/case.schema.json` |
+| `case-schema` | `<domain>/cases/`, `examples/cases/`, `tests/valid/case/`, `tests/valid/fixed/`, `tests/invalid/fixed/`, `tests/valid/ber/`, `tests/invalid/ber/` | `schemas/case.schema.json` |
 | `fixed-payload-schema` | `fixed/cases/`, `examples/cases/`, `tests/valid/fixed/` | `schemas/fixed.schema.json` |
+| `ber-payload-schema` | `ber/cases/`, `tests/valid/ber/` | `schemas/ber.schema.json` |
 | `registry-schema` | `registry.json`, `tests/valid/registry/` | `schemas/registry.schema.json` |
 | `lifecycle-schema` | `lifecycle.json`, `examples/lifecycle.json`, `tests/valid/lifecycle/` | `schemas/lifecycle.schema.json` |
 | `*-invalid-fixtures` | `tests/invalid/<schema>/` | `tests/invalid/<schema>.schema.json` |
@@ -111,7 +127,7 @@ patterns as Python regular expressions, which accept more than the default
 ECMA-262 ones; for example, `$` also matches before a final LF. A fixture
 that these hooks reject is therefore rejected by both kinds of validator.
 
-`fixed-payload-schema` selects its files by path, because each format has its own
+`fixed-payload-schema` and `ber-payload-schema` select their files by path, because each format has its own
 domain directory. The `integrity` hook requires that a hook validates the payload
 schema of every registered format, so a case of a new format fails until its payload
 schema has a hook; see

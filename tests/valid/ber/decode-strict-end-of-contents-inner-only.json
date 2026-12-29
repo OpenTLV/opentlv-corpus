@@ -1,0 +1,56 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case",
+  "id": "example.case.900842",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:ber",
+      "rules": "framing"
+    },
+    "configuration": {},
+    "input": {
+      "octets": "308030800000"
+    },
+    "assertions": [
+      {
+        "key": "decode",
+        "request": {
+          "operation": "decode",
+          "strictness": "strict",
+          "view": "sequence"
+        },
+        "clauses": [
+          "decode.reject",
+          "end-of-contents.match"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "reject",
+            "reason": "truncated.end-of-contents"
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "End-of-contents octets for only one of two open elements",
+    "tags": [],
+    "oracle": {
+      "kind": "specification",
+      "rationale": "The two zero octets end the inner element (end-of-contents.match). The outer element is still open when the input ends.",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "example-author"
+        ],
+        "date": "2026-12-29"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "example-author"
+      ],
+      "license": "MIT"
+    }
+  }
+}

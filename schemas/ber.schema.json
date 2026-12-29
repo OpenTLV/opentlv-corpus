@@ -1,0 +1,329 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:opentlv:corpus:schema:ber",
+  "title": "BER-TLV payload",
+  "description": "The members of a case that the format urn:opentlv:corpus:standard:ber defines, as in the BER-TLV contract (ber/README.md). It validates and closes the configuration, the input, each request, and each expected result. It cannot decide whether an expected result is correct for the input, or whether the contents of an element are complete encodings. A new request extends this file: its constant is added to request and distinct_requests, and its input and result to the conditions of normative and assertion. It applies to the whole case document and leaves every other member to the case schema.",
+  "type": "object",
+  "required": [
+    "normative"
+  ],
+  "properties": {
+    "normative": {
+      "type": "object",
+      "required": [
+        "standard",
+        "configuration",
+        "input",
+        "assertions"
+      ],
+      "properties": {
+        "standard": {
+          "type": "object",
+          "required": [
+            "ref",
+            "rules"
+          ],
+          "properties": {
+            "ref": {
+              "const": "urn:opentlv:corpus:standard:ber"
+            },
+            "rules": {
+              "const": "framing"
+            }
+          }
+        },
+        "configuration": {
+          "description": "BER framing has no parameters, so the configuration is the empty object. An implementation limit is never a configuration.",
+          "type": "object",
+          "additionalProperties": false
+        },
+        "input": {
+          "type": "object"
+        },
+        "assertions": {
+          "$ref": "#/$defs/distinct_requests",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/assertion"
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "assertions": {
+                "contains": {
+                  "properties": {
+                    "request": {
+                      "properties": {
+                        "operation": {
+                          "const": "decode"
+                        }
+                      },
+                      "required": [
+                        "operation"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "request"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "assertions"
+            ]
+          },
+          "then": {
+            "properties": {
+              "input": {
+                "type": "object",
+                "required": [
+                  "octets"
+                ],
+                "properties": {
+                  "octets": {
+                    "$ref": "#/$defs/octets"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "assertions": {
+                "items": {
+                  "properties": {
+                    "request": {
+                      "properties": {
+                        "operation": {
+                          "const": "decode"
+                        }
+                      },
+                      "required": [
+                        "operation"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "request"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  "$defs": {
+    "accept_elements": {
+      "type": "object",
+      "required": [
+        "outcome",
+        "elements"
+      ],
+      "properties": {
+        "outcome": {
+          "const": "accept"
+        },
+        "elements": {
+          "$ref": "#/$defs/elements"
+        }
+      },
+      "additionalProperties": false
+    },
+    "assertion": {
+      "description": "The request decides the form of the expected result, and whether a rejection or alternatives are permitted.",
+      "type": "object",
+      "required": [
+        "request",
+        "expect"
+      ],
+      "properties": {
+        "request": {
+          "$ref": "#/$defs/request"
+        },
+        "requires": false
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "request": {
+                "$ref": "#/$defs/decode_strict_sequence"
+              }
+            },
+            "required": [
+              "request"
+            ]
+          },
+          "then": {
+            "properties": {
+              "expect": {
+                "type": "object",
+                "required": [
+                  "result"
+                ],
+                "properties": {
+                  "result": {
+                    "type": "object",
+                    "if": {
+                      "properties": {
+                        "outcome": {
+                          "const": "reject"
+                        }
+                      },
+                      "required": [
+                        "outcome"
+                      ]
+                    },
+                    "then": {
+                      "$ref": "#/$defs/reject_decode"
+                    },
+                    "else": {
+                      "$ref": "#/$defs/accept_elements"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    "decode_strict_sequence": {
+      "const": {
+        "operation": "decode",
+        "strictness": "strict",
+        "view": "sequence"
+      }
+    },
+    "distinct_requests": {
+      "description": "BER registers no capabilities, so a case has at most one assertion for each request.",
+      "allOf": [
+        {
+          "contains": {
+            "properties": {
+              "request": {
+                "$ref": "#/$defs/decode_strict_sequence"
+              }
+            },
+            "required": [
+              "request"
+            ]
+          },
+          "minContains": 0,
+          "maxContains": 1
+        }
+      ]
+    },
+    "element": {
+      "description": "One element of a flat sequence. Its contents exclude its own end-of-contents octets.",
+      "type": "object",
+      "required": [
+        "identifier",
+        "length_form",
+        "contents"
+      ],
+      "properties": {
+        "identifier": {
+          "$ref": "#/$defs/identifier"
+        },
+        "length_form": {
+          "$ref": "#/$defs/length_form"
+        },
+        "contents": {
+          "$ref": "#/$defs/octets"
+        }
+      },
+      "additionalProperties": false,
+      "if": {
+        "properties": {
+          "length_form": {
+            "const": "indefinite"
+          }
+        },
+        "required": [
+          "length_form"
+        ]
+      },
+      "then": {
+        "properties": {
+          "identifier": {
+            "description": "Only a constructed element has the indefinite form, so bit 6 of the first identifier octet is one.",
+            "pattern": "^[2367abef]"
+          }
+        }
+      }
+    },
+    "elements": {
+      "description": "The whole sequence in input order.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/element"
+      }
+    },
+    "identifier": {
+      "$ref": "#/$defs/no_lf",
+      "description": "All identifier octets in wire order, as lowercase hexadecimal: one octet for the tag numbers 0 through 30, or a leading octet and the shortest base-128 form of a greater number. The number zero of the universal class is reserved.",
+      "type": "string",
+      "pattern": "^([02][1-9a-f]|[468ace][0-9a-f]|[13579bdf][0-9a-e]|[13579bdf]f(1f|[2-7][0-9a-f]|(8[1-9a-f]|[9a-f][0-9a-f])([89a-f][0-9a-f])*[0-7][0-9a-f]))$"
+    },
+    "length_form": {
+      "description": "The form of the length octets. A string, so the indefinite form never equals a length.",
+      "enum": [
+        "definite",
+        "indefinite"
+      ]
+    },
+    "no_lf": {
+      "description": "A string without LF. Every pattern that ends in $ also refers to this, because some validators let $ match before a final LF.",
+      "not": {
+        "type": "string",
+        "pattern": "\\n"
+      }
+    },
+    "octets": {
+      "$ref": "#/$defs/no_lf",
+      "description": "An octet string: lowercase hexadecimal with two digits per octet, in wire order.",
+      "type": "string",
+      "pattern": "^([0-9a-f]{2})*$"
+    },
+    "reject_decode": {
+      "type": "object",
+      "required": [
+        "outcome",
+        "reason"
+      ],
+      "properties": {
+        "outcome": {
+          "const": "reject"
+        },
+        "reason": {
+          "description": "The leaf reasons of the strict decode.",
+          "enum": [
+            "truncated.header.tag",
+            "truncated.header.length",
+            "truncated.value",
+            "truncated.end-of-contents",
+            "malformed.tag.non-minimal",
+            "malformed.tag.reserved",
+            "malformed.length.reserved",
+            "malformed.length.indefinite-primitive",
+            "malformed.end-of-contents"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "request": {
+      "description": "The registered requests. Every other combination of operation, strictness, and view is rejected.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/decode_strict_sequence"
+        }
+      ]
+    }
+  }
+}

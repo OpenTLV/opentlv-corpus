@@ -26,6 +26,14 @@ model.
 Up to `v0.2.0`, schemas and formats were numbered. The change is breaking for every
 consumer: follow the [migration guide](docs/migration-0.3.0.md), or keep your pins.
 
+## BER-TLV
+
+The [BER-TLV contract](ber/README.md) defines the framing of BER encodings after ITU-T X.690:
+identifier octets, definite and indefinite lengths, and end-of-contents octets. It registers
+the strict decode of a flat sequence. No BER case exists yet. The
+[request and coverage matrix](docs/ber-coverage-matrix.md) lists the planned requests and the
+boundaries that the cases have to cover.
+
 ## Fixed TLV
 
 The [Fixed TLV contract](fixed/README.md) defines the first format: its wire format,

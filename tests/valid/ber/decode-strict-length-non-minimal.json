@@ -1,0 +1,73 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case",
+  "id": "example.case.900818",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:ber",
+      "rules": "framing"
+    },
+    "configuration": {},
+    "input": {
+      "octets": "0481010a04820001bb048100"
+    },
+    "assertions": [
+      {
+        "key": "decode",
+        "request": {
+          "operation": "decode",
+          "strictness": "strict",
+          "view": "sequence"
+        },
+        "clauses": [
+          "length.long",
+          "element.extent",
+          "representation.length-form"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "elements": [
+              {
+                "identifier": "04",
+                "length_form": "definite",
+                "contents": "0a"
+              },
+              {
+                "identifier": "04",
+                "length_form": "definite",
+                "contents": "bb"
+              },
+              {
+                "identifier": "04",
+                "length_form": "definite",
+                "contents": ""
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Long lengths with more octets than necessary",
+    "tags": [],
+    "oracle": {
+      "kind": "specification",
+      "rationale": "The counts 01, 00 01, and 00 are 1, 1, and 0 (length.long). A sender can use more count octets than necessary, so all three are valid. Each next element starts after the contents (element.extent), and the result states only the definite form (representation.length-form).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "example-author"
+        ],
+        "date": "2026-12-29"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "example-author"
+      ],
+      "license": "MIT"
+    }
+  }
+}

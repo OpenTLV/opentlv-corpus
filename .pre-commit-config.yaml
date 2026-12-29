@@ -85,7 +85,7 @@ repos:
         name: Validate cases against the case schema
         entry: check-jsonschema --schemafile schemas/case.schema.json
         language: system
-        files: ^([a-z]+/cases|tests/valid/(case|fixed)|tests/invalid/fixed)/[^/]+\.json$
+        files: ^([a-z]+/cases|tests/valid/(case|fixed|ber)|tests/invalid/(fixed|ber))/[^/]+\.json$
       - id: case-schema-invalid-fixtures
         name: Check that invalid case fixtures fail the case schema
         entry: check-jsonschema --regex-variant python --schemafile tests/invalid/case.schema.json
@@ -101,6 +101,16 @@ repos:
         entry: check-jsonschema --regex-variant python --schemafile tests/invalid/fixed.schema.json
         language: system
         files: ^tests/invalid/fixed/[^/]+\.json$
+      - id: ber-payload-schema
+        name: Validate BER cases against the BER payload schema
+        entry: check-jsonschema --schemafile schemas/ber.schema.json
+        language: system
+        files: ^(ber/cases|tests/valid/ber)/[^/]+\.json$
+      - id: ber-payload-schema-invalid-fixtures
+        name: Check that invalid BER fixtures fail the BER payload schema
+        entry: check-jsonschema --regex-variant python --schemafile tests/invalid/ber.schema.json
+        language: system
+        files: ^tests/invalid/ber/[^/]+\.json$
       - id: registry-schema
         name: Validate the registry against the registry schema
         entry: check-jsonschema --schemafile schemas/registry.schema.json
