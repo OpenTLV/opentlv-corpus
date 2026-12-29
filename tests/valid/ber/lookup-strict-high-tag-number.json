@@ -1,0 +1,63 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case",
+  "id": "example.case.900993",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:ber",
+      "rules": "framing"
+    },
+    "configuration": {},
+    "input": {
+      "octets": "9f8280808080808080800000",
+      "identifier": "9f82808080808080808000"
+    },
+    "assertions": [
+      {
+        "key": "lookup-all",
+        "request": {
+          "operation": "lookup",
+          "strictness": "strict",
+          "view": "all"
+        },
+        "clauses": [
+          "lookup.match",
+          "representation.selected"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "selected": [
+              {
+                "identifier": "9f82808080808080808000",
+                "length_form": "definite",
+                "contents": ""
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Query with several identifier octets",
+    "tags": [],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "All identifier octets equal the query (lookup.match, representation.selected).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "example-author"
+        ],
+        "date": "2026-12-29"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "example-author"
+      ],
+      "license": "MIT"
+    }
+  }
+}

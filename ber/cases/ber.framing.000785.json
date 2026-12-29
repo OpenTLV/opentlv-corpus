@@ -1,0 +1,86 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case",
+  "id": "ber.framing.000785",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:ber",
+      "rules": "framing"
+    },
+    "configuration": {},
+    "input": {
+      "octets": "0000",
+      "identifier": "05"
+    },
+    "assertions": [
+      {
+        "key": "lookup-first",
+        "request": {
+          "operation": "lookup",
+          "strictness": "strict",
+          "view": "first"
+        },
+        "clauses": [
+          "identifier.reserved",
+          "structure.no-end-of-contents",
+          "lookup.accept",
+          "lookup.reject"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "reject",
+            "reason": "malformed.tag.reserved"
+          }
+        }
+      },
+      {
+        "key": "lookup-all",
+        "request": {
+          "operation": "lookup",
+          "strictness": "strict",
+          "view": "all"
+        },
+        "clauses": [
+          "identifier.reserved",
+          "structure.no-end-of-contents",
+          "lookup.accept",
+          "lookup.reject"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "reject",
+            "reason": "malformed.tag.reserved"
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Identifier that does not occur, malformed.tag.reserved",
+    "tags": [
+      "extraneous-end-of-contents",
+      "keyed-lookup",
+      "reserved-tag"
+    ],
+    "related": [
+      "ber.framing.000273"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "No element has the queried identifier 05. No indefinite element is open, so 00 is an identifier with the reserved tag (identifier.reserved, structure.no-end-of-contents). Acceptance does not depend on the query, so this is no absence (lookup.accept). Both views reject the whole input with malformed.tag.reserved (lookup.reject).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-29"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

@@ -1,0 +1,83 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case",
+  "id": "ber.framing.000773",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:ber",
+      "rules": "framing"
+    },
+    "configuration": {},
+    "input": {
+      "octets": "050030800401aa",
+      "identifier": "05"
+    },
+    "assertions": [
+      {
+        "key": "lookup-first",
+        "request": {
+          "operation": "lookup",
+          "strictness": "strict",
+          "view": "first"
+        },
+        "clauses": [
+          "end-of-contents.octets",
+          "lookup.subject",
+          "lookup.reject"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "reject",
+            "reason": "truncated.end-of-contents"
+          }
+        }
+      },
+      {
+        "key": "lookup-all",
+        "request": {
+          "operation": "lookup",
+          "strictness": "strict",
+          "view": "all"
+        },
+        "clauses": [
+          "end-of-contents.octets",
+          "lookup.subject",
+          "lookup.reject"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "reject",
+            "reason": "truncated.end-of-contents"
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Complete occurrence before a defect, truncated.end-of-contents",
+    "tags": [
+      "complete-occurrence",
+      "constructed",
+      "indefinite-length",
+      "keyed-lookup",
+      "missing-end-of-contents"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "The element 05 is complete and has the queried identifier. The indefinite element 30 has no end-of-contents octets after its child (end-of-contents.octets). The whole input is read, also after an occurrence (lookup.subject), and there is no partial result. Both views reject the whole input with truncated.end-of-contents (lookup.reject).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-29"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

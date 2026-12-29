@@ -1,0 +1,77 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case",
+  "id": "example.case.901030",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:ber",
+      "rules": "framing"
+    },
+    "configuration": {
+      "scope": "every-depth"
+    },
+    "input": {
+      "octets": "3080a10204000000",
+      "identifier": "30"
+    },
+    "assertions": [
+      {
+        "key": "lookup-first",
+        "request": {
+          "operation": "lookup",
+          "strictness": "strict",
+          "view": "first"
+        },
+        "clauses": [
+          "lookup.match",
+          "representation.selected"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "selected": [
+              {
+                "identifier": "30",
+                "length_form": "indefinite",
+                "elements": [
+                  {
+                    "identifier": "a1",
+                    "length_form": "definite",
+                    "elements": [
+                      {
+                        "identifier": "04",
+                        "length_form": "definite",
+                        "contents": ""
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Selected element of both forms with children",
+    "tags": [],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "The element 30 is returned with its descendants (lookup.match, representation.selected).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "example-author"
+        ],
+        "date": "2026-12-29"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "example-author"
+      ],
+      "license": "MIT"
+    }
+  }
+}

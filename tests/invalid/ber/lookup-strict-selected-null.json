@@ -1,0 +1,75 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case",
+  "id": "example.case.901014",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:ber",
+      "rules": "framing"
+    },
+    "configuration": {},
+    "input": {
+      "octets": "30030401aa",
+      "identifier": "04"
+    },
+    "assertions": [
+      {
+        "key": "lookup-first",
+        "request": {
+          "operation": "lookup",
+          "strictness": "strict",
+          "view": "first"
+        },
+        "clauses": [
+          "lookup.match",
+          "representation.selected"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "selected": null
+          }
+        }
+      },
+      {
+        "key": "lookup-all",
+        "request": {
+          "operation": "lookup",
+          "strictness": "strict",
+          "view": "all"
+        },
+        "clauses": [
+          "lookup.match",
+          "representation.selected"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "selected": []
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Identifier only in a descendant",
+    "tags": [],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "The element 04 is a child and not an outermost element (lookup.match, representation.selected).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "example-author"
+        ],
+        "date": "2026-12-29"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "example-author"
+      ],
+      "license": "MIT"
+    }
+  }
+}

@@ -1,0 +1,86 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case",
+  "id": "ber.framing.000732",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:ber",
+      "rules": "framing"
+    },
+    "configuration": {},
+    "input": {
+      "octets": "",
+      "identifier": "04"
+    },
+    "assertions": [
+      {
+        "key": "lookup-first",
+        "request": {
+          "operation": "lookup",
+          "strictness": "strict",
+          "view": "first"
+        },
+        "clauses": [
+          "representation.octets",
+          "sequence.empty",
+          "lookup.accept",
+          "lookup.absent"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "selected": []
+          }
+        }
+      },
+      {
+        "key": "lookup-all",
+        "request": {
+          "operation": "lookup",
+          "strictness": "strict",
+          "view": "all"
+        },
+        "clauses": [
+          "representation.octets",
+          "sequence.empty",
+          "lookup.accept",
+          "lookup.absent"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "selected": []
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Lookup in the empty input",
+    "tags": [
+      "absent-identifier",
+      "empty-input",
+      "keyed-lookup"
+    ],
+    "related": [
+      "ber.framing.000151"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "The empty string is an input of zero octets (representation.octets), which is a sequence without elements (sequence.empty). The input is accepted, and the identifier is absent for both views (lookup.accept, lookup.absent).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-29"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

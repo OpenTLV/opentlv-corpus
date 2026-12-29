@@ -1,0 +1,83 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case",
+  "id": "ber.framing.000787",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:ber",
+      "rules": "framing"
+    },
+    "configuration": {},
+    "input": {
+      "octets": "04800000",
+      "identifier": "05"
+    },
+    "assertions": [
+      {
+        "key": "lookup-first",
+        "request": {
+          "operation": "lookup",
+          "strictness": "strict",
+          "view": "first"
+        },
+        "clauses": [
+          "length.indefinite",
+          "lookup.accept",
+          "lookup.reject"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "reject",
+            "reason": "malformed.length.indefinite-primitive"
+          }
+        }
+      },
+      {
+        "key": "lookup-all",
+        "request": {
+          "operation": "lookup",
+          "strictness": "strict",
+          "view": "all"
+        },
+        "clauses": [
+          "length.indefinite",
+          "lookup.accept",
+          "lookup.reject"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "reject",
+            "reason": "malformed.length.indefinite-primitive"
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Identifier that does not occur, malformed.length.indefinite-primitive",
+    "tags": [
+      "indefinite-primitive",
+      "keyed-lookup"
+    ],
+    "related": [
+      "ber.framing.000284"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "No element has the queried identifier 05. The element 04 is primitive and has the length octet 80 (length.indefinite). Acceptance does not depend on the query, so this is no absence (lookup.accept). Both views reject the whole input with malformed.length.indefinite-primitive (lookup.reject).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-29"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

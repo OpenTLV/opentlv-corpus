@@ -1,0 +1,87 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case",
+  "id": "ber.framing.000738",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:ber",
+      "rules": "framing"
+    },
+    "configuration": {},
+    "input": {
+      "octets": "30030401aa",
+      "identifier": "04"
+    },
+    "assertions": [
+      {
+        "key": "lookup-first",
+        "request": {
+          "operation": "lookup",
+          "strictness": "strict",
+          "view": "first"
+        },
+        "clauses": [
+          "structure.children",
+          "lookup.scope",
+          "lookup.accept",
+          "lookup.absent"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "selected": []
+          }
+        }
+      },
+      {
+        "key": "lookup-all",
+        "request": {
+          "operation": "lookup",
+          "strictness": "strict",
+          "view": "all"
+        },
+        "clauses": [
+          "structure.children",
+          "lookup.scope",
+          "lookup.accept",
+          "lookup.absent"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "selected": []
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Identifier only in a definite parent",
+    "tags": [
+      "absent-identifier",
+      "constructed",
+      "descendant-only",
+      "keyed-lookup"
+    ],
+    "related": [
+      "ber.framing.000158"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "The element 04 is a child of 30 (structure.children). Only outermost elements are searched (lookup.scope). The input is accepted, and the identifier is absent for both views (lookup.accept, lookup.absent).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-29"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

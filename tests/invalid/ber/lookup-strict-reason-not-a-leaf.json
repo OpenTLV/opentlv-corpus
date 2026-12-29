@@ -1,0 +1,75 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case",
+  "id": "example.case.901022",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:ber",
+      "rules": "framing"
+    },
+    "configuration": {},
+    "input": {
+      "octets": "050030030402aa",
+      "identifier": "05"
+    },
+    "assertions": [
+      {
+        "key": "lookup-first",
+        "request": {
+          "operation": "lookup",
+          "strictness": "strict",
+          "view": "first"
+        },
+        "clauses": [
+          "lookup.match",
+          "representation.selected"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "reject",
+            "reason": "nesting"
+          }
+        }
+      },
+      {
+        "key": "lookup-all",
+        "request": {
+          "operation": "lookup",
+          "strictness": "strict",
+          "view": "all"
+        },
+        "clauses": [
+          "lookup.match",
+          "representation.selected"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "reject",
+            "reason": "truncated"
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Defect after an occurrence",
+    "tags": [],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "The child 04 exceeds its parent, so there is no occurrence to return (lookup.match, representation.selected).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "example-author"
+        ],
+        "date": "2026-12-29"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "example-author"
+      ],
+      "license": "MIT"
+    }
+  }
+}

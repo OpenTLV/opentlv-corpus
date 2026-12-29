@@ -1,0 +1,96 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case",
+  "id": "ber.framing.000752",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:ber",
+      "rules": "framing"
+    },
+    "configuration": {},
+    "input": {
+      "octets": "24030401aa0401bb",
+      "identifier": "04"
+    },
+    "assertions": [
+      {
+        "key": "lookup-first",
+        "request": {
+          "operation": "lookup",
+          "strictness": "strict",
+          "view": "first"
+        },
+        "clauses": [
+          "identifier.form",
+          "lookup.match",
+          "lookup.scope",
+          "lookup.first"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "selected": [
+              {
+                "identifier": "04",
+                "length_form": "definite",
+                "contents": "bb"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "key": "lookup-all",
+        "request": {
+          "operation": "lookup",
+          "strictness": "strict",
+          "view": "all"
+        },
+        "clauses": [
+          "identifier.form",
+          "lookup.match",
+          "lookup.scope",
+          "lookup.all"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "selected": [
+              {
+                "identifier": "04",
+                "length_form": "definite",
+                "contents": "bb"
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Constructed element with the same number does not match a primitive query",
+    "tags": [
+      "constructed",
+      "keyed-lookup",
+      "present-identifier",
+      "similar-identifiers"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "The identifiers 24 and 04 have the same class and number and differ in bit 6 (identifier.form). All identifier octets are compared, so 24 does not match (lookup.match). The first 04 is a child (lookup.scope). It is the only occurrence, so both views select it (lookup.first, lookup.all).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-29"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

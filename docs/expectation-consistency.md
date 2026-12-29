@@ -18,7 +18,7 @@ expected result, and requires nothing of consumers, Probe, or adapters.
 
 The relations are defined here (#113), and `scripts/consistency.py` implements all
 of them (#114, #115). The relation of the two BER-TLV decodes was added in #130, and
-those of the BER-TLV encodes and round trips in #131. A
+those of the BER-TLV encodes and round trips in #131, and those of the BER-TLV lookups in #139. A
 pre-commit hook and CI run it (#116), as
 [described below](#hook-and-ci).
 
@@ -67,9 +67,9 @@ results were written by hand. The `integrity-tests` hook runs them. They never r
 the conformance cases, so they also cover relations that have few pairs or none in
 the [baseline](#baseline):
 
-- **Positive control.** A collection of 33 cases has a pair in every relation,
+- **Positive control.** A collection of 39 cases has a pair in every relation,
   including `repeated-subject`, and no contradiction.
-- **One altered expectation at a time.** 43 variants of this collection each change
+- **One altered expectation at a time.** 49 variants of this collection each change
   the expected result of one case. For each variant, the test states every
   contradiction with its relation, both checks, code, and location, and the command
   has to fail. Together, the variants alter every request, and cover every
@@ -140,7 +140,7 @@ A check has one *subject*, which consists of these members of its case:
 | Operation | Subject |
 | --- | --- |
 | `decode`, `decode-encode` | Configuration, `input.octets` |
-| `lookup` | Configuration, `input.octets`, `input.tag` |
+| `lookup` | Configuration, `input.octets`, and `input.tag` or, for BER-TLV, `input.identifier` |
 | `encode`, `encode-decode` | Configuration, `input.elements` |
 
 - **Exact configuration.** The tag width, tag byte order, length width, and
@@ -180,9 +180,10 @@ first. It does not mean that the first side is right.
 | `round-trip.ber.encode-decode.encode.<view>` | BER-TLV `encode`, `strict`, `<view>` | BER-TLV `encode-decode`, `strict`, `<view>` |
 | `round-trip.ber.encode-decode.decode.<view>` | BER-TLV `decode`, `strict`, `<view>` | BER-TLV `encode-decode`, `strict`, `<view>` |
 | `view.decode-encode.strict` | BER-TLV `decode-encode`, `strict`, `sequence` | BER-TLV `decode-encode`, `strict`, `tree` |
+| `decode-lookup.ber.<view>` | BER-TLV `decode`, `strict`, `tree` | BER-TLV `lookup`, `strict`, `<view>` |
 | `repeated-subject` | Any request | The same request |
 
-The first seven rows are relations of Fixed TLV. The placeholders give 32 relations between different requests:
+The first seven rows are relations of Fixed TLV. The placeholders give 34 relations between different requests:
 
 | Relation | Values | Number |
 | --- | --- | ---: |
@@ -193,6 +194,7 @@ The first seven rows are relations of Fixed TLV. The placeholders give 32 relati
 | `view` | `decode.strict` and `decode-encode.strict` of BER-TLV | 2 |
 | `inverse.ber` | `sequence` and `tree` | 2 |
 | `round-trip.ber` | The four rows above, each with `sequence` and `tree` | 8 |
+| `decode-lookup.ber` | `first` and `all` | 2 |
 
 The names are stable. A relation keeps its name and meaning, and a name is never
 used for another relation.
@@ -213,6 +215,7 @@ accepted expected result. *Input* means the member of `input`.
 | `round-trip.encode-decode.decode` | Decode expected `elements` = round-trip input `elements` | The expected `elements` of both |
 | `view.decode.strict` | Input `octets` of both | [Below](#flat-and-structural-decodes) |
 | `inverse.ber`, `round-trip.ber`, `view.decode-encode.strict` | [Below](#ber-tlv-encodes-and-round-trips) | [Below](#ber-tlv-encodes-and-round-trips) |
+| `decode-lookup.ber` | Input `octets` of both | [Below](#ber-tlv-lookups) |
 | `repeated-subject` | The whole input | The outcome, the reason, and the whole accepted result |
 
 The rows without a comparison of the outcome need no such comparison: their key
@@ -261,8 +264,8 @@ octets, a strict decode and a strict lookup of every tag and view have to agree:
 - **Same reason.** Both state the same leaf reason. An ancestor or another leaf
   is a contradiction, although it would not change the verdict of a consumer.
 
-Only `view.decode.strict`, with [its own rules](#flat-and-structural-decodes), and
-`repeated-subject` can also have a rejection on both sides. `inverse.ber.sequence` can have one on
+Only `decode-lookup.ber`, with the same rules, `view.decode.strict`, with
+[its own rules](#flat-and-structural-decodes), and `repeated-subject` can also have a rejection on both sides. `inverse.ber.sequence` can have one on
 [one side](#ber-tlv-encodes-and-round-trips) without a contradiction.
 
 ### Strict and valid-input
@@ -366,6 +369,22 @@ code `consistency.octets`.
 - **A missing change is not found.** If a round trip expects its input `04 81 01 aa` again, the sizes are equal, and nothing
   is reported. The [review](ber-writing-coverage.md#review) of the cases covers this.
 
+### BER-TLV lookups
+
+A [BER-TLV lookup](../ber/lookup.md) accepts exactly the input that the structural decode accepts. For the same octets,
+the decode therefore determines the expectation of every lookup, whatever the query:
+
+- **Rejections.** The outcome and the reason have to be the same.
+- **Projection.** The outermost elements of the accepted decode whose `identifier` equals the queried one are the
+  expected `selected`: all of them in wire order for `all`, and only the first one for `first`. Descendants are never
+  part of the projection.
+- **Whole elements.** The identifiers, the forms of the length, the contents, and all descendants are compared.
+- **Only the structural decode.** A flat decode does not state the children, and can accept an input that a lookup
+  rejects. It is never a counterpart.
+
+The projection only selects from the reviewed elements of a decode case. The check reads no octets, and never writes an
+expected result.
+
 ### Repeated subjects
 
 Two active checks can have the same request and the same subject. This is
@@ -467,13 +486,13 @@ if both sides accept, and the reasons only if both reject. The one exception is
 | --- | --- | --- |
 | `consistency.outcome` | One side accepts, and the other rejects | `outcome` |
 | `consistency.reason` | Both reject, with different reasons | `reason` |
-| `consistency.presence` | One side states that the tag is absent, and the other selects a value | `selected` |
+| `consistency.presence` | One side states that the tag or identifier is absent, and the other selects an occurrence | `selected` |
 | `consistency.count` | The lists have different lengths, and `consistency.presence` does not apply | `selected[i]` or `elements[i]` |
 | `consistency.tag` | The lists have equal lengths, and the tags at the first difference differ | `elements[i].tag` |
 | `consistency.value` | The lists have equal lengths, and only the values at the first difference differ | `selected[i]` or `elements[i].value` |
-| `consistency.identifier` | BER-TLV: the lists have equal lengths, and the identifiers of an element differ | `elements[i].identifier` |
-| `consistency.length-form` | BER-TLV: the identifiers are equal, and the forms of the length differ | `elements[i].length_form` |
-| `consistency.contents` | BER-TLV: identifier and form are equal, and the contents differ, or only one side states that they are empty | `elements[i].contents` |
+| `consistency.identifier` | BER-TLV: the lists have equal lengths, and the identifiers of an element differ | `elements[i].identifier` or `selected[i].identifier` |
+| `consistency.length-form` | BER-TLV: the identifiers are equal, and the forms of the length differ | `elements[i].length_form` or `selected[i].length_form` |
+| `consistency.contents` | BER-TLV: identifier and form are equal, and the contents differ, or only one side states that they are empty | `elements[i].contents` or `selected[i].contents` |
 | `consistency.octets` | The octet strings differ | `octets[i]` |
 | `consistency.alternative-missing` | Only the first side has this alternative of `any` | `alternatives[i]` of the first side |
 | `consistency.alternative-extra` | Only the second side has this alternative of `any` | `alternatives[i]` of the second side |
@@ -487,8 +506,8 @@ if both sides accept, and the reasons only if both reject. The one exception is
   each of them is reported, and a pair can have both.
 - **Elements with the same index.** The fields are compared in wire order, so a
   different tag is reported before a different value.
-- **Nested elements.** For two structural decodes of the same input, the location has the
-  whole path, such as `elements[0].elements[1].identifier`.
+- **Nested elements.** Where nested elements are compared, the location has the whole path, such as
+  `elements[0].elements[1].identifier` or `selected[0].elements[1].identifier`.
 
 The codes are stable: a code keeps its meaning and is never used for another
 difference. The wording of a message can change.
@@ -501,7 +520,7 @@ which files are read, the platform, or the order of the assertions in a case:
 1. Relations are listed in the order of the [table](#relations), with `strict`
    before `valid-input`, the operations in the order `decode`, `encode`, `lookup`,
    and the views in the order `first`, `last`, `any`, `all`. The relations of BER-TLV follow
-   those of Fixed TLV, with `sequence` before `tree`.
+   those of Fixed TLV, with `sequence` before `tree`, and `decode-lookup.ber` last.
 2. Contradictions are sorted by relation, first check ID, second check ID, code in
    the order of the table above, and index as a number.
 3. Check IDs are sorted by their octets in ASCII. For `repeated-subject`, the
@@ -557,7 +576,8 @@ This section is informative. It records the result for the 1173 cases at commit
 `0b2e3b52ab770c81babcd000133346f328a9f6da`, all of them active, with 1596 checks.
 None is unclassified. The commit has no BER-TLV case and precedes the relations of BER-TLV, whose first
 counts are in [structural decode coverage](ber-structural-coverage.md#consistency-with-the-sequence-decode)
-and [encoding and round-trip coverage](ber-writing-coverage.md#consistency).
+[encoding and round-trip coverage](ber-writing-coverage.md#consistency), and
+[lookup coverage](ber-lookup-coverage.md#consistency-with-the-structural-decode).
 To reproduce the baseline, check out this commit and run the
 [command](#command). The numbers describe this snapshot only. No check compares
 them with the current collection, whose counts are in the CI log. A pull request

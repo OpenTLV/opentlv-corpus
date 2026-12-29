@@ -58,12 +58,13 @@ The name of a Fixed fixture starts with the requests that it is about:
 
 The name of a BER fixture starts with `decode-strict-tree-` for the view `tree`, and with
 `decode-strict-` for the view `sequence`. `decode-strict-both-views.json` has both. The encodes have the prefixes `encode-strict-` and
-`encode-strict-tree-`, and the round trips `round-trip-<operation>-` and `round-trip-<operation>-tree-`. The rest
+`encode-strict-tree-`, the round trips `round-trip-<operation>-` and `round-trip-<operation>-tree-`, and the lookups `lookup-strict-` for one or both views. The rest
 names the subject, or the defect of an invalid fixture. The valid fixtures cover identifiers in
 the shortest, a longer, and an incomplete form, both forms of the length, the
 end-of-contents octets, and each leaf reason. Those of the view `tree` cover nested elements of both forms and
 elements that cross a definite parent. Those of the encodes and round trips cover both views, both forms,
-longer lengths, and `invalid-contents`. Their expected results follow the
+longer lengths, and `invalid-contents`. Those of the lookups cover both views, an absent identifier, and
+selected elements with children. Their expected results follow the
 [BER-TLV contracts](../ber/README.md#identity-and-requests), but they are not conformance cases.
 
 Each invalid fixture is a valid document with one defect, and its file name
@@ -106,6 +107,9 @@ Some differences between requests need several fixtures:
   register, and so have `*-request-strictness-*.json` and `*-request-view-*.json` of the other requests.
   Some of them are registered for Fixed or are
   [undecided](../docs/ber-coverage-matrix.md#request-matrix), and neither makes them valid.
+- **BER queries.** `invalid/ber/lookup-strict-identifier-*.json` have a query that is no identifier or has the
+  reserved tag. It makes the document invalid and is never an absent identifier, which
+  `valid/ber/lookup-strict-absent.json` shows.
 - **BER contents.** The payload schema accepts a round trip whose flat contents are no valid structure, because a
   schema cannot decide this. No fixture has one. `valid/ber/encode-strict-invalid-contents.json` is a valid document
   with an expected rejection.

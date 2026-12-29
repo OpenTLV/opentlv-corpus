@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "urn:opentlv:corpus:schema:ber",
   "title": "BER-TLV payload",
-  "description": "The members of a case that the format urn:opentlv:corpus:standard:ber defines, as in the BER-TLV contract (ber/README.md), its structural decode (ber/structural-decode.md), its encoding (ber/encoding.md), and its round trips (ber/round-trip.md). It validates and closes the configuration, the input, each request, and each expected result. It cannot decide whether an expected result is correct for the input, whether the contents of an element of a flat sequence are complete encodings, or whether both steps of a round trip accept the input. A new request extends this file: its constant is added to request and distinct_requests, and its input and result to the conditions of normative and assertion. It applies to the whole case document and leaves every other member to the case schema.",
+  "description": "The members of a case that the format urn:opentlv:corpus:standard:ber defines, as in the BER-TLV contract (ber/README.md), its structural decode (ber/structural-decode.md), its encoding (ber/encoding.md), its lookups (ber/lookup.md), and its round trips (ber/round-trip.md). It validates and closes the configuration, the input, each request, and each expected result. It cannot decide whether an expected result is correct for the input, whether the contents of an element of a flat sequence are complete encodings, whether both steps of a round trip accept the input, or whether a selected element has the queried identifier. A new request extends this file: its constant is added to request and distinct_requests, and its input and result to the conditions of normative and assertion. It applies to the whole case document and leaves every other member to the case schema.",
   "type": "object",
   "required": [
     "normative"
@@ -160,6 +160,74 @@
                       "properties": {
                         "operation": {
                           "const": "encode"
+                        }
+                      },
+                      "required": [
+                        "operation"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "request"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "assertions": {
+                "contains": {
+                  "properties": {
+                    "request": {
+                      "properties": {
+                        "operation": {
+                          "const": "lookup"
+                        }
+                      },
+                      "required": [
+                        "operation"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "request"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "assertions"
+            ]
+          },
+          "then": {
+            "properties": {
+              "input": {
+                "type": "object",
+                "required": [
+                  "octets",
+                  "identifier"
+                ],
+                "properties": {
+                  "octets": {
+                    "$ref": "#/$defs/octets"
+                  },
+                  "identifier": {
+                    "description": "The queried identifier.",
+                    "$ref": "#/$defs/identifier"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "assertions": {
+                "items": {
+                  "properties": {
+                    "request": {
+                      "properties": {
+                        "operation": {
+                          "const": "lookup"
                         }
                       },
                       "required": [
@@ -415,6 +483,32 @@
       },
       "additionalProperties": false
     },
+    "accept_selected": {
+      "description": "The selected outermost elements in wire order. An empty array means that the identifier is absent.",
+      "type": "object",
+      "required": [
+        "outcome",
+        "selected"
+      ],
+      "properties": {
+        "outcome": {
+          "const": "accept"
+        },
+        "selected": {
+          "$ref": "#/$defs/tree_elements"
+        }
+      },
+      "additionalProperties": false
+    },
+    "accept_selected_first": {
+      "description": "The same with at most one element.",
+      "$ref": "#/$defs/accept_selected",
+      "properties": {
+        "selected": {
+          "maxItems": 1
+        }
+      }
+    },
     "accept_tree": {
       "type": "object",
       "required": [
@@ -598,6 +692,94 @@
                 "properties": {
                   "result": {
                     "$ref": "#/$defs/accept_octets"
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "request": {
+                "$ref": "#/$defs/lookup_strict_first"
+              }
+            },
+            "required": [
+              "request"
+            ]
+          },
+          "then": {
+            "properties": {
+              "expect": {
+                "type": "object",
+                "required": [
+                  "result"
+                ],
+                "properties": {
+                  "result": {
+                    "type": "object",
+                    "if": {
+                      "properties": {
+                        "outcome": {
+                          "const": "reject"
+                        }
+                      },
+                      "required": [
+                        "outcome"
+                      ]
+                    },
+                    "then": {
+                      "$ref": "#/$defs/reject_decode_tree"
+                    },
+                    "else": {
+                      "$ref": "#/$defs/accept_selected_first"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "request": {
+                "$ref": "#/$defs/lookup_strict_all"
+              }
+            },
+            "required": [
+              "request"
+            ]
+          },
+          "then": {
+            "properties": {
+              "expect": {
+                "type": "object",
+                "required": [
+                  "result"
+                ],
+                "properties": {
+                  "result": {
+                    "type": "object",
+                    "if": {
+                      "properties": {
+                        "outcome": {
+                          "const": "reject"
+                        }
+                      },
+                      "required": [
+                        "outcome"
+                      ]
+                    },
+                    "then": {
+                      "$ref": "#/$defs/reject_decode_tree"
+                    },
+                    "else": {
+                      "$ref": "#/$defs/accept_selected"
+                    }
                   }
                 },
                 "additionalProperties": false
@@ -810,6 +992,34 @@
           "contains": {
             "properties": {
               "request": {
+                "$ref": "#/$defs/lookup_strict_first"
+              }
+            },
+            "required": [
+              "request"
+            ]
+          },
+          "minContains": 0,
+          "maxContains": 1
+        },
+        {
+          "contains": {
+            "properties": {
+              "request": {
+                "$ref": "#/$defs/lookup_strict_all"
+              }
+            },
+            "required": [
+              "request"
+            ]
+          },
+          "minContains": 0,
+          "maxContains": 1
+        },
+        {
+          "contains": {
+            "properties": {
+              "request": {
                 "$ref": "#/$defs/decode_encode_strict_sequence"
               }
             },
@@ -951,6 +1161,20 @@
         "indefinite"
       ]
     },
+    "lookup_strict_all": {
+      "const": {
+        "operation": "lookup",
+        "strictness": "strict",
+        "view": "all"
+      }
+    },
+    "lookup_strict_first": {
+      "const": {
+        "operation": "lookup",
+        "strictness": "strict",
+        "view": "first"
+      }
+    },
     "no_lf": {
       "description": "A string without LF. Every pattern that ends in $ also refers to this, because some validators let $ match before a final LF.",
       "not": {
@@ -1002,7 +1226,7 @@
           "const": "reject"
         },
         "reason": {
-          "description": "The leaf reasons of the strict structural decode.",
+          "description": "The leaf reasons of the strict structural decode and of the strict lookups.",
           "enum": [
             "truncated.header.tag",
             "truncated.header.length",
@@ -1050,6 +1274,12 @@
         },
         {
           "$ref": "#/$defs/encode_strict_tree"
+        },
+        {
+          "$ref": "#/$defs/lookup_strict_first"
+        },
+        {
+          "$ref": "#/$defs/lookup_strict_all"
         },
         {
           "$ref": "#/$defs/decode_encode_strict_sequence"
@@ -1121,7 +1351,7 @@
       }
     },
     "tree_elements": {
-      "description": "The outermost sequence, or the children of a constructed element, in input order.",
+      "description": "The outermost sequence, the children of a constructed element, or the selected elements of a lookup, in input order.",
       "type": "array",
       "items": {
         "$ref": "#/$defs/tree_element"

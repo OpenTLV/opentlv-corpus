@@ -1,0 +1,102 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case",
+  "id": "ber.framing.000761",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:ber",
+      "rules": "framing"
+    },
+    "configuration": {},
+    "input": {
+      "octets": "30800000",
+      "identifier": "30"
+    },
+    "assertions": [
+      {
+        "key": "lookup-first",
+        "request": {
+          "operation": "lookup",
+          "strictness": "strict",
+          "view": "first"
+        },
+        "clauses": [
+          "lookup.match",
+          "end-of-contents.match",
+          "representation.length-form",
+          "representation.selected",
+          "lookup.first"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "selected": [
+              {
+                "identifier": "30",
+                "length_form": "indefinite",
+                "elements": []
+              }
+            ]
+          }
+        }
+      },
+      {
+        "key": "lookup-all",
+        "request": {
+          "operation": "lookup",
+          "strictness": "strict",
+          "view": "all"
+        },
+        "clauses": [
+          "lookup.match",
+          "end-of-contents.match",
+          "representation.length-form",
+          "representation.selected",
+          "lookup.all"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "selected": [
+              {
+                "identifier": "30",
+                "length_form": "indefinite",
+                "elements": []
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Selected indefinite element without children",
+    "tags": [
+      "constructed",
+      "empty-contents",
+      "indefinite-length",
+      "keyed-lookup",
+      "present-identifier"
+    ],
+    "related": [
+      "ber.framing.000162"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "The outermost element 30 matches (lookup.match). Its end-of-contents octets follow directly and are no child (end-of-contents.match). The form is part of the entry (representation.length-form, representation.selected). It is the only occurrence, so both views select it (lookup.first, lookup.all).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-29"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

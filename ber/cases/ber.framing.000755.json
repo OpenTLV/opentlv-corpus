@@ -1,0 +1,99 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case",
+  "id": "ber.framing.000755",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:ber",
+      "rules": "framing"
+    },
+    "configuration": {},
+    "input": {
+      "octets": "5f1f01aa5f2001bb",
+      "identifier": "5f20"
+    },
+    "assertions": [
+      {
+        "key": "lookup-first",
+        "request": {
+          "operation": "lookup",
+          "strictness": "strict",
+          "view": "first"
+        },
+        "clauses": [
+          "identifier.high",
+          "representation.query",
+          "lookup.match",
+          "lookup.first"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "selected": [
+              {
+                "identifier": "5f20",
+                "length_form": "definite",
+                "contents": "bb"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "key": "lookup-all",
+        "request": {
+          "operation": "lookup",
+          "strictness": "strict",
+          "view": "all"
+        },
+        "clauses": [
+          "identifier.high",
+          "representation.query",
+          "lookup.match",
+          "lookup.all"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "selected": [
+              {
+                "identifier": "5f20",
+                "length_form": "definite",
+                "contents": "bb"
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "High tag numbers with a common first octet",
+    "tags": [
+      "class-application",
+      "high-tag-number",
+      "keyed-lookup",
+      "multiple-elements",
+      "present-identifier",
+      "primitive",
+      "similar-identifiers"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "Both identifiers start with 5f, and their numbers 31 and 32 follow in the second octet (identifier.high). All identifier octets are compared (representation.query, lookup.match). It is the only occurrence, so both views select it (lookup.first, lookup.all).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-29"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

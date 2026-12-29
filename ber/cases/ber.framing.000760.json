@@ -1,0 +1,99 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case",
+  "id": "ber.framing.000760",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:ber",
+      "rules": "framing"
+    },
+    "configuration": {},
+    "input": {
+      "octets": "3000",
+      "identifier": "30"
+    },
+    "assertions": [
+      {
+        "key": "lookup-first",
+        "request": {
+          "operation": "lookup",
+          "strictness": "strict",
+          "view": "first"
+        },
+        "clauses": [
+          "lookup.match",
+          "structure.children",
+          "representation.selected",
+          "lookup.first"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "selected": [
+              {
+                "identifier": "30",
+                "length_form": "definite",
+                "elements": []
+              }
+            ]
+          }
+        }
+      },
+      {
+        "key": "lookup-all",
+        "request": {
+          "operation": "lookup",
+          "strictness": "strict",
+          "view": "all"
+        },
+        "clauses": [
+          "lookup.match",
+          "structure.children",
+          "representation.selected",
+          "lookup.all"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "selected": [
+              {
+                "identifier": "30",
+                "length_form": "definite",
+                "elements": []
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Selected definite element without children",
+    "tags": [
+      "constructed",
+      "empty-contents",
+      "keyed-lookup",
+      "present-identifier"
+    ],
+    "related": [
+      "ber.framing.000157"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "The outermost element 30 matches (lookup.match). Its contents are empty, so its list of children is empty (structure.children). This differs from an absent element (representation.selected). It is the only occurrence, so both views select it (lookup.first, lookup.all).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-29"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

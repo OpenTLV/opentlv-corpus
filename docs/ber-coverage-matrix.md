@@ -13,16 +13,18 @@ The [BER-TLV contract](../ber/README.md) is normative, and this plan is not. Onl
 that `registry.json` lists exists. A planned request has no effect on cases, consumers, or
 adapters until its issue registers it, and that issue can change the plan.
 
-**Status.** Defined in #128. Eight requests are registered:
+**Status.** Defined in #128. Ten requests are registered:
 
 - the sequence decode (#128), whose cases were added in #129 and are recorded in
   [sequence decode coverage](ber-sequence-coverage.md),
 - the structural decode with its cases (#130), recorded in
   [structural decode coverage](ber-structural-coverage.md),
 - the two encodes and the four round trips with their cases (#131), recorded in
-  [encoding and round-trip coverage](ber-writing-coverage.md).
+  [encoding and round-trip coverage](ber-writing-coverage.md),
+- the two strict lookups `first` and `all` with their cases (#139), recorded in
+  [lookup coverage](ber-lookup-coverage.md).
 
-Two lookups are planned (#132), and every other lookup and `valid-input` request is deferred or excluded.
+Every other lookup and every `valid-input` request is deferred or excluded (#132).
 
 Merging the pull request that registers a request approves its targets. A later change to them
 needs its own reviewed pull request that states the reason.
@@ -39,13 +41,13 @@ All requests use the format `ber` with the rule set `framing` and the empty conf
 | `encode`, `strict`, `tree` | Registered with its cases (#131) | `elements`, nested | None | `octets` | Never: every such input can be encoded |
 | `decode-encode`, `strict`, `sequence` and `tree` | Registered with its cases (#131) | `octets` | None; the case has to have an input that both steps accept | `octets` | Never |
 | `encode-decode`, `strict`, `sequence` and `tree` | Registered with its cases (#131) | `elements`, flat or nested | None; the case has to have an input that both steps accept | `elements` | Never |
-| `lookup`, `strict`, `first` and `all` | Planned, not registered (#132) | `octets` and the queried `identifier` | None | `selected`: outermost elements, nested | The same as for `decode`, `strict`, `tree` |
+| `lookup`, `strict`, `first` and `all` | Registered with its cases (#139) | `octets` and the queried `identifier` | None | `selected`: outermost elements, nested | The same as for `decode`, `strict`, `tree` |
 | `lookup`, `strict`, `last` and `any`; `lookup`, `valid-input` with any view | Deferred (#132) | | | | |
 | `decode`, `valid-input`, `sequence` and `tree`; `encode`, `valid-input`, `sequence` | Deferred (#132) | | | | |
 | `encode`, `valid-input`, `tree`; both round trips with `valid-input` | Excluded (#132) | | | | |
 
 The [lookup and valid-input assessment](ber-lookup-valid-input-assessment.md) gives the reason for each
-decision, the planned meaning of the two lookups, and [their targets](ber-lookup-valid-input-assessment.md#required-coverage).
+decision. The [lookup contract](../ber/lookup.md) defines the two registered lookups.
 
 An adapter declares each request separately. A declared `sequence` decode never implies the
 `tree` decode, an encode, or a round trip. A check whose request is not declared is
@@ -255,6 +257,31 @@ H is `decode-encode` with the view `sequence`, and I the same with `tree`. J is 
 | K7 | Siblings at six levels, depth 32, and 100 children | `structure.children` | 4 |
 | | | **Accepted** | **147** |
 
+## Coverage targets of the lookups
+
+Each case has a check for `lookup`, `strict`, `first` and one for `lookup`, `strict`, `all`, and cites the clauses of the
+[lookup contract](../ber/lookup.md). The [assessment](ber-lookup-valid-input-assessment.md#required-coverage) (#132)
+approved the targets with at least 59 cases, and #139 adds these:
+
+| Target | Boundaries | Clauses | Cases |
+| --- | --- | --- | ---: |
+| L1 | Empty input | `sequence.empty`, `lookup.absent` | 1 |
+| L2 | Identifier that does not occur | `lookup.absent` | 2 |
+| L3 | One occurrence as the first, a middle, and the last element | `lookup.match` | 3 |
+| L4 | Identifier that occurs only in descendants, up to depth 3 | `lookup.scope` | 3 |
+| L5 | Outermost occurrence before, after, and around a descendant with the same identifier | `lookup.scope` | 3 |
+| L6 | Several occurrences: adjacent, separated, equal, empty, constructed, and 100 | `lookup.first`, `lookup.all` | 8 |
+| L7 | Identity: bit 6, class, common first octets, and tag numbers above 64 bits | `lookup.match`, `representation.query` | 8 |
+| L8 | Selected constructed elements in both forms, empty, with children, and with mixed nesting | `representation.selected` | 5 |
+| L9 | Octets equal to the query in contents, in a length, and next to end-of-contents octets | `lookup.scope`, `lookup.match` | 3 |
+| L10 | Occurrences that differ in the form or the number of octets of their length | `representation.length-form` | 2 |
+| | | **Accepted** | **38** |
+| M1 | Each of the ten leaf reasons after a complete occurrence | `lookup.subject`, `lookup.reject` | 10 |
+| M2 | Each of the ten leaf reasons with an identifier that does not occur | `lookup.accept`, `lookup.reject` | 10 |
+| M3 | Defect that the flat decode accepts, before and after an occurrence | `structure.*`, `lookup.reject` | 4 |
+| M4 | Defect in the only element with the queried identifier | `lookup.reject` | 3 |
+| | | **Rejected** | **27** |
+
 ## Format rules and limits
 
 A target never tests a limit of an implementation. The
@@ -287,7 +314,7 @@ of 32. C5, C9, and C10 have the same sizes for the structural decode. A report l
 | Every combination of a tag boundary with a length boundary | The fields are independent. Each boundary is tested alone |
 | Every combination of the two forms deeper than 3 | The rules for an element depend only on its own form and the innermost definite ancestor. C5 has every combination at depths 2 and 3 |
 | Trailing data and lenient decoding | Not defined by the contract |
-| Lookup and `valid-input` requests that are not planned | The [assessment](ber-lookup-valid-input-assessment.md#decision) states the reason for each one |
+| Lookup and `valid-input` requests that are not registered | The [assessment](ber-lookup-valid-input-assessment.md#decision) states the reason for each one |
 
 ## Reference review
 

@@ -30,7 +30,7 @@ consumer: follow the [migration guide](docs/migration-0.3.0.md), or keep your pi
 
 The [BER-TLV contract](ber/README.md) defines the framing of BER encodings after ITU-T X.690:
 identifier octets, definite and indefinite lengths, and end-of-contents octets. The
-reviewed cases of all eight requests are in `ber/cases/`:
+reviewed cases of all ten requests are in `ber/cases/`:
 
 | Request | Contract | Record |
 | --- | --- | --- |
@@ -38,11 +38,12 @@ reviewed cases of all eight requests are in `ber/cases/`:
 | Strict decode of the nested structure | [Structural decode](ber/structural-decode.md) | [Coverage](docs/ber-structural-coverage.md) |
 | Strict encode of flat and nested elements | [Encoding](ber/encoding.md) | [Coverage](docs/ber-writing-coverage.md) |
 | Round trips in both directions and views | [Round trips](ber/round-trip.md) | [Coverage](docs/ber-writing-coverage.md) |
+| Strict lookup of the first and of all outermost elements with an identifier | [Lookup](ber/lookup.md) | [Coverage](docs/ber-lookup-coverage.md) |
 
 The [request and coverage matrix](docs/ber-coverage-matrix.md) lists the registered
-and planned requests and the boundaries that the cases have to cover. The
+requests and the boundaries that the cases have to cover. The
 [lookup and valid-input assessment](docs/ber-lookup-valid-input-assessment.md) states which
-further requests are planned, deferred, or excluded.
+further requests are deferred or excluded.
 
 ## Fixed TLV
 

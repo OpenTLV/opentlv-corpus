@@ -26,6 +26,7 @@ ROOT = Path(__file__).resolve().parents[1]
 STANDARD = "urn:opentlv:corpus:standard:fixed"
 BER = "urn:opentlv:corpus:standard:ber"
 VIEWS = ("first", "last", "any", "all")
+BER_LOOKUP_VIEWS = ("first", "all")
 
 BIG = {"tag": {"width": 1, "byte_order": "big-endian"},
        "length": {"width": 1, "byte_order": "big-endian"}}
@@ -123,6 +124,12 @@ def ber(serial, view, octets, result, operation="decode"):
     members = {"octets" if isinstance(octets, str) else "elements": copy.deepcopy(octets)}
     document = case(serial, (operation, "strict", view), {}, members, result)
     document["normative"]["standard"] = {"ref": BER, "rules": "framing"}
+    return document
+
+
+def ber_lookup(serial, view, octets, identifier, result):
+    document = ber(serial, view, octets, result, "lookup")
+    document["normative"]["input"]["identifier"] = identifier
     return document
 
 
@@ -419,6 +426,13 @@ COLLECTION = (
     ber(31, "tree", BER_OCTETS, encoded(BER_OCTETS), "decode-encode"),
     ber(32, "sequence", BER_FLAT["elements"], BER_FLAT, "encode-decode"),
     ber(33, "tree", BER_TREE["elements"], BER_TREE, "encode-decode"),
+    *(ber_lookup(serial, view, BER_OCTETS, "30", selected(BER_TREE["elements"][0]))
+      for serial, view in enumerate(BER_LOOKUP_VIEWS, 34)),
+    # The identifier of a child, which is no outermost element.
+    *(ber_lookup(serial, view, BER_OCTETS, "a1", selected())
+      for serial, view in enumerate(BER_LOOKUP_VIEWS, 36)),
+    *(ber_lookup(serial, view, "30030402aa", "05", reject("nesting"))
+      for serial, view in enumerate(BER_LOOKUP_VIEWS, 38)),
 )
 COLLECTION_PAIRS = {
     # One accepted pair, and one with each of the two rejecting decodes.
@@ -442,6 +456,8 @@ COLLECTION_PAIRS = {
     "round-trip.ber.encode-decode.decode.sequence": 1,
     "round-trip.ber.encode-decode.decode.tree": 2,
     "view.decode-encode.strict": 1,
+    # Two identifiers with each of the two equal trees, and one rejected tree.
+    "decode-lookup.ber.first": 5, "decode-lookup.ber.all": 5,
     "repeated-subject": 2,
 }
 
@@ -555,25 +571,39 @@ ALTERED = {
     "tree view, nested identifier": (22, [accept_ber(
         nested("30", nested("a2", primitive("04", "aa")), form="indefinite"), primitive("05"))], [
             ("inverse.ber.tree", 22, 29, "identifier", "elements[0].elements[0].identifier"),
+            ("decode-lookup.ber.first", 22, 34, "identifier", "selected[0].elements[0].identifier"),
+            ("decode-lookup.ber.all", 22, 35, "identifier", "selected[0].elements[0].identifier"),
             ("repeated-subject", 22, 23, "identifier", "elements[0].elements[0].identifier")]),
     "tree view, nested contents": (22, [accept_ber(
         nested("30", nested("a1", primitive("04", "ab")), form="indefinite"), primitive("05"))], [
             ("inverse.ber.tree", 22, 29, "contents",
              "elements[0].elements[0].elements[0].contents"),
+            ("decode-lookup.ber.first", 22, 34, "contents",
+             "selected[0].elements[0].elements[0].contents"),
+            ("decode-lookup.ber.all", 22, 35, "contents",
+             "selected[0].elements[0].elements[0].contents"),
             ("repeated-subject", 22, 23, "contents",
              "elements[0].elements[0].elements[0].contents")]),
     "tree view, rejected structure": (22, [reject("nesting")], [
         ("inverse.ber.tree", 22, 29, "outcome", "outcome"),
         ("round-trip.ber.decode-encode.decode.sequence", 22, 30, "outcome", "outcome"),
         ("round-trip.ber.decode-encode.decode.tree", 22, 31, "outcome", "outcome"),
+        ("decode-lookup.ber.first", 22, 34, "outcome", "outcome"),
+        ("decode-lookup.ber.first", 22, 36, "outcome", "outcome"),
+        ("decode-lookup.ber.all", 22, 35, "outcome", "outcome"),
+        ("decode-lookup.ber.all", 22, 37, "outcome", "outcome"),
         ("repeated-subject", 22, 23, "outcome", "outcome")]),
     "tree view, no children": (
         23, [accept_ber(nested("30", form="indefinite"), primitive("05"))], [
             ("view.decode.strict", 21, 23, "contents", "elements[0].contents"),
             ("inverse.ber.tree", 23, 29, "count", "elements[0].elements[0]"),
+            ("decode-lookup.ber.first", 23, 34, "count", "selected[0].elements[0]"),
+            ("decode-lookup.ber.all", 23, 35, "count", "selected[0].elements[0]"),
             ("repeated-subject", 22, 23, "count", "elements[0].elements[0]")]),
     "tree view, truncated input that is complete": (25, [reject("truncated.value")], [
-        ("view.decode.strict", 24, 25, "reason", "reason")]),
+        ("view.decode.strict", 24, 25, "reason", "reason"),
+        ("decode-lookup.ber.first", 25, 38, "reason", "reason"),
+        ("decode-lookup.ber.all", 25, 39, "reason", "reason")]),
     "tree view, accepted incomplete input": (27, [accept_ber(primitive("04"))], [
         ("view.decode.strict", 26, 27, "outcome", "outcome")]),
     "tree view, another truncation": (27, [reject("truncated.header.tag")], [
@@ -607,6 +637,27 @@ ALTERED = {
         ("round-trip.ber.encode-decode.encode.tree", 29, 33, "count", "elements[1]"),
         ("round-trip.ber.encode-decode.decode.tree", 22, 33, "count", "elements[1]"),
         ("round-trip.ber.encode-decode.decode.tree", 23, 33, "count", "elements[1]")]),
+    "first lookup, nested contents": (34, [selected(
+        nested("30", nested("a1", primitive("04", "ab")), form="indefinite"))], [
+            ("decode-lookup.ber.first", 22, 34, "contents",
+             "selected[0].elements[0].elements[0].contents"),
+            ("decode-lookup.ber.first", 23, 34, "contents",
+             "selected[0].elements[0].elements[0].contents")]),
+    "all lookup, form of the length": (35, [selected(
+        nested("30", nested("a1", primitive("04", "aa"))))], [
+            ("decode-lookup.ber.all", 22, 35, "length-form", "selected[0].length_form"),
+            ("decode-lookup.ber.all", 23, 35, "length-form", "selected[0].length_form")]),
+    "first lookup, selected descendant": (
+        36, [selected(BER_TREE["elements"][0]["elements"][0])], [
+            ("decode-lookup.ber.first", 22, 36, "presence", "selected"),
+            ("decode-lookup.ber.first", 23, 36, "presence", "selected")]),
+    "all lookup, absent identifier rejected": (37, [reject("nesting")], [
+        ("decode-lookup.ber.all", 22, 37, "outcome", "outcome"),
+        ("decode-lookup.ber.all", 23, 37, "outcome", "outcome")]),
+    "first lookup, absent in a rejected input": (38, [selected()], [
+        ("decode-lookup.ber.first", 25, 38, "outcome", "outcome")]),
+    "all lookup, wrong reason": (39, [reject("truncated.value")], [
+        ("decode-lookup.ber.all", 25, 39, "reason", "reason")]),
 }
 
 
@@ -1004,6 +1055,77 @@ class BerWritingRelationTests(unittest.TestCase):
                          [("repeated-subject", "octets[1]"), ("repeated-subject", "elements[0]")])
 
 
+class BerLookupRelationTests(unittest.TestCase):
+    """The comparison of a structural decode with a lookup of outermost elements."""
+
+    OCTETS = "0401aa30030401bb048101cc"
+    TREE = accept_ber(primitive("04", "aa"), nested("30", primitive("04", "bb")),
+                      primitive("04", "cc"))
+
+    def compare(self, view, identifier, result):
+        return compare(ber(1, "tree", self.OCTETS, self.TREE),
+                       ber_lookup(2, view, self.OCTETS, identifier, result))
+
+    def test_correct_expectations_agree(self):
+        aa, parent, cc = self.TREE["elements"]
+        for identifier, first, every in (("04", [aa], [aa, cc]), ("30", [parent], [parent]),
+                                         ("24", [], []), ("05", [], [])):
+            for view, elements in (("first", first), ("all", every)):
+                with self.subTest(identifier, view=view):
+                    comparison = self.compare(view, identifier, selected(*elements))
+                    self.assertEqual(comparison.contradictions, [])
+                    self.assertEqual(compared(comparison), {f"decode-lookup.ber.{view}": 1})
+
+    def test_wrong_lookup_is_found(self):
+        aa, parent, cc = self.TREE["elements"]
+        bb = primitive("04", "bb")
+        for view, identifier, elements, expected in (
+                ("first", "04", [cc], ("contents", "selected[0].contents")),
+                ("first", "04", [], ("presence", "selected")),
+                ("all", "04", [aa], ("count", "selected[1]")),
+                ("all", "04", [aa, bb, cc], ("count", "selected[2]")),
+                ("all", "04", [cc, aa], ("contents", "selected[0].contents")),
+                ("all", "30", [nested("30")], ("count", "selected[0].elements[0]")),
+                ("all", "24", [aa, cc], ("presence", "selected")),
+                ("first", "30", [nested("31", bb)], ("identifier", "selected[0].identifier"))):
+            with self.subTest(view, identifier=identifier, elements=elements):
+                comparison = self.compare(view, identifier, selected(*elements))
+                self.assertEqual(findings(comparison), [expected])
+
+    def test_diagnostics_mark_the_projection(self):
+        aa, _, cc = self.TREE["elements"]
+        for elements, expected in (
+                ([], 'consistency.presence at selected: test.flat.000001/check has 2 elements '
+                     '(derived), test.flat.000002/check has no element'),
+                ([aa], 'consistency.count at selected[1]: test.flat.000001/check has '
+                       '04 definite (2 elements) (derived), '
+                       'test.flat.000002/check has nothing (1 elements)'),
+                ([aa, aa], 'consistency.contents at selected[1].contents: '
+                           'test.flat.000001/check has "cc" (derived), '
+                           'test.flat.000002/check has "aa"')):
+            with self.subTest(expected):
+                self.assertEqual([str(item) for item in
+                                  self.compare("all", "04", selected(*elements)).contradictions],
+                                 ["decode-lookup.ber.all: " + expected])
+        self.assertEqual(cc["contents"], "cc")
+
+    def test_the_query_is_part_of_the_subject(self):
+        aa, parent, _ = self.TREE["elements"]
+        comparison = compare(ber_lookup(1, "first", self.OCTETS, "04", selected(aa)),
+                             ber_lookup(2, "first", self.OCTETS, "30", selected(parent)),
+                             ber_lookup(3, "first", self.OCTETS, "30", selected()))
+        self.assertEqual([(item.relation, item.first[:16], item.second[:16], *found)
+                          for item, found in zip(comparison.contradictions, findings(comparison))],
+                         [("repeated-subject", "test.flat.000002", "test.flat.000003",
+                           "presence", "selected")])
+
+    def test_a_flat_decode_is_no_counterpart(self):
+        comparison = compare(
+            ber(1, "sequence", "30030402aa", accept_ber(flat("30", "0402aa"))),
+            ber_lookup(2, "all", "30030402aa", "30", reject("nesting")))
+        self.assertEqual(compared(comparison), {})
+
+
 class RepeatedSubjectTests(unittest.TestCase):
     """The comparison of the checks of one request with each other."""
 
@@ -1115,7 +1237,7 @@ class MatchingTests(unittest.TestCase):
                              case(4, ("encode", "strict", "sequence"), BIG,
                                   {"elements": []}, {"outcome": "accept", "octets": ""}))
         usage = {str(item.request): (item.subjects, item.unmatched) for item in comparison.requests}
-        self.assertEqual(len(usage), 22)
+        self.assertEqual(len(usage), 24)
         self.assertEqual(usage["decode strict sequence"], (2, 1))
         self.assertEqual(usage["lookup strict last"], (1, 0))
         self.assertEqual(usage["lookup strict first"], (0, 0))
@@ -1292,7 +1414,7 @@ class ReportTests(unittest.TestCase):
 
     def test_every_relation_is_listed(self):
         lines = consistency.report_lines(compare())
-        names = [line.strip() for line in lines if line.startswith("  ") and line[2] != " "][:33]
+        names = [line.strip() for line in lines if line.startswith("  ") and line[2] != " "][:35]
         self.assertEqual(names, [
             "decode-lookup.strict.first: not-compared",
             "decode-lookup.strict.last: not-compared",
@@ -1326,6 +1448,8 @@ class ReportTests(unittest.TestCase):
             "round-trip.ber.encode-decode.decode.sequence: not-compared",
             "round-trip.ber.encode-decode.decode.tree: not-compared",
             "view.decode-encode.strict: not-compared",
+            "decode-lookup.ber.first: not-compared",
+            "decode-lookup.ber.all: not-compared",
             "repeated-subject: not-compared",
         ])
 
@@ -1388,7 +1512,7 @@ class CommandTests(unittest.TestCase):
         self.registry["namespaces"].append({
             "id": "test.flat", "collection": "conformance", "purpose": "Synthetic cases",
             "standards": [{"ref": STANDARD, "rules": "flat"}, {"ref": BER, "rules": "framing"}],
-            "highest_serial": 33, "status": "open"})
+            "highest_serial": 39, "status": "open"})
         contracts = (ROOT / entry["contract"] for entry in self.registry["standards"])
         for source in (*ROOT.glob("schemas/*.json"), *contracts):
             self.write(source.relative_to(ROOT).as_posix(), source.read_bytes())
@@ -1447,7 +1571,7 @@ class CommandTests(unittest.TestCase):
                       "    lookup strict first: 1 subjects, 1 matched, 0 outside, 0 unmatched\n",
                       output)
         self.assertTrue(output.endswith("consistency check: 1 pairs, 0 contradicting; "
-                                        "32 relations without pairs\n"), output)
+                                        "34 relations without pairs\n"), output)
         self.assertNotIn("unmatched: ", output)
         self.assertIn("      unmatched: test.flat.000002/decode\n",
                       self.run_command("--unmatched")[1])
@@ -1476,14 +1600,14 @@ class CommandTests(unittest.TestCase):
                      "  round-trip.decode-encode.encode: consistency.octets at octets[2]: "
                      "test.flat.000002/encode has ab (3 octets), "
                      "test.flat.000004/decode-encode has ac (3 octets)\n",
-                     "consistency check: 4 pairs, 2 contradicting; 29 relations without pairs\n"):
+                     "consistency check: 4 pairs, 2 contradicting; 31 relations without pairs\n"):
             self.assertIn(line, output)
 
     def test_each_altered_expectation_fails(self):
         self.write_cases(*copy.deepcopy(COLLECTION))
         status, output, errors = self.run_command()
         self.assertEqual((status, errors), (0, ""))
-        self.assertTrue(output.endswith("consistency check: 49 pairs, 0 contradicting; "
+        self.assertTrue(output.endswith("consistency check: 59 pairs, 0 contradicting; "
                                         "0 relations without pairs\n"), output)
         for name, (serial, results, expected) in ALTERED.items():
             with self.subTest(name):

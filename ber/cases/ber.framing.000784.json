@@ -1,0 +1,84 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case",
+  "id": "ber.framing.000784",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:ber",
+      "rules": "framing"
+    },
+    "configuration": {},
+    "input": {
+      "octets": "1f1e00",
+      "identifier": "05"
+    },
+    "assertions": [
+      {
+        "key": "lookup-first",
+        "request": {
+          "operation": "lookup",
+          "strictness": "strict",
+          "view": "first"
+        },
+        "clauses": [
+          "identifier.low",
+          "lookup.accept",
+          "lookup.reject"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "reject",
+            "reason": "malformed.tag.non-minimal"
+          }
+        }
+      },
+      {
+        "key": "lookup-all",
+        "request": {
+          "operation": "lookup",
+          "strictness": "strict",
+          "view": "all"
+        },
+        "clauses": [
+          "identifier.low",
+          "lookup.accept",
+          "lookup.reject"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "reject",
+            "reason": "malformed.tag.non-minimal"
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Identifier that does not occur, malformed.tag.non-minimal",
+    "tags": [
+      "high-tag-number",
+      "keyed-lookup",
+      "non-minimal-tag"
+    ],
+    "related": [
+      "ber.framing.000269"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "No element has the queried identifier 05. The high form 1f 1e has the number 30, which belongs in one octet (identifier.low). Acceptance does not depend on the query, so this is no absence (lookup.accept). Both views reject the whole input with malformed.tag.non-minimal (lookup.reject).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-29"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}
