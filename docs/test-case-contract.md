@@ -35,6 +35,11 @@ described in [what the schemas check](#what-the-schemas-check), and the
 [integrity checks](integrity.md) enforce the rules that a schema cannot
 express.
 
+The [release-scoped contract](release-scoped-contract.md) (#121) defines the
+model that will replace the numbered schema identities and editions. It is not in
+effect yet. Until its [transition](release-scoped-contract.md#transition), this
+contract applies unchanged.
+
 ## Case document
 
 A case is one JSON document in its own file. Its top-level object has

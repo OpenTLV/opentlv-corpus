@@ -331,6 +331,7 @@ It can enter the Corpus in two ways:
 | [Valid-input decode coverage](valid-input-decode-coverage.md) | The edition 7 cases: pinned revision, targets, exclusions, limits, and reviews | Record (#106, #108) |
 | [Valid-input encode coverage](valid-input-encode-coverage.md) | The edition 8 cases: pinned revision, targets, exclusions, limits, and reviews | Record (#107, #108) |
 | [Universal test case contract](test-case-contract.md) | Member names, canonical representation, identity, digest, lifecycle, registry, compatibility, and versioning | Version 1 (#6), approved (#9) |
+| [Release-scoped contract](release-scoped-contract.md) | The replacement of numbered schemas and editions: identities, request identity, support for each request, digests, the transition of all cases, and release compatibility | Defined (#121), not in effect |
 | JSON Schemas (`schemas/`) | The machine-readable case, domain payload, registry, and lifecycle log schemas | Version 1 (#7), approved (#9) |
 | [Integrity checks](integrity.md) | Collection and history checks, with contributor tests under `tests/` | Version 1 (#8) |
 | [Expectation consistency](expectation-consistency.md) | Which expected results of different Fixed TLV checks are compared, how contradictions and gaps are reported, and what agreement does not show | Defined (#113), implemented (#114, #115), and enforced by a hook and CI (#116) |

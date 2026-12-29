@@ -73,6 +73,8 @@ pinned revision, targets, limits, and reviews. The valid-input encode cases of e
 there too, and
 [valid-input encode coverage](docs/valid-input-encode-coverage.md) records their
 pinned revision, targets, limits, and reviews.
+The [release-scoped contract](docs/release-scoped-contract.md) defines the planned
+replacement of numbered schemas and editions, which is not in effect yet.
 [Expectation consistency](docs/expectation-consistency.md) defines when the
 expected results of different checks are compared and how contradictions and gaps
 are reported, and `scripts/consistency.py` checks this for decode, lookup, encode,
