@@ -67,10 +67,9 @@ octet follows the length, so a decoder that reads it as zero accepts the input.
 ### Flat and structural validity
 
 Case 50 has the input `30 03 04 02 aa`. The outer element has its three content octets, so
-the flat decode accepts it. Its child states two content octets, and only one is left, so a
-structural decode has to reject it. That request is
-[planned](ber-coverage-matrix.md#relations-between-the-requests) in #130. Cases 51, 52, 63,
-and 64 also have definite contents that the flat decode must not examine.
+the flat decode accepts it. Its child states two content octets, and only one is left, so the
+[structural decode](../ber/structural-decode.md) rejects it, as case 332 expects (#130).
+Cases 51, 52, 63, and 64 also have definite contents that the flat decode must not examine.
 
 A pass of these cases is no evidence of structural validation. The indefinite form is read
 through its children only to find the end of the element.

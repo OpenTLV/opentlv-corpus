@@ -1,0 +1,61 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case",
+  "id": "ber.framing.000292",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:ber",
+      "rules": "framing"
+    },
+    "configuration": {},
+    "input": {
+      "octets": "30031f0000"
+    },
+    "assertions": [
+      {
+        "key": "decode-tree",
+        "request": {
+          "operation": "decode",
+          "strictness": "strict",
+          "view": "tree"
+        },
+        "clauses": [
+          "structure.children",
+          "identifier.high",
+          "tree.reject"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "reject",
+            "reason": "malformed.tag.non-minimal"
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "High form of tag number 0 in a definite element",
+    "tags": [
+      "constructed",
+      "high-tag-number",
+      "non-minimal-tag"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "The length of 30 covers the rest of the input, and its contents are read as children (structure.children). The first digit of the child's identifier 1f 00 is zero (identifier.high). The input would be complete without this defect. The decode rejects the input with malformed.tag.non-minimal (tree.reject).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-29"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

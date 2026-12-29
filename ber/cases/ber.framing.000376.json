@@ -1,0 +1,64 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case",
+  "id": "ber.framing.000376",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:ber",
+      "rules": "framing"
+    },
+    "configuration": {},
+    "input": {
+      "octets": "3080a00200010001"
+    },
+    "assertions": [
+      {
+        "key": "decode-tree",
+        "request": {
+          "operation": "decode",
+          "strictness": "strict",
+          "view": "tree"
+        },
+        "clauses": [
+          "structure.no-end-of-contents",
+          "identifier.reserved",
+          "tree.read",
+          "tree.reject"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "reject",
+            "reason": "malformed.tag.reserved"
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Reserved tag in a child before malformed end-of-contents octets",
+    "tags": [
+      "constructed",
+      "defect-order",
+      "indefinite-length",
+      "nested",
+      "reserved-tag"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "The contents 00 01 of the definite element a0 start with an identifier octet (structure.no-end-of-contents) that has the reserved tag (identifier.reserved). The next octets, also 00 01, are malformed end-of-contents octets of 30, but they are later in wire order (tree.read). The decode rejects the input with malformed.tag.reserved (tree.reject).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-29"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

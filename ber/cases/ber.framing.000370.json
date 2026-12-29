@@ -1,0 +1,62 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case",
+  "id": "ber.framing.000370",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:ber",
+      "rules": "framing"
+    },
+    "configuration": {},
+    "input": {
+      "octets": "30021f80"
+    },
+    "assertions": [
+      {
+        "key": "decode-tree",
+        "request": {
+          "operation": "decode",
+          "strictness": "strict",
+          "view": "tree"
+        },
+        "clauses": [
+          "identifier.high",
+          "tree.read",
+          "tree.reject"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "reject",
+            "reason": "malformed.tag.non-minimal"
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Zero digit first in an identifier that crosses the parent",
+    "tags": [
+      "constructed",
+      "defect-order",
+      "high-tag-number",
+      "non-minimal-tag"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "The first digit of the child's tag number is 80, which is zero (identifier.high). The number would also continue after the end of 30, but the digit that is present is read first (tree.read). The decode rejects the input with malformed.tag.non-minimal (tree.reject).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-29"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

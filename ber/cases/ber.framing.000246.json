@@ -1,0 +1,73 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case",
+  "id": "ber.framing.000246",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:ber",
+      "rules": "framing"
+    },
+    "configuration": {},
+    "input": {
+      "octets": "308200030401aa"
+    },
+    "assertions": [
+      {
+        "key": "decode-tree",
+        "request": {
+          "operation": "decode",
+          "strictness": "strict",
+          "view": "tree"
+        },
+        "clauses": [
+          "length.long",
+          "structure.children",
+          "tree.accept"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "elements": [
+              {
+                "identifier": "30",
+                "length_form": "definite",
+                "elements": [
+                  {
+                    "identifier": "04",
+                    "length_form": "definite",
+                    "contents": "aa"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Constructed element with length 3 in two count octets",
+    "tags": [
+      "constructed",
+      "long-length",
+      "padded-length"
+    ],
+    "oracle": {
+      "kind": "specification",
+      "rationale": "The first length octet 82 announces two count octets, 00 03, which are 3. A longer form than necessary is valid (length.long). The three content octets are the child 04 01 aa (structure.children). The input ends there, and the decode accepts it (tree.accept).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-29"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

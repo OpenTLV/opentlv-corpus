@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "urn:opentlv:corpus:schema:ber",
   "title": "BER-TLV payload",
-  "description": "The members of a case that the format urn:opentlv:corpus:standard:ber defines, as in the BER-TLV contract (ber/README.md). It validates and closes the configuration, the input, each request, and each expected result. It cannot decide whether an expected result is correct for the input, or whether the contents of an element are complete encodings. A new request extends this file: its constant is added to request and distinct_requests, and its input and result to the conditions of normative and assertion. It applies to the whole case document and leaves every other member to the case schema.",
+  "description": "The members of a case that the format urn:opentlv:corpus:standard:ber defines, as in the BER-TLV contract (ber/README.md) and its structural decode (ber/structural-decode.md). It validates and closes the configuration, the input, each request, and each expected result. It cannot decide whether an expected result is correct for the input, or whether the contents of an element of a flat sequence are complete encodings. A new request extends this file: its constant is added to request and distinct_requests, and its input and result to the conditions of normative and assertion. It applies to the whole case document and leaves every other member to the case schema.",
   "type": "object",
   "required": [
     "normative"
@@ -132,6 +132,22 @@
       },
       "additionalProperties": false
     },
+    "accept_tree": {
+      "type": "object",
+      "required": [
+        "outcome",
+        "elements"
+      ],
+      "properties": {
+        "outcome": {
+          "const": "accept"
+        },
+        "elements": {
+          "$ref": "#/$defs/tree_elements"
+        }
+      },
+      "additionalProperties": false
+    },
     "assertion": {
       "description": "The request decides the form of the expected result, and whether a rejection or alternatives are permitted.",
       "type": "object",
@@ -189,6 +205,50 @@
               }
             }
           }
+        },
+        {
+          "if": {
+            "properties": {
+              "request": {
+                "$ref": "#/$defs/decode_strict_tree"
+              }
+            },
+            "required": [
+              "request"
+            ]
+          },
+          "then": {
+            "properties": {
+              "expect": {
+                "type": "object",
+                "required": [
+                  "result"
+                ],
+                "properties": {
+                  "result": {
+                    "type": "object",
+                    "if": {
+                      "properties": {
+                        "outcome": {
+                          "const": "reject"
+                        }
+                      },
+                      "required": [
+                        "outcome"
+                      ]
+                    },
+                    "then": {
+                      "$ref": "#/$defs/reject_decode_tree"
+                    },
+                    "else": {
+                      "$ref": "#/$defs/accept_tree"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
         }
       ]
     },
@@ -199,6 +259,13 @@
         "view": "sequence"
       }
     },
+    "decode_strict_tree": {
+      "const": {
+        "operation": "decode",
+        "strictness": "strict",
+        "view": "tree"
+      }
+    },
     "distinct_requests": {
       "description": "BER registers no capabilities, so a case has at most one assertion for each request.",
       "allOf": [
@@ -207,6 +274,20 @@
             "properties": {
               "request": {
                 "$ref": "#/$defs/decode_strict_sequence"
+              }
+            },
+            "required": [
+              "request"
+            ]
+          },
+          "minContains": 0,
+          "maxContains": 1
+        },
+        {
+          "contains": {
+            "properties": {
+              "request": {
+                "$ref": "#/$defs/decode_strict_tree"
               }
             },
             "required": [
@@ -301,7 +382,7 @@
           "const": "reject"
         },
         "reason": {
-          "description": "The leaf reasons of the strict decode.",
+          "description": "The leaf reasons of the strict decode of a flat sequence.",
           "enum": [
             "truncated.header.tag",
             "truncated.header.length",
@@ -317,13 +398,106 @@
       },
       "additionalProperties": false
     },
+    "reject_decode_tree": {
+      "type": "object",
+      "required": [
+        "outcome",
+        "reason"
+      ],
+      "properties": {
+        "outcome": {
+          "const": "reject"
+        },
+        "reason": {
+          "description": "The leaf reasons of the strict structural decode.",
+          "enum": [
+            "truncated.header.tag",
+            "truncated.header.length",
+            "truncated.value",
+            "truncated.end-of-contents",
+            "malformed.tag.non-minimal",
+            "malformed.tag.reserved",
+            "malformed.length.reserved",
+            "malformed.length.indefinite-primitive",
+            "malformed.end-of-contents",
+            "nesting"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
     "request": {
       "description": "The registered requests. Every other combination of operation, strictness, and view is rejected.",
       "anyOf": [
         {
           "$ref": "#/$defs/decode_strict_sequence"
+        },
+        {
+          "$ref": "#/$defs/decode_strict_tree"
         }
       ]
+    },
+    "tree_element": {
+      "description": "One element of a nested structure. Bit 6 of the first identifier octet decides whether it has children or contents. End-of-contents octets are part of neither.",
+      "type": "object",
+      "required": [
+        "identifier",
+        "length_form"
+      ],
+      "properties": {
+        "identifier": {
+          "$ref": "#/$defs/identifier"
+        },
+        "length_form": {
+          "$ref": "#/$defs/length_form"
+        },
+        "contents": {
+          "$ref": "#/$defs/octets"
+        },
+        "elements": {
+          "$ref": "#/$defs/tree_elements"
+        }
+      },
+      "additionalProperties": false,
+      "if": {
+        "properties": {
+          "identifier": {
+            "type": "string",
+            "pattern": "^[2367abef]"
+          }
+        },
+        "required": [
+          "identifier"
+        ]
+      },
+      "then": {
+        "description": "A constructed element.",
+        "required": [
+          "elements"
+        ],
+        "properties": {
+          "contents": false
+        }
+      },
+      "else": {
+        "description": "A primitive element. It never has the indefinite form.",
+        "required": [
+          "contents"
+        ],
+        "properties": {
+          "elements": false,
+          "length_form": {
+            "const": "definite"
+          }
+        }
+      }
+    },
+    "tree_elements": {
+      "description": "The outermost sequence, or the children of a constructed element, in input order.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/tree_element"
+      }
     }
   }
 }

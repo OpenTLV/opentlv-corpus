@@ -56,11 +56,13 @@ The name of a Fixed fixture starts with the requests that it is about:
 | `round-trip-` | `decode-encode` or `encode-decode` |
 | `*-both-strictnesses` | Both strictness values of an operation in one case |
 
-The name of a BER fixture starts with `decode-strict-`, the only registered request. The rest
+The name of a BER fixture starts with `decode-strict-tree-` for the view `tree`, and with
+`decode-strict-` for the view `sequence`. `decode-strict-both-views.json` has both. The rest
 names the subject, or the defect of an invalid fixture. The valid fixtures cover identifiers in
 the shortest, a longer, and an incomplete form, both forms of the length, the
-end-of-contents octets, and each leaf reason. Their expected results follow the
-[BER-TLV contract](../ber/README.md), but they are not conformance cases.
+end-of-contents octets, and each leaf reason. Those of the view `tree` cover nested elements of both forms and
+elements that cross a definite parent. Their expected results follow the
+[BER-TLV contracts](../ber/README.md#identity-and-requests), but they are not conformance cases.
 
 Each invalid fixture is a valid document with one defect, and its file name
 names the defect, for example `width-nine.json`.
@@ -99,8 +101,8 @@ Some differences between requests need several fixtures:
   `invalid/ber/decode-strict-identifier-high-form-number-30.json` has the element `1f1e`, which
   no decode returns.
 - **BER requests.** `invalid/ber/decode-strict-request-*.json` have requests that BER does not
-  register. Some of them are registered for Fixed or
-  [planned](../docs/ber-coverage-matrix.md#request-matrix), and neither makes them valid.
+  register, and so has `decode-strict-tree-request-*.json`. Some of them are registered for
+  Fixed or [planned](../docs/ber-coverage-matrix.md#request-matrix), and neither makes them valid.
 - **Expected values.** No fixture shows a wrong selection, such as a dropped or
   reordered value, because a schema cannot decide which values are correct.
 

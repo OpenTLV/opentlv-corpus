@@ -1,0 +1,76 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case",
+  "id": "ber.framing.000224",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:ber",
+      "rules": "framing"
+    },
+    "configuration": {},
+    "input": {
+      "octets": "30089f8fffffff7f01aa"
+    },
+    "assertions": [
+      {
+        "key": "decode-tree",
+        "request": {
+          "operation": "decode",
+          "strictness": "strict",
+          "view": "tree"
+        },
+        "clauses": [
+          "identifier.high",
+          "representation.identifier",
+          "structure.children",
+          "tree.accept"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "elements": [
+              {
+                "identifier": "30",
+                "length_form": "definite",
+                "elements": [
+                  {
+                    "identifier": "9f8fffffff7f",
+                    "length_form": "definite",
+                    "contents": "aa"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Child with tag number 2^32 - 1",
+    "description": "An implementation that cannot process a number or an identifier of this size reports a limit and not a rejection.",
+    "tags": [
+      "constructed",
+      "high-tag-number",
+      "large-tag-number",
+      "primitive"
+    ],
+    "oracle": {
+      "kind": "specification",
+      "rationale": "The leading octet 9f of the child is followed by the digit 15 and four digits 127. The number has no upper limit (identifier.high). The result has the identifier octets and not the number (representation.identifier). It is primitive and has the contents aa. The child fills the 8 content octets of 30 (structure.children). The input ends there, and the decode accepts it (tree.accept).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-29"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

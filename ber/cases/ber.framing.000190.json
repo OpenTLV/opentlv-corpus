@@ -1,0 +1,69 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case",
+  "id": "ber.framing.000190",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:ber",
+      "rules": "framing"
+    },
+    "configuration": {},
+    "input": {
+      "octets": "04030401bb"
+    },
+    "assertions": [
+      {
+        "key": "decode-tree",
+        "request": {
+          "operation": "decode",
+          "strictness": "strict",
+          "view": "tree"
+        },
+        "clauses": [
+          "element.contents",
+          "tree.read",
+          "tree.accept"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "elements": [
+              {
+                "identifier": "04",
+                "length_form": "definite",
+                "contents": "0401bb"
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Element-like contents of an outermost primitive element",
+    "tags": [
+      "opaque-contents",
+      "primitive"
+    ],
+    "related": [
+      "ber.framing.000049"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "The contents 04 01 bb look like an element, but the element 04 is primitive. Its contents are opaque (element.contents), and the decode does not examine them (tree.read). The input ends there, and the decode accepts it (tree.accept).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-29"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

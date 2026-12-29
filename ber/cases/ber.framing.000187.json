@@ -1,0 +1,87 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case",
+  "id": "ber.framing.000187",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:ber",
+      "rules": "framing"
+    },
+    "configuration": {},
+    "input": {
+      "octets": "3006a004a18000000500"
+    },
+    "assertions": [
+      {
+        "key": "decode-tree",
+        "request": {
+          "operation": "decode",
+          "strictness": "strict",
+          "view": "tree"
+        },
+        "clauses": [
+          "end-of-contents.match",
+          "structure.boundary",
+          "sequence.layout",
+          "tree.accept"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "elements": [
+              {
+                "identifier": "30",
+                "length_form": "definite",
+                "elements": [
+                  {
+                    "identifier": "a0",
+                    "length_form": "definite",
+                    "elements": [
+                      {
+                        "identifier": "a1",
+                        "length_form": "indefinite",
+                        "elements": []
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "identifier": "05",
+                "length_form": "definite",
+                "contents": ""
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Three nested elements end at the same octet",
+    "tags": [
+      "constructed",
+      "indefinite-length",
+      "mixed-forms",
+      "multiple-elements",
+      "nested"
+    ],
+    "oracle": {
+      "kind": "specification",
+      "rationale": "The octets 00 00 end the element a1 (end-of-contents.match). They are also the last content octets of a0 and of 30 (structure.boundary). The next element, 05 00, is therefore an outermost one (sequence.layout). The input ends there, and the decode accepts it (tree.accept).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-29"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

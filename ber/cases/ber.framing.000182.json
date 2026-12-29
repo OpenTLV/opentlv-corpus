@@ -1,0 +1,81 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case",
+  "id": "ber.framing.000182",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:ber",
+      "rules": "framing"
+    },
+    "configuration": {},
+    "input": {
+      "octets": "308030800000318000000000"
+    },
+    "assertions": [
+      {
+        "key": "decode-tree",
+        "request": {
+          "operation": "decode",
+          "strictness": "strict",
+          "view": "tree"
+        },
+        "clauses": [
+          "end-of-contents.match",
+          "structure.children",
+          "tree.accept"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "elements": [
+              {
+                "identifier": "30",
+                "length_form": "indefinite",
+                "elements": [
+                  {
+                    "identifier": "30",
+                    "length_form": "indefinite",
+                    "elements": []
+                  },
+                  {
+                    "identifier": "31",
+                    "length_form": "indefinite",
+                    "elements": []
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Two indefinite siblings in an indefinite parent",
+    "tags": [
+      "indefinite-length",
+      "multiple-children",
+      "nested"
+    ],
+    "related": [
+      "ber.framing.000062"
+    ],
+    "oracle": {
+      "kind": "specification",
+      "rationale": "The first pair of zero octets ends the inner element 30, the second pair its sibling 31, and the third pair the outer element 30 (end-of-contents.match). The outer element therefore has two children, and neither is inside the other (structure.children). The input ends there, and the decode accepts it (tree.accept).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-29"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

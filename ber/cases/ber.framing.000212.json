@@ -1,0 +1,76 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case",
+  "id": "ber.framing.000212",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:ber",
+      "rules": "framing"
+    },
+    "configuration": {},
+    "input": {
+      "octets": "30035e01aa"
+    },
+    "assertions": [
+      {
+        "key": "decode-tree",
+        "request": {
+          "operation": "decode",
+          "strictness": "strict",
+          "view": "tree"
+        },
+        "clauses": [
+          "identifier.low",
+          "representation.identifier",
+          "structure.children",
+          "tree.accept"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "elements": [
+              {
+                "identifier": "30",
+                "length_form": "definite",
+                "elements": [
+                  {
+                    "identifier": "5e",
+                    "length_form": "definite",
+                    "contents": "aa"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Child with tag number 30, application class, primitive",
+    "tags": [
+      "class-application",
+      "constructed",
+      "low-tag-number",
+      "primitive",
+      "tag-number-boundary"
+    ],
+    "oracle": {
+      "kind": "specification",
+      "rationale": "Bits 5 to 1 of the identifier octet 5e of the child are the number 30, the greatest that one octet holds (identifier.low). The result has all identifier octets (representation.identifier). It is primitive and has the contents aa. The child fills the 3 content octets of 30 (structure.children). The input ends there, and the decode accepts it (tree.accept).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-29"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

@@ -1,0 +1,68 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case",
+  "id": "ber.framing.000364",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:ber",
+      "rules": "framing"
+    },
+    "configuration": {},
+    "input": {
+      "octets": "308030030402aa0000"
+    },
+    "assertions": [
+      {
+        "key": "decode-tree",
+        "request": {
+          "operation": "decode",
+          "strictness": "strict",
+          "view": "tree"
+        },
+        "clauses": [
+          "element.contents",
+          "structure.boundary",
+          "tree.reject"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "reject",
+            "reason": "nesting"
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Grandchild crosses a definite child of an indefinite element",
+    "tags": [
+      "constructed",
+      "crosses-parent",
+      "indefinite-length",
+      "mixed-forms",
+      "nested",
+      "octets-after-parent",
+      "truncated-contents"
+    ],
+    "related": [
+      "ber.framing.000064"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "The inner element 30 has three content octets. Its child 04 states two content octets (element.contents), but only one is left. The next octet belongs to the end-of-contents octets of the outer element. A descendant has no octet after the end of its definite parent (structure.boundary). The decode rejects the input with nesting (tree.reject).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-29"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

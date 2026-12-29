@@ -1,0 +1,61 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case",
+  "id": "ber.framing.000373",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:ber",
+      "rules": "framing"
+    },
+    "configuration": {},
+    "input": {
+      "octets": "30020480"
+    },
+    "assertions": [
+      {
+        "key": "decode-tree",
+        "request": {
+          "operation": "decode",
+          "strictness": "strict",
+          "view": "tree"
+        },
+        "clauses": [
+          "length.indefinite",
+          "tree.read",
+          "tree.reject"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "reject",
+            "reason": "malformed.length.indefinite-primitive"
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Indefinite primitive child as the last content octets",
+    "tags": [
+      "constructed",
+      "defect-order",
+      "indefinite-primitive"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "The child 04 is primitive and has the first length octet 80, but only a constructed element can have the indefinite form (length.indefinite). End-of-contents octets are also missing, but the length octet is read first (tree.read). The decode rejects the input with malformed.length.indefinite-primitive (tree.reject).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-29"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

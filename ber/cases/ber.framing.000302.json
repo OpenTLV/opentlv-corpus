@@ -1,0 +1,65 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case",
+  "id": "ber.framing.000302",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:ber",
+      "rules": "framing"
+    },
+    "configuration": {},
+    "input": {
+      "octets": "3006a08000000000"
+    },
+    "assertions": [
+      {
+        "key": "decode-tree",
+        "request": {
+          "operation": "decode",
+          "strictness": "strict",
+          "view": "tree"
+        },
+        "clauses": [
+          "structure.children",
+          "end-of-contents.match",
+          "structure.no-end-of-contents",
+          "identifier.reserved",
+          "tree.reject"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "reject",
+            "reason": "malformed.tag.reserved"
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Second pair of zero octets after an indefinite child",
+    "tags": [
+      "constructed",
+      "extraneous-end-of-contents",
+      "indefinite-length",
+      "nested",
+      "reserved-tag"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "The length of 30 covers the rest of the input, and its contents are read as children (structure.children). The first pair of zero octets ends the child a0 (end-of-contents.match). The second pair is in the contents of 30, which has the definite form, so 00 is an identifier octet (structure.no-end-of-contents) with the reserved tag (identifier.reserved). The decode rejects the input with malformed.tag.reserved (tree.reject).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-29"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

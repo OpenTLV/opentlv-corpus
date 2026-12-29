@@ -378,20 +378,22 @@ meaning of each request.
 
 ### BER-TLV members
 
-The [BER-TLV contract](../ber/README.md#representation) registers one request, `decode`,
-`strict`, `sequence`, and selects these members:
+The [BER-TLV contract](../ber/README.md#representation) defines the request `decode`, `strict`,
+`sequence`, and the [structural decode](../ber/structural-decode.md#representation) the request
+`decode`, `strict`, `tree`. They select these members:
 
 | Member | Representation |
 | --- | --- |
 | `normative.configuration` | The empty object, because BER framing has no parameters |
 | `octets` | The whole input as an octet string. The only member of `normative.input` |
-| `elements` | The outermost elements in input order: an array of `{"identifier": ..., "length_form": ..., "contents": ...}` |
+| `elements` | The outermost elements in input order: an array of `{"identifier": ..., "length_form": ..., "contents": ...}`. With the view `tree`, a constructed element has its own `elements`, its children, instead of `contents` |
 | `identifier` | All identifier octets as an octet string in wire order |
 | `length_form` | `definite` or `indefinite`. A string, so the indefinite form never equals a length |
 | `contents` | The contents as an octet string, without the element's own end-of-contents octets |
 
 An expected rejection has a leaf of `truncated` or `malformed`, as the
-[reasons](../ber/README.md#rejection-reasons) define.
+[reasons](../ber/README.md#rejection-reasons) define, or, only with the view `tree`,
+[`nesting`](../ber/structural-decode.md#rejection-reasons).
 
 ## Consumer behavior
 
@@ -550,7 +552,7 @@ the URL is not validated.
 | --- | --- |
 | Case | The four top-level members, the normative subject, and `informative`; the grammars of IDs, keys, clause, reason, and capability IDs, tags, contributor identities, dates, HTTPS URLs, SPDX identifiers, and titles; that `expect` has either `result`, or `one_of` with at least two distinct results and `basis`; that a rejected result has exactly `outcome` and a `reason`, and an accepted result no `reason`; that `vector` is present exactly for `published-vector`, and `source` exactly for `imported` and `migrated` |
 | Fixed payload | `standard` of Fixed with the rule set `flat`; the closed configuration with widths 1 through 8 and both byte orders; canonical lowercase octet strings; only the 14 registered requests, one operation for all assertions, each request at most once, and no `requires`; the closed input of the operation; the closed accepted result of each request, with at most one selected value except for the view `all`; a rejected result with a leaf reason, only for a `strict` decode, lookup, or encode; `one_of` only for the view `any`, with the basis `permitted-alternatives` and only results that select a value; each tag exactly two digits per octet of the configured tag width, or, in the input of a `strict` encode, longer without a leading `00` octet; and, for a `valid-input` encode and an `encode-decode`, each value short enough for a length field of one or two octets. It cannot decide whether `octets` are a complete sequence, or whether a value fits a wider length field. The [integrity check](integrity.md#collection-rules) decides both for the `valid-input` requests |
-| BER payload | `standard` of BER with the rule set `framing`; the empty configuration; canonical lowercase octet strings; only the registered request, at most once, and no `requires` or `one_of`; the closed input and accepted result; each identifier in its only valid form and never the reserved tag; `indefinite` only with a constructed identifier; a rejected result with a leaf reason. It cannot decide whether an expected result is correct for the input |
+| BER payload | `standard` of BER with the rule set `framing`; the empty configuration; canonical lowercase octet strings; only the two registered requests, each at most once, and no `requires` or `one_of`; the closed input and the accepted result of each request; each identifier in its only valid form and never the reserved tag; `indefinite` only with a constructed identifier; with the view `tree`, `elements` exactly in a constructed and `contents` exactly in a primitive element, at every depth; a rejected result with a leaf reason of the request. It cannot decide whether an expected result is correct for the input |
 | Registry | Every member and entry of the [registry](#registry); payload schema identities, which never use the names `case`, `registry`, or `lifecycle`; contract paths of the form `<format>/README.md`; the rule sets of each format, and the clauses, reasons, and capabilities of each request; namespace IDs; highest serials from 0 through 999999 |
 | Lifecycle | The members of the log and of each event; the reasons that each event permits, and when a `replacement` is required or not permitted; `revised_digest` exactly for `revise`; `removed_keys` only for a `correction`; `stable` only in the conformance log, with a release of 1.0.0 or higher without a pre-release |
 
@@ -1330,8 +1332,8 @@ These decisions were open in #6 and are selected by this contract:
   correction keeps the subject and purpose of its case or whether the
   evidence establishes an expectation. Review decides both; see the
   [limitations of the checks](integrity.md#limitations).
-- Only the 14 requests of the [Fixed TLV contracts](../fixed/README.md) and the one request
-  of the [BER-TLV contract](../ber/README.md) exist.
+- Only the 14 requests of the [Fixed TLV contracts](../fixed/README.md) and the two requests
+  of the [BER-TLV contract](../ber/README.md#identity-and-requests) exist.
   Typed values and lenient operations are not
   defined, and no case can request them.
 - One migration event for each case makes the conformance log large. It is about

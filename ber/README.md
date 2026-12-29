@@ -34,8 +34,14 @@ the [source clauses](#source-clauses), and the parts marked informative.
 | `normative.standard.ref` | `urn:opentlv:corpus:standard:ber` | The BER-TLV format |
 | `normative.standard.rules` | `framing` | The only rule set: the framing of encodings, with opaque primitive contents |
 
-The registry lists one request: `decode`, `strict`, `sequence`. No case can use another
-one. The [request matrix](../docs/ber-coverage-matrix.md#request-matrix) describes the
+The registry lists two requests, and no case can use another one:
+
+| Request | Result | Defined in |
+| --- | --- | --- |
+| `decode`, `strict`, `sequence` | The outermost elements | [Decode](#decode) |
+| `decode`, `strict`, `tree` | Every element, nested | [Structural decode](structural-decode.md) |
+
+The [request matrix](../docs/ber-coverage-matrix.md#request-matrix) describes the
 requests that are planned or undecided. They have no effect until they are registered.
 
 A registered request never changes its meaning, as the
@@ -175,9 +181,9 @@ is `truncated.header.tag`.
 
 An accepted flat decode says nothing about the contents of a definite element.
 `30 03 04 02 aa` is accepted, because the outer element has its three content octets. Its
-child states two content octets, and only one is left, so it is not a valid structure. A
-structural request rejects it. Both verdicts are correct, because they answer different
-questions. A structural request is [planned](../docs/ber-coverage-matrix.md#request-matrix).
+child states two content octets, and only one is left, so it is not a valid structure. The
+[structural decode](structural-decode.md) rejects it. Both verdicts are correct, because they
+answer different questions.
 
 The indefinite form differs: its end can only be found by reading the children, so a
 defect in the header of such a child rejects the input also in the flat view.
@@ -299,6 +305,9 @@ The five reasons `truncated`, `truncated.header`, `truncated.header.tag`,
 `truncated.header.length`, and `truncated.value` are shared with Fixed TLV and keep their
 meaning. For BER, the tag field is the identifier octets, and the value is the contents.
 
+The structural decode has one [more reason](structural-decode.md#rejection-reasons), `nesting`.
+It is never expected for the view `sequence`.
+
 ## Format rules and implementation limits
 
 An implementation that cannot process a valid input because of its size does not reject
@@ -335,8 +344,8 @@ indefinite form does not implement this request and does not declare it.
 - **Values.** Types, character strings, and every rule of X.690 from clause 8.2 on. In
   particular, no rule links a universal tag number to the primitive or constructed form.
 - **Other encoding rules and profiles.** DER, CER, EMV, and protocols that use BER.
-- **Structural validity** of the contents of a definite element, until a structural
-  request is registered.
+- **Structural validity** with the view `sequence`. Only the
+  [structural decode](structural-decode.md) examines the contents of a definite element.
 - **Lenient decoding**, partial results, recovery, and trailing data. Octets after a
   complete element are the next element.
 - **Encoding, lookup, round trips, and `valid-input` requests.**
@@ -416,9 +425,9 @@ This mapping is informative.
 
 | Kind | Entries |
 | --- | --- |
-| Format | `urn:opentlv:corpus:standard:ber` with the rule set `framing`, the request `decode`, `strict`, `sequence`, the 24 clause IDs of this document, and the payload schema `urn:opentlv:corpus:schema:ber` |
+| Format | `urn:opentlv:corpus:standard:ber` with the rule set `framing`, the requests `decode`, `strict`, `sequence`, with the 24 clause IDs of this document, and `decode`, `strict`, `tree`, with the 27 clause IDs that the [structural decode](structural-decode.md) defines or uses, and the payload schema `urn:opentlv:corpus:schema:ber` |
 | Case ID namespace | `ber.framing`, for conformance cases with the rule set `framing` |
-| Rejection reasons | The 14 reasons in [rejection reasons](#rejection-reasons), of which 9 are leaves |
+| Rejection reasons | The 14 reasons in [rejection reasons](#rejection-reasons), of which 9 are leaves, and `nesting` only for the view `tree` |
 | Capabilities | None |
 
 [X.690]: https://www.itu.int/rec/T-REC-X.690-202102-I/en

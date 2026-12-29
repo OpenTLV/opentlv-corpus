@@ -1,0 +1,81 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case",
+  "id": "ber.framing.000201",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:ber",
+      "rules": "framing"
+    },
+    "configuration": {},
+    "input": {
+      "octets": "300461020500"
+    },
+    "assertions": [
+      {
+        "key": "decode-tree",
+        "request": {
+          "operation": "decode",
+          "strictness": "strict",
+          "view": "tree"
+        },
+        "clauses": [
+          "identifier.class",
+          "identifier.form",
+          "identifier.low",
+          "structure.children",
+          "tree.accept"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "elements": [
+              {
+                "identifier": "30",
+                "length_form": "definite",
+                "elements": [
+                  {
+                    "identifier": "61",
+                    "length_form": "definite",
+                    "elements": [
+                      {
+                        "identifier": "05",
+                        "length_form": "definite",
+                        "contents": ""
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Child with low tag number 1, application class, constructed",
+    "tags": [
+      "class-application",
+      "constructed",
+      "low-tag-number"
+    ],
+    "oracle": {
+      "kind": "specification",
+      "rationale": "The identifier octet of the child is 61. Its class bits are 01, which is the application class (identifier.class), bit 6 is 1 (identifier.form), and bits 5 to 1 are the tag number 1 (identifier.low). It is constructed and has the child 05 00. The child fills the 4 content octets of 30 (structure.children). The input ends there, and the decode accepts it (tree.accept).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-29"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

@@ -110,8 +110,8 @@ pull request: breaking, addition, or fix. Do not add a number to a schema, a for
 a file name. A breaking change also needs an entry under **Breaking Changes** in the
 changelog and a migration guide, such as [the one for 0.3.0](migration-0.3.0.md).
 
-The `consistency` hook compares the expected results of different Fixed cases. It
-shows its output only if it fails. After adding or changing a Fixed case, run the
+The `consistency` hook compares the expected results of different cases. It
+shows its output only if it fails. After adding or changing a case, run the
 [command](expectation-consistency.md#command) itself to see which subjects have a
 counterpart:
 
@@ -147,7 +147,7 @@ results in the pull request, separately from the CI results.
 | `lifecycle-schema` | `lifecycle.json`, `examples/lifecycle.json`, `tests/valid/lifecycle/` | Rejects a document that is invalid against `schemas/lifecycle.schema.json` |
 | `case-schema-invalid-fixtures`, `fixed-payload-schema-invalid-fixtures`, `ber-payload-schema-invalid-fixtures`, `registry-schema-invalid-fixtures`, `lifecycle-schema-invalid-fixtures` | `tests/invalid/<schema>/` | Rejects an invalid fixture that the schema accepts, with patterns evaluated as Python regular expressions. See the [fixtures](../tests/README.md#checks) |
 | `integrity` | Whole repository | Rejects a working tree that breaks a [collection rule](integrity.md#collection-rules), such as a duplicate ID, an unregistered reference, a wrong member order, or a lifecycle log whose projection does not match the case files |
-| `consistency` | Whole repository | Rejects expected results of Fixed cases that [contradict each other](expectation-consistency.md#contradictions), and names both checks. An expected result without a counterpart passes. It also fails if a collection rule does |
+| `consistency` | Whole repository | Rejects expected results of cases that [contradict each other](expectation-consistency.md#contradictions), and names both checks. An expected result without a counterpart passes. It also fails if a collection rule does |
 | `integrity-tests` | Whole repository | Fails when a test in `tests/test_integrity.py` or `tests/test_consistency.py` fails |
 | `check-toml` | TOML | Rejects invalid TOML |
 | `yamllint` | YAML | Rejects syntax errors and style warnings |

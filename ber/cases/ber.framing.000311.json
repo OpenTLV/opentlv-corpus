@@ -1,0 +1,61 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case",
+  "id": "ber.framing.000311",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:ber",
+      "rules": "framing"
+    },
+    "configuration": {},
+    "input": {
+      "octets": "3006050004800000"
+    },
+    "assertions": [
+      {
+        "key": "decode-tree",
+        "request": {
+          "operation": "decode",
+          "strictness": "strict",
+          "view": "tree"
+        },
+        "clauses": [
+          "structure.children",
+          "length.indefinite",
+          "tree.reject"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "reject",
+            "reason": "malformed.length.indefinite-primitive"
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Indefinite primitive child after a complete child",
+    "tags": [
+      "constructed",
+      "indefinite-primitive",
+      "multiple-children"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "The length of 30 covers the rest of the input, and its contents are read as children (structure.children). The second child 04 is primitive and has the first length octet 80, but only a constructed element can have the indefinite form (length.indefinite). The input would be complete without this defect. The decode rejects the input with malformed.length.indefinite-primitive (tree.reject).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-29"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

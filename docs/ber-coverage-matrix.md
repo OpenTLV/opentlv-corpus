@@ -13,10 +13,15 @@ The [BER-TLV contract](../ber/README.md) is normative, and this plan is not. Onl
 that `registry.json` lists exists. A planned request has no effect on cases, consumers, or
 adapters until its issue registers it, and that issue can change the plan.
 
-**Status.** Defined in #128. One request is registered. Its cases were added in #129, and
-[sequence decode coverage](ber-sequence-coverage.md) records them. Merging the pull request
-for #128 approved the targets for the registered request. A later change to them needs its
-own reviewed pull request that states the reason.
+**Status.** Defined in #128. Two requests are registered:
+
+- the sequence decode (#128), whose cases were added in #129 and are recorded in
+  [sequence decode coverage](ber-sequence-coverage.md),
+- the structural decode with its cases (#130), recorded in
+  [structural decode coverage](ber-structural-coverage.md).
+
+Merging the pull request that registers a request approves its targets. A later change to them
+needs its own reviewed pull request that states the reason.
 
 ## Request matrix
 
@@ -25,7 +30,7 @@ All requests use the format `ber` with the rule set `framing` and the empty conf
 | Request | State | Input | Guarantee | Accepted result | Expected rejection |
 | --- | --- | --- | --- | --- | --- |
 | `decode`, `strict`, `sequence` | Registered (#128), cases in #129 | `octets` | None | `elements`, flat | 9 leaves of `truncated` and `malformed` |
-| `decode`, `strict`, `tree` | Planned (#130) | `octets` | None | `elements`, nested | The same leaves, and `nesting` |
+| `decode`, `strict`, `tree` | Registered with its cases (#130) | `octets` | None | `elements`, nested | The same leaves, and `nesting` |
 | `encode`, `strict`, `sequence` | Planned (#131) | `elements`, flat | None | `octets` | `invalid-contents` |
 | `encode`, `strict`, `tree` | Planned (#131) | `elements`, nested | None | `octets` | Never: every such input can be encoded |
 | `decode-encode`, `strict`, `sequence` and `tree` | Planned (#131) | `octets` | None; the case has to have an input that both steps accept | `octets` | Never |
@@ -37,10 +42,12 @@ An adapter declares each request separately. A declared `sequence` decode never 
 `tree` decode, an encode, or a round trip. A check whose request is not declared is
 unsupported.
 
-### Planned forms
+### Forms of the planned requests
 
-- **Nested elements.** A primitive element keeps the form of the flat result. A constructed
-  element has `elements`, the list of its children, instead of `contents`:
+- **Nested elements.** They have the form of the
+  [structural decode](../ber/structural-decode.md#representation): a primitive element
+  keeps the form of the flat result, and a constructed one has `elements`, the list of its
+  children, instead of `contents`:
 
   ```json
   {
@@ -50,11 +57,6 @@ unsupported.
   }
   ```
 
-- **Structural decode.** Every constructed element is read down to its primitive elements.
-  The end of a definite element is a hard boundary for its descendants. A child or
-  end-of-contents octets that do not fit inside it are rejected with the new reason
-  `nesting`, even if the input has more octets. An element's own extent is checked before
-  its children, so an incomplete outermost definite element stays `truncated.value`.
 - **Encode.** An identifier is written as given. The definite form uses the shortest length.
   The indefinite form writes `80` and appends the end-of-contents octets. With the view
   `sequence`, the contents of a constructed element are copied without a change. They must
@@ -73,7 +75,8 @@ unsupported.
 
 An input that the `sequence` decode rejects is also rejected by the `tree` decode. The
 reasons can differ, because the `tree` decode can find an earlier defect. The reverse does
-not hold.
+not hold. The [consistency check](expectation-consistency.md#flat-and-structural-decodes)
+compares the expectations of both for equal inputs.
 
 Three outputs have to stay distinct in #131:
 
@@ -137,13 +140,54 @@ Every target of this section cites `decode.reject`, and the clause of the field 
 The 149 cases are the least number. One input can meet several targets, but each target has
 its own cases, so that a failure points to one rule.
 
+## Coverage targets of the structural decode
+
+Each target applies to `decode`, `strict`, `tree`, and cites the clauses of the
+[structural decode](../ber/structural-decode.md). #130 adds the cases. Merging its pull request
+approves these targets.
+
+### Accepted structures
+
+| Target | Boundaries | X.690 | Clauses | Cases |
+| --- | --- | --- | --- | ---: |
+| C1 | Empty input | None | `sequence.empty` | 1 |
+| C2 | Adjacent outermost elements: primitive, definite, and indefinite, in several orders | 8.1.1.1 | `sequence.layout`, `element.extent` | 5 |
+| C3 | Definite element with 0, 1, 3, and 100 children, with repeated and unsorted identifiers | 3.2, 8.1.3.3 | `structure.children`, `representation.tree` | 5 |
+| C4 | Indefinite element with 0, 1, and 3 children | 8.1.3.6, 8.1.5 | `structure.children`, `end-of-contents.match` | 3 |
+| C5 | Every combination of the two forms at depths 2 and 3; depth 32 definite, indefinite, and alternating | 3.2, 8.1.3 | `structure.children`, `structure.boundary`, `end-of-contents.match` | 15 |
+| C6 | Siblings after an indefinite element, in parents of both forms | 8.1.5 | `end-of-contents.match` | 5 |
+| C7 | Several elements that end at the same octet, also with end-of-contents octets as the last contents of a definite parent | 8.1.1.1 | `structure.boundary`, `element.extent` | 4 |
+| C8 | Octets that are no structure: contents of a primitive element, and zero octets in contents, identifiers, and lengths | 8.1.4, 8.1.5 | `element.contents`, `tree.read` | 9 |
+| C9 | A3 to A6 for a child of a definite element | 8.1.2 | `identifier.*` | 30 |
+| C10 | Child of a definite element with the lengths 0, 1, 127, 128, 255, 256, 65535, and 65536, and the longer lengths of A9 | 8.1.3.4, 8.1.3.5 | `length.short`, `length.long` | 13 |
+| C11 | Constructed element with 127, 128, 255, and 256 content octets, and with longer lengths than necessary | 8.1.3.4, 8.1.3.5 | `length.*`, `structure.boundary` | 9 |
+| | | | **Accepted** | **99** |
+
+### Rejected structures
+
+| Target | Malformed or incomplete input | Reason | X.690 | Cases |
+| --- | --- | --- | --- | ---: |
+| D1 | Incomplete input where no definite element is open: one variant of B1, B4, and B7 in three positions, large lengths, incomplete constructed elements, and all of B9 | The four leaves of `truncated` | 8.1.2 to 8.1.5 | 19 |
+| D2 | Malformed octets where no definite element is open: B2, B5, and B6 in three positions, and all of B3 and B10. Includes extraneous end-of-contents octets | The five leaves of `malformed` | 8.1.2 to 8.1.5 | 23 |
+| D3 | Malformed octets inside a definite element, also after a child and at depths 2 and 3. Includes `00 00` that would end a definite parent or, from inside it, an indefinite ancestor | The five leaves of `malformed` | 8.1.1.2, 8.1.2 to 8.1.5 | 23 |
+| D4 | Identifier that crosses the end of a definite parent after the leading octet, 1 digit, and 10 digits | `nesting` | 3.2, 8.1.2.4, 8.1.3.3 | 8 |
+| D5 | Length octets that cross it: missing, 0 of 1, 1 of 2, and 125 of 126 count octets | `nesting` | 3.2, 8.1.3.3 | 9 |
+| D6 | Contents that cross it: one octet short for the lengths 1, 2, 127, 128, and 256; lengths from 2^31 to 2^1008 − 1; `30 03 04 02 aa` | `nesting` | 3.2, 8.1.3.3 | 19 |
+| D7 | End-of-contents octets that are missing in it, after it, or divided by its end | `nesting` | 8.1.3.6.2, 8.1.5 | 11 |
+| D8 | Descendant that crosses one of several ancestors, but fits into an outer one | `nesting` | 3.2, 8.1.3.3 | 6 |
+| D9 | Several defects, of which the first in wire order decides the reason | The first one | None | 9 |
+| | | | **Rejected** | **127** |
+
+D4 to D6 have inputs that end with the parent, and inputs in which the next octets would complete
+the child. Only the second kind shows that a decoder uses the end of the parent and not the end of
+the input.
+
 ## Coverage areas of the planned requests
 
 The issue that registers a request sets the exact targets and numbers.
 
 | Request | Areas | X.690 |
 | --- | --- | --- |
-| `decode`, `strict`, `tree` | 0, 1, and several children; mixed forms at each level; the reserved tag inside a definite element; identifiers, lengths, contents, and end-of-contents octets that cross the end of a definite parent; all targets above in a child of a definite element | 3.2, 8.1.2 to 8.1.5 |
 | `encode`, `strict`, `sequence` | Shortest lengths at 127, 128, 255, 256, 65535, and 65536; both forms; unchanged child octets with longer lengths; each kind of invalid contents | 8.1.3.2 to 8.1.5 |
 | `encode`, `strict`, `tree` | The same lengths; a child whose length changes the length field of its ancestors; mixed forms | 8.1.3.2 to 8.1.5 |
 | Round trips | Inputs with shortest and longer lengths in both views; both forms; order, repeated identifiers, and empty contents | 8.1.2 to 8.1.5 |
@@ -159,11 +203,12 @@ A target never tests a limit of an implementation. The
 | At most 126 count octets | Format rule | No input can state more, because `ff` is reserved |
 | Shortest length | Not a rule of BER | Longer lengths are accepted (A9) |
 | Greatest tag number, identifier size, nesting depth, content size, input size | Implementation limit | Acceptance. An implementation that cannot process the input is unsupported for the check |
-| Definite length greater than the remaining input, at any size | Format rule | `truncated.value` (B7, B8) |
+| Definite length greater than the remaining input, at any size | Format rule | `truncated.value` (B7, B8, D1) |
+| Descendant that crosses the end of a definite element | Format rule | `nesting` (D4 to D8) |
 
 Some accepted inputs exceed the default limits of common implementations: A6 has a tag number
 of 65 bits, A8 has contents of 65,536 octets, A9 has 126 count octets, and A13 has a depth
-of 32. A report lists them as unsupported, and not as passed.
+of 32. C5, C9, and C10 have the same sizes for the structural decode. A report lists them as unsupported, and not as passed.
 
 ## Exclusions
 
@@ -173,8 +218,9 @@ of 32. A report lists them as unsupported, and not as passed.
 | DER, CER, EMV, and protocol rules | Other formats with their own rules |
 | Observation of the original length octets | No request asks for them |
 | Inputs with contents of more than 65,536 octets | Case files are limited to 1 MiB, and no further length boundary fits |
-| Nesting deeper than 32 in the sequence decode | The format has no limit, so every depth would be arbitrary |
+| Nesting deeper than 32 | The format has no limit, so every depth would be arbitrary |
 | Every combination of a tag boundary with a length boundary | The fields are independent. Each boundary is tested alone |
+| Every combination of the two forms deeper than 3 | The rules for an element depend only on its own form and the innermost definite ancestor. C5 has every combination at depths 2 and 3 |
 | Trailing data and lenient decoding | Not defined by the contract |
 
 ## Reference review
@@ -203,5 +249,5 @@ Each expectation is derived from the contract and X.690, never from an implement
 - The targets count cases. They do not show that every defect of a decoder is found.
 - The results of an adapter that derives `length_form` or `identifier` itself from the input
   are evidence about the adapter and not only about the implementation.
-- No check compares the BER expectations with each other yet. The
-  [consistency check](expectation-consistency.md) compares only Fixed TLV requests.
+- The [consistency check](expectation-consistency.md) compares BER expectations only for equal
+  inputs with both views. All other BER expectations have no counterpart.

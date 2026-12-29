@@ -1,0 +1,62 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case",
+  "id": "ber.framing.000264",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:ber",
+      "rules": "framing"
+    },
+    "configuration": {},
+    "input": {
+      "octets": "3080"
+    },
+    "assertions": [
+      {
+        "key": "decode-tree",
+        "request": {
+          "operation": "decode",
+          "strictness": "strict",
+          "view": "tree"
+        },
+        "clauses": [
+          "end-of-contents.octets",
+          "tree.reject"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "reject",
+            "reason": "truncated.end-of-contents"
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Missing end-of-contents octets after no child",
+    "tags": [
+      "indefinite-length",
+      "truncated-end-of-contents"
+    ],
+    "related": [
+      "ber.framing.000137"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "An element with the indefinite form needs its own end-of-contents octets (end-of-contents.octets). The input ends at the child boundary directly after the length octet of 30. No element with the definite form is open, so the limit is the end of the input. The decode rejects the input with truncated.end-of-contents (tree.reject).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-29"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

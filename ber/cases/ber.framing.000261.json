@@ -1,0 +1,64 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case",
+  "id": "ber.framing.000261",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:ber",
+      "rules": "framing"
+    },
+    "configuration": {},
+    "input": {
+      "octets": "04850100000000"
+    },
+    "assertions": [
+      {
+        "key": "decode-tree",
+        "request": {
+          "operation": "decode",
+          "strictness": "strict",
+          "view": "tree"
+        },
+        "clauses": [
+          "length.long",
+          "element.contents",
+          "tree.reject"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "reject",
+            "reason": "truncated.value"
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Length 2^32 of an outermost element",
+    "tags": [
+      "large-length",
+      "long-length",
+      "truncated-contents"
+    ],
+    "related": [
+      "ber.framing.000132"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "The count octets after 85 state the length 2^32 (length.long), and the contents have exactly as many octets (element.contents), but none is left. The length is compared as an exact integer. No element with the definite form is open, so the limit is the end of the input. The decode rejects the input with truncated.value (tree.reject).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-29"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

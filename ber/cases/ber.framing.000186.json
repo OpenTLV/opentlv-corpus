@@ -1,0 +1,80 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case",
+  "id": "ber.framing.000186",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:ber",
+      "rules": "framing"
+    },
+    "configuration": {},
+    "input": {
+      "octets": "3004a08000000500"
+    },
+    "assertions": [
+      {
+        "key": "decode-tree",
+        "request": {
+          "operation": "decode",
+          "strictness": "strict",
+          "view": "tree"
+        },
+        "clauses": [
+          "element.extent",
+          "structure.boundary",
+          "sequence.layout",
+          "tree.accept"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "elements": [
+              {
+                "identifier": "30",
+                "length_form": "definite",
+                "elements": [
+                  {
+                    "identifier": "a0",
+                    "length_form": "indefinite",
+                    "elements": []
+                  }
+                ]
+              },
+              {
+                "identifier": "05",
+                "length_form": "definite",
+                "contents": ""
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Outermost element after an indefinite child at the end of its parent",
+    "tags": [
+      "constructed",
+      "indefinite-length",
+      "multiple-elements",
+      "nested"
+    ],
+    "oracle": {
+      "kind": "specification",
+      "rationale": "The end-of-contents octets of a0 are the last two content octets of 30, because they belong to the extent of a0 (element.extent). The contents of 30 end with them (structure.boundary), so 05 00 is the next outermost element (sequence.layout). The input ends there, and the decode accepts it (tree.accept).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-29"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

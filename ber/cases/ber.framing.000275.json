@@ -1,0 +1,63 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case",
+  "id": "ber.framing.000275",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:ber",
+      "rules": "framing"
+    },
+    "configuration": {},
+    "input": {
+      "octets": "0001aa"
+    },
+    "assertions": [
+      {
+        "key": "decode-tree",
+        "request": {
+          "operation": "decode",
+          "strictness": "strict",
+          "view": "tree"
+        },
+        "clauses": [
+          "identifier.reserved",
+          "structure.no-end-of-contents",
+          "tree.reject"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "reject",
+            "reason": "malformed.tag.reserved"
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Reserved tag with contents as the only element",
+    "tags": [
+      "primitive",
+      "reserved-tag"
+    ],
+    "related": [
+      "ber.framing.000092"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "The identifier octet 00 is the number 0 of the universal class, which is reserved (identifier.reserved). No element with the indefinite form is open, so the octets are no end-of-contents octets (structure.no-end-of-contents). The decode rejects the input with malformed.tag.reserved (tree.reject).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-29"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}
