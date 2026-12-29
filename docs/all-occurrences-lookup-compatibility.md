@@ -196,7 +196,7 @@ all.
 | Probe | None needed for edition 6 | Not needed |
 | Probe | Optional selection by metadata | [Probe #53] |
 | TestLab | Results grouped by edition and request, zero judged checks with their cause, and detection of a lost check | [TestLab #76] |
-| TestLab | `all` through the OpenTLV Document API in C and C++, after the adapters of [TestLab #79] and [TestLab #83], and through `GetByTag` of go-tlv | No issue yet |
+| TestLab | `all` through the OpenTLV Document API in C and C++, after the adapters of [TestLab #79] and [TestLab #83], and the decision on `GetByTag` of go-tlv | [TestLab #96] |
 | TestLab | Evaluation of the other candidates | [TestLab #87] for jPOS, [TestLab #88] for libosmogsm, [TestLab #90] for Akagi201/tlv. An integration gets its own issue |
 | Corpus | Optional: more configurations and values, such as more than four occurrences in other layouts, see [what the cases cannot show](all-occurrences-lookup-coverage.md#what-the-cases-cannot-show) | No issue yet |
 
@@ -213,4 +213,5 @@ The contract and dataset of edition 6 are complete without these follow-ups.
 [TestLab #88]: https://github.com/OpenTLV/opentlv-testlab/issues/88
 [TestLab #90]: https://github.com/OpenTLV/opentlv-testlab/issues/90
 [TestLab #91]: https://github.com/OpenTLV/opentlv-testlab/issues/91
+[TestLab #96]: https://github.com/OpenTLV/opentlv-testlab/issues/96
 [TestLab pins]: https://github.com/OpenTLV/opentlv-testlab/blob/4df6e1d365b73666fea8c0e2f13b3bdcfe1b3a0e/pins.json
