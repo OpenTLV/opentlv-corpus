@@ -1,0 +1,67 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case",
+  "id": "ber.framing.000060",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:ber",
+      "rules": "framing"
+    },
+    "configuration": {},
+    "input": {
+      "octets": "3080a08031800401aa000000000000"
+    },
+    "assertions": [
+      {
+        "key": "decode",
+        "request": {
+          "operation": "decode",
+          "strictness": "strict",
+          "view": "sequence"
+        },
+        "clauses": [
+          "end-of-contents.match",
+          "decode.scan",
+          "element.contents",
+          "decode.accept"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "elements": [
+              {
+                "identifier": "30",
+                "length_form": "indefinite",
+                "contents": "a08031800401aa00000000"
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Indefinite elements nested to depth 3",
+    "tags": [
+      "indefinite-length",
+      "nested"
+    ],
+    "oracle": {
+      "kind": "specification",
+      "rationale": "The elements 30, a0, and 31 have the indefinite form and are open when the scan reaches the child 04 01 aa (decode.scan). Each of the three pairs of zero octets ends the innermost open element, first 31, then a0, and then 30 (end-of-contents.match). The contents include the first two pairs (element.contents), and the decode accepts one element (decode.accept).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-29"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

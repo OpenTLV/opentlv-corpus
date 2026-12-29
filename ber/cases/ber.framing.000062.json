@@ -1,0 +1,67 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case",
+  "id": "ber.framing.000062",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:ber",
+      "rules": "framing"
+    },
+    "configuration": {},
+    "input": {
+      "octets": "308030800000318000000000"
+    },
+    "assertions": [
+      {
+        "key": "decode",
+        "request": {
+          "operation": "decode",
+          "strictness": "strict",
+          "view": "sequence"
+        },
+        "clauses": [
+          "end-of-contents.match",
+          "decode.scan",
+          "element.contents",
+          "decode.accept"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "elements": [
+              {
+                "identifier": "30",
+                "length_form": "indefinite",
+                "contents": "3080000031800000"
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Two indefinite siblings in an indefinite element",
+    "tags": [
+      "indefinite-length",
+      "nested"
+    ],
+    "oracle": {
+      "kind": "specification",
+      "rationale": "The scan reads the child 30 80 and its pair of zero octets, and then the child 31 80 and its pair (decode.scan). After each pair, only the outer element is open. The third pair ends it (end-of-contents.match). The contents are both children with their pairs (element.contents), and the decode accepts one element (decode.accept).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-29"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

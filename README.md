@@ -30,9 +30,10 @@ consumer: follow the [migration guide](docs/migration-0.3.0.md), or keep your pi
 
 The [BER-TLV contract](ber/README.md) defines the framing of BER encodings after ITU-T X.690:
 identifier octets, definite and indefinite lengths, and end-of-contents octets. It registers
-the strict decode of a flat sequence. No BER case exists yet. The
-[request and coverage matrix](docs/ber-coverage-matrix.md) lists the planned requests and the
-boundaries that the cases have to cover.
+the strict decode of a flat sequence. The reviewed cases are in `ber/cases/`, and
+[sequence decode coverage](docs/ber-sequence-coverage.md) records their targets, limits, and
+review. The [request and coverage matrix](docs/ber-coverage-matrix.md) lists the planned
+requests and the boundaries that the cases have to cover.
 
 ## Fixed TLV
 
@@ -65,6 +66,7 @@ results of different checks are compared, and `scripts/consistency.py` checks it
 | Path | Contents |
 | --- | --- |
 | `fixed/` | The Fixed TLV domain: its normative contract in `README.md`, and one conformance test case per file in `cases/` |
+| `ber/` | The BER-TLV domain, with the same layout |
 | `<domain>/` | Reserved for one directory per further TLV domain, with the same layout as `fixed/` |
 | `schemas/` | The case, registry, and lifecycle JSON Schemas, and one payload schema for each format, named `<name>.schema.json`. Each one is checked against the meta-schema it declares |
 | `registry.json` | The shared registry of normative formats, ID namespaces, rejection reasons, capabilities, and licenses |

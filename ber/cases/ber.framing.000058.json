@@ -1,0 +1,67 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case",
+  "id": "ber.framing.000058",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:ber",
+      "rules": "framing"
+    },
+    "configuration": {},
+    "input": {
+      "octets": "3080048400000001aa0000"
+    },
+    "assertions": [
+      {
+        "key": "decode",
+        "request": {
+          "operation": "decode",
+          "strictness": "strict",
+          "view": "sequence"
+        },
+        "clauses": [
+          "end-of-contents.match",
+          "element.contents",
+          "decode.accept"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "elements": [
+              {
+                "identifier": "30",
+                "length_form": "indefinite",
+                "contents": "048400000001aa"
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Zero octets in the count octets of a child",
+    "tags": [
+      "indefinite-length",
+      "padded-length",
+      "zero-octets"
+    ],
+    "oracle": {
+      "kind": "specification",
+      "rationale": "The child 04 has the first length octet 84 and the count octets 00 00 00 01, so it has one content octet, aa. The zero octets of the count are not at a child boundary and do not end the outer element (end-of-contents.match). The last two octets are at a child boundary and end it. The contents are the whole child (element.contents), and the decode accepts one element (decode.accept).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-29"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

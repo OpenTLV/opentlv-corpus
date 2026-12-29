@@ -1,0 +1,59 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case",
+  "id": "ber.framing.000147",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:ber",
+      "rules": "framing"
+    },
+    "configuration": {},
+    "input": {
+      "octets": "1f1eff"
+    },
+    "assertions": [
+      {
+        "key": "decode",
+        "request": {
+          "operation": "decode",
+          "strictness": "strict",
+          "view": "sequence"
+        },
+        "clauses": [
+          "identifier.low",
+          "decode.reject"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "reject",
+            "reason": "malformed.tag.non-minimal"
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Non-minimal tag before a reserved length",
+    "tags": [
+      "defect-order",
+      "non-minimal-tag"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "The identifier 1f 1e has the number 30, which belongs in one octet (identifier.low). The first length octet ff is also not permitted, but it comes later in wire order. The decode reports the first defect, malformed.tag.non-minimal (decode.reject).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-29"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

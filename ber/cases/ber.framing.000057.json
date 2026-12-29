@@ -1,0 +1,67 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case",
+  "id": "ber.framing.000057",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:ber",
+      "rules": "framing"
+    },
+    "configuration": {},
+    "input": {
+      "octets": "30809f818000000000"
+    },
+    "assertions": [
+      {
+        "key": "decode",
+        "request": {
+          "operation": "decode",
+          "strictness": "strict",
+          "view": "sequence"
+        },
+        "clauses": [
+          "end-of-contents.match",
+          "element.contents",
+          "decode.accept"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "elements": [
+              {
+                "identifier": "30",
+                "length_form": "indefinite",
+                "contents": "9f81800000"
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Zero octets in the tag number and length of a child",
+    "tags": [
+      "high-tag-number",
+      "indefinite-length",
+      "zero-octets"
+    ],
+    "oracle": {
+      "kind": "specification",
+      "rationale": "The child has the identifier 9f 81 80 00, whose last digit is zero, and the length 00. These two adjacent zero octets are inside the child and not at a child boundary, so they do not end the outer element (end-of-contents.match). The next two zero octets are at a child boundary and end it. The contents are the child 9f 81 80 00 00 (element.contents), and the decode accepts one element (decode.accept).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-29"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

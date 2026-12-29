@@ -1,0 +1,68 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case",
+  "id": "ber.framing.000005",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:ber",
+      "rules": "framing"
+    },
+    "configuration": {},
+    "input": {
+      "octets": "0401aa"
+    },
+    "assertions": [
+      {
+        "key": "decode",
+        "request": {
+          "operation": "decode",
+          "strictness": "strict",
+          "view": "sequence"
+        },
+        "clauses": [
+          "identifier.class",
+          "identifier.form",
+          "identifier.low",
+          "decode.accept"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "elements": [
+              {
+                "identifier": "04",
+                "length_form": "definite",
+                "contents": "aa"
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Low tag number 4, universal class, primitive",
+    "tags": [
+      "class-universal",
+      "low-tag-number",
+      "primitive"
+    ],
+    "oracle": {
+      "kind": "specification",
+      "rationale": "The identifier octet 04 has the class bits 00, which is the universal class (identifier.class), and bit 6 is 0, so the element is primitive (identifier.form). Bits 5 to 1 are the tag number 4, which needs no other octet (identifier.low). The next octet is the length 1, and its contents end the input, so the decode accepts one element (decode.accept).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-29"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

@@ -1,0 +1,68 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case",
+  "id": "ber.framing.000025",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:ber",
+      "rules": "framing"
+    },
+    "configuration": {},
+    "input": {
+      "octets": "9f810001aa"
+    },
+    "assertions": [
+      {
+        "key": "decode",
+        "request": {
+          "operation": "decode",
+          "strictness": "strict",
+          "view": "sequence"
+        },
+        "clauses": [
+          "identifier.high",
+          "representation.identifier",
+          "decode.accept"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "elements": [
+              {
+                "identifier": "9f8100",
+                "length_form": "definite",
+                "contents": "aa"
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Tag number 128, context-specific class, primitive",
+    "tags": [
+      "class-context-specific",
+      "high-tag-number",
+      "primitive",
+      "tag-number-boundary"
+    ],
+    "oracle": {
+      "kind": "specification",
+      "rationale": "Bits 5 to 1 of the leading octet 9f are all ones, so the number follows in base 128 in the octets 81 00: 1 * 128 + 0 = 128. The last octet is the only one with bit 8 zero, and the first digit is not zero (identifier.high). The class is context-specific, and the element is primitive. The length and contents follow and end the input, so the decode accepts the element (decode.accept). The result has all identifier octets, 9f 81 00 (representation.identifier).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-29"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

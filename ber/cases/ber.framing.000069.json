@@ -1,0 +1,59 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case",
+  "id": "ber.framing.000069",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:ber",
+      "rules": "framing"
+    },
+    "configuration": {},
+    "input": {
+      "octets": "05009f"
+    },
+    "assertions": [
+      {
+        "key": "decode",
+        "request": {
+          "operation": "decode",
+          "strictness": "strict",
+          "view": "sequence"
+        },
+        "clauses": [
+          "identifier.high",
+          "decode.reject"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "reject",
+            "reason": "truncated.header.tag"
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Input ends after the leading identifier octet, second element",
+    "tags": [
+      "high-tag-number",
+      "truncated-tag"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "After the complete element 05 00, the next element starts. Bits 5 to 1 of the octet 9f are all ones, so at least one subsequent octet has to follow (identifier.high), but the input ends. The decode rejects the input with truncated.header.tag (decode.reject).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-29"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

@@ -1,0 +1,68 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case",
+  "id": "ber.framing.000050",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:ber",
+      "rules": "framing"
+    },
+    "configuration": {},
+    "input": {
+      "octets": "30030402aa"
+    },
+    "assertions": [
+      {
+        "key": "decode",
+        "request": {
+          "operation": "decode",
+          "strictness": "strict",
+          "view": "sequence"
+        },
+        "clauses": [
+          "element.contents",
+          "decode.scan",
+          "decode.accept"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "elements": [
+              {
+                "identifier": "30",
+                "length_form": "definite",
+                "contents": "0402aa"
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Incomplete child in a definite constructed element",
+    "description": "The input is not a valid structure. A structural request would reject it, and both verdicts are correct, because they answer different questions.",
+    "tags": [
+      "constructed",
+      "flat-only",
+      "opaque-contents"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "The length 03 covers the octets 04 02 aa. Read as a child, they would state two content octets of which only one is left. The flat decode does not examine them (decode.scan), because they are opaque also in a constructed element (element.contents). The outer element is complete, and the decode accepts it (decode.accept).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-29"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

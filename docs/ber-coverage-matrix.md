@@ -13,9 +13,10 @@ The [BER-TLV contract](../ber/README.md) is normative, and this plan is not. Onl
 that `registry.json` lists exists. A planned request has no effect on cases, consumers, or
 adapters until its issue registers it, and that issue can change the plan.
 
-**Status.** Defined in #128. One request is registered, and no BER case exists yet. Merging
-the pull request for #128 approves the targets for the registered request. A later change to
-them needs its own reviewed pull request that states the reason.
+**Status.** Defined in #128. One request is registered. Its cases were added in #129, and
+[sequence decode coverage](ber-sequence-coverage.md) records them. Merging the pull request
+for #128 approved the targets for the registered request. A later change to them needs its
+own reviewed pull request that states the reason.
 
 ## Request matrix
 

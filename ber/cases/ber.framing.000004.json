@@ -1,0 +1,561 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case",
+  "id": "ber.framing.000004",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:ber",
+      "rules": "framing"
+    },
+    "configuration": {},
+    "input": {
+      "octets": "820101040102410103040104c30105820106040107410108040109c3010a82010b04010c41010d04010ec3010f820110040111410112040113c30114820115040116410117040118c3011982011a04011b41011c04011dc3011e82011f040120410121040122c30123820124040125410126040127c3012882012904012a41012b04012cc3012d82012e04012f410130040131c30132820133040134410135040136c3013782013804013941013a04013bc3013c82013d04013e41013f040140c30141820142040143410144040145c3014682014704014841014904014ac3014b82014c04014d41014e04014fc30150820151040152410153040154c30155820156040157410158040159c3015a82015b04015c41015d04015ec3015f820160040161410162040163c30164"
+    },
+    "assertions": [
+      {
+        "key": "decode",
+        "request": {
+          "operation": "decode",
+          "strictness": "strict",
+          "view": "sequence"
+        },
+        "clauses": [
+          "sequence.layout",
+          "element.extent",
+          "decode.accept"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "elements": [
+              {
+                "identifier": "82",
+                "length_form": "definite",
+                "contents": "01"
+              },
+              {
+                "identifier": "04",
+                "length_form": "definite",
+                "contents": "02"
+              },
+              {
+                "identifier": "41",
+                "length_form": "definite",
+                "contents": "03"
+              },
+              {
+                "identifier": "04",
+                "length_form": "definite",
+                "contents": "04"
+              },
+              {
+                "identifier": "c3",
+                "length_form": "definite",
+                "contents": "05"
+              },
+              {
+                "identifier": "82",
+                "length_form": "definite",
+                "contents": "06"
+              },
+              {
+                "identifier": "04",
+                "length_form": "definite",
+                "contents": "07"
+              },
+              {
+                "identifier": "41",
+                "length_form": "definite",
+                "contents": "08"
+              },
+              {
+                "identifier": "04",
+                "length_form": "definite",
+                "contents": "09"
+              },
+              {
+                "identifier": "c3",
+                "length_form": "definite",
+                "contents": "0a"
+              },
+              {
+                "identifier": "82",
+                "length_form": "definite",
+                "contents": "0b"
+              },
+              {
+                "identifier": "04",
+                "length_form": "definite",
+                "contents": "0c"
+              },
+              {
+                "identifier": "41",
+                "length_form": "definite",
+                "contents": "0d"
+              },
+              {
+                "identifier": "04",
+                "length_form": "definite",
+                "contents": "0e"
+              },
+              {
+                "identifier": "c3",
+                "length_form": "definite",
+                "contents": "0f"
+              },
+              {
+                "identifier": "82",
+                "length_form": "definite",
+                "contents": "10"
+              },
+              {
+                "identifier": "04",
+                "length_form": "definite",
+                "contents": "11"
+              },
+              {
+                "identifier": "41",
+                "length_form": "definite",
+                "contents": "12"
+              },
+              {
+                "identifier": "04",
+                "length_form": "definite",
+                "contents": "13"
+              },
+              {
+                "identifier": "c3",
+                "length_form": "definite",
+                "contents": "14"
+              },
+              {
+                "identifier": "82",
+                "length_form": "definite",
+                "contents": "15"
+              },
+              {
+                "identifier": "04",
+                "length_form": "definite",
+                "contents": "16"
+              },
+              {
+                "identifier": "41",
+                "length_form": "definite",
+                "contents": "17"
+              },
+              {
+                "identifier": "04",
+                "length_form": "definite",
+                "contents": "18"
+              },
+              {
+                "identifier": "c3",
+                "length_form": "definite",
+                "contents": "19"
+              },
+              {
+                "identifier": "82",
+                "length_form": "definite",
+                "contents": "1a"
+              },
+              {
+                "identifier": "04",
+                "length_form": "definite",
+                "contents": "1b"
+              },
+              {
+                "identifier": "41",
+                "length_form": "definite",
+                "contents": "1c"
+              },
+              {
+                "identifier": "04",
+                "length_form": "definite",
+                "contents": "1d"
+              },
+              {
+                "identifier": "c3",
+                "length_form": "definite",
+                "contents": "1e"
+              },
+              {
+                "identifier": "82",
+                "length_form": "definite",
+                "contents": "1f"
+              },
+              {
+                "identifier": "04",
+                "length_form": "definite",
+                "contents": "20"
+              },
+              {
+                "identifier": "41",
+                "length_form": "definite",
+                "contents": "21"
+              },
+              {
+                "identifier": "04",
+                "length_form": "definite",
+                "contents": "22"
+              },
+              {
+                "identifier": "c3",
+                "length_form": "definite",
+                "contents": "23"
+              },
+              {
+                "identifier": "82",
+                "length_form": "definite",
+                "contents": "24"
+              },
+              {
+                "identifier": "04",
+                "length_form": "definite",
+                "contents": "25"
+              },
+              {
+                "identifier": "41",
+                "length_form": "definite",
+                "contents": "26"
+              },
+              {
+                "identifier": "04",
+                "length_form": "definite",
+                "contents": "27"
+              },
+              {
+                "identifier": "c3",
+                "length_form": "definite",
+                "contents": "28"
+              },
+              {
+                "identifier": "82",
+                "length_form": "definite",
+                "contents": "29"
+              },
+              {
+                "identifier": "04",
+                "length_form": "definite",
+                "contents": "2a"
+              },
+              {
+                "identifier": "41",
+                "length_form": "definite",
+                "contents": "2b"
+              },
+              {
+                "identifier": "04",
+                "length_form": "definite",
+                "contents": "2c"
+              },
+              {
+                "identifier": "c3",
+                "length_form": "definite",
+                "contents": "2d"
+              },
+              {
+                "identifier": "82",
+                "length_form": "definite",
+                "contents": "2e"
+              },
+              {
+                "identifier": "04",
+                "length_form": "definite",
+                "contents": "2f"
+              },
+              {
+                "identifier": "41",
+                "length_form": "definite",
+                "contents": "30"
+              },
+              {
+                "identifier": "04",
+                "length_form": "definite",
+                "contents": "31"
+              },
+              {
+                "identifier": "c3",
+                "length_form": "definite",
+                "contents": "32"
+              },
+              {
+                "identifier": "82",
+                "length_form": "definite",
+                "contents": "33"
+              },
+              {
+                "identifier": "04",
+                "length_form": "definite",
+                "contents": "34"
+              },
+              {
+                "identifier": "41",
+                "length_form": "definite",
+                "contents": "35"
+              },
+              {
+                "identifier": "04",
+                "length_form": "definite",
+                "contents": "36"
+              },
+              {
+                "identifier": "c3",
+                "length_form": "definite",
+                "contents": "37"
+              },
+              {
+                "identifier": "82",
+                "length_form": "definite",
+                "contents": "38"
+              },
+              {
+                "identifier": "04",
+                "length_form": "definite",
+                "contents": "39"
+              },
+              {
+                "identifier": "41",
+                "length_form": "definite",
+                "contents": "3a"
+              },
+              {
+                "identifier": "04",
+                "length_form": "definite",
+                "contents": "3b"
+              },
+              {
+                "identifier": "c3",
+                "length_form": "definite",
+                "contents": "3c"
+              },
+              {
+                "identifier": "82",
+                "length_form": "definite",
+                "contents": "3d"
+              },
+              {
+                "identifier": "04",
+                "length_form": "definite",
+                "contents": "3e"
+              },
+              {
+                "identifier": "41",
+                "length_form": "definite",
+                "contents": "3f"
+              },
+              {
+                "identifier": "04",
+                "length_form": "definite",
+                "contents": "40"
+              },
+              {
+                "identifier": "c3",
+                "length_form": "definite",
+                "contents": "41"
+              },
+              {
+                "identifier": "82",
+                "length_form": "definite",
+                "contents": "42"
+              },
+              {
+                "identifier": "04",
+                "length_form": "definite",
+                "contents": "43"
+              },
+              {
+                "identifier": "41",
+                "length_form": "definite",
+                "contents": "44"
+              },
+              {
+                "identifier": "04",
+                "length_form": "definite",
+                "contents": "45"
+              },
+              {
+                "identifier": "c3",
+                "length_form": "definite",
+                "contents": "46"
+              },
+              {
+                "identifier": "82",
+                "length_form": "definite",
+                "contents": "47"
+              },
+              {
+                "identifier": "04",
+                "length_form": "definite",
+                "contents": "48"
+              },
+              {
+                "identifier": "41",
+                "length_form": "definite",
+                "contents": "49"
+              },
+              {
+                "identifier": "04",
+                "length_form": "definite",
+                "contents": "4a"
+              },
+              {
+                "identifier": "c3",
+                "length_form": "definite",
+                "contents": "4b"
+              },
+              {
+                "identifier": "82",
+                "length_form": "definite",
+                "contents": "4c"
+              },
+              {
+                "identifier": "04",
+                "length_form": "definite",
+                "contents": "4d"
+              },
+              {
+                "identifier": "41",
+                "length_form": "definite",
+                "contents": "4e"
+              },
+              {
+                "identifier": "04",
+                "length_form": "definite",
+                "contents": "4f"
+              },
+              {
+                "identifier": "c3",
+                "length_form": "definite",
+                "contents": "50"
+              },
+              {
+                "identifier": "82",
+                "length_form": "definite",
+                "contents": "51"
+              },
+              {
+                "identifier": "04",
+                "length_form": "definite",
+                "contents": "52"
+              },
+              {
+                "identifier": "41",
+                "length_form": "definite",
+                "contents": "53"
+              },
+              {
+                "identifier": "04",
+                "length_form": "definite",
+                "contents": "54"
+              },
+              {
+                "identifier": "c3",
+                "length_form": "definite",
+                "contents": "55"
+              },
+              {
+                "identifier": "82",
+                "length_form": "definite",
+                "contents": "56"
+              },
+              {
+                "identifier": "04",
+                "length_form": "definite",
+                "contents": "57"
+              },
+              {
+                "identifier": "41",
+                "length_form": "definite",
+                "contents": "58"
+              },
+              {
+                "identifier": "04",
+                "length_form": "definite",
+                "contents": "59"
+              },
+              {
+                "identifier": "c3",
+                "length_form": "definite",
+                "contents": "5a"
+              },
+              {
+                "identifier": "82",
+                "length_form": "definite",
+                "contents": "5b"
+              },
+              {
+                "identifier": "04",
+                "length_form": "definite",
+                "contents": "5c"
+              },
+              {
+                "identifier": "41",
+                "length_form": "definite",
+                "contents": "5d"
+              },
+              {
+                "identifier": "04",
+                "length_form": "definite",
+                "contents": "5e"
+              },
+              {
+                "identifier": "c3",
+                "length_form": "definite",
+                "contents": "5f"
+              },
+              {
+                "identifier": "82",
+                "length_form": "definite",
+                "contents": "60"
+              },
+              {
+                "identifier": "04",
+                "length_form": "definite",
+                "contents": "61"
+              },
+              {
+                "identifier": "41",
+                "length_form": "definite",
+                "contents": "62"
+              },
+              {
+                "identifier": "04",
+                "length_form": "definite",
+                "contents": "63"
+              },
+              {
+                "identifier": "c3",
+                "length_form": "definite",
+                "contents": "64"
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "One hundred adjacent elements",
+    "tags": [
+      "multiple-elements",
+      "repeated-identifier"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "The identifiers 82, 04, 41, 04, and c3 occur in this order 20 times. Each element has the length 01, and its content octet is its position, from 01 to 64, so each extent has three octets (element.extent) and the input has 300. The elements follow each other directly (sequence.layout), and the decode lists all 100 in input order (decode.accept).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-29"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

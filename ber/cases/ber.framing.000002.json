@@ -1,0 +1,71 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case",
+  "id": "ber.framing.000002",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:ber",
+      "rules": "framing"
+    },
+    "configuration": {},
+    "input": {
+      "octets": "0500020107"
+    },
+    "assertions": [
+      {
+        "key": "decode",
+        "request": {
+          "operation": "decode",
+          "strictness": "strict",
+          "view": "sequence"
+        },
+        "clauses": [
+          "decode.subject",
+          "sequence.layout",
+          "element.extent",
+          "decode.accept"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "elements": [
+              {
+                "identifier": "05",
+                "length_form": "definite",
+                "contents": ""
+              },
+              {
+                "identifier": "02",
+                "length_form": "definite",
+                "contents": "07"
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Two adjacent elements with descending identifiers",
+    "tags": [
+      "multiple-elements"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "The subject is the whole input and not only its first element (decode.subject). The element 05 00 has no contents, so its extent ends after two octets (element.extent). The next element starts directly after it (sequence.layout): 02 01 07, which ends at the end of the input. The decode lists both in input order (decode.accept).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-29"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}
