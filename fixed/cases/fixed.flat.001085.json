@@ -1,0 +1,113 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case:1",
+  "id": "fixed.flat.001085",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:fixed:8",
+      "rules": "flat"
+    },
+    "configuration": {
+      "tag": {
+        "width": 1,
+        "byte_order": "big-endian"
+      },
+      "length": {
+        "width": 1,
+        "byte_order": "big-endian"
+      }
+    },
+    "input": {
+      "elements": [
+        {
+          "tag": "91",
+          "value": "0203"
+        },
+        {
+          "tag": "11",
+          "value": "cd"
+        },
+        {
+          "tag": "11",
+          "value": "ab"
+        },
+        {
+          "tag": "10",
+          "value": ""
+        },
+        {
+          "tag": "11",
+          "value": "cd"
+        },
+        {
+          "tag": "91",
+          "value": ""
+        },
+        {
+          "tag": "10",
+          "value": "04"
+        }
+      ]
+    },
+    "assertions": [
+      {
+        "key": "encode",
+        "request": {
+          "operation": "encode",
+          "strictness": "valid-input",
+          "view": "sequence"
+        },
+        "clauses": [
+          "element.layout",
+          "element.value",
+          "sequence.layout",
+          "encode.subject",
+          "encode.length",
+          "encode.octets",
+          "encode.order",
+          "valid-input.representable",
+          "valid-input.encode",
+          "representation.sequence",
+          "representation.encoded"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "octets": "910202031101cd1101ab10001101cd9100100104"
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Valid-input encode: unsorted and repeated similar tags: one-octet tags and one-octet lengths",
+    "tags": [
+      "empty-value",
+      "equal-values",
+      "repeated-tag",
+      "similar-tags",
+      "unsorted-tags",
+      "valid-input"
+    ],
+    "related": [
+      "fixed.flat.000963"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "The input lists exactly 7 elements in sequence order (representation.sequence), the whole subject (encode.subject): tag 91 with the value 0203, tag 11 with the value cd, tag 11 with the value ab, tag 10 with an empty value, tag 11 with the value cd, tag 91 with an empty value and tag 10 with the value 04. The greatest tag is 0x91, which is at most 255, and the greatest number of value octets is 2, which is at most 255, so every tag and length fits its field (valid-input.representable). The derived lengths are 2, 1, 1, 0, 1, 0 and 1 (encode.length). At the full field widths, the tag fields are 91, 11, 11, 10, 11, 91 and 10, and the length fields are 02, 01, 01, 00, 01, 00 and 01, each pair followed by the unchanged value (encode.octets). No other octets lie between the fields or the elements (element.layout). The tags repeat and are not in ascending order, which a sequence permits, and the order is significant (sequence.layout). An element with an empty value is written with the length 0 and no value octets (element.value). The encode accepts the sequence (valid-input.encode) and writes each of the 7 elements once, in sequence order (encode.order). The result is the whole encoding of 20 octets (representation.encoded).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-29"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

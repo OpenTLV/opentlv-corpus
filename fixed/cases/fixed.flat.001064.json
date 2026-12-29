@@ -1,0 +1,92 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case:1",
+  "id": "fixed.flat.001064",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:fixed:8",
+      "rules": "flat"
+    },
+    "configuration": {
+      "tag": {
+        "width": 1,
+        "byte_order": "big-endian"
+      },
+      "length": {
+        "width": 1,
+        "byte_order": "big-endian"
+      }
+    },
+    "input": {
+      "elements": [
+        {
+          "tag": "10",
+          "value": "ab"
+        },
+        {
+          "tag": "10",
+          "value": "cd"
+        },
+        {
+          "tag": "10",
+          "value": "ab"
+        }
+      ]
+    },
+    "assertions": [
+      {
+        "key": "encode",
+        "request": {
+          "operation": "encode",
+          "strictness": "valid-input",
+          "view": "sequence"
+        },
+        "clauses": [
+          "sequence.layout",
+          "encode.subject",
+          "encode.length",
+          "encode.octets",
+          "encode.order",
+          "valid-input.representable",
+          "valid-input.encode",
+          "representation.sequence",
+          "representation.encoded"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "octets": "1001ab1001cd1001ab"
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Valid-input encode: distinct middle value between two equal elements",
+    "tags": [
+      "equal-values",
+      "repeated-tag",
+      "valid-input"
+    ],
+    "related": [
+      "fixed.flat.000942"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "The input lists exactly 3 elements in sequence order (representation.sequence), the whole subject (encode.subject): tag 10 with the value ab, tag 10 with the value cd and tag 10 with the value ab. The greatest tag is 0x10, which is at most 255, and the greatest number of value octets is 1, which is at most 255, so every tag and length fits its field (valid-input.representable). The derived lengths are 1, 1 and 1 (encode.length). At the full field widths, the tag fields are 10, 10 and 10, and the length fields are 01, 01 and 01, each pair followed by the unchanged value (encode.octets). The tags repeat, which a sequence permits, and the order is significant (sequence.layout). The encode accepts the sequence (valid-input.encode) and writes each of the 3 elements once, in sequence order (encode.order). The result is the whole encoding of 9 octets (representation.encoded).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-29"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

@@ -23,7 +23,7 @@ the domain directories.
 
 `<schema>` is the file name of a schema without `.schema.json`, such as
 `case-1`, `fixed-1`, `fixed-2`, `fixed-3`, `fixed-4`, `fixed-5`,
-`fixed-6`, or `fixed-7`.
+`fixed-6`, `fixed-7`, or `fixed-8`.
 
 ### Schema fixtures
 
@@ -44,6 +44,7 @@ examples.
 | `valid/fixed-5/` | Valid against the case schema and the Fixed edition 5 payload schema, with a complete input |
 | `valid/fixed-6/` | Valid against the case schema and the Fixed edition 6 payload schema, with a complete input in every fixture that has a `valid-input` request |
 | `valid/fixed-7/` | Valid against the case schema and the Fixed edition 7 payload schema, with a complete input |
+| `valid/fixed-8/` | Valid against the case schema and the Fixed edition 8 payload schema, with tags and value lengths that fit their fields |
 | `valid/registry-1/`, `valid/lifecycle-1/` | Valid against the registry or lifecycle schema |
 | `invalid/case-1/` | Invalid against the case schema |
 | `invalid/fixed-1/` | Valid against the case schema and invalid against the Fixed edition 1 payload schema, so the payload schema alone rejects it |
@@ -53,6 +54,7 @@ examples.
 | `invalid/fixed-5/` | Valid against the case schema and invalid against the Fixed edition 5 payload schema |
 | `invalid/fixed-6/` | Valid against the case schema and invalid against the Fixed edition 6 payload schema |
 | `invalid/fixed-7/` | Valid against the case schema and invalid against the Fixed edition 7 payload schema |
+| `invalid/fixed-8/` | Valid against the case schema and invalid against the Fixed edition 8 payload schema |
 | `invalid/registry-1/`, `invalid/lifecycle-1/` | Invalid against the registry or lifecycle schema |
 
 Each invalid fixture is a valid document with one defect, and its file name
@@ -92,6 +94,20 @@ the request of the other. An incomplete input passes the payload schema, as for
 edition 5, and `test_integrity.py` tests it with complete elements before the
 incomplete one.
 
+Edition 8 has the input and accepted result of edition 3 and no expected
+rejection. An element that does not fit is an invalid document:
+`invalid/fixed-8/tag-overflow.json` holds the tag `0100`, and
+`invalid/fixed-8/value-overflow.json` a value of 256 octets, both for one-octet
+fields. The names that end in `last-element` have it after elements that fit.
+`valid/fixed-8/length-boundary.json` is the counterpart with 255 octets, and
+`valid/fixed-8/length-256-in-two-octets.json` has 256 octets with a wider length
+field. The payload schema decides this for every tag width and for one or two
+length octets. `test_integrity.py` tests `case.unrepresentable-input`, also with
+wider fields.
+`invalid/fixed-8/strictness-strict.json` and
+`invalid/fixed-3/strictness-valid-input.json` show that neither edition accepts
+the request of the other.
+
 ## Checks
 
 The pre-commit hooks validate every document here, the
@@ -101,8 +117,8 @@ repository root.
 
 | Hook | Validates | Against |
 | --- | --- | --- |
-| `case-schema` | `<domain>/cases/`, `examples/cases/`, `tests/valid/case-1/`, `tests/valid/fixed-1/`, `tests/valid/fixed-2/`, `tests/valid/fixed-3/`, `tests/valid/fixed-4/`, `tests/valid/fixed-5/`, `tests/valid/fixed-6/`, `tests/valid/fixed-7/`, `tests/invalid/fixed-1/`, `tests/invalid/fixed-2/`, `tests/invalid/fixed-3/`, `tests/invalid/fixed-4/`, `tests/invalid/fixed-5/`, `tests/invalid/fixed-6/`, `tests/invalid/fixed-7/` | `schemas/case-1.schema.json` |
-| `fixed-payload-schema` | `<domain>/cases/`, `examples/cases/`, `tests/valid/fixed-1/`, `tests/valid/fixed-2/`, `tests/valid/fixed-3/`, `tests/valid/fixed-4/`, `tests/valid/fixed-5/`, `tests/valid/fixed-6/`, `tests/valid/fixed-7/` | The payload schema of the case's edition, through `tests/payload.schema.json` |
+| `case-schema` | `<domain>/cases/`, `examples/cases/`, `tests/valid/case-1/`, `tests/valid/fixed-1/`, `tests/valid/fixed-2/`, `tests/valid/fixed-3/`, `tests/valid/fixed-4/`, `tests/valid/fixed-5/`, `tests/valid/fixed-6/`, `tests/valid/fixed-7/`, `tests/valid/fixed-8/`, `tests/invalid/fixed-1/`, `tests/invalid/fixed-2/`, `tests/invalid/fixed-3/`, `tests/invalid/fixed-4/`, `tests/invalid/fixed-5/`, `tests/invalid/fixed-6/`, `tests/invalid/fixed-7/`, `tests/invalid/fixed-8/` | `schemas/case-1.schema.json` |
+| `fixed-payload-schema` | `<domain>/cases/`, `examples/cases/`, `tests/valid/fixed-1/`, `tests/valid/fixed-2/`, `tests/valid/fixed-3/`, `tests/valid/fixed-4/`, `tests/valid/fixed-5/`, `tests/valid/fixed-6/`, `tests/valid/fixed-7/`, `tests/valid/fixed-8/` | The payload schema of the case's edition, through `tests/payload.schema.json` |
 | `registry-schema` | `registry.json`, `tests/valid/registry-1/` | `schemas/registry-1.schema.json` |
 | `lifecycle-schema` | `lifecycle.json`, `examples/lifecycle.json`, `tests/valid/lifecycle-1/` | `schemas/lifecycle-1.schema.json` |
 | `*-invalid-fixtures` | `tests/invalid/<schema>/` | `tests/invalid/<schema>.schema.json` |

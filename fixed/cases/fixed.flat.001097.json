@@ -1,0 +1,120 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case:1",
+  "id": "fixed.flat.001097",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:fixed:8",
+      "rules": "flat"
+    },
+    "configuration": {
+      "tag": {
+        "width": 7,
+        "byte_order": "little-endian"
+      },
+      "length": {
+        "width": 6,
+        "byte_order": "big-endian"
+      }
+    },
+    "input": {
+      "elements": [
+        {
+          "tag": "91223344556677",
+          "value": "0203"
+        },
+        {
+          "tag": "11223344556677",
+          "value": "cd"
+        },
+        {
+          "tag": "11223344556677",
+          "value": "ab"
+        },
+        {
+          "tag": "77665544332211",
+          "value": "01"
+        },
+        {
+          "tag": "11223344556676",
+          "value": ""
+        },
+        {
+          "tag": "11223344556677",
+          "value": "cd"
+        },
+        {
+          "tag": "91223344556677",
+          "value": ""
+        },
+        {
+          "tag": "11223344556676",
+          "value": "04"
+        }
+      ]
+    },
+    "assertions": [
+      {
+        "key": "encode",
+        "request": {
+          "operation": "encode",
+          "strictness": "valid-input",
+          "view": "sequence"
+        },
+        "clauses": [
+          "configuration.tag",
+          "configuration.length",
+          "element.layout",
+          "element.value",
+          "sequence.layout",
+          "encode.subject",
+          "encode.length",
+          "encode.octets",
+          "encode.order",
+          "valid-input.representable",
+          "valid-input.encode",
+          "representation.tag",
+          "representation.sequence",
+          "representation.encoded"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "octets": "77665544332291000000000002020377665544332211000000000001cd77665544332211000000000001ab11223344556677000000000001017666554433221100000000000077665544332211000000000001cd776655443322910000000000007666554433221100000000000104"
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Valid-input encode: unsorted and repeated similar tags: 7-octet little-endian tags and 6-octet big-endian lengths",
+    "tags": [
+      "empty-value",
+      "equal-values",
+      "repeated-tag",
+      "similar-tags",
+      "unsorted-tags",
+      "valid-input"
+    ],
+    "related": [
+      "fixed.flat.000975"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "The tag field is seven-octet little-endian (configuration.tag). The length field is six-octet big-endian (configuration.length). The input lists exactly 8 elements in sequence order (representation.sequence), the whole subject (encode.subject): tag 91223344556677 with the value 0203, tag 11223344556677 with the value cd, tag 11223344556677 with the value ab, tag 77665544332211 with the value 01, tag 11223344556676 with an empty value, tag 11223344556677 with the value cd, tag 91223344556677 with an empty value and tag 11223344556676 with the value 04. Each tag has 14 digits, most significant octet first (representation.tag). The greatest tag is 0x91223344556677, which is at most 2^56 - 1, and the greatest number of value octets is 2, which is at most 2^48 - 1, so every tag and length fits its field (valid-input.representable). The derived lengths are 2, 1, 1, 1, 0, 1, 0 and 1 (encode.length). At the full field widths, the tag fields are 77665544332291, 77665544332211, 77665544332211, 11223344556677, 76665544332211, 77665544332211, 77665544332291 and 76665544332211, and the length fields are 000000000002, 000000000001, 000000000001, 000000000001, 000000000000, 000000000001, 000000000000 and 000000000001, each pair followed by the unchanged value (encode.octets). No other octets lie between the fields or the elements (element.layout). The tags repeat and are not in ascending order, which a sequence permits, and the order is significant (sequence.layout). An element with an empty value is written with the length 0 and no value octets (element.value). The encode accepts the sequence (valid-input.encode) and writes each of the 8 elements once, in sequence order (encode.order). The result is the whole encoding of 111 octets (representation.encoded).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-29"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

@@ -1,0 +1,95 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case:1",
+  "id": "fixed.flat.001170",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:fixed:8",
+      "rules": "flat"
+    },
+    "configuration": {
+      "tag": {
+        "width": 8,
+        "byte_order": "big-endian"
+      },
+      "length": {
+        "width": 1,
+        "byte_order": "big-endian"
+      }
+    },
+    "input": {
+      "elements": [
+        {
+          "tag": "0020000000000001",
+          "value": "cd"
+        },
+        {
+          "tag": "0020000000000000",
+          "value": "ee"
+        },
+        {
+          "tag": "0020000000000001",
+          "value": "ab"
+        }
+      ]
+    },
+    "assertions": [
+      {
+        "key": "encode",
+        "request": {
+          "operation": "encode",
+          "strictness": "valid-input",
+          "view": "sequence"
+        },
+        "clauses": [
+          "configuration.tag",
+          "sequence.layout",
+          "encode.subject",
+          "encode.length",
+          "encode.octets",
+          "encode.order",
+          "valid-input.representable",
+          "valid-input.encode",
+          "representation.tag",
+          "representation.sequence",
+          "representation.encoded"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "octets": "002000000000000101cd002000000000000001ee002000000000000101ab"
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Valid-input encode: tags 2^53 and 2^53 + 1",
+    "tags": [
+      "repeated-tag",
+      "similar-tags",
+      "unsorted-tags",
+      "valid-input"
+    ],
+    "related": [
+      "fixed.flat.001046"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "The tag field is eight-octet big-endian (configuration.tag). The input lists exactly 3 elements in sequence order (representation.sequence), the whole subject (encode.subject): tag 0020000000000001 with the value cd, tag 0020000000000000 with the value ee and tag 0020000000000001 with the value ab. Each tag has 16 digits, most significant octet first (representation.tag). The greatest tag is 0x0020000000000001, which is at most 2^64 - 1, and the greatest number of value octets is 1, which is at most 255, so every tag and length fits its field (valid-input.representable). The derived lengths are 1, 1 and 1 (encode.length). At the full field widths, the tag fields are 0020000000000001, 0020000000000000 and 0020000000000001, and the length fields are 01, 01 and 01, each pair followed by the unchanged value (encode.octets). The tags repeat and are not in ascending order, which a sequence permits, and the order is significant (sequence.layout). The encode accepts the sequence (valid-input.encode) and writes each of the 3 elements once, in sequence order (encode.order). The result is the whole encoding of 30 octets (representation.encoded).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-29"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

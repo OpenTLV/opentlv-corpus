@@ -23,28 +23,26 @@ marked informative.
 
 ## Status and registration
 
-Both requests are defined here (#105). The decode request is registered as
-edition 7 of the Fixed TLV standard (#106):
+Both requests are defined here (#105) and registered as two editions of the
+Fixed TLV standard, the decode in #106 and the encode in #107:
 
-| Registry entry | Value |
-| --- | --- |
-| `normative.standard.ref` | `urn:opentlv:corpus:standard:fixed:7` |
-| `normative.standard.rules` | `flat` |
-| Payload schema | `urn:opentlv:corpus:schema:fixed:7` |
-| Requests | `decode`, `valid-input`, `sequence` |
-| Reasons and capabilities | None |
+| Registry entry | Decode | Encode |
+| --- | --- | --- |
+| `normative.standard.ref` | `urn:opentlv:corpus:standard:fixed:7` | `urn:opentlv:corpus:standard:fixed:8` |
+| `normative.standard.rules` | `flat` | `flat` |
+| Payload schema | `urn:opentlv:corpus:schema:fixed:7` | `urn:opentlv:corpus:schema:fixed:8` |
+| Requests | `decode`, `valid-input`, `sequence` | `encode`, `valid-input`, `sequence` |
+| Reasons and capabilities | None | None |
 
-[Valid-input decode coverage](../docs/valid-input-decode-coverage.md) describes
-its cases. The encode request is not registered. Until it is, in #107, no case
-can use it, and its part of this contract can still change.
+Their requests, clauses, reasons, and capabilities are therefore fixed.
+[Valid-input decode coverage](../docs/valid-input-decode-coverage.md) and
+[valid-input encode coverage](../docs/valid-input-encode-coverage.md) describe
+the cases.
 
 The meaning of the requests does not depend on how the registry represents
-them. For the encode request, that depends on which change lands first:
-
-| The Corpus at registration | How the encode request is registered |
-| --- | --- |
-| Uses numbered editions | One new edition, separate from edition 7, with its own payload schema. The number is [assigned in order of registration](../docs/strict-encoding-compatibility.md#later-editions), and none is reserved |
-| Has one current schema for each format (#102) | The request is added to the Fixed TLV format, beside the decode request. No edition or numbered payload schema is created for it |
+them. Both were registered while the Corpus uses numbered editions. With one
+current schema for each format (#102), both become requests of the Fixed TLV
+format, side by side:
 
 - **Never one numbered edition for both.** Version 1 of the
   [Probe protocol] has one declaration of configurations for each edition. A
@@ -174,8 +172,9 @@ under test:
   each request therefore extends the
   [integrity check](../docs/integrity.md#collection-rules), which decides the
   whole guarantee from the configuration and the input alone. It never reads an
-  expected result, and it reports an incomplete decode input as
-  `case.incomplete-input`.
+  expected result. It reports an incomplete decode input as
+  `case.incomplete-input`, and a tag or length to encode that does not fit as
+  `case.unrepresentable-input`.
 - **For every case with the request.** If a case has a `valid-input` assertion,
   its input is in the domain of that request, even if the case also has a
   `strict` assertion.
@@ -503,7 +502,7 @@ This section is informative.
 | Decision | Selected | Not selected, and why |
 | --- | --- | --- |
 | Documents | One contract with two independent requests | One contract for each request, which would repeat the rules for guarantees, errors, and evidence |
-| Numbered editions | One for each request, if they are still in use at registration | One edition for both, as edition 4 has for the round trips. There, both directions need both operations. Here, a reader and a writer can have different configurations |
+| Numbered editions | One for each request, 7 and 8 | One edition for both, as edition 4 has for the round trips. There, both directions need both operations. Here, a reader and a writer can have different configurations |
 | Relation to #102 | The semantics do not depend on the form of registration | Waiting for the migration, which would block the review of the semantics; reserving edition numbers, which might never be needed |
 | How the guarantee is stated | In `request.strictness`, as in editions 5 and 6 | A capability, which would let an adapter that cannot reject declare `strict` and be excused from some checks |
 | Input that does not fit in an encode | An invalid document | A valid case that accepts any octets, or none, which would test nothing |

@@ -1,0 +1,113 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case:1",
+  "id": "fixed.flat.001112",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:fixed:8",
+      "rules": "flat"
+    },
+    "configuration": {
+      "tag": {
+        "width": 2,
+        "byte_order": "big-endian"
+      },
+      "length": {
+        "width": 2,
+        "byte_order": "big-endian"
+      }
+    },
+    "input": {
+      "elements": [
+        {
+          "tag": "ffff",
+          "value": ""
+        },
+        {
+          "tag": "0000",
+          "value": "ab"
+        },
+        {
+          "tag": "8000",
+          "value": ""
+        },
+        {
+          "tag": "7fff",
+          "value": "cd"
+        },
+        {
+          "tag": "ffff",
+          "value": "ef"
+        },
+        {
+          "tag": "0000",
+          "value": ""
+        }
+      ]
+    },
+    "assertions": [
+      {
+        "key": "encode",
+        "request": {
+          "operation": "encode",
+          "strictness": "valid-input",
+          "view": "sequence"
+        },
+        "clauses": [
+          "configuration.tag",
+          "configuration.length",
+          "element.tag",
+          "element.value",
+          "sequence.layout",
+          "encode.subject",
+          "encode.length",
+          "encode.octets",
+          "encode.order",
+          "valid-input.representable",
+          "valid-input.encode",
+          "representation.tag",
+          "representation.sequence",
+          "representation.encoded"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "octets": "ffff000000000001ab800000007fff0001cdffff0001ef00000000"
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Valid-input encode: boundary tags: 2-octet big-endian tags and 2-octet big-endian lengths",
+    "tags": [
+      "boundary-tag",
+      "empty-value",
+      "equal-values",
+      "repeated-tag",
+      "unsorted-tags",
+      "valid-input",
+      "zero-tag"
+    ],
+    "related": [
+      "fixed.flat.000990"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "The tag field is two-octet big-endian (configuration.tag). The length field is two-octet big-endian (configuration.length). The input lists exactly 6 elements in sequence order (representation.sequence), the whole subject (encode.subject): tag ffff with an empty value, tag 0000 with the value ab, tag 8000 with an empty value, tag 7fff with the value cd, tag ffff with the value ef and tag 0000 with an empty value. Each tag has 4 digits, most significant octet first (representation.tag). The greatest tag is 0xffff, the greatest that the field can hold, 2^16 - 1, and the greatest number of value octets is 1, which is at most 2^16 - 1, so every tag and length fits its field (valid-input.representable). The derived lengths are 0, 1, 0, 1, 1 and 0 (encode.length). At the full field widths, the tag fields are ffff, 0000, 8000, 7fff, ffff and 0000, and the length fields are 0000, 0001, 0000, 0001, 0001 and 0000, each pair followed by the unchanged value (encode.octets). No tag has a special meaning, including zero and all ones (element.tag). The tags repeat and are not in ascending order, which a sequence permits, and the order is significant (sequence.layout). An element with an empty value is written with the length 0 and no value octets (element.value). The encode accepts the sequence (valid-input.encode) and writes each of the 6 elements once, in sequence order (encode.order). The result is the whole encoding of 27 octets (representation.encoded).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-29"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

@@ -20,7 +20,7 @@ even where the subjects are the same.
 | Contract | [`fixed/valid-input-sequence.md`](../fixed/valid-input-sequence.md) |
 | Payload schema | `urn:opentlv:corpus:schema:fixed:7` |
 | Valid-input decode cases | 122 active cases with 122 checks, `fixed.flat.000925` to `fixed.flat.001046` |
-| All conformance cases | 1046 active cases with 1469 checks: 410 strict and 122 valid-input decode, 288 strict and 204 valid-input lookup of one occurrence, 239 all-occurrences lookup, 82 encode, and 124 round-trip |
+| All conformance cases, with #106 | 1046 active cases with 1469 checks: 410 strict and 122 valid-input decode, 288 strict and 204 valid-input lookup of one occurrence, 239 all-occurrences lookup, 82 encode, and 124 round-trip |
 | Digest of the reviewed definitions | `sha256:0819195ae8a7ebeb650de094c1e94ec14e58817252bc11ac67a7185570ede284` |
 
 All serials below belong to `fixed.flat`. Each case has one configuration, one
@@ -137,7 +137,7 @@ that element. The octets of the long value count up from `01`.
 | Both spellings of a one-octet field | They describe the same field. The edition 1 cases compare them |
 | Every order and multiplicity condition in every layout | They do not depend on how the fields are read. D5 combines the main ones in each of 26 layouts |
 | Values above 258 octets, such as the greatest length of a two-octet field, and more than 257 elements | An input has [at most 1,024 octets](fixed-coverage-targets.md#selection-rules). Larger ones would mostly test implementation limits |
-| Encoding on guaranteed valid input | It is another request with its own cases (#107) |
+| Encoding on guaranteed valid input | It is another request with [its own cases](valid-input-encode-coverage.md) |
 
 ## What the cases cannot show
 

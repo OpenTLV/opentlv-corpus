@@ -1,0 +1,92 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case:1",
+  "id": "example.case.000012",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:fixed:8",
+      "rules": "flat"
+    },
+    "configuration": {
+      "tag": {
+        "width": 1,
+        "byte_order": "big-endian"
+      },
+      "length": {
+        "width": 1,
+        "byte_order": "big-endian"
+      }
+    },
+    "input": {
+      "elements": [
+        {
+          "tag": "02",
+          "value": "bb"
+        },
+        {
+          "tag": "01",
+          "value": "aa"
+        },
+        {
+          "tag": "02",
+          "value": ""
+        },
+        {
+          "tag": "01",
+          "value": "aa"
+        }
+      ]
+    },
+    "assertions": [
+      {
+        "key": "encode",
+        "request": {
+          "operation": "encode",
+          "strictness": "valid-input",
+          "view": "sequence"
+        },
+        "clauses": [
+          "encode.order",
+          "valid-input.representable",
+          "valid-input.encode",
+          "representation.encoded"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "octets": "0201bb0101aa02000101aa"
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Encode of unsorted and repeated tags on valid input",
+    "description": "The subject is an example of the valid-input sequence contract, in the opposite direction of the related decode. An encoder that sorts, merges, or drops elements fails.",
+    "tags": [
+      "empty-value",
+      "repeated-tag",
+      "valid-input"
+    ],
+    "related": [
+      "example.case.000011"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "Both fields have one octet, so each holds at most 255. The greatest tag is 02 and the values have 1, 1, 0 and 1 octets, so every tag and length fits and the guarantee holds (valid-input.representable). The encode accepts the sequence (valid-input.encode) and writes every element once, in sequence order, although the tags are unsorted and repeated and one value is empty (encode.order). The elements are 02 01 bb, 01 01 aa, 02 00 and 01 01 aa, which are the whole encoding of 11 octets (representation.encoded).",
+      "review": {
+        "status": "peer-reviewed",
+        "reviewers": [
+          "example-reviewer"
+        ],
+        "date": "2026-12-29"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "example-author"
+      ],
+      "license": "MIT"
+    }
+  }
+}

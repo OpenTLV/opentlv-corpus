@@ -322,6 +322,44 @@
       ],
       "reasons": [],
       "capabilities": []
+    },
+    {
+      "ref": "urn:opentlv:corpus:standard:fixed:8",
+      "title": "Fixed TLV, edition 8: valid-input sequence encoding",
+      "contract": "fixed/README.md",
+      "payload_schema": "urn:opentlv:corpus:schema:fixed:8",
+      "rules": [
+        "flat"
+      ],
+      "requests": [
+        {
+          "operation": "encode",
+          "strictness": "valid-input",
+          "view": "sequence"
+        }
+      ],
+      "clauses": [
+        "configuration.tag",
+        "configuration.length",
+        "element.layout",
+        "element.tag",
+        "element.length",
+        "element.value",
+        "sequence.layout",
+        "sequence.empty",
+        "encode.subject",
+        "encode.length",
+        "encode.octets",
+        "encode.order",
+        "valid-input.representable",
+        "valid-input.encode",
+        "representation.octets",
+        "representation.tag",
+        "representation.sequence",
+        "representation.encoded"
+      ],
+      "reasons": [],
+      "capabilities": []
     }
   ],
   "namespaces": [
@@ -357,9 +395,13 @@
         {
           "ref": "urn:opentlv:corpus:standard:fixed:7",
           "rules": "flat"
+        },
+        {
+          "ref": "urn:opentlv:corpus:standard:fixed:8",
+          "rules": "flat"
         }
       ],
-      "highest_serial": 1046,
+      "highest_serial": 1173,
       "status": "open"
     },
     {
@@ -394,9 +436,13 @@
         {
           "ref": "urn:opentlv:corpus:standard:fixed:7",
           "rules": "flat"
+        },
+        {
+          "ref": "urn:opentlv:corpus:standard:fixed:8",
+          "rules": "flat"
         }
       ],
-      "highest_serial": 11,
+      "highest_serial": 12,
       "status": "open"
     }
   ],
