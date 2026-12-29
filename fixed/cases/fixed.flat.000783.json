@@ -1,0 +1,95 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case:1",
+  "id": "fixed.flat.000783",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:fixed:6",
+      "rules": "flat"
+    },
+    "configuration": {
+      "tag": {
+        "width": 1,
+        "byte_order": "big-endian"
+      },
+      "length": {
+        "width": 1,
+        "byte_order": "big-endian"
+      }
+    },
+    "input": {
+      "octets": "1001ab2000",
+      "tag": "30"
+    },
+    "assertions": [
+      {
+        "key": "lookup-all-strict",
+        "request": {
+          "operation": "lookup",
+          "strictness": "strict",
+          "view": "all"
+        },
+        "clauses": [
+          "lookup.match",
+          "lookup.accept",
+          "lookup.absent",
+          "representation.selected-all"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "selected": []
+          }
+        }
+      },
+      {
+        "key": "lookup-all-valid-input",
+        "request": {
+          "operation": "lookup",
+          "strictness": "valid-input",
+          "view": "all"
+        },
+        "clauses": [
+          "valid-input.guarantee",
+          "valid-input.accept-all",
+          "lookup.match",
+          "lookup.absent",
+          "representation.selected-all"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "selected": []
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "All occurrences: absent tag beside an element with an empty value",
+    "tags": [
+      "absent-tag",
+      "all-occurrences",
+      "empty-value",
+      "keyed-lookup",
+      "valid-input"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "From offset 0, the input is exactly 2 complete elements: tag 10 with the value ab at offsets 0 to 2 and tag 20 with an empty value at offsets 3 and 4. The input ends there, after 5 octets, so the guarantee holds (valid-input.guarantee). The strict request accepts the input (lookup.accept), and so does the valid-input request (valid-input.accept-all). No element has the queried tag 30 (lookup.match), so the tag is absent (lookup.absent), and selected is an empty array for both requests (representation.selected-all).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-29"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

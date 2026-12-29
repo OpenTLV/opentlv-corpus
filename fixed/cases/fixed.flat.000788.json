@@ -1,0 +1,102 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case:1",
+  "id": "fixed.flat.000788",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:fixed:6",
+      "rules": "flat"
+    },
+    "configuration": {
+      "tag": {
+        "width": 1,
+        "byte_order": "big-endian"
+      },
+      "length": {
+        "width": 1,
+        "byte_order": "big-endian"
+      }
+    },
+    "input": {
+      "octets": "2a00",
+      "tag": "2a"
+    },
+    "assertions": [
+      {
+        "key": "lookup-all-strict",
+        "request": {
+          "operation": "lookup",
+          "strictness": "strict",
+          "view": "all"
+        },
+        "clauses": [
+          "lookup.match",
+          "lookup.accept",
+          "lookup.all",
+          "representation.selected-all"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "selected": [
+              ""
+            ]
+          }
+        }
+      },
+      {
+        "key": "lookup-all-valid-input",
+        "request": {
+          "operation": "lookup",
+          "strictness": "valid-input",
+          "view": "all"
+        },
+        "clauses": [
+          "valid-input.guarantee",
+          "valid-input.accept-all",
+          "lookup.match",
+          "lookup.all",
+          "representation.selected-all"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "selected": [
+              ""
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "All occurrences: only element, with an empty value",
+    "tags": [
+      "all-occurrences",
+      "empty-value",
+      "keyed-lookup",
+      "valid-input"
+    ],
+    "related": [
+      "fixed.flat.000417",
+      "fixed.flat.000719"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "From offset 0, the input is exactly 1 complete element: tag 2a with an empty value at offsets 0 and 1. The input ends there, after 2 octets, so the guarantee holds (valid-input.guarantee). The strict request accepts the input (lookup.accept), and so does the valid-input request (valid-input.accept-all). Only element 1 has the queried tag 2a (lookup.match). Both requests select this occurrence (lookup.all), so selected has one entry, the empty value (representation.selected-all).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-29"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

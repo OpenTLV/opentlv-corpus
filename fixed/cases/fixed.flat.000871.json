@@ -1,0 +1,101 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case:1",
+  "id": "fixed.flat.000871",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:fixed:6",
+      "rules": "flat"
+    },
+    "configuration": {
+      "tag": {
+        "width": 2,
+        "byte_order": "little-endian"
+      },
+      "length": {
+        "width": 1,
+        "byte_order": "big-endian"
+      }
+    },
+    "input": {
+      "octets": "341201cd341201ab",
+      "tag": "3412"
+    },
+    "assertions": [
+      {
+        "key": "lookup-all-strict",
+        "request": {
+          "operation": "lookup",
+          "strictness": "strict",
+          "view": "all"
+        },
+        "clauses": [
+          "configuration.tag",
+          "element.tag",
+          "lookup.match",
+          "lookup.accept",
+          "lookup.absent",
+          "representation.query",
+          "representation.selected-all"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "selected": []
+          }
+        }
+      },
+      {
+        "key": "lookup-all-valid-input",
+        "request": {
+          "operation": "lookup",
+          "strictness": "valid-input",
+          "view": "all"
+        },
+        "clauses": [
+          "configuration.tag",
+          "element.tag",
+          "valid-input.guarantee",
+          "valid-input.accept-all",
+          "lookup.match",
+          "lookup.absent",
+          "representation.query",
+          "representation.selected-all"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "selected": []
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "All occurrences: absent byte-reversed form of a repeated little-endian tag",
+    "tags": [
+      "absent-tag",
+      "all-occurrences",
+      "keyed-lookup",
+      "similar-tags",
+      "valid-input"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "The tag field is two-octet little-endian (configuration.tag). The tag fields 3412 and 3412 hold the integers 0x1234 and 0x1234 (element.tag). From offset 0, the input is exactly 2 complete elements: tag 1234 with the value cd at offsets 0 to 3 and tag 1234 with the value ab at offsets 4 to 7. The input ends there, after 8 octets, so the guarantee holds (valid-input.guarantee). The strict request accepts the input (lookup.accept), and so does the valid-input request (valid-input.accept-all). The queried tag 3412 is the integer 0x3412, not the wire form of a tag (representation.query). No element has the queried tag 3412 (lookup.match), so the tag is absent (lookup.absent), and selected is an empty array for both requests (representation.selected-all).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-29"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

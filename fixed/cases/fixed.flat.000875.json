@@ -1,0 +1,105 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case:1",
+  "id": "fixed.flat.000875",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:fixed:6",
+      "rules": "flat"
+    },
+    "configuration": {
+      "tag": {
+        "width": 8,
+        "byte_order": "big-endian"
+      },
+      "length": {
+        "width": 1,
+        "byte_order": "big-endian"
+      }
+    },
+    "input": {
+      "octets": "002000000000000101cd002000000000000001ee002000000000000101ab",
+      "tag": "0020000000000001"
+    },
+    "assertions": [
+      {
+        "key": "lookup-all-strict",
+        "request": {
+          "operation": "lookup",
+          "strictness": "strict",
+          "view": "all"
+        },
+        "clauses": [
+          "configuration.tag",
+          "element.tag",
+          "lookup.match",
+          "lookup.accept",
+          "lookup.all",
+          "representation.selected-all"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "selected": [
+              "cd",
+              "ab"
+            ]
+          }
+        }
+      },
+      {
+        "key": "lookup-all-valid-input",
+        "request": {
+          "operation": "lookup",
+          "strictness": "valid-input",
+          "view": "all"
+        },
+        "clauses": [
+          "configuration.tag",
+          "element.tag",
+          "valid-input.guarantee",
+          "valid-input.accept-all",
+          "lookup.match",
+          "lookup.all",
+          "representation.selected-all"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "selected": [
+              "cd",
+              "ab"
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "All occurrences: two occurrences of the tag 2^53 + 1 around the tag 2^53",
+    "tags": [
+      "all-occurrences",
+      "keyed-lookup",
+      "repeated-tag",
+      "similar-tags",
+      "valid-input"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "The tag field is eight-octet big-endian (configuration.tag). The tag fields 0020000000000001, 0020000000000000 and 0020000000000001 hold the integers 0x0020000000000001, 0x0020000000000000 and 0x0020000000000001 (element.tag). From offset 0, the input is exactly 3 complete elements: tag 0020000000000001 with the value cd at offsets 0 to 9, tag 0020000000000000 with the value ee at offsets 10 to 19 and tag 0020000000000001 with the value ab at offsets 20 to 29. The input ends there, after 30 octets, so the guarantee holds (valid-input.guarantee). The strict request accepts the input (lookup.accept), and so does the valid-input request (valid-input.accept-all). Elements 1 and 3 have the queried tag 0020000000000001 (lookup.match). Both requests select each of these occurrences once, in wire order (lookup.all), so selected has 2 entries: cd and ab (representation.selected-all).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-29"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

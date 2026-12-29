@@ -1,0 +1,76 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case:1",
+  "id": "fixed.flat.000903",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:fixed:6",
+      "rules": "flat"
+    },
+    "configuration": {
+      "tag": {
+        "width": 2,
+        "byte_order": "big-endian"
+      },
+      "length": {
+        "width": 2,
+        "byte_order": "little-endian"
+      }
+    },
+    "input": {
+      "octets": "11220100cd11220100ab11",
+      "tag": "1122"
+    },
+    "assertions": [
+      {
+        "key": "lookup-all-strict",
+        "request": {
+          "operation": "lookup",
+          "strictness": "strict",
+          "view": "all"
+        },
+        "clauses": [
+          "configuration.tag",
+          "configuration.length",
+          "element.layout",
+          "element.tag",
+          "element.length",
+          "lookup.subject",
+          "lookup.reject"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "reject",
+            "reason": "truncated.header.tag"
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "All occurrences: incomplete tag after two occurrences: 2-octet big-endian tags and 2-octet little-endian lengths",
+    "tags": [
+      "all-occurrences",
+      "keyed-lookup",
+      "repeated-tag",
+      "truncated-tag"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "The tag field is two-octet big-endian (configuration.tag). The length field is two-octet little-endian (configuration.length). The tag fields 1122 and 1122 hold the integers 0x1122 and 0x1122 (element.tag). The length fields 0100 and 0100 hold 1 and 1 (element.length). From offset 0, the input has 2 complete elements: tag 1122 with the value cd at offsets 0 to 4 and tag 1122 with the value ab at offsets 5 to 9. The rest from offset 10 is the incomplete element 11. Only one of the two tag octets is there. An element needs a complete tag and length field (element.layout). The subject of the lookup is the whole input (lookup.subject), so it is rejected with truncated.header.tag (lookup.reject), and the two complete occurrences before the incomplete element are not reported. The input is not a complete sequence, so the case has no valid-input assertion.",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-29"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

@@ -1,0 +1,75 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case:1",
+  "id": "fixed.flat.000877",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:fixed:6",
+      "rules": "flat"
+    },
+    "configuration": {
+      "tag": {
+        "width": 1,
+        "byte_order": "big-endian"
+      },
+      "length": {
+        "width": 2,
+        "byte_order": "big-endian"
+      }
+    },
+    "input": {
+      "octets": "1000",
+      "tag": "10"
+    },
+    "assertions": [
+      {
+        "key": "lookup-all-strict",
+        "request": {
+          "operation": "lookup",
+          "strictness": "strict",
+          "view": "all"
+        },
+        "clauses": [
+          "configuration.length",
+          "element.layout",
+          "lookup.subject",
+          "lookup.reject"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "reject",
+            "reason": "truncated.header.length"
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "All occurrences: first element has the queried tag and ends inside its length",
+    "tags": [
+      "all-occurrences",
+      "keyed-lookup",
+      "truncated-length"
+    ],
+    "related": [
+      "fixed.flat.000471"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "The length field is two-octet big-endian (configuration.length). The input is the incomplete element 1000. After the tag 10, only one of the two length octets is there. An element needs a complete tag and length field (element.layout). The subject of the lookup is the whole input (lookup.subject), so it is rejected with truncated.header.length (lookup.reject), whatever tag is queried, and not accepted as absence. The input is not a complete sequence, so the case has no valid-input assertion.",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-29"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

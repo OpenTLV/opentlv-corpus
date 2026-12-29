@@ -1,0 +1,115 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case:1",
+  "id": "fixed.flat.000870",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:fixed:6",
+      "rules": "flat"
+    },
+    "configuration": {
+      "tag": {
+        "width": 8,
+        "byte_order": "little-endian"
+      },
+      "length": {
+        "width": 8,
+        "byte_order": "big-endian"
+      }
+    },
+    "input": {
+      "octets": "00000000000000000000000000000001b0ffffffffffffff7f0000000000000001b100000000000000800000000000000001b2ffffffffffffffff0000000000000001b300000000000000000000000000000001a0ffffffffffffff7f0000000000000001a100000000000000800000000000000001a2ffffffffffffffff0000000000000001a3",
+      "tag": "ffffffffffffffff"
+    },
+    "assertions": [
+      {
+        "key": "lookup-all-strict",
+        "request": {
+          "operation": "lookup",
+          "strictness": "strict",
+          "view": "all"
+        },
+        "clauses": [
+          "configuration.tag",
+          "configuration.length",
+          "element.tag",
+          "element.length",
+          "lookup.match",
+          "lookup.accept",
+          "lookup.all",
+          "representation.selected-all"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "selected": [
+              "b3",
+              "a3"
+            ]
+          }
+        }
+      },
+      {
+        "key": "lookup-all-valid-input",
+        "request": {
+          "operation": "lookup",
+          "strictness": "valid-input",
+          "view": "all"
+        },
+        "clauses": [
+          "configuration.tag",
+          "configuration.length",
+          "element.tag",
+          "element.length",
+          "valid-input.guarantee",
+          "valid-input.accept-all",
+          "lookup.match",
+          "lookup.all",
+          "representation.selected-all"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "selected": [
+              "b3",
+              "a3"
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "All occurrences: repeated tag 2^64 - 1: 8-octet little-endian tags and 8-octet big-endian lengths",
+    "tags": [
+      "all-occurrences",
+      "boundary-tag",
+      "interleaved-tags",
+      "keyed-lookup",
+      "repeated-tag",
+      "valid-input"
+    ],
+    "related": [
+      "fixed.flat.000867",
+      "fixed.flat.000868",
+      "fixed.flat.000869"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "The tag field is eight-octet little-endian (configuration.tag). The length field is eight-octet big-endian (configuration.length). The tag fields 0000000000000000, ffffffffffffff7f, 0000000000000080, ffffffffffffffff, 0000000000000000, ffffffffffffff7f, 0000000000000080 and ffffffffffffffff hold the integers 0x0000000000000000, 0x7fffffffffffffff, 0x8000000000000000, 0xffffffffffffffff, 0x0000000000000000, 0x7fffffffffffffff, 0x8000000000000000 and 0xffffffffffffffff (element.tag). The length fields 0000000000000001, 0000000000000001, 0000000000000001, 0000000000000001, 0000000000000001, 0000000000000001, 0000000000000001 and 0000000000000001 hold 1, 1, 1, 1, 1, 1, 1 and 1 (element.length). From offset 0, the input is exactly 8 complete elements: tag 0000000000000000 with the value b0 at offsets 0 to 16, tag 7fffffffffffffff with the value b1 at offsets 17 to 33, tag 8000000000000000 with the value b2 at offsets 34 to 50, tag ffffffffffffffff with the value b3 at offsets 51 to 67, tag 0000000000000000 with the value a0 at offsets 68 to 84, tag 7fffffffffffffff with the value a1 at offsets 85 to 101, tag 8000000000000000 with the value a2 at offsets 102 to 118 and tag ffffffffffffffff with the value a3 at offsets 119 to 135. The input ends there, after 136 octets, so the guarantee holds (valid-input.guarantee). The strict request accepts the input (lookup.accept), and so does the valid-input request (valid-input.accept-all). Elements 4 and 8 have the queried tag ffffffffffffffff (lookup.match). Both requests select each of these occurrences once, in wire order (lookup.all), so selected has 2 entries: b3 and a3 (representation.selected-all).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-29"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

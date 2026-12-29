@@ -32,8 +32,7 @@ tag on input that the Corpus guarantees to be complete, for Fixed TLV edition
 [valid-input lookup compatibility](docs/valid-input-lookup-compatibility.md)
 records how consumers handle it and how its results are reported separately. The
 [all-occurrences lookup contract](fixed/all-occurrences-lookup.md) defines
-lookup of every occurrence of a tag, for Fixed TLV edition 6, which has no
-conformance cases yet. The
+lookup of every occurrence of a tag, for Fixed TLV edition 6. The
 [universal test case contract](docs/test-case-contract.md)
 defines the case format, case and check identity, the definition digest,
 the lifecycle, revision, and versioning rules, and the shared registry. The
@@ -56,7 +55,10 @@ edition 4 are there as well, and
 revision, targets, limits, and reviews. The valid-input lookup cases of
 edition 5 are in the same place, and
 [valid-input lookup coverage](docs/valid-input-lookup-coverage.md) records
-their pinned revision, targets, limits, and reviews. The contributor tooling checks JSON syntax and formatting, the
+their pinned revision, targets, limits, and reviews. The all-occurrences lookup
+cases of edition 6 are there too, and
+[all-occurrences lookup coverage](docs/all-occurrences-lookup-coverage.md)
+records their targets, limits, and review. The contributor tooling checks JSON syntax and formatting, the
 JSON Schemas against their meta-schemas, the registry, lifecycle logs,
 cases, and fixtures against the schemas, the collection and history
 [integrity rules](docs/integrity.md), YAML, Markdown, and licensing

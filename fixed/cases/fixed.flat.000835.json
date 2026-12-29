@@ -1,0 +1,119 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case:1",
+  "id": "fixed.flat.000835",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:fixed:6",
+      "rules": "flat"
+    },
+    "configuration": {
+      "tag": {
+        "width": 6,
+        "byte_order": "big-endian"
+      },
+      "length": {
+        "width": 3,
+        "byte_order": "big-endian"
+      }
+    },
+    "input": {
+      "octets": "66554433221100000101112233445566000001cd912233445566000002020311223344556600000011223344556700000104112233445566000001ab112233445566000001cd",
+      "tag": "112233445566"
+    },
+    "assertions": [
+      {
+        "key": "lookup-all-strict",
+        "request": {
+          "operation": "lookup",
+          "strictness": "strict",
+          "view": "all"
+        },
+        "clauses": [
+          "configuration.tag",
+          "configuration.length",
+          "element.tag",
+          "element.length",
+          "lookup.match",
+          "lookup.accept",
+          "lookup.all",
+          "representation.tag",
+          "representation.query",
+          "representation.selected-all"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "selected": [
+              "cd",
+              "",
+              "ab",
+              "cd"
+            ]
+          }
+        }
+      },
+      {
+        "key": "lookup-all-valid-input",
+        "request": {
+          "operation": "lookup",
+          "strictness": "valid-input",
+          "view": "all"
+        },
+        "clauses": [
+          "configuration.tag",
+          "configuration.length",
+          "element.tag",
+          "element.length",
+          "valid-input.guarantee",
+          "valid-input.accept-all",
+          "lookup.match",
+          "lookup.all",
+          "representation.tag",
+          "representation.query",
+          "representation.selected-all"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "selected": [
+              "cd",
+              "",
+              "ab",
+              "cd"
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "All occurrences: four occurrences among similar tags: 6-octet big-endian tags and 3-octet big-endian lengths",
+    "tags": [
+      "all-occurrences",
+      "empty-value",
+      "equal-values",
+      "keyed-lookup",
+      "repeated-tag",
+      "similar-tags",
+      "valid-input"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "The tag field is six-octet big-endian (configuration.tag). The length field is three-octet big-endian (configuration.length). The tag fields 665544332211, 112233445566, 912233445566, 112233445566, 112233445567, 112233445566 and 112233445566 hold the integers 0x665544332211, 0x112233445566, 0x912233445566, 0x112233445566, 0x112233445567, 0x112233445566 and 0x112233445566 (element.tag). The length fields 000001, 000001, 000002, 000000, 000001, 000001 and 000001 hold 1, 1, 2, 0, 1, 1 and 1 (element.length). From offset 0, the input is exactly 7 complete elements: tag 665544332211 with the value 01 at offsets 0 to 9, tag 112233445566 with the value cd at offsets 10 to 19, tag 912233445566 with the value 0203 at offsets 20 to 30, tag 112233445566 with an empty value at offsets 31 to 39, tag 112233445567 with the value 04 at offsets 40 to 49, tag 112233445566 with the value ab at offsets 50 to 59 and tag 112233445566 with the value cd at offsets 60 to 69. The input ends there, after 70 octets, so the guarantee holds (valid-input.guarantee). The strict request accepts the input (lookup.accept), and so does the valid-input request (valid-input.accept-all). The queried tag 112233445566 is the integer 0x112233445566, most significant octet first, whatever the tag byte order is (representation.query). It has two digits per octet of the tag width (representation.tag). Elements 2, 4, 6 and 7 have the queried tag 112233445566 (lookup.match). Both requests select each of these occurrences once, in wire order (lookup.all), so selected has 4 entries: cd, the empty value, ab and cd (representation.selected-all).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-29"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}
