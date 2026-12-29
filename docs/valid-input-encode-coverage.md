@@ -13,6 +13,12 @@ they leave out and why, and how they were reviewed. The
 [valid-input decode cases](valid-input-decode-coverage.md) of edition 7 are
 counted separately, even where the subjects are the same.
 
+**Status.** This record describes its pinned revision, which has the numbered layout.
+Edition numbers, numbered identities, and definition digests below are those of the
+pin. The [table of requests](../fixed/README.md#identity-and-requests) shows what each
+edition is called now, and the [migration guide](migration-0.3.0.md) how to find the
+current digests. The cases, their IDs, and their expected results did not change.
+
 ## Dataset
 
 The [pinned corpus revision] is `6dccbb95709867b7ebf05c74eca0a69431eb11f1`,

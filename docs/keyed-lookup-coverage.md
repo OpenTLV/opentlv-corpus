@@ -11,6 +11,12 @@ what they cover, what they leave out and why, and how they were reviewed.
 [Fixed TLV coverage](fixed-coverage.md) describes the strict decode cases of
 edition 1. The two are counted separately.
 
+**Status.** This record describes its pinned revision, which has the numbered layout.
+Edition numbers, numbered identities, and definition digests below are those of the
+pin. The [table of requests](../fixed/README.md#identity-and-requests) shows what each
+edition is called now, and the [migration guide](migration-0.3.0.md) how to find the
+current digests. The cases, their IDs, and their expected results did not change.
+
 ## Dataset
 
 The [pinned corpus revision] is `ce52c807c41fd7b0b9d6ad01575b60ae6d67d034`,
@@ -176,7 +182,7 @@ edition 2 does not have; #71 proposes one.
 | Boundary tags, opaque values, long sequences, and large declared lengths with 4L / 4L | K8 has only the conditions that show a basic lookup. K2, K4, K5, and K7 test the others in other configurations, so an implementation fixed to 4L / 4L gets no check of them |
 | Similar, boundary, and opaque tags and values, the empty sequence, long sequences, and an incomplete first element with 1 / 4B | K9 has only the conditions that show the selection among repeated tags, and rejection after a match. The other targets test the rest in other configurations |
 | A queried tag of another width | The case document would be invalid. It is not a lookup result |
-| All occurrences, counts, positions, and lookup that stops at a match | [Edition 2 does not define them](../fixed/keyed-lookup.md#not-part-of-edition-2) |
+| All occurrences, counts, positions, and lookup that stops at a match | [Edition 2 does not define them](../fixed/keyed-lookup.md#not-part-of-these-requests) |
 
 ## What the cases cannot show
 

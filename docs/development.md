@@ -105,6 +105,11 @@ python scripts/integrity.py history --base origin/main
 The [integrity checks](integrity.md) describe both commands and their
 findings.
 
+State the [level of the change](test-case-contract.md#compatibility-of-a-change) in the
+pull request: breaking, addition, or fix. Do not add a number to a schema, a format, or
+a file name. A breaking change also needs an entry under **Breaking Changes** in the
+changelog and a migration guide, such as [the one for 0.3.0](migration-0.3.0.md).
+
 The `consistency` hook compares the expected results of different Fixed cases. It
 shows its output only if it fails. After adding or changing a Fixed case, run the
 [command](expectation-consistency.md#command) itself to see which subjects have a

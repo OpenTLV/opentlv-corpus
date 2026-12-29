@@ -157,11 +157,16 @@ and the release policy describes a
 
 1. Confirm the [publisher settings](#publisher-settings) and their record
    in the governance record.
-2. Prepare the changelog in a pull request: move the pending entries into
+2. Decide the version from the [level of the changes](test-case-contract.md#compatibility-of-a-change).
+   A breaking release needs a **Breaking Changes** section and a migration guide that
+   names the last pins before the break, the new pin, and the steps for consumers, as
+   [migrating to Corpus 0.3.0](migration-0.3.0.md) does. Update the status of the guide
+   for the release.
+3. Prepare the changelog in a pull request: move the pending entries into
    `## [<version>] - YYYY-MM-DD`, leave `Unreleased` empty, and update the
    link definitions, as the [contribution guidelines] describe. Publish a
    prerelease, such as `0.1.0-rc.1`, before the first stable version.
-3. After the pull request is merged, check out the merge commit, confirm
+4. After the pull request is merged, check out the merge commit, confirm
    that it is still the tip of `main`, and review the notes that the pinned
    CLI prepares:
 
@@ -181,7 +186,7 @@ and the release policy describes a
    cat build/release/notes.md
    ```
 
-4. Dispatch the approved candidate with `publish` on, and follow the run:
+5. Dispatch the approved candidate with `publish` on, and follow the run:
 
    ```sh
    gh workflow run release.yml --repo "$repo" --ref main \
@@ -189,7 +194,7 @@ and the release policy describes a
    gh run watch "${run_id:?Set the run ID}" --repo "$repo" --exit-status
    ```
 
-5. [Verify the release](#verify-a-release) and record the run, the
+6. [Verify the release](#verify-a-release) and record the run, the
    candidate SHA and tree, the tag object ID, and the verification results
    in the release issue. Complete the milestone as the release policy
    describes.

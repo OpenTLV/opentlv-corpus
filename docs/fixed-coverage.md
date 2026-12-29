@@ -5,6 +5,12 @@ SPDX-License-Identifier: MIT
 
 # Fixed TLV coverage
 
+**Status.** This record describes its pinned revision, which has the numbered layout.
+Edition numbers, numbered identities, and definition digests below are those of the
+pin. The [table of requests](../fixed/README.md#identity-and-requests) shows what each
+edition is called now, and the [migration guide](migration-0.3.0.md) how to find the
+current digests. The cases, their IDs, and their expected results did not change.
+
 ## Final dataset
 
 The [pinned corpus revision] is `7c1686b1d962d55720100dcf086814145964f875`,

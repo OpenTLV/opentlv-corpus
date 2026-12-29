@@ -13,6 +13,7 @@ each format has one current schema, and a check is identified by what it asks.
 the tools, and all data together. That change is called the *transition* below. The
 [universal test case contract](test-case-contract.md) contains the resulting rules.
 This document keeps the reasons, the examples, and the definition of the transition.
+The [migration guide](migration-0.3.0.md) describes the steps for consumers.
 
 The model has no aliases, no second loader, and no other version counter. A
 snapshot has either the old layout or the new one.
@@ -182,6 +183,23 @@ The example shows one of the 14 requests.
 A new operation of a format therefore extends its contract, its payload schema, and
 its registry entry. It adds no file to `schemas/`.
 
+### Adding a format
+
+A new format, such as the bounded BER profile of #40, gets the same parts as Fixed,
+also without a number:
+
+| Part | For a format named `ber` |
+| --- | --- |
+| Contract | `ber/README.md` |
+| Payload schema | `schemas/ber.schema.json` with the identity `urn:opentlv:corpus:schema:ber` |
+| Registry | One entry of `standards` with the `ref` `urn:opentlv:corpus:standard:ber`, its rule sets, and the lists of each request; the namespaces of its cases; new reasons |
+| Cases | `ber/cases/<case-id>.json` |
+| Checks | The steps for [a new format](integrity.md#maintaining-the-check) |
+
+A first request, such as `decode`, `strict`, `sequence`, is enough. Later requests, such
+as a structural traversal, are added to the same files. This is a compatible addition:
+no existing case, digest, or schema of another format changes.
+
 ## Independent support
 
 Support is declared for each descriptor, together with the configurations that the
@@ -346,9 +364,9 @@ rule. A report with an old digest is annotated as equivalent to the current defi
 - **Nothing else in the change.** A case that is added, removed, moved, corrected,
   deprecated, or invalidated fails. So does an event that is not one of the
   migrations.
-- **Afterwards.** The code that reads the old layout is only used for this comparison.
-  It can be removed once the change is on `main`. The transition can still be verified
-  from the two commits.
+- **Afterwards.** The code that read the old layout was only used for this comparison,
+  and #124 removed it. The transition can still be verified
+  [from its commit](integrity.md#verify-the-transition).
 - **Tags.** Published tags keep the old layout and are never changed.
   `v0.2.0` is the last release before this definition.
 

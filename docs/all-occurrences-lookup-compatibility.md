@@ -12,6 +12,12 @@ has to do, and how the results are reported beside the lookups that select one
 occurrence (#99). It is informative. The contracts define the behavior, Probe
 owns its protocol and reports, and TestLab owns its adapters.
 
+**Status.** This record describes consumers of the numbered layout, at the revisions
+that it names. Edition numbers and the declarations of an adapter below are those of
+that layout. The [table of requests](../fixed/README.md#identity-and-requests) shows
+what each edition is called now. OpenTLV/opentlv-probe#83 defines the declarations for
+the current layout, and the [migration guide](migration-0.3.0.md) describes the change.
+
 ## Probe
 
 Nothing in Probe has to change. This was checked with the

@@ -13,6 +13,12 @@ that follow (#42). Valid inputs are added in #44 and rejected inputs in #45.
 Merging the pull request for #43 approves these targets. A later change to a
 target needs its own reviewed pull request that states the reason.
 
+**Status.** This record describes its pinned revision, which has the numbered layout.
+Edition numbers, numbered identities, and definition digests below are those of the
+pin. The [table of requests](../fixed/README.md#identity-and-requests) shows what each
+edition is called now, and the [migration guide](migration-0.3.0.md) how to find the
+current digests. The cases, their IDs, and their expected results did not change.
+
 ## Summary
 
 The audited baseline is `v0.2.0`, commit

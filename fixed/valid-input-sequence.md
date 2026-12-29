@@ -11,7 +11,7 @@ The Corpus guarantees that the octets to decode are complete, or that the
 configured fields can hold every tag and length to encode. The contract is for
 implementations that rely on such a guarantee, for example because they cannot
 report malformed input. It extends the [Fixed TLV contract](README.md) and
-changes nothing in editions 1 to 6.
+changes nothing in any other request.
 
 The two operations are independent. Each has its own request, guarantee, result,
 and declaration of support, and neither gives evidence for the other.
@@ -23,8 +23,8 @@ marked informative.
 
 ## Status and registration
 
-Both requests are defined here (#105) and registered as two editions of the
-Fixed TLV standard, the decode in #106 and the encode in #107:
+Both requests are defined here (#105) and registered as requests of the Fixed TLV
+format, the decode in #106 and the encode in #107:
 
 | Registry entry | Decode | Encode |
 | --- | --- | --- |
@@ -34,53 +34,42 @@ Fixed TLV standard, the decode in #106 and the encode in #107:
 | Requests | `decode`, `valid-input`, `sequence` | `encode`, `valid-input`, `sequence` |
 | Reasons and capabilities | None | None |
 
-Their requests, clauses, reasons, and capabilities are therefore fixed.
+Their meaning, clauses, reasons, and capabilities therefore
+[never change](../docs/test-case-contract.md#registry). The rule set `flat` is the
+one that the [Fixed TLV contract](README.md#identity-and-requests) defines.
 [Valid-input decode coverage](../docs/valid-input-decode-coverage.md) and
 [valid-input encode coverage](../docs/valid-input-encode-coverage.md) describe
 the cases.
 
-The meaning of the requests does not depend on how the registry represents
-them. Both were registered while the Corpus uses numbered editions. With one
-current schema for each format (#102), both become requests of the Fixed TLV
-format, side by side:
-
-- **Never one numbered edition for both.** Version 1 of the
-  [Probe protocol] has one declaration of configurations for each edition. A
-  shared edition could not state that an implementation reads other widths or
-  byte orders than it writes.
-- **Same content in both forms.** The rule set is `flat`, with the same meaning
-  as in edition 1. The requests, guarantees, clauses, results, and consumer
-  results below are the same.
-
 ### Clauses
 
-Each request uses these clauses of the registered editions with the same IDs and
-meaning:
+Each request uses these clauses of other contracts with the same IDs and meaning,
+and the new ones of this document:
 
 | Defined in | Decode | Encode |
 | --- | --- | --- |
-| Edition 1, both requests | `configuration.tag`, `configuration.length`, `element.layout`, `element.tag`, `element.length`, `element.value`, `sequence.layout`, `sequence.empty`, `representation.octets`, `representation.tag` | The same |
-| Edition 1, decode only | `decode.subject`, `representation.result` | None |
-| Edition 3 | None | `encode.subject`, `encode.length`, `encode.octets`, `encode.order`, `representation.sequence`, `representation.encoded` |
-| Edition 5 | `valid-input.guarantee` | None |
+| [Fixed TLV contract](README.md), both requests | `configuration.tag`, `configuration.length`, `element.layout`, `element.tag`, `element.length`, `element.value`, `sequence.layout`, `sequence.empty`, `representation.octets`, `representation.tag` | The same |
+| [Fixed TLV contract](README.md), decode only | `decode.subject`, `representation.result` | None |
+| [Strict encoding](strict-encoding.md) | None | `encode.subject`, `encode.length`, `encode.octets`, `encode.order`, `representation.sequence`, `representation.encoded` |
+| [Valid-input lookup](valid-input-lookup.md) | `valid-input.guarantee` | None |
 | This document | `valid-input.decode` | `valid-input.representable`, `valid-input.encode` |
 
 The clauses that decide between acceptance and rejection do not apply:
-`decode.accept` and `decode.reject` of edition 1, and `encode.accept`,
-`encode.reject`, and `representation.overflow` of edition 3. The new clauses take
-their place. Neither request uses a rejection reason.
+`decode.accept` and `decode.reject` of the strict decode, and `encode.accept`,
+`encode.reject`, and `representation.overflow` of the strict encode. The new
+clauses take their place. Neither request uses a rejection reason.
 
 ## Requests
 
 | Member | Decode | Encode |
 | --- | --- | --- |
-| `configuration` | As in edition 1 | As in edition 1 |
+| `configuration` | As in the [Fixed TLV contract](README.md#configuration) | The same |
 | `input` | `octets`: the whole input, a complete sequence | `elements`: the whole logical sequence, in which every tag and length fits its field |
 | `request.operation` | `decode` | `encode` |
 | `request.strictness` | `valid-input` | `valid-input` |
 | `request.view` | `sequence` | `sequence` |
 
-As in [edition 5](valid-input-lookup.md#request), `strictness` states who is
+As in the [valid-input lookup](valid-input-lookup.md#request), `strictness` states who is
 responsible for the input. In a `strict` request, the implementation decides
 whether the input is valid. In a `valid-input` request, the Corpus has decided it
 before execution. A `valid-input` request is not a lenient one: it permits no
@@ -90,10 +79,10 @@ other result for the same input.
 
 ### Decode guarantee
 
-`valid-input.guarantee` of edition 5 applies unchanged: `input.octets` is exactly
+`valid-input.guarantee` of the valid-input lookup applies unchanged: `input.octets` is exactly
 the concatenation of zero or more complete elements under the case
-configuration. The domain is the set of inputs that `decode.accept` of edition 1
-accepts. It includes the empty input, empty values, every tag that the configured
+configuration. The domain is the set of inputs that `decode.accept` of the strict
+decode accepts. It includes the empty input, empty values, every tag that the configured
 width can hold, repeated tags, tags in any order, and any value content.
 
 An input that ends inside an element is outside the domain, no matter how many
@@ -126,7 +115,7 @@ array.
   every value is at most 2^(8 × length width) − 1. The guarantee covers every
   element of the sequence.
 
-The domain is the set of sequences that `encode.accept` of edition 3 accepts. It
+The domain is the set of sequences that `encode.accept` of the strict encode accepts. It
 includes the empty sequence, empty values, repeated tags, tags in any order, any
 value content, and both greatest values: a tag of all ones, and a value of
 exactly 2^(8 × length width) − 1 octets. Every tag has the form of
@@ -158,7 +147,7 @@ under test:
 
 | Request | Verification |
 | --- | --- |
-| Decode | The [steps of edition 5](valid-input-lookup.md#verifying-the-guarantee): read element by element from offset 0 to the end of the input |
+| Decode | The [steps of the valid-input lookup](valid-input-lookup.md#verifying-the-guarantee): read element by element from offset 0 to the end of the input |
 | Encode | For each element, compare the tag with the greatest value of the tag field, and the number of value octets with the greatest value of the length field |
 
 - **Exact integers.** A declared length, a tag, or a number of octets is compared
@@ -209,8 +198,8 @@ others are results of an execution or of a selection:
   reports the elements read or the octets written so far as the result.
 - **Limits are stated, not inferred.** A limit is a property that the
   implementation specifies, by its documentation or its design. It never depends
-  on the expected result or on the outcome of a check. The rules of
-  [edition 3](strict-encoding.md#invalid-documents-rejections-and-other-results)
+  on the expected result or on the outcome of a check. The rules of the
+  [strict encode](strict-encoding.md#invalid-documents-rejections-and-other-results)
   for native tag types and output space apply. In the same way, an adapter
   provides enough room for all decoded elements.
 - **The domain is not a limit.** Refusing an input because it is empty, has an
@@ -243,9 +232,8 @@ particular, the accepted cases of a `strict` request are not a substitute for a
 `valid-input` request: an adapter that declares only `valid-input` never receives
 a `strict` request.
 
-With version 1 of the Probe protocol, an adapter declares each request in the
-element of `standards` for its edition, with the `configurations` of that
-operation:
+These declarations have the following effect. The release-scoped contract has
+[another example](../docs/release-scoped-contract.md#independent-support):
 
 | Declared | Subject | Decode check | Encode check |
 | --- | --- | --- | --- |
@@ -255,9 +243,9 @@ operation:
 | Encode only | Any that the encode declares | Unsupported | Applicable |
 
 A restriction to certain widths or byte orders is stated in the configurations.
-A limit is for inputs, such as a maximum value length. Protocol 1 has one list of
-limits for the whole adapter, so the ID or description of a limit names the
-operation if it applies to only one.
+A limit is for inputs, such as a maximum value length. If the protocol of the
+consumer has one list of limits for the whole adapter, the ID or description of a
+limit names the operation if it applies to only one.
 
 ### Decoder
 
@@ -273,20 +261,21 @@ operation if it applies to only one.
   malformed input. If it can report a failure, the adapter has to observe it.
   A decoder that requires the caller to pass a complete sequence, or that ends
   at an incomplete element without a signal, supports the request. Whether it
-  also supports the `strict` request is decided by edition 1 alone.
+  also supports the `strict` request is decided by the
+  [strict decode](README.md#decode) alone.
 
 ### Encoder
 
 - **Complete sequences.** The interface must be specified to take an ordered
-  sequence that can repeat a tag, as in
-  [edition 3](strict-encoding.md#applicability).
+  sequence that can repeat a tag, as in the
+  [strict encode](strict-encoding.md#applicability).
 - **Observable output.** The interface must give the exact octets and their
   number, also for an empty output.
 - **No rejection needed.** The interface does not have to be able to reject a tag
   or a length that does not fit. If it can report a failure, the adapter has to
   observe it.
 
-The `strict` column follows from the applicability rules of edition 3:
+The `strict` column follows from the applicability rules of the strict encode:
 
 | The encoder writes every element in order, and | `strict` | `valid-input` |
 | --- | --- | --- |
@@ -303,8 +292,8 @@ appends one, can be used for the whole sequence:
 
 - **Decoding in steps.** The implementation reads each element. The adapter
   collects the elements in the order returned. The next position comes from the
-  implementation, as in
-  [edition 6](all-occurrences-lookup.md#what-an-adapter-can-do), and never from
+  implementation, as in the
+  [all-occurrences lookup](all-occurrences-lookup.md#what-an-adapter-can-do), and never from
   the adapter reading `input.octets`.
 - **The end of the input.** The series ends when the implementation reports the
   end. If the implementation specifies instead that the caller continues while
@@ -313,8 +302,8 @@ appends one, can be used for the whole sequence:
   the input, or the position does not advance, the adapter ends with an execution
   failure. It does not read those octets, shorten the value, or report the
   elements before it.
-- **Encoding in steps.** The rules of
-  [edition 3](strict-encoding.md#applicability) apply: the adapter passes every
+- **Encoding in steps.** The rules of the
+  [strict encode](strict-encoding.md#applicability) apply: the adapter passes every
   element in order, with the actual size of its value, and does not write, join,
   reorder, or correct octets itself.
 
@@ -336,9 +325,9 @@ An adapter never does any of the following:
 
 | Request | Defined by | For a subject in the domain of this contract | Other subjects |
 | --- | --- | --- | --- |
-| `decode`, `strict`, `sequence` | [Edition 1](README.md#decode) | The same expected result as the valid-input decode | Incomplete inputs, with an expected rejection |
-| `encode`, `strict`, `sequence` | [Edition 3](strict-encoding.md) | The same expected result as the valid-input encode | Tags and lengths that do not fit, with an expected rejection |
-| `decode-encode` and `encode-decode`, `strict`, `sequence` | [Edition 4](round-trip.md) | The input itself is the expected result | None |
+| `decode`, `strict`, `sequence` | [Fixed TLV contract](README.md#decode) | The same expected result as the valid-input decode | Incomplete inputs, with an expected rejection |
+| `encode`, `strict`, `sequence` | [Strict encoding](strict-encoding.md) | The same expected result as the valid-input encode | Tags and lengths that do not fit, with an expected rejection |
+| `decode-encode` and `encode-decode`, `strict`, `sequence` | [Round trips](round-trip.md) | The input itself is the expected result | None |
 
 - **Existing checks do not change.** The strict decode, the strict encode, and
   the round trips keep their requests, cases, expectations, and digests. No
@@ -502,12 +491,9 @@ This section is informative.
 | Decision | Selected | Not selected, and why |
 | --- | --- | --- |
 | Documents | One contract with two independent requests | One contract for each request, which would repeat the rules for guarantees, errors, and evidence |
-| Numbered editions | One for each request, 7 and 8 | One edition for both, as edition 4 has for the round trips. There, both directions need both operations. Here, a reader and a writer can have different configurations |
-| Relation to #102 | The semantics do not depend on the form of registration | Waiting for the migration, which would block the review of the semantics; reserving edition numbers, which might never be needed |
-| How the guarantee is stated | In `request.strictness`, as in editions 5 and 6 | A capability, which would let an adapter that cannot reject declare `strict` and be excused from some checks |
+| Support | Declared for each request with its own configurations | One declaration for both. A reader and a writer can have different configurations |
+| How the guarantee is stated | In `request.strictness`, as in the `valid-input` lookups | A capability, which would let an adapter that cannot reject declare `strict` and be excused from some checks |
 | Input that does not fit in an encode | An invalid document | A valid case that accepts any octets, or none, which would test nothing |
 | Unexpected rejection | A failed check without a reason | The `truncated` and `unrepresentable` reasons, which are not true for a valid input; unsupported, which would hide a wrong rejection |
 | Encoders that truncate or wrap | Eligible for `valid-input` | Excluding them, although their behavior outside the domain is what the request does not test |
 | Position outside the input | An execution failure | A shortened value or a rejection, which the implementation did not return |
-
-[Probe protocol]: https://github.com/OpenTLV/opentlv-probe/blob/main/docs/adapter-protocol.md#handshake

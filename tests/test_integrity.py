@@ -1994,6 +1994,14 @@ class HistoryTests(unittest.TestCase):
         base.raw["registry.json"] = None
         self.assertHistory(base, Tree(), "history.base")
 
+    def test_numbered_base_is_never_read(self):
+        # The parent of the change to the release-scoped contract is no exception.
+        for label in ("base", "cdae3e72d27352200f5e15d0036792328e6eb1a9"):
+            with self.subTest(label):
+                report = check_history(numbered(Tree()).snapshot(label), Tree().snapshot("head"))
+                self.assertEqual({finding.code for finding in report.findings}, {"history.base"})
+                self.assertIn("has another layout", report.findings[0].message)
+
 
 def numbered(tree):
     """The same collection in the numbered layout, with one edition for each list of clauses."""
@@ -2027,200 +2035,6 @@ def numbered(tree):
         path = "-".join(identity.split(":")[4:])
         old.extra[f"schemas/{path}.schema.json"] = dump({"$id": identity})
     return old
-
-
-class TransitionTests(unittest.TestCase):
-    """The single change from the numbered layout to the release-scoped contract."""
-
-    PARENT = "0123456789abcdef0123456789abcdef01234567"
-
-    def setUp(self):
-        patcher = unittest.mock.patch.object(integrity, "TRANSITION_PARENT", self.PARENT)
-        patcher.start()
-        self.addCleanup(patcher.stop)
-
-    def trees(self):
-        """The parent and the transition, with two editions and earlier events in both logs."""
-        head = Tree()
-        head.register(lookup("first"), clauses=["lookup.first"], reasons=["truncated", "truncated.value"])
-        case = make_case("test.flat.000004")
-        case["normative"]["input"]["tag"] = "01"
-        case["normative"]["assertions"] = [{
-            "key": "lookup-first", "request": lookup("first"), "clauses": ["lookup.first"],
-            "expect": {"result": {"outcome": "accept", "selected": ["aa"]}}}]
-        head.add(case)
-        base = numbered(head)
-        base.append(make_event("deprecate", "test.flat.000002", base.digest("test.flat.000002"), "retired"))
-        base.append(make_event("invalidate", "test.flat.000003", base.digest("test.flat.000003"), "incorrect"))
-        base.append(make_event("deprecate", "example.case.000001", base.digest("example.case.000001"),
-                               "retired"), collection="example")
-        for collection in head.logs:
-            head.logs[collection]["events"] = copy.deepcopy(base.logs[collection]["events"])
-        for path in sorted(head.cases):
-            case_id = head.cases[path]["id"]
-            event = make_event("revise", case_id, base.digest(case_id), "migration",
-                               revised_digest=head.digest(case_id))
-            event["detail"] = ("Representation-only transition to the release-scoped contract "
-                               f"from parent {self.PARENT}.")
-            head.append(event, "example" if case_id.startswith("example.") else "conformance")
-        return base, head
-
-    def codes(self, base, head, label=PARENT):
-        collection, _ = check_snapshot(head.snapshot("head"))
-        history = check_history(base.snapshot(label), head.snapshot("head"))
-        findings = collection.findings + history.findings
-        return {finding.code for finding in findings}, "\n".join(map(str, findings))
-
-    def test_transition(self):
-        base, head = self.trees()
-        self.assertEqual([entry["ref"] for entry in base.registry["standards"]], [FIXED + ":1", FIXED + ":2"])
-        found, message = self.codes(base, head)
-        self.assertEqual(found, set(), message)
-
-        # The title and the order of the requests are not compared.
-        head.registry["standards"][0]["title"] = "Another title"
-        head.requests.reverse()
-        found, message = self.codes(base, head)
-        self.assertEqual(found, set(), message)
-
-        corpus = integrity.Corpus(head.snapshot(), integrity.Report())
-        projections = integrity.project(head.logs["conformance"]["events"], corpus.by_id("conformance"),
-                                        "lifecycle.json", integrity.Report())
-        self.assertEqual([projections[f"test.flat.00000{serial}"].state for serial in range(1, 5)],
-                         ["active", "deprecated", "invalid", "active"])
-
-    def test_only_the_named_parent_is_read(self):
-        base, head = self.trees()
-        for label in ("base", "f" * 40):
-            with self.subTest(label):
-                found, message = self.codes(base, head, label)
-                self.assertEqual(found, {"history.base"}, message)
-
-        # A release-scoped base is never compared as a transition.
-        found, message = self.codes(head, head)
-        self.assertEqual(found, set(), message)
-
-    def test_old_or_mixed_head_is_rejected(self):
-        base, head = self.trees()
-        found, message = self.codes(base, base)
-        self.assertEqual(found, {"snapshot.numbered-identity", "snapshot.schema-files"}, message)
-
-        mixed = head.copy()
-        path = mixed.path("test.flat.000002")
-        mixed.cases[path] = copy.deepcopy(base.cases[path])
-        found, message = self.codes(base, mixed)
-        self.assertEqual(found, {"snapshot.numbered-identity"}, message)
-
-    def test_unrelated_changes_fail(self):
-        def case(tree, serial=1):
-            return tree.case(f"test.flat.00000{serial}")
-
-        def rebound(tree, case_id="test.flat.000001"):
-            """Record the changed definition, so that only the transition rule finds the change."""
-            next(event for event in tree.logs["conformance"]["events"]
-                 if event["event"] == "revise" and event["case"] == case_id)["revised_digest"] = tree.digest(case_id)
-
-        def expectation(tree):
-            case(tree)["normative"]["assertions"][0]["expect"]["result"]["elements"] = []
-            rebound(tree)
-
-        def subject(tree):
-            case(tree)["normative"]["input"]["octets"] = "0101bb"
-            rebound(tree)
-
-        def clauses(tree):
-            case(tree)["normative"]["assertions"][0]["clauses"].pop()
-            rebound(tree)
-
-        def informative(tree):
-            case(tree)["informative"]["title"] = "Another title"
-
-        def example(tree):
-            tree.case("example.case.000001")["informative"]["title"] = "Another title"
-
-        def new_case(tree):
-            tree.add(make_case("test.flat.000005"))
-            tree.namespace("test.flat")["highest_serial"] = 5
-
-        def deleted_case(tree):
-            del tree.cases[tree.path("test.flat.000004")]
-            tree.logs["conformance"]["events"].pop()
-
-        def request_lists(tree):
-            tree.requests[0]["clauses"].append("lookup.first")
-
-        def new_request(tree):
-            tree.requests.append(registered(ENCODE, ["element.tag"]))
-
-        def serial(tree):
-            tree.namespace("test.flat")["highest_serial"] = 9
-
-        def purpose(tree):
-            tree.namespace("example.case")["purpose"] = "Something else"
-
-        def license_added(tree):
-            tree.registry["licenses"].append({"id": "BSD-2-Clause"})
-
-        mutations = {
-            expectation: "transition.case", subject: "transition.case", clauses: "transition.case",
-            informative: "transition.case", example: "transition.case", new_case: "transition.case",
-            deleted_case: "transition.case", request_lists: "transition.registry",
-            new_request: "transition.registry", serial: "transition.registry",
-            purpose: "transition.registry", license_added: "transition.registry",
-        }
-        for mutate, code in mutations.items():
-            with self.subTest(mutate.__name__):
-                base, head = self.trees()
-                mutate(head)
-                found, message = self.codes(base, head)
-                self.assertIn(code, found, message)
-
-    def test_events_are_the_complete_mapping(self):
-        def renumber(events):
-            for seq, event in enumerate(events, 1):
-                event["seq"] = seq
-
-        def missing(events):
-            events.pop()
-
-        def reordered(events):
-            events[-1], events[-2] = events[-2], events[-1]
-
-        def correction(events):
-            events[-1]["reason"] = "correction"
-
-        def other_parent(events):
-            events[-1]["detail"] = events[-1]["detail"].replace("0123", "3210")
-
-        def old_digest(events):
-            events[-1]["digest"] = "sha256:" + "1" * 64
-
-        def rewritten(events):
-            events[0]["detail"] = "A rewritten detail."
-
-        def another_event(events):
-            events.append(make_event("deprecate", "test.flat.000001", events[2]["revised_digest"], "retired"))
-
-        for mutate in (missing, reordered, correction, other_parent, old_digest, rewritten, another_event):
-            with self.subTest(mutate.__name__):
-                base, head = self.trees()
-                events = head.logs["conformance"]["events"]
-                mutate(events)
-                renumber(events)
-                found, message = self.codes(base, head)
-                self.assertIn("transition.log", found, message)
-
-        with self.subTest("example log"):
-            base, head = self.trees()
-            head.logs["example"]["events"].pop()
-            found, message = self.codes(base, head)
-            self.assertIn("transition.log", found, message)
-
-        with self.subTest("phase boundary"):
-            base, head = self.trees()
-            stabilize(head)
-            found, message = self.codes(base, head)
-            self.assertIn("transition.log", found, message)
 
 
 class GitTests(unittest.TestCase):

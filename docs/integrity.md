@@ -112,7 +112,7 @@ conformance log, whatever files the change touches.
 
 | Rule | Codes |
 | --- | --- |
-| The base revision resolves, has the current layout, and its registry, conformance log, and conformance cases can be read. The only base with another layout is the parent of the [transition](#transition) | `history.base`, exit status 2 |
+| The base revision resolves, has the current layout, and its registry, conformance log, and conformance cases can be read. A base with the numbered layout is never read | `history.base`, exit status 2 |
 | No conformance case is removed. A case may move only if its path still matches its domain | `history.deleted` |
 | A changed definition digest has a `revise` event appended in the same change. The projection binds it to the old and new digests | `history.unrecorded-revision` |
 | The first event of a case that the base log does not name is bound to the case's definition in the base, or, for a case added in the change, in the head. Without this, the first event could claim any earlier definition | `history.digest` |
@@ -129,31 +129,21 @@ conformance log, whatever files the change touches.
 Example cases may be rewritten or removed, so the history rules do not
 apply to the example collection.
 
-## Transition
+## Verify the transition
 
-The [transition](release-scoped-contract.md#transition) from the numbered layout has
-its own rules. `TRANSITION_PARENT` in the script names its parent,
-`cdae3e72d27352200f5e15d0036792328e6eb1a9`. Only for this base, `history` reads the
-numbered layout and applies these rules instead of the history rules, to both
-collections:
-
-| Rule | Code |
-| --- | --- |
-| No case is added, removed, or moved. Each case is the case of the parent with an unnumbered `schema` and `standard.ref`, and no other difference in its content, including `informative` | `transition.case` |
-| The registry has one entry for the format, in which each request has the lists of its former edition. The namespaces permit the format without a number. Nothing else differs, except the title of the format and the order of the requests | `transition.registry` |
-| Each log keeps its events and gains exactly one `migration` event for each case, in ascending order of the case IDs, with the old and the new digest and the full SHA of the parent in `detail`. No other event is added, and `stable` does not change | `transition.log` |
-
-The head also has to pass every collection rule. Any other base with the numbered
-layout fails as `history.base`, so there is no general way to read it.
-
-If `main` gets another commit before the transition, the parent, the events, and the
-constant are created again. The code is a separate section of the script. It can be
-removed after the transition is on `main`, together with its tests. The transition can
-still be verified with the script of that commit:
+The [transition](release-scoped-contract.md#transition) from the numbered layout was
+checked once, against its parent `cdae3e72d27352200f5e15d0036792328e6eb1a9`. The
+script no longer reads the numbered layout, so this base fails as `history.base` like
+any other one with that layout. To repeat the check, use the script of the commit that
+contains the transition:
 
 ```sh
+git switch --detach 08f8de2cfd68fd50843d77780705dc3639d1d51f
 python scripts/integrity.py history --base cdae3e72d27352200f5e15d0036792328e6eb1a9
 ```
+
+It permits only the defined change of representation in the cases, the registry, and
+both logs, and one `migration` event for each case.
 
 ## Digest verification
 
