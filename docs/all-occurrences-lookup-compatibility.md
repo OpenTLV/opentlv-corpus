@@ -152,7 +152,7 @@ the configuration alone.
 | Implementation | Native interface | Layouts | `strict` checks | `valid-input` checks |
 | --- | --- | --- | ---: | ---: |
 | OpenTLV 0.2.0 Document, C and C++ | Continuation: `find_child` with the previous match as `after`, until it finds none | All | 144 | 95 |
-| go-tlv 1.1.0 | Multi-value: `GetByTag` on the decoded nodes | One byte order for both fields, or a one-octet field | 118 | 78 |
+| go-tlv 1.1.0 | Multi-value: `GetByTag` on the decoded nodes | Not assessed here | Not counted | Not counted |
 | [jPOS 2.1.10][jPOS source] `TLVList` | Keyed iteration: `find`, then `findNextTLV` until it returns `null` | Big-endian, both widths up to 4 | 86 | 61 |
 | [libosmogsm][libosmogsm source] | Multi-value: `tlv_parse2` stores occurrence *n* of each tag in entry *n* of an array | 1 / 1 and 1 / 2B | 63 | 47 |
 | [Akagi201/tlv][Akagi201 source] | Multi-value: `GetAll` | 1 / 4B, with a signed length | 9 | 6 |
@@ -162,7 +162,8 @@ the configuration alone.
   first, and a failed parse is the rejection. The adapter sets the limits for
   nodes and size, so they have to be large enough for the input.
 - **go-tlv.** `GetByTag` is a lookup of the library, so calling it after the
-  library's own parse is not a scan by the adapter.
+  library's own parse is not a scan by the adapter. TestLab decides which
+  requests and layouts the adapter declares.
 - **jPOS.** The list holds the queried tag and the position. Tags are `int`
   values, and `findNextTLV` refuses negative ones, so tags from 2^31 are a limit
   to state. No case of this edition queries such a tag in these layouts.
