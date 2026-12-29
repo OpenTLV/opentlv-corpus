@@ -7,22 +7,32 @@ SPDX-License-Identifier: MIT
 
 This document describes the conformance cases for
 [Fixed TLV edition 8](../fixed/valid-input-sequence.md#encode), encoding of a
-complete sequence on guaranteed valid input (#107): what they cover, what they
-leave out and why, and how they were reviewed. The
+complete sequence on guaranteed valid input (#107, #108): what they cover, what
+they leave out and why, and how they were reviewed. The
 [strict encoding cases](strict-encoding-coverage.md) of edition 3 and the
 [valid-input decode cases](valid-input-decode-coverage.md) of edition 7 are
 counted separately, even where the subjects are the same.
 
 ## Dataset
 
-| Member | Value |
+The [pinned corpus revision] is `6dccbb95709867b7ebf05c74eca0a69431eb11f1`,
+the merge of #111. It fixes the cases of both editions and the contract that they
+test:
+
+| Member | Value at the pin |
 | --- | --- |
 | Normative edition | `urn:opentlv:corpus:standard:fixed:8`, rule set `flat` |
-| Contract | [`fixed/valid-input-sequence.md`](../fixed/valid-input-sequence.md) |
+| Contract | [`fixed/valid-input-sequence.md`][pinned contract] |
 | Payload schema | `urn:opentlv:corpus:schema:fixed:8` |
 | Valid-input encode cases | 127 active cases with 127 checks, `fixed.flat.001047` to `fixed.flat.001173` |
-| All conformance cases, with #107 | 1173 active cases with 1596 checks: 410 strict and 122 valid-input decode, 82 strict and 127 valid-input encode, 288 strict and 204 valid-input lookup of one occurrence, 239 all-occurrences lookup, and 124 round-trip |
+| All conformance cases | 1173 active cases with 1596 checks: 410 strict and 122 valid-input decode, 82 strict and 127 valid-input encode, 288 strict and 204 valid-input lookup of one occurrence, 239 all-occurrences lookup, and 124 round-trip |
 | Digest of the reviewed definitions | `sha256:149278180fcb802eb94c1027f393fad4a5d506727420f326b838ec9c257dd482` |
+
+[Quality] and [Workflow analyzers] passed on GitHub at this revision. A
+statement about results names this edition, the request, and the Corpus revision
+that was run.
+[Valid-input sequence compatibility](valid-input-sequence-compatibility.md)
+describes how consumers run the cases and report the results.
 
 All serials below belong to `fixed.flat`. Each case has one configuration, one
 sequence, and one check, `encode`, that expects an acceptance with the exact
@@ -36,9 +46,7 @@ each case in ascending order, one per line with a final LF:
 python scripts/integrity.py digest $(seq -f 'fixed/cases/fixed.flat.%06g.json' 1047 1173) | tr -d '\r' | sha256sum
 ```
 
-It identifies the reviewed cases in any revision that contains them. The commit
-that a statement about results has to name exists only after the merge, and #108
-records it.
+It identifies the reviewed cases in any revision that contains them.
 
 | Property | Cases |
 | --- | ---: |
@@ -170,6 +178,8 @@ and lengths of 65535 and 65536 octets.
 - **High octets of a wide length.** They are zero in every expected encoding. An
   encoder that keeps only the low 16 or 32 bits of a longer length passes all 127
   checks. No strict encode case detects it either.
+- **Larger sequences.** An encoder that writes at most 257 elements, cuts values
+  after 258 octets, or writes at most 772 octets in total passes.
 - **Order of equal elements.** Exchanging them gives the same octets. In 11 of
   the 114 cases with several elements, the reversed sequence is the same.
 - **Long sequences in other layouts.** Only 1072, 1083, and 1084, with the
@@ -255,3 +265,39 @@ added because the first run did not detect the extended sign of a 32-bit tag. Th
 errors that the table does not list change the order, the number, or the values
 of the elements, the fields, or the size of the output, or refuse other valid
 inputs. These encoders are not an oracle and are not part of the repository.
+
+### Second review
+
+The pinned dataset was reviewed again in #108. The scripts were written anew
+from the contract, without the code of the first review, and are not part of
+the repository.
+
+| Area | Result |
+| --- | --- |
+| Expectations | The octets of all 127 checks were derived again and are equal. Decoding them gives the input sequences |
+| Guarantee | Every tag and length was compared with the greatest value of its field again, and all fit |
+| Excluded inputs | The 1,020 tags and 653 values that do not fit, and the 653 counterparts of 255 octets that do, were confirmed. In copies of the pin, the last element of every sequence that is not empty got a tag that does not fit, in 122 cases, or a value of 256 octets for a one-octet length, in 50 cases. The integrity check reported each one |
+| Case form | Every case has the one input member, the one request, and no `requires` or `one_of`. All 127 subjects are distinct, and `informative.related` names exactly the three strict encodes and 122 decodes with the same subject |
+| Coverage | The [property counts](#dataset), the 57 layouts, all 15 tag and 15 length interpretations, and the nine layouts for each pair of byte orders were computed again |
+| Clauses | The cases cite all 18 clauses, and each rationale names exactly the cited ones |
+| Fault detection | 88 of 91 newly written encoders with one deliberate error fail at least two checks. One of the other three truncates a tag or length that does not fit, which this request never contains. The others keep only the low 24 bits of the length, a known limit, or cut the output after 1,024 octets |
+| Identities and digests | The 1173 serials are contiguous and equal the registry high-water mark. The 1173 definition digests, computed separately, are distinct, and the digest of the reviewed definitions was confirmed |
+| History | From the pin of the [all-occurrences lookup cases](all-occurrences-lookup-coverage.md#dataset) to this pin, the history check has no findings. The 924 earlier cases and their schemas are unchanged, and the lifecycle log has no events |
+
+The new errors include writing one value for every occurrence of a tag, leaving
+out the length of an empty value or the leading zero octets of a field, adding a
+terminator, a total size, or a zero octet after each value, using a longer form
+for lengths from 128, writing all headers before the values, exchanging the
+halves of a field, and using a wrong byte order at single widths only.
+
+The review found no wrong expectation and no missing target. It added one limit,
+larger sequences, to [what the cases cannot show](#what-the-cases-cannot-show).
+
+The oracle records keep the status `self-reviewed`. The second review
+recalculated the expectations, but it is not an approval by another person.
+Both reviews checked the definitions. They are not execution evidence.
+
+[pinned corpus revision]: https://github.com/OpenTLV/opentlv-corpus/tree/6dccbb95709867b7ebf05c74eca0a69431eb11f1
+[pinned contract]: https://github.com/OpenTLV/opentlv-corpus/blob/6dccbb95709867b7ebf05c74eca0a69431eb11f1/fixed/valid-input-sequence.md
+[Quality]: https://github.com/OpenTLV/opentlv-corpus/actions/runs/52491524299
+[Workflow analyzers]: https://github.com/OpenTLV/opentlv-corpus/actions/runs/52491524293

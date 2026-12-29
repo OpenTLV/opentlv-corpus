@@ -322,8 +322,9 @@ It can enter the Corpus in two ways:
 | [Valid-input lookup coverage](valid-input-lookup-coverage.md) | The edition 5 cases: pinned revision, selection of the subjects, targets, exclusions, limits, and reviews | Record (#90, #91) |
 | [All-occurrences lookup compatibility](all-occurrences-lookup-compatibility.md) | How Probe handles edition 6, what an adapter has to do, how the results of each request are reported separately, which implementations are eligible, and the follow-ups | Record (#99) |
 | [All-occurrences lookup coverage](all-occurrences-lookup-coverage.md) | The edition 6 cases: pinned revision, targets for each request, exclusions, limits, and reviews | Record (#98, #99) |
-| [Valid-input decode coverage](valid-input-decode-coverage.md) | The edition 7 cases: targets, exclusions, limits, and review | Record (#106) |
-| [Valid-input encode coverage](valid-input-encode-coverage.md) | The edition 8 cases: targets, exclusions, limits, and review | Record (#107) |
+| [Valid-input sequence compatibility](valid-input-sequence-compatibility.md) | How Probe handles editions 7 and 8, what an adapter has to do, how the results of each request are reported separately, which implementations are eligible, and the follow-ups | Record (#108) |
+| [Valid-input decode coverage](valid-input-decode-coverage.md) | The edition 7 cases: pinned revision, targets, exclusions, limits, and reviews | Record (#106, #108) |
+| [Valid-input encode coverage](valid-input-encode-coverage.md) | The edition 8 cases: pinned revision, targets, exclusions, limits, and reviews | Record (#107, #108) |
 | [Universal test case contract](test-case-contract.md) | Member names, canonical representation, identity, digest, lifecycle, registry, compatibility, and versioning | Version 1 (#6), approved (#9) |
 | JSON Schemas (`schemas/`) | The machine-readable case, domain payload, registry, and lifecycle log schemas | Version 1 (#7), approved (#9) |
 | [Integrity checks](integrity.md) | Collection and history checks, with contributor tests under `tests/` | Version 1 (#8) |
