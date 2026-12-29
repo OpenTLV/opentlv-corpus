@@ -1,0 +1,101 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case",
+  "id": "example.case.900206",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:fixed",
+      "rules": "flat"
+    },
+    "configuration": {
+      "tag": {
+        "width": 1,
+        "byte_order": "big-endian"
+      },
+      "length": {
+        "width": 1,
+        "byte_order": "big-endian"
+      }
+    },
+    "input": {
+      "octets": "1001ab2002cd",
+      "tag": "10"
+    },
+    "assertions": [
+      {
+        "key": "lookup-first",
+        "request": {
+          "operation": "lookup",
+          "strictness": "strict",
+          "view": "first"
+        },
+        "clauses": [
+          "lookup.reject"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "reject",
+            "reason": "truncated.value"
+          }
+        }
+      },
+      {
+        "key": "lookup-last",
+        "request": {
+          "operation": "lookup",
+          "strictness": "strict",
+          "view": "last"
+        },
+        "clauses": [
+          "lookup.reject"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "reject",
+            "reason": "truncated.value"
+          }
+        }
+      },
+      {
+        "key": "lookup-any",
+        "request": {
+          "operation": "lookup",
+          "strictness": "strict",
+          "view": "any"
+        },
+        "clauses": [
+          "lookup.reject"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "reject",
+            "reason": "truncated.value"
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Incomplete element after a match",
+    "tags": [
+      "keyed-lookup"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "The second element declares two value octets and one remains, so every view rejects the input, although a complete occurrence precedes it.",
+      "review": {
+        "status": "peer-reviewed",
+        "reviewers": [
+          "example-reviewer"
+        ],
+        "date": "2026-12-28"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "example-author"
+      ],
+      "license": "MIT"
+    }
+  }
+}

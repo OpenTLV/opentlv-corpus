@@ -5,9 +5,9 @@
 
 Each test builds a synthetic repository snapshot in memory, or a temporary
 Git repository, so no test changes the Corpus collections. Only the digest
-test of the example cases and the test of the payload schema selection read
-Corpus data. The synthetic conformance namespace test.flat is registered only in these
-snapshots.
+test of the example cases and the tests of the registered requests read
+Corpus data. The synthetic conformance namespace test.flat is registered only in
+these snapshots.
 """
 
 import copy
@@ -21,28 +21,17 @@ import unittest.mock
 
 from scripts import integrity
 from scripts.integrity import (
-    CASE_SCHEMA, COMPLETE_INPUT, REPRESENTABLE_INPUT, VALIDATED_SCHEMAS, DocumentError, Snapshot,
-    canonical, check_history, check_snapshot, definition_digest, parse_json,
+    CASE_SCHEMA, COMPLETE_INPUT, LIFECYCLE_SCHEMA, REGISTRY_SCHEMA, REPRESENTABLE_INPUT,
+    VALIDATED_SCHEMAS, DocumentError, Snapshot, canonical, check_history, check_snapshot,
+    definition_digest, parse_json,
 )
 
 
-FIXED = "urn:opentlv:corpus:standard:fixed:1"
-FIXED_SCHEMA = "urn:opentlv:corpus:schema:fixed:1"
-FIXED_2 = "urn:opentlv:corpus:standard:fixed:2"
-FIXED_2_SCHEMA = "urn:opentlv:corpus:schema:fixed:2"
-FIXED_3 = "urn:opentlv:corpus:standard:fixed:3"
-FIXED_3_SCHEMA = "urn:opentlv:corpus:schema:fixed:3"
-FIXED_4 = "urn:opentlv:corpus:standard:fixed:4"
-FIXED_4_SCHEMA = "urn:opentlv:corpus:schema:fixed:4"
-FIXED_5 = "urn:opentlv:corpus:standard:fixed:5"
-FIXED_5_SCHEMA = "urn:opentlv:corpus:schema:fixed:5"
-FIXED_6 = "urn:opentlv:corpus:standard:fixed:6"
-FIXED_6_SCHEMA = "urn:opentlv:corpus:schema:fixed:6"
-FIXED_7 = "urn:opentlv:corpus:standard:fixed:7"
-FIXED_7_SCHEMA = "urn:opentlv:corpus:schema:fixed:7"
-FIXED_8 = "urn:opentlv:corpus:standard:fixed:8"
-FIXED_8_SCHEMA = "urn:opentlv:corpus:schema:fixed:8"
-CASE_SCHEMA_2 = "urn:opentlv:corpus:schema:case:2"
+ROOT = Path(__file__).resolve().parents[1]
+FIXED = "urn:opentlv:corpus:standard:fixed"
+FIXED_SCHEMA = "urn:opentlv:corpus:schema:fixed"
+SAMPLE = "urn:opentlv:corpus:standard:sample"
+SAMPLE_SCHEMA = "urn:opentlv:corpus:schema:sample"
 SEQUENCE = {"operation": "decode", "strictness": "strict", "view": "sequence"}
 VALID_SEQUENCE = {"operation": "decode", "strictness": "valid-input", "view": "sequence"}
 FIRST = {"operation": "decode", "strictness": "strict", "view": "first"}
@@ -90,7 +79,7 @@ def make_case(case_id, octets="0101aa", reason=None, title="A synthetic case"):
 
 
 def lookup(view, strictness="strict"):
-    """A lookup request of Fixed edition 2, 5, or 6."""
+    """A lookup request."""
     return {"operation": "lookup", "strictness": strictness, "view": view}
 
 
@@ -100,19 +89,22 @@ def first_view(assertion, key="decode-first"):
             "requires": ["view-first"], "expect": copy.deepcopy(assertion["expect"])}
 
 
+def registered(request, clauses, reasons=(), capabilities=()):
+    """A request with its lists, as the registry records it."""
+    return {**request, "clauses": list(clauses), "reasons": list(reasons), "capabilities": list(capabilities)}
+
+
 def make_registry():
+    lists = (["element.tag", "element.value", "decode.reject"],
+             ["truncated", "truncated.header", "truncated.value"], ["view-first"])
     return {
-        "schema": "urn:opentlv:corpus:schema:registry:1",
+        "schema": REGISTRY_SCHEMA,
         "standards": [{
             "ref": FIXED,
-            "title": "Fixed TLV, edition 1",
+            "title": "Fixed TLV",
             "contract": "fixed/README.md",
             "payload_schema": FIXED_SCHEMA,
-            "rules": ["flat"],
-            "requests": [dict(SEQUENCE), dict(FIRST)],
-            "clauses": ["element.tag", "element.value", "decode.reject"],
-            "reasons": ["truncated", "truncated.header", "truncated.value"],
-            "capabilities": ["view-first"],
+            "rules": [{"id": "flat", "requests": [registered(SEQUENCE, *lists), registered(FIRST, *lists)]}],
         }],
         "namespaces": [
             {"id": "test.flat", "collection": "conformance", "purpose": "Synthetic conformance cases",
@@ -150,9 +142,9 @@ class Tree:
     def __init__(self):
         self.registry = make_registry()
         self.logs = {
-            "conformance": {"schema": "urn:opentlv:corpus:schema:lifecycle:1",
+            "conformance": {"schema": LIFECYCLE_SCHEMA,
                             "collection": "conformance", "events": []},
-            "example": {"schema": "urn:opentlv:corpus:schema:lifecycle:1",
+            "example": {"schema": LIFECYCLE_SCHEMA,
                         "collection": "example", "events": []},
         }
         self.cases = {}
@@ -160,8 +152,10 @@ class Tree:
         self.licenses = {}
         self.extra = {
             "fixed/README.md": b"# Fixed TLV\n",
-            "schemas/case-1.schema.json": dump({"$id": CASE_SCHEMA}),
-            "schemas/fixed-1.schema.json": dump({"$id": FIXED_SCHEMA}),
+            "schemas/case.schema.json": dump({"$id": CASE_SCHEMA}),
+            "schemas/fixed.schema.json": dump({"$id": FIXED_SCHEMA}),
+            "schemas/lifecycle.schema.json": dump({"$id": LIFECYCLE_SCHEMA}),
+            "schemas/registry.schema.json": dump({"$id": REGISTRY_SCHEMA}),
         }
         self.add(make_case("test.flat.000001"))
         self.add(make_case("test.flat.000002", octets="0102aa", reason="truncated.value"))
@@ -194,6 +188,16 @@ class Tree:
 
     def namespace(self, namespace_id):
         return next(entry for entry in self.registry["namespaces"] if entry["id"] == namespace_id)
+
+    @property
+    def requests(self):
+        """The registered requests of Fixed TLV with the rule set flat."""
+        return self.registry["standards"][0]["rules"][0]["requests"]
+
+    def register(self, *requests, clauses, reasons=(), serials=4):
+        """Register requests with the same lists, and allocate serials for their cases."""
+        self.requests.extend(registered(request, clauses, reasons) for request in requests)
+        self.namespace("test.flat")["highest_serial"] = serials
 
     def files(self):
         files = dict(self.extra)
@@ -233,7 +237,7 @@ def history_codes(base, head, tags=(), validated=integrity.VALIDATED_SCHEMAS):
 
 # The complete case of the contract's digest vectors.
 COMPLETE_CASE = {
-    "schema": "urn:opentlv:corpus:schema:case:1",
+    "schema": CASE_SCHEMA,
     "id": "example.case.000001",
     "normative": {
         "standard": {"ref": FIXED, "rules": "flat"},
@@ -263,7 +267,7 @@ COMPLETE_CASE = {
         "provenance": {"origin": "authored", "authors": ["example-author"], "license": "MIT"},
     },
 }
-COMPLETE_DIGEST = "sha256:d9b1d4f77ae609c1ceea8e298c9ebc2818bb70b788bd15b83cfb82269d33febe"
+COMPLETE_DIGEST = "sha256:b409eb4522ccd9bf53000b27fbec8bac1802c963555dba9f3a3b7ca830be0163"
 
 
 class DigestTests(unittest.TestCase):
@@ -287,29 +291,29 @@ class DigestTests(unittest.TestCase):
         clause_removed = copy.deepcopy(COMPLETE_CASE)
         clause_removed["normative"]["assertions"][0]["clauses"].remove("representation.tag")
         self.assertEqual(self.digest_of(clause_removed),
-                         "sha256:3709db8a51e8ef7ebcc3a14be0bfb4845fe77ce71efcfb54b3dd63c2ed177f2d")
+                         "sha256:608d7806040c07a4a9a94a3f1b9670b3fc49514e36f3e87e3212c75edb18bc45")
 
         subject = copy.deepcopy(COMPLETE_CASE)
         subject["normative"]["input"]["octets"] = "0000000034120001aa34120002bbcd"
         subject["normative"]["assertions"][0]["expect"]["result"]["elements"][2]["value"] = "bbcd"
         self.assertEqual(self.digest_of(subject),
-                         "sha256:e2b7955c2fc270d74d2657d4541657ad37228cfb0b76532d39ad35a355d8d4e9")
+                         "sha256:e0536763368586c89e4a0a245b0f5e9d949607ab3ddfb3f80e1da33471d23aee")
 
     def test_example_case_files_match_contract_vectors(self):
         root = Path(__file__).resolve().parents[1] / "examples" / "cases"
         expected = {
             "example.case.000001": COMPLETE_DIGEST,
-            "example.case.000002": "sha256:0ee7d06e6e6200492a9756e47f6d579c07c595036a3d5eb3f55a48f68960138b",
-            "example.case.000003": "sha256:18cb32c903251a2020432e4adecd12b8d856b8f7502fe78514b1ec678ef906fe",
-            "example.case.000004": "sha256:87d0a5486a777ee3f23b5f30af57fdbd5416be3e84bf8190fc433ec380d62b67",
-            "example.case.000005": "sha256:69e30dc7905ec1d006ecc158106c521e376feca7e440a3ce19bdd2190c5efbe6",
-            "example.case.000006": "sha256:e8f1ffaf1323fff5638ee3fc9bd863ad2e4c21743dabcf9f2f26ba8749f9f565",
-            "example.case.000007": "sha256:3cdd22d3415856194fd376e4225109458cb11f6eb98c8adcf5a5b05ebc10e683",
-            "example.case.000008": "sha256:606a0547c4cb0d2b213a748a77fa9d09c95e31f697364e3923899a7654a53ee7",
-            "example.case.000009": "sha256:44ac2e84ff7690cb9e4aac75b6b11bb4967593a19c6789803b592f4862f4598f",
-            "example.case.000010": "sha256:8b124c0e0a23cbe8667b5d9cc73d1515221728c1aeff4fab4cb82d3f0177690f",
-            "example.case.000011": "sha256:bf8e6f9259fe68a14ce940c7a391e01271a57e10a07cc7d1fddb66169325e755",
-            "example.case.000012": "sha256:0bdff73a3b232748c31b4ab53aade7a219ea71a7e6bf1a91939b6d33306b27e6",
+            "example.case.000002": "sha256:a91ec2827b83c82722269503debb5dbe3afe7e9d10e69cb9682a8da15ea6a6b5",
+            "example.case.000003": "sha256:38156e78f38fbfdc541acca650ca680ad3e242878f2de1977cccce5e9c5921d1",
+            "example.case.000004": "sha256:981cfad253ae3ebdcdc6ea769820c537f5cd86109ba6bb2f11512bb5931a0c9d",
+            "example.case.000005": "sha256:2de756dc9bff02dd4b7dbe75730ba6bed576350e640a8614f3e3c91953c71958",
+            "example.case.000006": "sha256:e4a8e858094a70cba697afb3cdfd18042b06bef3e7a19ec805d2c061e0bd8028",
+            "example.case.000007": "sha256:df6da49e838608f4e9c47785d587422e6c707d5e1fbf668b56180b96f2c37f22",
+            "example.case.000008": "sha256:233946d202d56ae973a81bc7b07eca0100a63def69463e427a05e0125cc95928",
+            "example.case.000009": "sha256:ffd61546125be694ef902d9517afec9dbe43d704aac09311c70ff25600f723e9",
+            "example.case.000010": "sha256:4d1d250e340a697b6298b4e25c9cdb8c837173fd1c151ddb1e09ede531e47958",
+            "example.case.000011": "sha256:e76ab3755db52a4266edcbb2060c1e239d278117939756e0d23f28df7c282d65",
+            "example.case.000012": "sha256:e53b2d7a5610d67914d63fb7fcaed37660a4e4e75ceea976783f18d9a6905486",
         }
         for case_id, digest in expected.items():
             with self.subTest(case_id):
@@ -470,7 +474,7 @@ class CollectionTests(unittest.TestCase):
 
     def test_registered_references(self):
         mutations = {
-            "case.standard": lambda n, a: n["standard"].update(ref="urn:opentlv:corpus:standard:fixed:9"),
+            "case.standard": lambda n, a: n["standard"].update(ref=SAMPLE),
             "case.request": lambda n, a: a["request"].update(view="last"),
             "case.clause": lambda n, a: a["clauses"].append("element.unknown"),
             "case.capability": lambda n, a: a.update(requires=["view-last"]),
@@ -492,12 +496,14 @@ class CollectionTests(unittest.TestCase):
         assertion["expect"]["result"]["reason"] = "truncated.unknown"
         self.assertCodes(tree, "case.reason")
 
-    def test_leaf_reasons_are_per_edition(self):
-        # A child registered for a later edition does not change the leaves
-        # of edition 1.
+    def test_leaf_reasons_belong_to_a_request(self):
+        # A child reason that only another request lists does not change the
+        # leaves of this one.
         tree = Tree()
         tree.registry["reasons"].append({"id": "truncated.value.payload", "parent": "truncated.value",
                                          "description": "The input ends inside the payload"})
+        tree.register(lookup("first"), clauses=["lookup.match"], serials=3,
+                      reasons=["truncated", "truncated.value", "truncated.value.payload"])
         self.assertCodes(tree)
 
     def test_assertion_keys_and_redundancy(self):
@@ -581,16 +587,83 @@ class CollectionTests(unittest.TestCase):
         tree.licenses[tree.path("test.flat.000001")] = None
         self.assertCodes(tree, "case.reuse")
 
-    def test_schema_identities(self):
-        tree = Tree()
-        tree.case("test.flat.000001")["schema"] = CASE_SCHEMA_2
-        self.assertCodes(tree, "case.schema")
+    def assertRejected(self, tree, code, path, *texts):
+        """The snapshot is rejected as a whole, so no other rule reports anything."""
+        found, report = collection_codes(tree)
+        message = "\n".join(map(str, report.findings))
+        self.assertIn(code, found, message)
+        self.assertTrue(all(item.startswith("snapshot.") for item in found), message)
+        matching = [item.message for item in report.findings if (item.path, item.code) == (path, code)]
+        self.assertTrue(matching, message)
+        for text in texts:
+            self.assertTrue(any(text in item for item in matching), message)
+
+    def test_numbered_identities_reject_the_snapshot(self):
+        case, example = "fixed/cases/test.flat.000001.json", "examples/cases/example.case.000001.json"
+        mutations = {
+            "case schema": (case, lambda t: t.cases[case].update(schema=CASE_SCHEMA + ":1"), CASE_SCHEMA + ":1"),
+            "later case schema": (case, lambda t: t.cases[case].update(schema=CASE_SCHEMA + ":2"), CASE_SCHEMA + ":2"),
+            "case format": (case, lambda t: t.cases[case]["normative"]["standard"].update(ref=FIXED + ":1"), FIXED + ":1"),
+            "example": (example, lambda t: t.cases[example].update(schema=CASE_SCHEMA + ":1"), CASE_SCHEMA + ":1"),
+            "registry": ("registry.json", lambda t: t.registry.update(schema=REGISTRY_SCHEMA + ":1"), REGISTRY_SCHEMA + ":1"),
+            "registered format": ("registry.json", lambda t: t.registry["standards"][0].update(ref=FIXED + ":1"), FIXED + ":1"),
+            "payload schema": ("registry.json", lambda t: t.registry["standards"][0].update(payload_schema=FIXED_SCHEMA + ":1"), FIXED_SCHEMA + ":1"),
+            "namespace": ("registry.json", lambda t: t.namespace("test.flat")["standards"][0].update(ref=FIXED + ":1"), FIXED + ":1"),
+            "conformance log": ("lifecycle.json", lambda t: t.logs["conformance"].update(schema=LIFECYCLE_SCHEMA + ":1"), LIFECYCLE_SCHEMA + ":1"),
+            "example log": ("examples/lifecycle.json", lambda t: t.logs["example"].update(schema=LIFECYCLE_SCHEMA + ":1"), LIFECYCLE_SCHEMA + ":1"),
+            "schema file": ("schemas/case.schema.json", lambda t: t.extra.update({"schemas/case.schema.json": dump({"$id": CASE_SCHEMA + ":1"})}), CASE_SCHEMA + ":1"),
+        }
+        for name, (path, mutate, value) in mutations.items():
+            with self.subTest(name):
+                tree = Tree()
+                # A defect of a case is not reported beside the layout.
+                tree.case("test.flat.000003")["informative"]["tags"] = ["zero", "alpha"]
+                mutate(tree)
+                self.assertRejected(tree, "snapshot.numbered-identity", path, value, "Use a release-scoped snapshot")
+
+    def test_old_snapshot_is_rejected_with_one_finding_for_each_value(self):
+        _, report = collection_codes(numbered(Tree()))
+        self.assertEqual({finding.code for finding in report.findings},
+                         {"snapshot.numbered-identity", "snapshot.schema-files"})
+        cases = [finding for finding in report.findings if finding.path.startswith("fixed/cases/")]
+        self.assertEqual([finding.path for finding in cases], ["fixed/cases/test.flat.000001.json"] * 2)
+        for finding in cases:
+            self.assertIn("The same value is in 2 more files.", finding.message)
+
+    def test_schema_files(self):
+        for name in ("case", "registry", "lifecycle", "fixed"):
+            with self.subTest(name, missing=True):
+                tree = Tree()
+                del tree.extra[f"schemas/{name}.schema.json"]
+                self.assertRejected(tree, "snapshot.schema-files", f"schemas/{name}.schema.json", "does not exist")
+            with self.subTest(name, other_identity=True):
+                tree = Tree()
+                tree.extra[f"schemas/{name}.schema.json"] = dump({"$id": SAMPLE_SCHEMA})
+                self.assertRejected(tree, "snapshot.identity-mismatch", f"schemas/{name}.schema.json", SAMPLE_SCHEMA)
+        for name, identity in (("fixed-1", FIXED_SCHEMA + ":1"), ("sample", SAMPLE_SCHEMA), ("old/case", CASE_SCHEMA)):
+            with self.subTest(name):
+                tree = Tree()
+                tree.extra[f"schemas/{name}.schema.json"] = dump({"$id": identity})
+                self.assertRejected(tree, "snapshot.schema-files", f"schemas/{name}.schema.json", "one payload schema")
 
         tree = Tree()
-        tree.case("test.flat.000001")["schema"] = CASE_SCHEMA_2
-        tree.extra["schemas/case-2.schema.json"] = dump({"$id": CASE_SCHEMA_2})
-        self.assertCodes(tree, "case.schema")
-        self.assertCodes(tree, validated=integrity.VALIDATED_SCHEMAS | {CASE_SCHEMA_2})
+        tree.extra["schemas/fixed.schema.json"] = b"{"
+        self.assertCodes(tree, "json.syntax")
+
+    def test_documents_name_the_schema_of_their_kind(self):
+        case = "fixed/cases/test.flat.000001.json"
+        mutations = {
+            "case": (case, lambda t: t.cases[case].update(schema=REGISTRY_SCHEMA)),
+            "case without a value": (case, lambda t: t.cases[case].update(schema=None)),
+            "registry": ("registry.json", lambda t: t.registry.update(schema=LIFECYCLE_SCHEMA)),
+            "log": ("lifecycle.json", lambda t: t.logs["conformance"].update(schema=CASE_SCHEMA)),
+            "payload schema": ("registry.json", lambda t: t.registry["standards"][0].update(payload_schema=CASE_SCHEMA)),
+        }
+        for name, (path, mutate) in mutations.items():
+            with self.subTest(name):
+                tree = Tree()
+                mutate(tree)
+                self.assertRejected(tree, "snapshot.identity-mismatch", path)
 
     def test_registry_rules(self):
         def duplicate_namespace(registry):
@@ -603,16 +676,28 @@ class CollectionTests(unittest.TestCase):
             registry["reasons"][2]["parent"] = "truncated.header"
 
         def missing_ancestor(registry):
-            registry["standards"][0]["reasons"].remove("truncated")
+            registry["standards"][0]["rules"][0]["requests"][0]["reasons"].remove("truncated")
 
-        def payload_schema(registry):
-            registry["standards"][0]["payload_schema"] = "urn:opentlv:corpus:schema:fixed:2"
+        def unregistered_reason(registry):
+            registry["standards"][0]["rules"][0]["requests"][0]["reasons"].append("missing")
+
+        def request_twice(registry):
+            registry["standards"][0]["rules"][0]["requests"].append(registered(SEQUENCE, ["element.tag"]))
+
+        def rule_set_twice(registry):
+            registry["standards"][0]["rules"].append({"id": "flat", "requests": [registered(ENCODE, ["element.tag"])]})
+
+        def clause_twice(registry):
+            registry["standards"][0]["rules"][0]["requests"][1]["clauses"].append("element.tag")
+
+        def other_rules(registry):
+            registry["namespaces"][0]["standards"].append({"ref": FIXED, "rules": "nested"})
 
         def contract(registry):
             registry["standards"][0]["contract"] = "other/README.md"
 
         def capability(registry):
-            registry["standards"][0]["capabilities"].append("view-last")
+            registry["standards"][0]["rules"][0]["requests"][0]["capabilities"].append("view-last")
 
         def license_twice(registry):
             registry["licenses"].append({"id": "MIT"})
@@ -623,7 +708,11 @@ class CollectionTests(unittest.TestCase):
             "missing parent": (missing_parent, "registry.reason-parent"),
             "wrong parent": (wrong_parent, "registry.reason-parent"),
             "missing ancestor": (missing_ancestor, "registry.reason"),
-            "payload schema": (payload_schema, "registry.payload-schema"),
+            "unregistered reason": (unregistered_reason, "registry.reason"),
+            "request twice": (request_twice, "registry.duplicate"),
+            "rule set twice": (rule_set_twice, "registry.duplicate"),
+            "clause twice": (clause_twice, "registry.duplicate"),
+            "rule set of a namespace": (other_rules, "registry.namespace"),
             "contract": (contract, "registry.contract"),
             "capability": (capability, "registry.capability"),
         }
@@ -633,61 +722,48 @@ class CollectionTests(unittest.TestCase):
                 mutate(tree.registry)
                 self.assertCodes(tree, code)
 
-    def test_new_edition_needs_a_validating_hook(self):
+    def test_new_format_needs_a_validating_hook(self):
         tree = Tree()
-        edition = copy.deepcopy(tree.registry["standards"][0])
-        edition["ref"] = "urn:opentlv:corpus:standard:fixed:9"
-        edition["payload_schema"] = "urn:opentlv:corpus:schema:fixed:9"
-        tree.registry["standards"].append(edition)
-        tree.extra["schemas/fixed-9.schema.json"] = dump({"$id": "urn:opentlv:corpus:schema:fixed:9"})
+        entry = copy.deepcopy(tree.registry["standards"][0])
+        entry.update(ref=SAMPLE, contract="sample/README.md", payload_schema=SAMPLE_SCHEMA)
+        tree.registry["standards"].append(entry)
+        tree.extra["sample/README.md"] = b"# Sample\n"
+        tree.extra["schemas/sample.schema.json"] = dump({"$id": SAMPLE_SCHEMA})
         self.assertCodes(tree, "schema.unvalidated")
+        self.assertCodes(tree, validated=VALIDATED_SCHEMAS | {SAMPLE_SCHEMA})
 
-    def test_every_registered_edition_has_a_payload_branch(self):
-        root = Path(__file__).resolve().parents[1]
-        registry = parse_json((root / "registry.json").read_bytes())
-        selection = parse_json((root / "tests" / "payload.schema.json").read_bytes())
-        standard = {}
-        for branch in selection["allOf"]:
-            ref = branch["if"]["properties"]["normative"]["properties"]["standard"]["properties"]["ref"]["const"]
-            standard[ref] = parse_json((root / "tests" / branch["then"]["$ref"]).read_bytes())["$id"]
-        registered = {entry["ref"]: entry["payload_schema"] for entry in registry["standards"]}
-        self.assertEqual(standard, registered)
-        listed = selection["properties"]["normative"]["properties"]["standard"]["properties"]["ref"]["enum"]
-        self.assertEqual(sorted(listed), sorted(registered))
-        self.assertLessEqual(set(registered.values()), VALIDATED_SCHEMAS)
+    def test_registry_and_payload_schema_have_the_same_requests(self):
+        registry = parse_json((ROOT / "registry.json").read_bytes())
+        self.assertLessEqual({entry["payload_schema"] for entry in registry["standards"]}, VALIDATED_SCHEMAS)
+        for entry in registry["standards"]:
+            name = entry["payload_schema"].rpartition(":")[2]
+            with self.subTest(name):
+                definitions = parse_json((ROOT / "schemas" / f"{name}.schema.json").read_bytes())["$defs"]
+                accepted = [definitions[item["$ref"].rpartition("/")[2]]["const"]
+                            for item in definitions["request"]["anyOf"]]
+                listed = [{part: request[part] for part in ("operation", "strictness", "view")}
+                          for rules in entry["rules"] for request in rules["requests"]]
+                self.assertEqual(listed, accepted)
 
     def test_every_registered_valid_input_request_has_an_input_check(self):
-        root = Path(__file__).resolve().parents[1]
-        registry = parse_json((root / "registry.json").read_bytes())
+        registry = parse_json((ROOT / "registry.json").read_bytes())
         encoded, read = set(), set()
         for entry in registry["standards"]:
-            for request in entry["requests"]:
-                if request["strictness"] == "valid-input":
-                    (encoded if request["operation"] == "encode" else read).add((entry["ref"], request["strictness"]))
+            for rules in entry["rules"]:
+                for request in rules["requests"]:
+                    if request["strictness"] == "valid-input":
+                        (encoded if request["operation"] == "encode" else read).add(
+                            (entry["ref"], rules["id"], request["operation"], request["strictness"]))
         self.assertEqual(read, set(COMPLETE_INPUT))
         self.assertEqual(encoded, set(REPRESENTABLE_INPUT))
 
-    def test_lookup_and_decode_belong_to_different_editions(self):
+    def test_lookup_and_decode_have_their_own_lists(self):
         def lookup_tree():
             tree = Tree()
-            tree.registry["standards"].append({
-                "ref": FIXED_2,
-                "title": "Fixed TLV, edition 2",
-                "contract": "fixed/README.md",
-                "payload_schema": FIXED_2_SCHEMA,
-                "rules": ["flat"],
-                "requests": [lookup("first"), lookup("last"), lookup("any")],
-                "clauses": ["lookup.match", "lookup.any"],
-                "reasons": ["truncated", "truncated.value"],
-                "capabilities": [],
-            })
-            tree.extra["schemas/fixed-2.schema.json"] = dump({"$id": FIXED_2_SCHEMA})
-            namespace = tree.namespace("test.flat")
-            namespace["standards"].append({"ref": FIXED_2, "rules": "flat"})
-            namespace["highest_serial"] = 4
+            tree.register(lookup("first"), lookup("last"), lookup("any"),
+                          clauses=["lookup.match", "lookup.any"], reasons=["truncated", "truncated.value"])
             case = make_case("test.flat.000004", octets="0101aa0101bb")
             normative = case["normative"]
-            normative["standard"]["ref"] = FIXED_2
             normative["input"]["tag"] = "01"
             selected = [{"outcome": "accept", "selected": [value]} for value in ("aa", "bb")]
             normative["assertions"] = [
@@ -703,7 +779,7 @@ class CollectionTests(unittest.TestCase):
         self.assertCodes(tree)
 
         mutations = {
-            "case.request": lambda n: n["assertions"][0].update(request=dict(SEQUENCE)),
+            "case.request": lambda n: n["assertions"][0].update(request=lookup("sequence")),
             "case.clause": lambda n: n["assertions"][0].update(clauses=["decode.reject"]),
             "case.capability": lambda n: n["assertions"][0].update(requires=["view-first"]),
             "case.redundant-assertion": lambda n: n["assertions"][1].update(request=lookup("first")),
@@ -714,32 +790,21 @@ class CollectionTests(unittest.TestCase):
                 mutate(normative)
                 self.assertCodes(tree, code)
 
+        # A request brings its own clauses, also when another request of the
+        # format registers the clause.
         tree, _ = lookup_tree()
         tree.case("test.flat.000001")["normative"]["assertions"][0]["request"] = lookup("first")
-        self.assertCodes(tree, "case.request")
+        self.assertCodes(tree, "case.clause")
 
-    def test_encode_rejection_uses_the_reasons_of_its_edition(self):
+    def test_encode_rejection_uses_the_reasons_of_its_request(self):
         def encode_tree():
             tree = Tree()
-            tree.registry["standards"].append({
-                "ref": FIXED_3,
-                "title": "Fixed TLV, edition 3",
-                "contract": "fixed/README.md",
-                "payload_schema": FIXED_3_SCHEMA,
-                "rules": ["flat"],
-                "requests": [dict(ENCODE)],
-                "clauses": ["encode.octets", "encode.reject"],
-                "reasons": ["unrepresentable", "unrepresentable.tag"],
-                "capabilities": [],
-            })
+            tree.register(dict(ENCODE),
+                          clauses=["encode.octets", "encode.reject"], reasons=["unrepresentable", "unrepresentable.tag"], serials=5)
             tree.registry["reasons"] += [
                 {"id": "unrepresentable", "description": "The fields cannot hold the sequence"},
                 {"id": "unrepresentable.tag", "parent": "unrepresentable", "description": "A tag does not fit"},
             ]
-            tree.extra["schemas/fixed-3.schema.json"] = dump({"$id": FIXED_3_SCHEMA})
-            namespace = tree.namespace("test.flat")
-            namespace["standards"].append({"ref": FIXED_3, "rules": "flat"})
-            namespace["highest_serial"] = 5
             results = {
                 "test.flat.000004": ("01", "encode.octets", {"outcome": "accept", "octets": "0101aa"}),
                 "test.flat.000005": ("0100", "encode.reject", {"outcome": "reject", "reason": "unrepresentable.tag"}),
@@ -747,7 +812,6 @@ class CollectionTests(unittest.TestCase):
             for case_id, (tag, clause, result) in results.items():
                 case = make_case(case_id)
                 case["normative"].update(
-                    standard={"ref": FIXED_3, "rules": "flat"},
                     input={"elements": [{"tag": tag, "value": "aa"}]},
                     assertions=[{"key": "encode", "request": dict(ENCODE), "clauses": [clause],
                                  "expect": {"result": result}}],
@@ -759,7 +823,7 @@ class CollectionTests(unittest.TestCase):
         self.assertCodes(tree)
 
         mutations = {
-            "decode request": ("case.request", lambda a: a.update(request=dict(SEQUENCE))),
+            "decode request": ("case.clause", lambda a: a.update(request=dict(SEQUENCE))),
             "decode clause": ("case.clause", lambda a: a.update(clauses=["decode.reject"])),
             "decode reason": ("case.reason", lambda a: a["expect"]["result"].update(reason="truncated.value")),
             "parent reason": ("case.reason", lambda a: a["expect"]["result"].update(reason="unrepresentable")),
@@ -778,26 +842,13 @@ class CollectionTests(unittest.TestCase):
     def test_round_trip_directions_are_separate_requests(self):
         def round_trip_tree():
             tree = Tree()
-            tree.registry["standards"].append({
-                "ref": FIXED_4,
-                "title": "Fixed TLV, edition 4",
-                "contract": "fixed/README.md",
-                "payload_schema": FIXED_4_SCHEMA,
-                "rules": ["flat"],
-                "requests": [dict(DECODE_ENCODE), dict(ENCODE_DECODE)],
-                "clauses": ["decode-encode.result", "encode-decode.result"],
-                "reasons": ["round-trip", "round-trip.first-step", "round-trip.second-step"],
-                "capabilities": [],
-            })
+            tree.register(dict(DECODE_ENCODE), dict(ENCODE_DECODE),
+                          clauses=["decode-encode.result", "encode-decode.result"], reasons=["round-trip", "round-trip.first-step", "round-trip.second-step"], serials=5)
             tree.registry["reasons"] += [
                 {"id": "round-trip", "description": "A step rejected its input"},
                 {"id": "round-trip.first-step", "parent": "round-trip", "description": "The first step rejected"},
                 {"id": "round-trip.second-step", "parent": "round-trip", "description": "The second step rejected"},
             ]
-            tree.extra["schemas/fixed-4.schema.json"] = dump({"$id": FIXED_4_SCHEMA})
-            namespace = tree.namespace("test.flat")
-            namespace["standards"].append({"ref": FIXED_4, "rules": "flat"})
-            namespace["highest_serial"] = 5
             subjects = {
                 "test.flat.000004": (DECODE_ENCODE, {"octets": "0101aa"}),
                 "test.flat.000005": (ENCODE_DECODE, {"elements": [{"tag": "01", "value": "aa"}]}),
@@ -806,7 +857,6 @@ class CollectionTests(unittest.TestCase):
                 operation = request["operation"]
                 case = make_case(case_id)
                 case["normative"].update(
-                    standard={"ref": FIXED_4, "rules": "flat"},
                     input=subject,
                     assertions=[{"key": operation, "request": dict(request), "clauses": [f"{operation}.result"],
                                  "expect": {"result": {"outcome": "accept", **subject}}}],
@@ -818,7 +868,7 @@ class CollectionTests(unittest.TestCase):
         self.assertCodes(tree)
 
         mutations = {
-            "decode request": ("case.request", lambda a: a.update(request=dict(SEQUENCE))),
+            "decode request": ("case.clause", lambda a: a.update(request=dict(SEQUENCE))),
             "encode request": ("case.request", lambda a: a.update(request=dict(ENCODE))),
             "decode clause": ("case.clause", lambda a: a.update(clauses=["decode.accept"])),
         }
@@ -829,33 +879,19 @@ class CollectionTests(unittest.TestCase):
                 self.assertCodes(tree, code)
 
         for name, request in {"decode-encode": DECODE_ENCODE, "encode-decode": ENCODE_DECODE}.items():
-            with self.subTest(f"{name} in edition 1"):
+            with self.subTest(f"{name} with the clauses of a decode"):
                 tree, _ = round_trip_tree()
                 tree.case("test.flat.000001")["normative"]["assertions"][0]["request"] = dict(request)
-                self.assertCodes(tree, "case.request")
+                self.assertCodes(tree, "case.clause")
 
     def valid_input_tree(self, octets="1001ab20001001cd", tag="10", views=("first", "last", "any"),
                          selected="ab", tag_field=(1, "big-endian"), length_field=(1, "big-endian")):
-        """A tree with one case of edition 5 whose assertions name an occurrence."""
+        """A tree with one valid-input lookup whose assertions name an occurrence."""
         tree = Tree()
-        tree.registry["standards"].append({
-            "ref": FIXED_5,
-            "title": "Fixed TLV, edition 5",
-            "contract": "fixed/README.md",
-            "payload_schema": FIXED_5_SCHEMA,
-            "rules": ["flat"],
-            "requests": [lookup(view, "valid-input") for view in ("first", "last", "any")],
-            "clauses": ["valid-input.accept"],
-            "reasons": [],
-            "capabilities": [],
-        })
-        tree.extra["schemas/fixed-5.schema.json"] = dump({"$id": FIXED_5_SCHEMA})
-        namespace = tree.namespace("test.flat")
-        namespace["standards"].append({"ref": FIXED_5, "rules": "flat"})
-        namespace["highest_serial"] = 4
+        tree.register(*(lookup(view, "valid-input") for view in ("first", "last", "any")),
+                      clauses=["valid-input.accept"])
         case = make_case("test.flat.000004")
         case["normative"].update(
-            standard={"ref": FIXED_5, "rules": "flat"},
             configuration={"tag": dict(zip(("width", "byte_order"), tag_field)),
                            "length": dict(zip(("width", "byte_order"), length_field))},
             input={"octets": octets, "tag": tag},
@@ -875,7 +911,7 @@ class CollectionTests(unittest.TestCase):
 
         mutations = {
             "strict request": ("case.request", lambda a: a.update(request=lookup("first"))),
-            "decode request": ("case.request", lambda a: a.update(request=dict(SEQUENCE))),
+            "decode request": ("case.clause", lambda a: a.update(request=dict(SEQUENCE))),
             "strict clause": ("case.clause", lambda a: a.update(clauses=["decode.reject"])),
             "reason": ("case.reason", lambda a: a["expect"].update(result={"outcome": "reject", "reason": "truncated.value"})),
         }
@@ -887,7 +923,7 @@ class CollectionTests(unittest.TestCase):
 
         tree, _ = self.valid_input_tree()
         tree.case("test.flat.000001")["normative"]["assertions"][0]["request"] = lookup("first", "valid-input")
-        self.assertCodes(tree, "case.request")
+        self.assertCodes(tree, "case.clause")
 
     def test_valid_input_lookup_accepts_complete_inputs(self):
         big, little = "big-endian", "little-endian"
@@ -931,33 +967,19 @@ class CollectionTests(unittest.TestCase):
                     self.assertIn(f"at offset {offset}", report.findings[0].message)
 
     def test_incomplete_input_stays_valid_for_strict_requests(self):
-        # Edition 1 tests incomplete input as an expected rejection.
+        # A strict decode tests incomplete input as an expected rejection.
         tree, _ = self.valid_input_tree()
         self.assertEqual(tree.case("test.flat.000002")["normative"]["input"]["octets"], "0102aa")
         self.assertCodes(tree)
 
     def all_occurrences_tree(self, octets="1001ab1001cd1001ab", tag="10", requests=("strict", "valid-input"),
                              result=None, tag_width=1):
-        """A tree with one case of edition 6, by default with both requests."""
+        """A tree with one lookup of all occurrences, by default with both strictnesses."""
         tree = Tree()
-        tree.registry["standards"].append({
-            "ref": FIXED_6,
-            "title": "Fixed TLV, edition 6",
-            "contract": "fixed/README.md",
-            "payload_schema": FIXED_6_SCHEMA,
-            "rules": ["flat"],
-            "requests": [lookup("all", strictness) for strictness in ("strict", "valid-input")],
-            "clauses": ["lookup.all"],
-            "reasons": ["truncated", "truncated.value"],
-            "capabilities": [],
-        })
-        tree.extra["schemas/fixed-6.schema.json"] = dump({"$id": FIXED_6_SCHEMA})
-        namespace = tree.namespace("test.flat")
-        namespace["standards"].append({"ref": FIXED_6, "rules": "flat"})
-        namespace["highest_serial"] = 4
+        tree.register(*(lookup("all", strictness) for strictness in ("strict", "valid-input")),
+                      clauses=["lookup.all"], reasons=["truncated", "truncated.value"])
         case = make_case("test.flat.000004")
         case["normative"].update(
-            standard={"ref": FIXED_6, "rules": "flat"},
             configuration={"tag": {"width": tag_width, "byte_order": "big-endian"},
                            "length": {"width": 1, "byte_order": "big-endian"}},
             input={"octets": octets, "tag": tag},
@@ -976,8 +998,8 @@ class CollectionTests(unittest.TestCase):
 
         mutations = {
             "single-value view": ("case.request", lambda a: a.update(request=lookup("first"))),
-            "decode request": ("case.request", lambda a: a.update(request=dict(SEQUENCE))),
-            "clause of another edition": ("case.clause", lambda a: a.update(clauses=["representation.selected"])),
+            "decode request": ("case.clause", lambda a: a.update(request=dict(SEQUENCE))),
+            "clause of another request": ("case.clause", lambda a: a.update(clauses=["representation.selected"])),
             "reason that is not a leaf": ("case.reason", lambda a: a["expect"].update(result={"outcome": "reject", "reason": "truncated"})),
             "same request twice": ("case.redundant-assertion", lambda a: a.update(request=lookup("all", "valid-input"))),
         }
@@ -987,9 +1009,9 @@ class CollectionTests(unittest.TestCase):
                 mutate(normative["assertions"][0])
                 self.assertCodes(tree, code)
 
-        # The editions with single-value views do not permit the view all.
+        # Registering the single-value views does not register the view all.
         for strictness in ("strict", "valid-input"):
-            with self.subTest("edition 5", strictness=strictness):
+            with self.subTest("unregistered view", strictness=strictness):
                 tree, normative = self.valid_input_tree()
                 normative["assertions"][0]["request"] = lookup("all", strictness)
                 self.assertCodes(tree, "case.request")
@@ -1022,26 +1044,11 @@ class CollectionTests(unittest.TestCase):
 
     def valid_sequence_tree(self, octets="0201bb0101aa02000101aa", result=None,
                             tag_field=(1, "big-endian"), length_field=(1, "big-endian")):
-        """A tree with one case of edition 7, a decode on guaranteed valid input."""
+        """A tree with one decode on guaranteed valid input."""
         tree = Tree()
-        tree.registry["standards"].append({
-            "ref": FIXED_7,
-            "title": "Fixed TLV, edition 7",
-            "contract": "fixed/README.md",
-            "payload_schema": FIXED_7_SCHEMA,
-            "rules": ["flat"],
-            "requests": [dict(VALID_SEQUENCE)],
-            "clauses": ["valid-input.decode"],
-            "reasons": [],
-            "capabilities": [],
-        })
-        tree.extra["schemas/fixed-7.schema.json"] = dump({"$id": FIXED_7_SCHEMA})
-        namespace = tree.namespace("test.flat")
-        namespace["standards"].append({"ref": FIXED_7, "rules": "flat"})
-        namespace["highest_serial"] = 4
+        tree.register(dict(VALID_SEQUENCE), clauses=["valid-input.decode"])
         case = make_case("test.flat.000004")
         case["normative"].update(
-            standard={"ref": FIXED_7, "rules": "flat"},
             configuration={"tag": dict(zip(("width", "byte_order"), tag_field)),
                            "length": dict(zip(("width", "byte_order"), length_field))},
             input={"octets": octets},
@@ -1058,7 +1065,7 @@ class CollectionTests(unittest.TestCase):
         self.assertCodes(self.valid_sequence_tree()[0])
 
         mutations = {
-            "strict request": ("case.request", lambda a: a.update(request=dict(SEQUENCE))),
+            "strict request": ("case.clause", lambda a: a.update(request=dict(SEQUENCE))),
             "encode request": ("case.request", lambda a: a.update(request=dict(ENCODE, strictness="valid-input"))),
             "lookup request": ("case.request", lambda a: a.update(request=lookup("all", "valid-input"))),
             "strict clause": ("case.clause", lambda a: a.update(clauses=["decode.accept"])),
@@ -1070,7 +1077,7 @@ class CollectionTests(unittest.TestCase):
                 mutate(normative["assertions"][0])
                 self.assertCodes(tree, code)
 
-        # In turn, edition 1 does not register the valid-input request.
+        # The strict request alone does not register the valid-input one.
         tree = Tree()
         tree.case("test.flat.000001")["normative"]["assertions"][0]["request"] = dict(VALID_SEQUENCE)
         self.assertCodes(tree, "case.request")
@@ -1128,26 +1135,11 @@ class CollectionTests(unittest.TestCase):
 
     def valid_encode_tree(self, elements=(("02", "bb"), ("01", "aa"), ("02", ""), ("01", "aa")), result=None,
                           tag_field=(1, "big-endian"), length_field=(1, "big-endian")):
-        """A tree with one case of edition 8, an encode on guaranteed valid input."""
+        """A tree with one encode on guaranteed valid input."""
         tree = Tree()
-        tree.registry["standards"].append({
-            "ref": FIXED_8,
-            "title": "Fixed TLV, edition 8",
-            "contract": "fixed/README.md",
-            "payload_schema": FIXED_8_SCHEMA,
-            "rules": ["flat"],
-            "requests": [dict(VALID_ENCODE)],
-            "clauses": ["valid-input.encode"],
-            "reasons": [],
-            "capabilities": [],
-        })
-        tree.extra["schemas/fixed-8.schema.json"] = dump({"$id": FIXED_8_SCHEMA})
-        namespace = tree.namespace("test.flat")
-        namespace["standards"].append({"ref": FIXED_8, "rules": "flat"})
-        namespace["highest_serial"] = 4
+        tree.register(dict(VALID_ENCODE), clauses=["valid-input.encode"])
         case = make_case("test.flat.000004")
         case["normative"].update(
-            standard={"ref": FIXED_8, "rules": "flat"},
             configuration={"tag": dict(zip(("width", "byte_order"), tag_field)),
                            "length": dict(zip(("width", "byte_order"), length_field))},
             input={"elements": [{"tag": tag, "value": value} for tag, value in elements]},
@@ -1175,7 +1167,7 @@ class CollectionTests(unittest.TestCase):
                 mutate(normative["assertions"][0])
                 self.assertCodes(tree, code)
 
-        # In turn, the edition of the valid-input decode does not register it.
+        # The valid-input decode does not register it.
         tree, normative = self.valid_sequence_tree()
         normative["assertions"][0]["request"] = dict(VALID_ENCODE)
         self.assertCodes(tree, "case.request")
@@ -1225,21 +1217,23 @@ class CollectionTests(unittest.TestCase):
                 self.assertCodes(self.valid_encode_tree(elements, rejected, tag, length)[0], "case.unrepresentable-input", "case.reason")
 
     def test_strict_encode_still_permits_unrepresentable_input(self):
-        # The same input under edition 3, which expects its rejection.
+        # The same input with the strict request, which expects its rejection.
         tree, normative = self.valid_encode_tree((("01", "aa"), ("0100", "bb")))
-        edition = tree.registry["standards"][-1]
-        edition.update(ref=FIXED_3, payload_schema=FIXED_3_SCHEMA, requests=[dict(ENCODE)], clauses=["encode.reject"],
-                       reasons=["unrepresentable", "unrepresentable.tag"])
         tree.registry["reasons"] += [
             {"id": "unrepresentable", "description": "The fields cannot hold the sequence"},
             {"id": "unrepresentable.tag", "parent": "unrepresentable", "description": "The field cannot hold a tag"},
         ]
-        tree.extra["schemas/fixed-3.schema.json"] = dump({"$id": FIXED_3_SCHEMA})
-        tree.namespace("test.flat")["standards"][-1]["ref"] = FIXED_3
-        normative["standard"]["ref"] = FIXED_3
+        tree.register(ENCODE, clauses=["encode.reject"], reasons=["unrepresentable", "unrepresentable.tag"])
         normative["assertions"][0].update(request=dict(ENCODE), clauses=["encode.reject"],
                                           expect={"result": {"outcome": "reject", "reason": "unrepresentable.tag"}})
         self.assertCodes(tree)
+
+        # A valid-input request beside it guarantees that the elements fit.
+        valid = copy.deepcopy(normative["assertions"][0])
+        valid.update(key="encode-valid-input", request=dict(VALID_ENCODE), clauses=["valid-input.encode"],
+                     expect={"result": {"outcome": "accept", "octets": ""}})
+        normative["assertions"].append(valid)
+        self.assertCodes(tree, "case.unrepresentable-input")
 
     def test_unreadable_valid_input_is_reported(self):
         mutations = {
@@ -1285,9 +1279,9 @@ class CollectionTests(unittest.TestCase):
 
     def test_fixtures_never_name_conformance_cases(self):
         tree = Tree()
-        tree.extra["tests/valid/case-1/fixture.json"] = dump({"id": "example.case.900001"})
+        tree.extra["tests/valid/case/fixture.json"] = dump({"id": "example.case.900001"})
         self.assertCodes(tree)
-        tree.extra["tests/valid/case-1/fixture.json"] = dump({"id": "test.flat.000001"})
+        tree.extra["tests/valid/case/fixture.json"] = dump({"id": "test.flat.000001"})
         self.assertCodes(tree, "fixture.conformance-reference")
 
     def test_example_log_never_names_conformance_cases(self):
@@ -1639,29 +1633,62 @@ class HistoryTests(unittest.TestCase):
                                revised_digest=head.digest("test.flat.000001")))
         self.assertHistory(base, head, "lifecycle.stable")
 
-    def test_migration(self):
-        validated = integrity.VALIDATED_SCHEMAS | {CASE_SCHEMA_2}
-        for stable in (False, True):
-            with self.subTest(stable=stable):
-                base = Tree()
-                base.extra["schemas/case-2.schema.json"] = dump({"$id": CASE_SCHEMA_2})
-                if stable:
-                    stabilize(base)
-                head = base.copy()
-                before = head.digest("test.flat.000001")
-                head.case("test.flat.000001")["schema"] = CASE_SCHEMA_2
-                head.append(make_event("revise", "test.flat.000001", before, "migration",
-                                       revised_digest=head.digest("test.flat.000001")))
-                self.assertHistory(base, head, validated=validated)
-
-    def test_migration_must_change_schema(self):
-        base = Tree()
+    def migrated(self, base, case_id="test.flat.000001", schema="fixed"):
+        """Another representation of the configuration of a case, recorded as a migration."""
         head = base.copy()
-        before = head.digest("test.flat.000001")
-        head.case("test.flat.000001")["normative"]["assertions"][0]["clauses"] = ["element.value"]
-        head.append(make_event("revise", "test.flat.000001", before, "migration",
-                               revised_digest=head.digest("test.flat.000001")))
+        before = head.digest(case_id)
+        for name in ("tag", "length"):
+            field = head.case(case_id)["normative"]["configuration"][name]
+            field["octets"] = field.pop("width")
+        if schema:
+            path = f"schemas/{schema}.schema.json"
+            head.extra[path] = dump({**json.loads(head.extra[path]), "title": "Another layout"})
+        head.append(make_event("revise", case_id, before, "migration", revised_digest=head.digest(case_id)))
+        return head
+
+    def rebind(self, head, case_id="test.flat.000001"):
+        """Bind the last event to a definition that a test changed after it."""
+        head.logs["conformance"]["events"][-1]["revised_digest"] = head.digest(case_id)
+
+    def test_migration(self):
+        for schema in ("fixed", "case"):
+            for stable in (False, True):
+                with self.subTest(schema, stable=stable):
+                    base = Tree()
+                    if stable:
+                        stabilize(base)
+                    self.assertHistory(base, self.migrated(base, schema=schema))
+
+    def test_migration_needs_a_changed_schema(self):
+        base = Tree()
+        self.assertHistory(base, self.migrated(base, schema=None), "history.migration")
+        self.assertHistory(base, self.migrated(base, schema="registry"), "history.migration")
+
+        # Another layout of the schema file is no change.
+        head = self.migrated(base, schema=None)
+        head.extra["schemas/fixed.schema.json"] = json.dumps({"$id": FIXED_SCHEMA}, separators=(",", ":")).encode()
         self.assertHistory(base, head, "history.migration")
+
+    def test_migration_keeps_the_meaning_that_can_be_compared(self):
+        base = Tree()
+        assertions = base.case("test.flat.000001")["normative"]["assertions"]
+        assertions.append(first_view(assertions[0]))
+
+        mutations = {
+            "clause": lambda a: a[0].update(clauses=["element.value"]),
+            "clause order": lambda a: a[0]["clauses"].reverse(),
+            "request": lambda a: a[0].update(request=dict(FIRST)),
+            "capability": lambda a: a[1].pop("requires"),
+            "key": lambda a: a[0].update(key="decode-all"),
+            "assertion order": lambda a: a.reverse(),
+            "removed assertion": lambda a: a.pop(),
+        }
+        for name, mutate in mutations.items():
+            with self.subTest(name):
+                head = self.migrated(base)
+                mutate(head.case("test.flat.000001")["normative"]["assertions"])
+                self.rebind(head)
+                self.assertHistory(base, head, "history.migration")
 
     def test_log_tampering(self):
         base = Tree()
@@ -1810,11 +1837,20 @@ class HistoryTests(unittest.TestCase):
         self.assertHistory(closing, closed)
 
     def test_registry_permanence(self):
-        def remove_standard(registry):
-            registry["standards"].clear()
-
         def change_clauses(registry):
-            registry["standards"][0]["clauses"].append("element.layout")
+            registry["standards"][0]["rules"][0]["requests"][0]["clauses"].append("element.layout")
+
+        def change_reasons(registry):
+            registry["standards"][0]["rules"][0]["requests"][1]["reasons"].pop()
+
+        def remove_request(registry):
+            registry["standards"][0]["rules"][0]["requests"].pop()
+
+        def rename_rules(registry):
+            registry["standards"][0]["rules"][0]["id"] = "nested"
+
+        def move_contract(registry):
+            registry["standards"][0]["contract"] = "fixed/OTHER.md"
 
         def remove_namespace(registry):
             del registry["namespaces"][1]
@@ -1841,8 +1877,11 @@ class HistoryTests(unittest.TestCase):
             registry["capabilities"].clear()
 
         mutations = {
-            remove_standard: "history.registry-removed",
             change_clauses: "history.registry-changed",
+            change_reasons: "history.registry-changed",
+            remove_request: "history.registry-removed",
+            rename_rules: "history.registry-removed",
+            move_contract: "history.registry-changed",
             remove_namespace: "history.registry-removed",
             repurpose_namespace: "history.registry-changed",
             move_namespace: "history.registry-changed",
@@ -1860,32 +1899,61 @@ class HistoryTests(unittest.TestCase):
                 found, message = history_codes(base, head)
                 self.assertIn(code, found, message)
 
+    def test_removed_format(self):
+        base = Tree()
+        head = base.copy()
+        head.registry["standards"].clear()
+        self.assertHistory(base, head, "snapshot.schema-files")
+        del head.extra["schemas/fixed.schema.json"]
+        self.assertHistory(base, head, "history.registry-removed")
+
     def test_registry_clarifications_and_additions(self):
         base = Tree()
         head = base.copy()
-        head.registry["standards"][0]["title"] = "Fixed TLV, first edition"
+        head.registry["standards"][0]["title"] = "Fixed TLV sequences"
         head.registry["reasons"][0]["description"] = "The input ends early"
         head.registry["licenses"].append({"id": "BSD-2-Clause"})
+        # A new request, also before the others, and a new rule set.
+        head.requests.insert(0, registered(ENCODE, ["element.tag"]))
+        head.registry["standards"][0]["rules"].append(
+            {"id": "nested", "requests": [registered(SEQUENCE, ["element.tag"])]})
         head.registry["namespaces"].append({
             "id": "test.nested", "collection": "conformance", "purpose": "More synthetic cases",
-            "standards": [{"ref": FIXED, "rules": "flat"}], "highest_serial": 0, "status": "open"})
+            "standards": [{"ref": FIXED, "rules": "nested"}], "highest_serial": 0, "status": "open"})
         self.assertHistory(base, head)
 
-    def test_invalid_cases_never_change(self):
+    def test_invalid_cases_change_only_by_migration(self):
         base = Tree()
         base.append(make_event("invalidate", "test.flat.000001", base.digest("test.flat.000001"), "incorrect"))
         head = base.copy()
         head.case("test.flat.000001")["informative"]["title"] = "Renamed"
         self.assertHistory(base, head, "history.invalid-changed")
 
+        head = self.migrated(base)
+        self.assertHistory(base, head)
+        corpus = integrity.Corpus(head.snapshot(), integrity.Report())
+        projections = integrity.project(head.logs["conformance"]["events"], corpus.by_id("conformance"),
+                                        "lifecycle.json", integrity.Report())
+        self.assertEqual(projections["test.flat.000001"].state, "invalid")
+
+        head.case("test.flat.000001")["informative"]["title"] = "Renamed"
+        self.assertHistory(base, head, "history.invalid-changed")
+
+        head = self.migrated(base, schema=None)
+        self.assertHistory(base, head, "history.migration")
+
+        head = self.migrated(base)
+        head.logs["conformance"]["events"][-1]["reason"] = "correction"
+        self.assertHistory(base, head, "history.invalid-changed", "lifecycle.transition")
+
     def test_compatible_schema_changes(self):
-        # A schema file can change without a new identity: the history rules
-        # never compare schema bytes, and no definition digest depends on them.
+        # A schema file can change without a revision of any case, because no
+        # definition digest depends on it.
         base = Tree()
         head = base.copy()
-        head.extra["schemas/case-1.schema.json"] = dump(
+        head.extra["schemas/case.schema.json"] = dump(
             {"$id": CASE_SCHEMA, "description": "A clarified description."})
-        head.extra["schemas/fixed-1.schema.json"] = json.dumps(
+        head.extra["schemas/fixed.schema.json"] = json.dumps(
             {"$id": FIXED_SCHEMA}, separators=(",", ":")).encode()
         self.assertHistory(base, head)
         for case_id in ("test.flat.000001", "test.flat.000002", "test.flat.000003"):
@@ -1895,7 +1963,7 @@ class HistoryTests(unittest.TestCase):
         base = Tree()
         base.append(make_event("deprecate", "test.flat.000003", base.digest("test.flat.000003"), "retired"))
         schema_edit = base.copy()
-        schema_edit.extra["schemas/case-1.schema.json"] = dump({"$id": CASE_SCHEMA, "title": "Edited"})
+        schema_edit.extra["schemas/case.schema.json"] = dump({"$id": CASE_SCHEMA, "title": "Edited"})
 
         subject = schema_edit.copy()
         subject.case("test.flat.000001")["normative"]["input"]["octets"] = "0101ab"
@@ -1907,7 +1975,7 @@ class HistoryTests(unittest.TestCase):
 
         repurposed = schema_edit.copy()
         repurposed.namespace("test.flat")["purpose"] = "Another purpose"
-        repurposed.registry["standards"][0]["reasons"].remove("truncated.header")
+        repurposed.requests[0]["reasons"].remove("truncated.header")
         self.assertHistory(base, repurposed, "history.registry-changed")
 
         tampered = schema_edit.copy()
@@ -1915,8 +1983,8 @@ class HistoryTests(unittest.TestCase):
         self.assertHistory(base, tampered, "history.log")
 
         removed = schema_edit.copy()
-        del removed.extra["schemas/fixed-1.schema.json"]
-        self.assertHistory(base, removed, "schema.identity")
+        del removed.extra["schemas/fixed.schema.json"]
+        self.assertHistory(base, removed, "snapshot.schema-files")
 
     def test_unreadable_base_fails_closed(self):
         base = Tree()
@@ -1925,6 +1993,234 @@ class HistoryTests(unittest.TestCase):
         base = Tree()
         base.raw["registry.json"] = None
         self.assertHistory(base, Tree(), "history.base")
+
+
+def numbered(tree):
+    """The same collection in the numbered layout, with one edition for each list of clauses."""
+    old = tree.copy()
+    editions, numbers = [], {}
+    for request in tree.requests:
+        lists = {name: request[name] for name in ("clauses", "reasons", "capabilities")}
+        edition = next((item for item in editions if all(item[name] == lists[name] for name in lists)), None)
+        if edition is None:
+            number = len(editions) + 1
+            edition = {"ref": f"{FIXED}:{number}", "title": f"Fixed TLV, edition {number}",
+                       "contract": "fixed/README.md", "payload_schema": f"{FIXED_SCHEMA}:{number}",
+                       "rules": ["flat"], "requests": [], **copy.deepcopy(lists)}
+            editions.append(edition)
+        asked = {name: request[name] for name in ("operation", "strictness", "view")}
+        edition["requests"].append(asked)
+        numbers[integrity.request_key(asked)] = edition["ref"]
+    old.registry.update(schema=REGISTRY_SCHEMA + ":1", standards=editions)
+    for namespace in old.registry["namespaces"]:
+        namespace["standards"] = [{"ref": edition["ref"], "rules": "flat"} for edition in editions]
+    for log in old.logs.values():
+        log["schema"] = LIFECYCLE_SCHEMA + ":1"
+    for case in old.cases.values():
+        case["schema"] = CASE_SCHEMA + ":1"
+        request = case["normative"]["assertions"][0]["request"]
+        case["normative"]["standard"]["ref"] = numbers[integrity.request_key(request)]
+    for name in ("case", "registry", "lifecycle", "fixed"):
+        del old.extra[f"schemas/{name}.schema.json"]
+    for name in ("case", "registry", "lifecycle", *(f"fixed:{number + 1}" for number in range(len(editions)))):
+        identity = f"urn:opentlv:corpus:schema:{name}" + ("" if ":" in name else ":1")
+        path = "-".join(identity.split(":")[4:])
+        old.extra[f"schemas/{path}.schema.json"] = dump({"$id": identity})
+    return old
+
+
+class TransitionTests(unittest.TestCase):
+    """The single change from the numbered layout to the release-scoped contract."""
+
+    PARENT = "0123456789abcdef0123456789abcdef01234567"
+
+    def setUp(self):
+        patcher = unittest.mock.patch.object(integrity, "TRANSITION_PARENT", self.PARENT)
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
+    def trees(self):
+        """The parent and the transition, with two editions and earlier events in both logs."""
+        head = Tree()
+        head.register(lookup("first"), clauses=["lookup.first"], reasons=["truncated", "truncated.value"])
+        case = make_case("test.flat.000004")
+        case["normative"]["input"]["tag"] = "01"
+        case["normative"]["assertions"] = [{
+            "key": "lookup-first", "request": lookup("first"), "clauses": ["lookup.first"],
+            "expect": {"result": {"outcome": "accept", "selected": ["aa"]}}}]
+        head.add(case)
+        base = numbered(head)
+        base.append(make_event("deprecate", "test.flat.000002", base.digest("test.flat.000002"), "retired"))
+        base.append(make_event("invalidate", "test.flat.000003", base.digest("test.flat.000003"), "incorrect"))
+        base.append(make_event("deprecate", "example.case.000001", base.digest("example.case.000001"),
+                               "retired"), collection="example")
+        for collection in head.logs:
+            head.logs[collection]["events"] = copy.deepcopy(base.logs[collection]["events"])
+        for path in sorted(head.cases):
+            case_id = head.cases[path]["id"]
+            event = make_event("revise", case_id, base.digest(case_id), "migration",
+                               revised_digest=head.digest(case_id))
+            event["detail"] = ("Representation-only transition to the release-scoped contract "
+                               f"from parent {self.PARENT}.")
+            head.append(event, "example" if case_id.startswith("example.") else "conformance")
+        return base, head
+
+    def codes(self, base, head, label=PARENT):
+        collection, _ = check_snapshot(head.snapshot("head"))
+        history = check_history(base.snapshot(label), head.snapshot("head"))
+        findings = collection.findings + history.findings
+        return {finding.code for finding in findings}, "\n".join(map(str, findings))
+
+    def test_transition(self):
+        base, head = self.trees()
+        self.assertEqual([entry["ref"] for entry in base.registry["standards"]], [FIXED + ":1", FIXED + ":2"])
+        found, message = self.codes(base, head)
+        self.assertEqual(found, set(), message)
+
+        # The title and the order of the requests are not compared.
+        head.registry["standards"][0]["title"] = "Another title"
+        head.requests.reverse()
+        found, message = self.codes(base, head)
+        self.assertEqual(found, set(), message)
+
+        corpus = integrity.Corpus(head.snapshot(), integrity.Report())
+        projections = integrity.project(head.logs["conformance"]["events"], corpus.by_id("conformance"),
+                                        "lifecycle.json", integrity.Report())
+        self.assertEqual([projections[f"test.flat.00000{serial}"].state for serial in range(1, 5)],
+                         ["active", "deprecated", "invalid", "active"])
+
+    def test_only_the_named_parent_is_read(self):
+        base, head = self.trees()
+        for label in ("base", "f" * 40):
+            with self.subTest(label):
+                found, message = self.codes(base, head, label)
+                self.assertEqual(found, {"history.base"}, message)
+
+        # A release-scoped base is never compared as a transition.
+        found, message = self.codes(head, head)
+        self.assertEqual(found, set(), message)
+
+    def test_old_or_mixed_head_is_rejected(self):
+        base, head = self.trees()
+        found, message = self.codes(base, base)
+        self.assertEqual(found, {"snapshot.numbered-identity", "snapshot.schema-files"}, message)
+
+        mixed = head.copy()
+        path = mixed.path("test.flat.000002")
+        mixed.cases[path] = copy.deepcopy(base.cases[path])
+        found, message = self.codes(base, mixed)
+        self.assertEqual(found, {"snapshot.numbered-identity"}, message)
+
+    def test_unrelated_changes_fail(self):
+        def case(tree, serial=1):
+            return tree.case(f"test.flat.00000{serial}")
+
+        def rebound(tree, case_id="test.flat.000001"):
+            """Record the changed definition, so that only the transition rule finds the change."""
+            next(event for event in tree.logs["conformance"]["events"]
+                 if event["event"] == "revise" and event["case"] == case_id)["revised_digest"] = tree.digest(case_id)
+
+        def expectation(tree):
+            case(tree)["normative"]["assertions"][0]["expect"]["result"]["elements"] = []
+            rebound(tree)
+
+        def subject(tree):
+            case(tree)["normative"]["input"]["octets"] = "0101bb"
+            rebound(tree)
+
+        def clauses(tree):
+            case(tree)["normative"]["assertions"][0]["clauses"].pop()
+            rebound(tree)
+
+        def informative(tree):
+            case(tree)["informative"]["title"] = "Another title"
+
+        def example(tree):
+            tree.case("example.case.000001")["informative"]["title"] = "Another title"
+
+        def new_case(tree):
+            tree.add(make_case("test.flat.000005"))
+            tree.namespace("test.flat")["highest_serial"] = 5
+
+        def deleted_case(tree):
+            del tree.cases[tree.path("test.flat.000004")]
+            tree.logs["conformance"]["events"].pop()
+
+        def request_lists(tree):
+            tree.requests[0]["clauses"].append("lookup.first")
+
+        def new_request(tree):
+            tree.requests.append(registered(ENCODE, ["element.tag"]))
+
+        def serial(tree):
+            tree.namespace("test.flat")["highest_serial"] = 9
+
+        def purpose(tree):
+            tree.namespace("example.case")["purpose"] = "Something else"
+
+        def license_added(tree):
+            tree.registry["licenses"].append({"id": "BSD-2-Clause"})
+
+        mutations = {
+            expectation: "transition.case", subject: "transition.case", clauses: "transition.case",
+            informative: "transition.case", example: "transition.case", new_case: "transition.case",
+            deleted_case: "transition.case", request_lists: "transition.registry",
+            new_request: "transition.registry", serial: "transition.registry",
+            purpose: "transition.registry", license_added: "transition.registry",
+        }
+        for mutate, code in mutations.items():
+            with self.subTest(mutate.__name__):
+                base, head = self.trees()
+                mutate(head)
+                found, message = self.codes(base, head)
+                self.assertIn(code, found, message)
+
+    def test_events_are_the_complete_mapping(self):
+        def renumber(events):
+            for seq, event in enumerate(events, 1):
+                event["seq"] = seq
+
+        def missing(events):
+            events.pop()
+
+        def reordered(events):
+            events[-1], events[-2] = events[-2], events[-1]
+
+        def correction(events):
+            events[-1]["reason"] = "correction"
+
+        def other_parent(events):
+            events[-1]["detail"] = events[-1]["detail"].replace("0123", "3210")
+
+        def old_digest(events):
+            events[-1]["digest"] = "sha256:" + "1" * 64
+
+        def rewritten(events):
+            events[0]["detail"] = "A rewritten detail."
+
+        def another_event(events):
+            events.append(make_event("deprecate", "test.flat.000001", events[2]["revised_digest"], "retired"))
+
+        for mutate in (missing, reordered, correction, other_parent, old_digest, rewritten, another_event):
+            with self.subTest(mutate.__name__):
+                base, head = self.trees()
+                events = head.logs["conformance"]["events"]
+                mutate(events)
+                renumber(events)
+                found, message = self.codes(base, head)
+                self.assertIn("transition.log", found, message)
+
+        with self.subTest("example log"):
+            base, head = self.trees()
+            head.logs["example"]["events"].pop()
+            found, message = self.codes(base, head)
+            self.assertIn("transition.log", found, message)
+
+        with self.subTest("phase boundary"):
+            base, head = self.trees()
+            stabilize(head)
+            found, message = self.codes(base, head)
+            self.assertIn("transition.log", found, message)
 
 
 class GitTests(unittest.TestCase):
@@ -1981,6 +2277,11 @@ class GitTests(unittest.TestCase):
         second = self.commit(head)
         self.assertEqual(self.run_main("history", "--base", first, "--head", second), 1)
         self.assertEqual(self.run_main("history", "--base", second, "--head", second), 0)
+
+    def test_numbered_layout_fails_as_base_and_as_head(self):
+        first = self.commit(numbered(Tree()))
+        self.assertEqual(self.run_main("check"), 1)
+        self.assertEqual(self.run_main("history", "--base", first), 1)
 
     def test_revision_snapshot_matches_worktree(self):
         tree = Tree()

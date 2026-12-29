@@ -1,0 +1,68 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case",
+  "id": "example.case.900610",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:fixed",
+      "rules": "flat"
+    },
+    "configuration": {
+      "tag": {
+        "width": 1,
+        "byte_order": "big-endian"
+      },
+      "length": {
+        "width": 1,
+        "byte_order": "big-endian"
+      }
+    },
+    "input": {
+      "octets": "1001ab20",
+      "tag": "10"
+    },
+    "assertions": [
+      {
+        "key": "lookup-all-strict",
+        "request": {
+          "operation": "lookup",
+          "strictness": "strict",
+          "view": "all"
+        },
+        "clauses": [
+          "lookup.reject"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "reject",
+            "reason": "truncated.header.length"
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Incomplete length after a match",
+    "tags": [
+      "all-occurrences",
+      "keyed-lookup"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "A complete occurrence of tag 0x10 comes first. The input ends after the tag 0x20, before its length octet, so it is rejected.",
+      "review": {
+        "status": "peer-reviewed",
+        "reviewers": [
+          "example-reviewer"
+        ],
+        "date": "2026-12-28"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "example-author"
+      ],
+      "license": "MIT"
+    }
+  }
+}

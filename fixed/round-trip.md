@@ -22,9 +22,9 @@ informative.
 
 | Member | Value |
 | --- | --- |
-| `normative.standard.ref` | `urn:opentlv:corpus:standard:fixed:4` |
+| `normative.standard.ref` | `urn:opentlv:corpus:standard:fixed` |
 | `normative.standard.rules` | `flat`, with the same meaning as in edition 1 |
-| Payload schema | `urn:opentlv:corpus:schema:fixed:4` |
+| Payload schema | `urn:opentlv:corpus:schema:fixed` |
 
 This document also calls it the round-trip edition. It is defined here (#79)
 and registered (#80). Its requests, clauses, reasons, and capabilities
@@ -346,7 +346,7 @@ complete cases. Decode→encode:
 ```json
 {
   "normative": {
-    "standard": { "ref": "urn:opentlv:corpus:standard:fixed:4", "rules": "flat" },
+    "standard": { "ref": "urn:opentlv:corpus:standard:fixed", "rules": "flat" },
     "configuration": {
       "tag": { "width": 1, "byte_order": "big-endian" },
       "length": { "width": 1, "byte_order": "big-endian" }
@@ -369,7 +369,7 @@ Encode→decode:
 ```json
 {
   "normative": {
-    "standard": { "ref": "urn:opentlv:corpus:standard:fixed:4", "rules": "flat" },
+    "standard": { "ref": "urn:opentlv:corpus:standard:fixed", "rules": "flat" },
     "configuration": {
       "tag": { "width": 1, "byte_order": "big-endian" },
       "length": { "width": 1, "byte_order": "big-endian" }

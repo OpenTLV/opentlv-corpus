@@ -31,23 +31,17 @@ import tomllib
 
 MAX_INTEGER = 2 ** 53 - 1
 
-CASE_SCHEMA = "urn:opentlv:corpus:schema:case:1"
-REGISTRY_SCHEMA = "urn:opentlv:corpus:schema:registry:1"
-LIFECYCLE_SCHEMA = "urn:opentlv:corpus:schema:lifecycle:1"
+SCHEMA_PREFIX = "urn:opentlv:corpus:schema:"
+CASE_SCHEMA = SCHEMA_PREFIX + "case"
+REGISTRY_SCHEMA = SCHEMA_PREFIX + "registry"
+LIFECYCLE_SCHEMA = SCHEMA_PREFIX + "lifecycle"
 
-# Schema identities that a pre-commit hook validates documents against.
-# A case schema or payload schema outside this set would pass unvalidated,
-# so a case or registry entry that names one fails until a hook is added.
+# Schema identities that a pre-commit hook validates cases against. The cases
+# of a format whose payload schema is not listed would pass unvalidated, so its
+# registry entry fails until a hook is added.
 VALIDATED_SCHEMAS = frozenset({
     CASE_SCHEMA,
-    "urn:opentlv:corpus:schema:fixed:1",
-    "urn:opentlv:corpus:schema:fixed:2",
-    "urn:opentlv:corpus:schema:fixed:3",
-    "urn:opentlv:corpus:schema:fixed:4",
-    "urn:opentlv:corpus:schema:fixed:5",
-    "urn:opentlv:corpus:schema:fixed:6",
-    "urn:opentlv:corpus:schema:fixed:7",
-    "urn:opentlv:corpus:schema:fixed:8",
+    SCHEMA_PREFIX + "fixed",
 })
 
 REGISTRY_PATH = "registry.json"
@@ -55,8 +49,9 @@ REUSE_PATH = "REUSE.toml"
 LOGS = {"conformance": "lifecycle.json", "example": "examples/lifecycle.json"}
 
 CASE_ID = re.compile(r"[a-z][a-z0-9]{0,15}\.[a-z][a-z0-9]{0,15}\.[0-9]{6}")
-SCHEMA_ID = re.compile(r"urn:opentlv:corpus:schema:([a-z]+):([1-9][0-9]*)")
-STANDARD_REF = re.compile(r"urn:opentlv:corpus:standard:([a-z]+):([1-9][0-9]*)")
+STANDARD_REF = re.compile(r"urn:opentlv:corpus:standard:([a-z]+)")
+SCHEMA_FILE = re.compile(r"schemas/(.+)\.schema\.json")
+NUMBERED_IDENTITY = re.compile(r"urn:opentlv:corpus:.*:[0-9]+")
 CONFORMANCE_FILE = re.compile(r"(?!examples/)([a-z]+)/cases/(.+)")
 EXAMPLE_FILE = re.compile(r"examples/cases/(.+)")
 # The only case files that the schema hooks select: <dir>/cases/<name>.json.
@@ -92,6 +87,10 @@ TRANSITIONS = {
     "reinstate": {"deprecated"},
     "revise": {"active", "deprecated"},
 }
+
+# The commit that the change to the release-scoped contract was made from. It
+# is the only base with numbered identities that the history check reads.
+TRANSITION_PARENT = "cdae3e72d27352200f5e15d0036792328e6eb1a9"
 
 
 class DocumentError(ValueError):
@@ -428,6 +427,10 @@ class Registry:
     def __init__(self, document):
         self.document = document
         self.standards = {entry["ref"]: entry for entry in document["standards"]}
+        # The requests of each format and rule set, by request key.
+        self.requests = {
+            (entry["ref"], rules["id"]): {request_key(request): request for request in rules["requests"]}
+            for entry in document["standards"] for rules in entry["rules"]}
         self.namespaces = {entry["id"]: entry for entry in document["namespaces"]}
         self.reasons = {entry["id"]: entry for entry in document["reasons"]}
         self.capabilities = {entry["id"] for entry in document["capabilities"]}
@@ -436,8 +439,8 @@ class Registry:
     def domain_directory(self, ref):
         return self.standards[ref]["contract"].split("/", 1)[0]
 
-    def leaves(self, ref):
-        reasons = set(self.standards[ref]["reasons"])
+    def leaves(self, request):
+        reasons = set(request["reasons"])
         parents = {self.reasons[reason].get("parent") for reason in reasons if reason in self.reasons}
         return reasons - parents
 
@@ -446,6 +449,10 @@ def check_snapshot(snapshot, validated_schemas=VALIDATED_SCHEMAS):
     """Check every collection rule of a snapshot and return the report."""
     report = Report()
     corpus = Corpus(snapshot, report)
+    if check_layout(corpus, report):
+        # A snapshot with another layout is rejected as a whole.
+        report.findings.sort()
+        return report, corpus
     registry = None
     if corpus.registry is not None:
         try:
@@ -455,7 +462,7 @@ def check_snapshot(snapshot, validated_schemas=VALIDATED_SCHEMAS):
             report.error(REGISTRY_PATH, "structure", f"the registry does not have the structure its schema requires ({error!r}); run the schema hooks")
     reuse = reuse_licenses(snapshot, report)
     if registry is not None:
-        check_cases(corpus, registry, reuse, report, validated_schemas)
+        check_cases(corpus, registry, reuse, report)
         for collection in LOGS:
             if corpus.logs[collection] is not None:
                 guarded(report, LOGS[collection], check_log, corpus, registry, collection, report)
@@ -464,11 +471,91 @@ def check_snapshot(snapshot, validated_schemas=VALIDATED_SCHEMAS):
     return report, corpus
 
 
+def member(value, *names):
+    """Return a nested member, or None if the document does not have it."""
+    for name in names:
+        value = value.get(name) if isinstance(value, dict) else None
+    return value
+
+
+def entries(value, name):
+    """Return the objects in a list member of a document."""
+    items = member(value, name)
+    return [item for item in items if isinstance(item, dict)] if isinstance(items, list) else []
+
+
+def check_layout(corpus, report):
+    """Find the numbered identities and schema files of another layout.
+
+    Returns whether there is a finding. A file that cannot be parsed is
+    already reported and never decides the layout.
+    """
+    before = len(report.findings)
+    # Each identity in the snapshot: its file, its value, and the identity that
+    # the file must have there, or None if the registry decides that.
+    found = []
+    if corpus.registry is not None:
+        found.append((REGISTRY_PATH, member(corpus.registry, "schema"), REGISTRY_SCHEMA))
+    formats = set()
+    for entry in entries(corpus.registry, "standards"):
+        ref = member(entry, "ref")
+        match = STANDARD_REF.fullmatch(ref) if isinstance(ref, str) else None
+        payload = member(entry, "payload_schema")
+        found.append((REGISTRY_PATH, ref, None))
+        if match:
+            formats.add(match[1])
+            found.append((REGISTRY_PATH, payload, SCHEMA_PREFIX + match[1]))
+        else:
+            found.append((REGISTRY_PATH, payload, None))
+    for entry in entries(corpus.registry, "namespaces"):
+        found += [(REGISTRY_PATH, member(pair, "ref"), None) for pair in entries(entry, "standards")]
+    for collection, path in LOGS.items():
+        if corpus.logs[collection] is not None:
+            found.append((path, member(corpus.logs[collection], "schema"), LIFECYCLE_SCHEMA))
+        for case in corpus.cases[collection].values():
+            found.append((case.path, member(case.document, "schema"), CASE_SCHEMA))
+            found.append((case.path, member(case.document, "normative", "standard", "ref"), None))
+
+    names = {"case", "registry", "lifecycle"} | formats
+    for path in sorted(corpus.snapshot.files):
+        match = SCHEMA_FILE.fullmatch(path)
+        if match is None:
+            continue
+        if match[1] in names:
+            try:
+                identity = member(parse_json(corpus.snapshot.files[path]), "$id")
+            except DocumentError as error:
+                report.error(path, error.code, str(error))
+                continue
+            found.append((path, identity, SCHEMA_PREFIX + match[1]))
+        elif corpus.registry is not None:
+            report.error(path, "snapshot.schema-files", "schemas/ holds only case, registry, lifecycle, and one payload schema for each registered format")
+    for name in sorted(names):
+        path = f"schemas/{name}.schema.json"
+        if path not in corpus.snapshot.files:
+            report.error(path, "snapshot.schema-files", "the required schema file does not exist")
+
+    # One finding for each wrong value of a kind of file, not one for each case.
+    wrong = {}
+    for path, value, expected in found:
+        if isinstance(value, str) and NUMBERED_IDENTITY.fullmatch(value):
+            code, text = "snapshot.numbered-identity", f"{json.dumps(value)} has a number. This snapshot has the numbered layout or mixes both. Use a release-scoped snapshot, or the older tools that were released for this one."
+        elif expected is not None and value != expected:
+            code, text = "snapshot.identity-mismatch", f"{json.dumps(value)} must be {json.dumps(expected)} in this file"
+        else:
+            continue
+        paths = wrong.setdefault((code, text, path.rpartition("/")[0]), [])
+        if path not in paths[-1:]:
+            paths.append(path)
+    for (code, text, _), paths in wrong.items():
+        others = len(set(paths)) - 1
+        report.error(paths[0], code, text + (f" The same value is in {others} more files." if others else ""))
+    return len(report.findings) > before
+
+
 def check_registry(corpus, report, validated_schemas):
     document = corpus.registry
     path = REGISTRY_PATH
-    if document.get("schema") != REGISTRY_SCHEMA:
-        report.error(path, "registry.schema", f"unsupported registry schema {document.get('schema')!r}")
     for member, name in (("standards", "ref"), ("namespaces", "id"), ("reasons", "id"),
                          ("capabilities", "id"), ("licenses", "id")):
         for duplicate in duplicates(entry[name] for entry in document[member]):
@@ -484,67 +571,51 @@ def check_registry(corpus, report, validated_schemas):
         elif "parent" in entry:
             report.error(path, "registry.reason-parent", f"the root reason {reason_id!r} has a parent")
     capabilities = {entry["id"] for entry in document["capabilities"]}
-    standards = {}
+    registered = set()
     for entry in document["standards"]:
         ref = entry["ref"]
-        standards[ref] = entry
         match = STANDARD_REF.fullmatch(ref)
         if match is None:
             report.error(path, "registry.standard", f"{ref!r} is not a standard reference")
             continue
-        domain, edition = match.groups()
-        expected = f"urn:opentlv:corpus:schema:{domain}:{edition}"
-        if entry["payload_schema"] != expected:
-            report.error(path, "registry.payload-schema", f"the payload schema of {ref} must be {expected}")
-        else:
-            check_schema_file(corpus.snapshot, report, path, expected, validated_schemas)
-        if entry["contract"].split("/", 1)[0] != domain:
-            report.error(path, "registry.contract", f"the contract of {ref} is not in the {domain}/ directory")
+        if entry["payload_schema"] not in validated_schemas:
+            report.error(path, "schema.unvalidated", f"no pre-commit hook validates cases against {entry['payload_schema']}")
+        if entry["contract"].split("/", 1)[0] != match[1]:
+            report.error(path, "registry.contract", f"the contract of {ref} is not in the {match[1]}/ directory")
         elif entry["contract"] not in corpus.snapshot.paths:
             report.error(path, "registry.contract", f"the contract {entry['contract']} of {ref} does not exist")
-        for member in ("rules", "clauses", "reasons", "capabilities"):
-            for duplicate in duplicates(entry[member]):
-                report.error(path, "registry.duplicate", f"{ref} {member} lists {duplicate!r} more than once")
-        for duplicate in duplicates(request_key(request) for request in entry["requests"]):
-            report.error(path, "registry.duplicate", f"{ref} lists the request {duplicate} more than once")
-        for reason in entry["reasons"]:
-            if reason not in reasons:
-                report.error(path, "registry.reason", f"{ref} lists the unregistered reason {reason!r}")
-                continue
-            parent = reasons[reason].get("parent")
-            if parent is not None and parent not in entry["reasons"]:
-                report.error(path, "registry.reason", f"{ref} lists {reason!r} without its parent {parent!r}")
-        for capability in entry["capabilities"]:
-            if capability not in capabilities:
-                report.error(path, "registry.capability", f"{ref} lists the unregistered capability {capability!r}")
+        for duplicate in duplicates(rules["id"] for rules in entry["rules"]):
+            report.error(path, "registry.duplicate", f"{ref} lists the rule set {duplicate!r} more than once")
+        for rules in entry["rules"]:
+            registered.add((ref, rules["id"]))
+            for duplicate in duplicates(request_key(request) for request in rules["requests"]):
+                report.error(path, "registry.duplicate", f"{ref} {rules['id']} lists the request {duplicate} more than once")
+            for request in rules["requests"]:
+                check_request(request, f"{ref} {rules['id']} {request_key(request)}", reasons, capabilities, report)
     for entry in document["namespaces"]:
         for duplicate in duplicates((pair["ref"], pair["rules"]) for pair in entry["standards"]):
             report.error(path, "registry.duplicate", f"namespace {entry['id']} permits {duplicate} more than once")
         for pair in entry["standards"]:
-            edition = standards.get(pair["ref"])
-            if edition is None or pair["rules"] not in edition["rules"]:
+            if (pair["ref"], pair["rules"]) not in registered:
                 report.error(path, "registry.namespace", f"namespace {entry['id']} permits the unregistered standard {pair['ref']} {pair['rules']}")
 
 
-def check_schema_file(snapshot, report, path, identity, validated_schemas):
-    """Check that a schema identity resolves to its file and has a hook."""
-    match = SCHEMA_ID.fullmatch(identity)
-    if match is None:
-        report.error(path, "schema.identity", f"{identity!r} is not a schema identity")
-        return False
-    schema_path = f"schemas/{match[1]}-{match[2]}.schema.json"
-    data = snapshot.files.get(schema_path)
-    try:
-        schema = None if data is None else parse_json(data)
-    except DocumentError:
-        schema = None
-    if not isinstance(schema, dict) or schema.get("$id") != identity:
-        report.error(path, "schema.identity", f"{identity} does not resolve to {schema_path} with that $id")
-        return False
-    if identity not in validated_schemas:
-        report.error(path, "schema.unvalidated", f"no pre-commit hook validates documents against {identity}")
-        return False
-    return True
+def check_request(request, name, reasons, capabilities, report):
+    """Check the lists of one registered request."""
+    path = REGISTRY_PATH
+    for listed in ("clauses", "reasons", "capabilities"):
+        for duplicate in duplicates(request[listed]):
+            report.error(path, "registry.duplicate", f"{name} {listed} lists {duplicate!r} more than once")
+    for reason in request["reasons"]:
+        if reason not in reasons:
+            report.error(path, "registry.reason", f"{name} lists the unregistered reason {reason!r}")
+            continue
+        parent = reasons[reason].get("parent")
+        if parent is not None and parent not in request["reasons"]:
+            report.error(path, "registry.reason", f"{name} lists {reason!r} without its parent {parent!r}")
+    for capability in request["capabilities"]:
+        if capability not in capabilities:
+            report.error(path, "registry.capability", f"{name} lists the unregistered capability {capability!r}")
 
 
 def reuse_licenses(snapshot, report):
@@ -566,7 +637,7 @@ def reuse_licenses(snapshot, report):
     return licenses
 
 
-def check_cases(corpus, registry, reuse, report, validated_schemas):
+def check_cases(corpus, registry, reuse, report):
     seen = {}
     for collection in ("conformance", "example"):
         for case in corpus.cases[collection].values():
@@ -577,12 +648,11 @@ def check_cases(corpus, registry, reuse, report, validated_schemas):
         for path in paths[1:]:
             report.error(path, "case.duplicate-id", f"the ID {case_id} is also used by {paths[0]}")
     removed = {collection: removed_keys(corpus.logs[collection]) for collection in LOGS}
-    checked_schemas = {}
     for collection in ("conformance", "example"):
         ids = corpus.by_id(collection)
         for case in corpus.cases[collection].values():
             guarded(report, case.path, check_case, case, registry, ids, removed[collection],
-                    reuse, report, corpus.snapshot, validated_schemas, checked_schemas)
+                    reuse, report)
 
 
 def incomplete_fixed_element(normative):
@@ -610,14 +680,13 @@ def incomplete_fixed_element(normative):
     return None
 
 
-# The edition and strictness of the requests whose contract guarantees a
-# complete input, with the function that finds an incomplete element. A payload
-# schema cannot decide this. Other requests of the same edition can have an
+# The format, rule set, operation, and strictness of the requests whose contract
+# guarantees a complete input, with the function that finds an incomplete
+# element. A payload schema cannot decide this. Other requests can have an
 # incomplete input, but not in a case that also has a request listed here.
 COMPLETE_INPUT = {
-    ("urn:opentlv:corpus:standard:fixed:5", "valid-input"): incomplete_fixed_element,
-    ("urn:opentlv:corpus:standard:fixed:6", "valid-input"): incomplete_fixed_element,
-    ("urn:opentlv:corpus:standard:fixed:7", "valid-input"): incomplete_fixed_element,
+    ("urn:opentlv:corpus:standard:fixed", "flat", "decode", "valid-input"): incomplete_fixed_element,
+    ("urn:opentlv:corpus:standard:fixed", "flat", "lookup", "valid-input"): incomplete_fixed_element,
 }
 
 
@@ -642,11 +711,11 @@ def unrepresentable_fixed_element(normative):
     return None
 
 
-# The edition and strictness of the requests whose contract guarantees that
-# every tag and value length fits its field, with the function that finds one
-# that does not. The payload schema decides this only for some length widths.
+# The same for the requests whose contract guarantees that every tag and value
+# length fits its field, with the function that finds an element that does not.
+# The payload schema decides this only for some length widths.
 REPRESENTABLE_INPUT = {
-    ("urn:opentlv:corpus:standard:fixed:8", "valid-input"): unrepresentable_fixed_element,
+    ("urn:opentlv:corpus:standard:fixed", "flat", "encode", "valid-input"): unrepresentable_fixed_element,
 }
 
 
@@ -660,16 +729,9 @@ def removed_keys(log):
     return removed
 
 
-def check_case(case, registry, ids, removed, reuse, report, snapshot, validated_schemas, checked_schemas):
+def check_case(case, registry, ids, removed, reuse, report):
     path, document = case.path, case.document
     check_order(report, path, document, "case")
-    schema = document["schema"]
-    if schema not in checked_schemas:
-        match = SCHEMA_ID.fullmatch(schema)
-        checked_schemas[schema] = bool(match and match[1] == "case" and check_schema_file(
-            snapshot, Report(), path, schema, validated_schemas))
-    if not checked_schemas[schema]:
-        report.error(path, "case.schema", f"the case schema {schema!r} is not a supported, validated case schema")
     case_id = document["id"]
     name = path.rsplit("/", 1)[1]
     if name != f"{case_id}.json":
@@ -688,17 +750,17 @@ def check_case(case, registry, ids, removed, reuse, report, snapshot, validated_
             report.error(path, "case.namespace", f"the namespace {namespace_id} does not permit {ref} {rules}")
         if int(serial) > namespace["highest_serial"]:
             report.error(path, "case.serial", f"the serial {serial} is above the highest allocated serial {namespace['highest_serial']} of {namespace_id}")
-    edition = registry.standards.get(ref)
-    if edition is None:
+    if ref not in registry.standards:
         report.error(path, "case.standard", f"the standard {ref} is not registered")
     else:
         if case.collection == "conformance":
             domain = CONFORMANCE_FILE.fullmatch(path)[1]
             if domain != registry.domain_directory(ref):
                 report.error(path, "case.path", f"a case of {ref} belongs in {registry.domain_directory(ref)}/cases/")
-        if rules not in edition["rules"]:
+        if (ref, rules) not in registry.requests:
             report.error(path, "case.standard", f"{ref} does not register the rule set {rules!r}")
-        check_assertions(case, edition, registry, report)
+        else:
+            check_assertions(case, registry, f"{ref} {rules}", registry.requests[ref, rules], report)
     for duplicate in duplicates(case.keys):
         report.error(path, "case.duplicate-key", f"the assertion key {duplicate!r} is used more than once")
     for duplicate in duplicates((request_key(assertion["request"]), frozenset(assertion.get("requires", [])))
@@ -738,43 +800,46 @@ def check_case(case, registry, ids, removed, reuse, report, snapshot, validated_
     elif annotated != {provenance["license"]}:
         report.error(path, "case.reuse", f"the provenance license {provenance['license']} does not match the REUSE license {', '.join(sorted(map(str, annotated)))}")
     # Last, because an unreadable input ends the checks of the case.
-    for strictness in sorted({assertion["request"]["strictness"] for assertion in case.assertions}):
-        incomplete_element = COMPLETE_INPUT.get((ref, strictness))
+    guarantees = sorted({(assertion["request"]["operation"], assertion["request"]["strictness"])
+                         for assertion in case.assertions})
+    for operation, strictness in guarantees:
+        descriptor = (ref, rules, operation, strictness)
+        incomplete_element = COMPLETE_INPUT.get(descriptor)
         offset = incomplete_element(normative) if incomplete_element else None
         if offset is not None:
-            report.error(path, "case.incomplete-input", f"the {strictness} requests of {ref} guarantee a complete input, but the input ends inside the element at offset {offset}")
-        unrepresentable_element = REPRESENTABLE_INPUT.get((ref, strictness))
+            report.error(path, "case.incomplete-input", f"{operation} {strictness} guarantees a complete input, but the input ends inside the element at offset {offset}")
+        unrepresentable_element = REPRESENTABLE_INPUT.get(descriptor)
         unrepresentable = unrepresentable_element(normative) if unrepresentable_element else None
         if unrepresentable is not None:
             index, field = unrepresentable
-            report.error(path, "case.unrepresentable-input", f"the {strictness} requests of {ref} guarantee that every tag and length fits its field, but the {field} of the element at index {index} does not")
+            report.error(path, "case.unrepresentable-input", f"{operation} {strictness} guarantees that every tag and length fits its field, but the {field} of the element at index {index} does not")
 
 
-def check_assertions(case, edition, registry, report):
-    requests = {request_key(request) for request in edition["requests"]}
-    leaves = registry.leaves(edition["ref"])
+def check_assertions(case, registry, standard, requests, report):
+    """Check each assertion against the lists of its own request."""
     for assertion in case.assertions:
-        key = assertion["key"]
-        if request_key(assertion["request"]) not in requests:
-            report.error(case.path, "case.request", f"assertion {key}: {edition['ref']} does not register the request {request_key(assertion['request'])}")
+        key, asked = assertion["key"], request_key(assertion["request"])
+        request = requests.get(asked)
+        if request is None:
+            report.error(case.path, "case.request", f"assertion {key}: {standard} does not register the request {asked}")
+            continue
         for clause in assertion["clauses"]:
-            if clause not in edition["clauses"]:
-                report.error(case.path, "case.clause", f"assertion {key}: {edition['ref']} does not define the clause {clause!r}")
+            if clause not in request["clauses"]:
+                report.error(case.path, "case.clause", f"assertion {key}: {asked} does not register the clause {clause!r}")
         for capability in assertion.get("requires", []):
-            if capability not in edition["capabilities"]:
-                report.error(case.path, "case.capability", f"assertion {key}: {edition['ref']} does not register the capability {capability!r}")
+            if capability not in request["capabilities"]:
+                report.error(case.path, "case.capability", f"assertion {key}: {asked} does not register the capability {capability!r}")
+        leaves = registry.leaves(request)
         expect = assertion["expect"]
         results = [expect["result"]] if "result" in expect else expect["one_of"]
         for result in results:
             if result["outcome"] == "reject" and result["reason"] not in leaves:
-                report.error(case.path, "case.reason", f"assertion {key}: {result['reason']!r} is not a leaf reason of {edition['ref']}")
+                report.error(case.path, "case.reason", f"assertion {key}: {result['reason']!r} is not a leaf reason of {asked}")
 
 
 def check_log(corpus, registry, collection, report):
     path = LOGS[collection]
     log = corpus.logs[collection]
-    if log["schema"] != LIFECYCLE_SCHEMA:
-        report.error(path, "lifecycle.schema", f"unsupported lifecycle schema {log['schema']!r}")
     if log["collection"] != collection:
         report.error(path, "lifecycle.collection", f"the log of the {collection} collection names the {log['collection']} collection")
     if "stable" in log:
@@ -823,7 +888,9 @@ def project(events, cases, path, report, stable=None):
             projection.digest = event["digest"]
         elif event["digest"] != projection.digest:
             report.error(path, "lifecycle.digest", f"{where}: digest {event['digest']} is not the case's current digest {projection.digest}")
-        if projection.state not in TRANSITIONS[kind]:
+        # An invalid case never changes, except for its representation.
+        migrates = kind == "revise" and event["reason"] == "migration"
+        if projection.state not in TRANSITIONS[kind] and not (migrates and projection.state == "invalid"):
             report.error(path, "lifecycle.transition", f"{where}: not permitted from the {projection.state} state")
             continue
         replacement = event.get("replacement")
@@ -954,6 +1021,9 @@ def check_history(base, head, base_release_tags=()):
     base_report = Report()
     old = Corpus(base, base_report)
     new = Corpus(head, Report())
+    if check_layout(new, report):
+        report.findings.sort()
+        return report
     unreadable = [finding for finding in base_report.findings
                   if collection_of(finding.path) == "conformance"
                   or finding.path in (REGISTRY_PATH, LOGS["conformance"])]
@@ -962,8 +1032,17 @@ def check_history(base, head, base_release_tags=()):
     if unreadable or new.registry is None or new.logs["conformance"] is None:
         report.findings.sort()
         return report
+    layout = Report()
+    if check_layout(old, layout) and base.label != TRANSITION_PARENT:
+        for finding in layout.findings:
+            report.error(finding.path, "history.base", f"the base revision {base.label} has another layout: {finding.message}")
+        report.findings.sort()
+        return report
     try:
-        compare(old, new, report, base_release_tags)
+        if layout.findings:
+            compare_transition(old, new, report)
+        else:
+            compare(old, new, report, base_release_tags)
     except (KeyError, TypeError, AttributeError, IndexError, ValueError) as error:
         report.error("(history)", "history.structure", f"the revisions cannot be compared ({error!r}); fix the collection findings first")
     report.findings.sort()
@@ -1020,11 +1099,14 @@ def compare(old, new, report, base_release_tags):
         if current is None:
             report.error(case.path, "history.deleted", f"the conformance case {case_id} was removed; cases are never deleted")
             continue
-        if old_states[case_id].state == "invalid" and canonical(current.document) != canonical(case.document):
-            report.error(current.path, "history.invalid-changed", f"the invalid case {case_id} changed; invalid cases never change")
-            continue
         revisions = [event for event in appended
                      if event["event"] == "revise" and event["case"] == case_id]
+        migrated = bool(revisions) and all(event["reason"] == "migration" for event in revisions)
+        if old_states[case_id].state == "invalid":
+            unchanged = (("informative",) if migrated else ("schema", "id", "normative", "informative"))
+            if any(canonical(current.document[name]) != canonical(case.document[name]) for name in unchanged):
+                report.error(current.path, "history.invalid-changed", f"the invalid case {case_id} changed; only a migration can change its representation")
+                continue
         if current.digest == case.digest:
             if revisions:
                 report.error(log_path, "history.revision", f"the change records a revision of {case_id}, but its definition {case.digest} is unchanged")
@@ -1036,11 +1118,8 @@ def compare(old, new, report, base_release_tags):
         listed = sorted({key for event in revisions for key in event.get("removed_keys", [])})
         if listed != removed:
             report.error(log_path, "history.removed-keys", f"the revise events of {case_id} list the removed keys {listed}, but the revision removes {removed}")
-        if all(event["reason"] == "migration" for event in revisions):
-            if current.document["schema"] == case.document["schema"]:
-                report.error(current.path, "history.migration", f"a migration of {case_id} must change schema")
-            if removed:
-                report.error(current.path, "history.migration", f"a migration of {case_id} removes no assertion")
+        if migrated:
+            check_migration(old, new, case, current, report)
 
     # Allocation and namespaces.
     old_registry, new_registry = Registry(old.registry), Registry(new.registry)
@@ -1067,17 +1146,45 @@ def compare(old, new, report, base_release_tags):
     compare_registry(old_registry, new_registry, report)
 
 
+def check_migration(old, new, before, after, report):
+    """Check what can be compared of a change of representation only."""
+    def meaning(case):
+        standard = case.document["normative"]["standard"]
+        return [standard["ref"], standard["rules"],
+                [[item["key"], item["request"], item["clauses"], item.get("requires", [])]
+                 for item in case.assertions]]
+
+    name = STANDARD_REF.fullmatch(before.document["normative"]["standard"]["ref"])[1]
+    schemas = [f"schemas/{schema}.schema.json" for schema in ("case", name)]
+    if all(canonical(parse_json(old.snapshot.files[path])) == canonical(parse_json(new.snapshot.files[path]))
+           for path in schemas):
+        report.error(after.path, "history.migration", f"a migration of {before.id} needs a change of {' or '.join(schemas)}")
+    if canonical(meaning(before)) != canonical(meaning(after)):
+        report.error(after.path, "history.migration", f"a migration of {before.id} keeps the format, the rule set, and the keys, order, requests, clauses, and capabilities of its assertions")
+
+
 def compare_registry(old, new, report):
     path = REGISTRY_PATH
-    fixed = ("contract", "payload_schema", "rules", "requests", "clauses", "reasons", "capabilities")
     for ref, entry in sorted(old.standards.items()):
         current = new.standards.get(ref)
         if current is None:
             report.error(path, "history.registry-removed", f"the standard {ref} was removed")
             continue
-        for member in fixed:
-            if canonical(current[member]) != canonical(entry[member]):
-                report.error(path, "history.registry-changed", f"{member} of {ref} changed; an edition's entries never change")
+        for name in ("contract", "payload_schema"):
+            if current[name] != entry[name]:
+                report.error(path, "history.registry-changed", f"{name} of {ref} changed")
+    for (ref, rules), requests in sorted(old.requests.items()):
+        if ref not in new.standards:
+            continue
+        if (ref, rules) not in new.requests:
+            report.error(path, "history.registry-removed", f"the rule set {rules} of {ref} was removed")
+            continue
+        for key, request in sorted(requests.items()):
+            current = new.requests[ref, rules].get(key)
+            if current is None:
+                report.error(path, "history.registry-removed", f"the request {key} of {ref} {rules} was removed")
+            elif canonical(current) != canonical(request):
+                report.error(path, "history.registry-changed", f"the request {key} of {ref} {rules} changed; the lists of a registered request never change")
     for namespace_id, entry in sorted(old.namespaces.items()):
         current = new.namespaces.get(namespace_id)
         if current is None:
@@ -1105,6 +1212,85 @@ def compare_registry(old, new, report):
             report.error(path, "history.registry-removed", f"the {member} {identity} was removed")
 
 
+# Transition to the release-scoped contract
+#
+# This section is used only for the base TRANSITION_PARENT, and nothing else
+# reads the numbered layout. It can be removed after the transition is on main.
+# See docs/release-scoped-contract.md#transition.
+
+def unnumbered(identity):
+    return identity.rpartition(":")[0]
+
+
+def transform_case(document):
+    """Return a case of the parent with identities without numbers."""
+    normative = document["normative"]
+    standard = {**normative["standard"], "ref": unnumbered(normative["standard"]["ref"])}
+    return {**document, "schema": unnumbered(document["schema"]),
+            "normative": {**normative, "standard": standard}}
+
+
+def transform_registry(document):
+    """Return the registry of the parent with one entry for each format.
+
+    Each request receives the lists of the edition that registered it.
+    """
+    formats = {}
+    for edition in document["standards"]:
+        ref = unnumbered(edition["ref"])
+        entry = formats.setdefault(ref, {
+            "ref": ref, "contract": edition["contract"],
+            "payload_schema": unnumbered(edition["payload_schema"]), "rules": {}})
+        lists = {name: edition[name] for name in ("clauses", "reasons", "capabilities")}
+        for rules in edition["rules"]:
+            entry["rules"].setdefault(rules, []).extend({**request, **lists} for request in edition["requests"])
+    namespaces = []
+    for entry in document["namespaces"]:
+        pairs = {(unnumbered(pair["ref"]), pair["rules"]): None for pair in entry["standards"]}
+        namespaces.append({**entry, "standards": [{"ref": ref, "rules": rules} for ref, rules in pairs]})
+    return {**document, "schema": unnumbered(document["schema"]), "namespaces": namespaces,
+            "standards": [{**entry, "rules": [{"id": rules, "requests": requests}
+                                              for rules, requests in entry["rules"].items()]}
+                          for entry in formats.values()]}
+
+
+def without_order(registry):
+    """Return a registry without titles, and with requests in a fixed order."""
+    standards = [{**{name: value for name, value in entry.items() if name != "title"},
+                  "rules": [{**rules, "requests": sorted(rules["requests"], key=request_key)}
+                            for rules in entry["rules"]]}
+                 for entry in registry["standards"]]
+    return {**registry, "standards": standards}
+
+
+def compare_transition(old, new, report):
+    """Permit only the defined change of representation from the parent."""
+    if canonical(without_order(new.registry)) != canonical(without_order(transform_registry(old.registry))):
+        report.error(REGISTRY_PATH, "transition.registry", "the registry is not the registry of the parent with one entry for each format; no other entry changes")
+    detail = f"Representation-only transition to the release-scoped contract from parent {old.snapshot.label}."
+    for collection, log_path in LOGS.items():
+        old_cases, new_cases = old.cases[collection], new.cases[collection]
+        for path in sorted(set(old_cases) ^ set(new_cases)):
+            report.error(path, "transition.case", "the transition adds, removes, and moves no case")
+        expected = []
+        for path in sorted(set(old_cases) & set(new_cases), key=lambda path: old_cases[path].id):
+            before, after = old_cases[path], new_cases[path]
+            if canonical(after.document) != canonical(transform_case(before.document)):
+                report.error(path, "transition.case", "the case differs from the case of the parent in more than its numbered identities")
+            expected.append(("revise", before.id, before.digest, after.digest, "migration", detail))
+        old_log, new_log = old.logs[collection], new.logs[collection]
+        count = len(old_log["events"])
+        kept = {**new_log, "schema": old_log["schema"], "events": new_log["events"][:count]}
+        if canonical(kept) != canonical(old_log):
+            report.error(log_path, "transition.log", "the events of the parent, or another member of the log, changed")
+        members = ("event", "case", "digest", "revised_digest", "reason", "detail")
+        appended = [tuple(event.get(name) for name in members) for event in new_log["events"][count:]]
+        if appended != expected:
+            index = next((index for index, pair in enumerate(zip(appended, expected)) if pair[0] != pair[1]),
+                         min(len(appended), len(expected)))
+            report.error(log_path, "transition.log", f"the log must gain exactly one migration event for each case, in ascending order of the IDs, with the old and new digests and the detail {detail!r}; there are {len(appended)} new events for {len(expected)} cases, and the first difference is at seq {count + index + 1}")
+
+
 # Command line
 
 def print_report(report):
@@ -1130,11 +1316,11 @@ def command_history(args):
     tags = release_tags(args.root, base.label)
     collection, _ = check_snapshot(head)
     history = check_history(base, head, tags)
-    print_report(collection)
-    print_report(history)
-    total = len(collection.findings) + len(history.findings)
-    print(f"history check: {total} findings")
-    return 1 if total else 0
+    # Both checks report the findings of another layout.
+    findings = sorted({*collection.findings, *history.findings})
+    print_report(Report(findings))
+    print(f"history check: {len(findings)} findings")
+    return 1 if findings else 0
 
 
 def command_digest(args):

@@ -1,0 +1,230 @@
+{
+  "schema": "urn:opentlv:corpus:schema:registry",
+  "standards": [
+    {
+      "ref": "urn:opentlv:corpus:standard:fixed",
+      "title": "Fixed TLV",
+      "contract": "fixed/README.md",
+      "payload_schema": "urn:opentlv:corpus:schema:fixed",
+      "rules": [
+        {
+          "id": "flat",
+          "requests": [
+            {
+              "operation": "decode",
+              "strictness": "strict",
+              "view": "sequence",
+              "clauses": [
+                "configuration.tag",
+                "configuration.length",
+                "element.layout",
+                "element.tag",
+                "element.length",
+                "element.value",
+                "sequence.layout",
+                "sequence.empty",
+                "decode.subject",
+                "decode.accept",
+                "decode.reject",
+                "representation.octets",
+                "representation.tag",
+                "representation.result"
+              ],
+              "reasons": [
+                "truncated",
+                "truncated.header",
+                "truncated.header.tag",
+                "truncated.header.length",
+                "truncated.value"
+              ],
+              "capabilities": []
+            },
+            {
+              "operation": "decode",
+              "strictness": "strict",
+              "view": "first",
+              "clauses": [
+                "decode.accept",
+                "decode.first",
+                "decode.reject"
+              ],
+              "reasons": [
+                "truncated",
+                "truncated.value",
+                "truncated.value.payload"
+              ],
+              "capabilities": [
+                "view-first"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "ref": "urn:opentlv:corpus:standard:sample",
+      "title": "Hypothetical format with two rule sets",
+      "contract": "sample/README.md",
+      "payload_schema": "urn:opentlv:corpus:schema:sample",
+      "rules": [
+        {
+          "id": "flat",
+          "requests": [
+            {
+              "operation": "decode",
+              "strictness": "strict",
+              "view": "sequence",
+              "clauses": [
+                "configuration.tag",
+                "configuration.length",
+                "element.layout",
+                "element.tag",
+                "element.length",
+                "element.value",
+                "sequence.layout",
+                "sequence.empty",
+                "decode.subject",
+                "decode.accept",
+                "decode.reject",
+                "representation.octets",
+                "representation.tag",
+                "representation.result"
+              ],
+              "reasons": [
+                "truncated",
+                "truncated.header",
+                "truncated.header.tag",
+                "truncated.header.length",
+                "truncated.value"
+              ],
+              "capabilities": []
+            }
+          ]
+        },
+        {
+          "id": "nested",
+          "requests": [
+            {
+              "operation": "decode",
+              "strictness": "strict",
+              "view": "sequence",
+              "clauses": [
+                "configuration.tag",
+                "configuration.length",
+                "element.layout",
+                "element.tag",
+                "element.length",
+                "element.value",
+                "sequence.layout",
+                "sequence.empty",
+                "decode.subject",
+                "decode.accept",
+                "decode.reject",
+                "representation.octets",
+                "representation.tag",
+                "representation.result"
+              ],
+              "reasons": [
+                "truncated",
+                "truncated.header",
+                "truncated.header.tag",
+                "truncated.header.length",
+                "truncated.value"
+              ],
+              "capabilities": []
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "namespaces": [
+    {
+      "id": "fixed.flat",
+      "collection": "conformance",
+      "purpose": "Fixed TLV cases with the flat rule set",
+      "standards": [
+        {
+          "ref": "urn:opentlv:corpus:standard:fixed",
+          "rules": "flat"
+        }
+      ],
+      "highest_serial": 0,
+      "status": "open"
+    },
+    {
+      "id": "example.case",
+      "collection": "example",
+      "purpose": "Examples and fixtures. Never conformance data",
+      "standards": [
+        {
+          "ref": "urn:opentlv:corpus:standard:fixed",
+          "rules": "flat"
+        }
+      ],
+      "highest_serial": 3,
+      "status": "open"
+    },
+    {
+      "id": "fixed.legacy",
+      "collection": "conformance",
+      "purpose": "Hypothetical closed namespace",
+      "standards": [
+        {
+          "ref": "urn:opentlv:corpus:standard:fixed",
+          "rules": "flat"
+        }
+      ],
+      "highest_serial": 12,
+      "status": "closed"
+    }
+  ],
+  "reasons": [
+    {
+      "id": "truncated",
+      "description": "The input ends inside an element"
+    },
+    {
+      "id": "truncated.header",
+      "parent": "truncated",
+      "description": "The input ends inside the tag or length field"
+    },
+    {
+      "id": "truncated.header.tag",
+      "parent": "truncated.header",
+      "description": "The input ends inside the tag field"
+    },
+    {
+      "id": "truncated.header.length",
+      "parent": "truncated.header",
+      "description": "The input ends inside the length field"
+    },
+    {
+      "id": "truncated.value",
+      "parent": "truncated",
+      "description": "The input ends inside the value"
+    },
+    {
+      "id": "truncated.value.payload",
+      "parent": "truncated.value",
+      "description": "Hypothetical child reason, used by one request only"
+    }
+  ],
+  "capabilities": [
+    {
+      "id": "view-first",
+      "description": "Hypothetical capability: the implementation can decode only the first element"
+    }
+  ],
+  "licenses": [
+    {
+      "id": "MIT"
+    },
+    {
+      "id": "Apache-2.0"
+    },
+    {
+      "id": "CC0-1.0"
+    }
+  ]
+}

@@ -1,365 +1,455 @@
 {
-  "schema": "urn:opentlv:corpus:schema:registry:1",
+  "schema": "urn:opentlv:corpus:schema:registry",
   "standards": [
     {
-      "ref": "urn:opentlv:corpus:standard:fixed:1",
-      "title": "Fixed TLV, edition 1",
+      "ref": "urn:opentlv:corpus:standard:fixed",
+      "title": "Fixed TLV",
       "contract": "fixed/README.md",
-      "payload_schema": "urn:opentlv:corpus:schema:fixed:1",
+      "payload_schema": "urn:opentlv:corpus:schema:fixed",
       "rules": [
-        "flat"
-      ],
-      "requests": [
         {
-          "operation": "decode",
-          "strictness": "strict",
-          "view": "sequence"
+          "id": "flat",
+          "requests": [
+            {
+              "operation": "decode",
+              "strictness": "strict",
+              "view": "sequence",
+              "clauses": [
+                "configuration.tag",
+                "configuration.length",
+                "element.layout",
+                "element.tag",
+                "element.length",
+                "element.value",
+                "sequence.layout",
+                "sequence.empty",
+                "decode.subject",
+                "decode.accept",
+                "decode.reject",
+                "representation.octets",
+                "representation.tag",
+                "representation.result"
+              ],
+              "reasons": [
+                "truncated",
+                "truncated.header",
+                "truncated.header.tag",
+                "truncated.header.length",
+                "truncated.value"
+              ],
+              "capabilities": []
+            },
+            {
+              "operation": "decode",
+              "strictness": "valid-input",
+              "view": "sequence",
+              "clauses": [
+                "configuration.tag",
+                "configuration.length",
+                "element.layout",
+                "element.tag",
+                "element.length",
+                "element.value",
+                "sequence.layout",
+                "sequence.empty",
+                "decode.subject",
+                "valid-input.guarantee",
+                "valid-input.decode",
+                "representation.octets",
+                "representation.tag",
+                "representation.result"
+              ],
+              "reasons": [],
+              "capabilities": []
+            },
+            {
+              "operation": "lookup",
+              "strictness": "strict",
+              "view": "first",
+              "clauses": [
+                "configuration.tag",
+                "configuration.length",
+                "element.layout",
+                "element.tag",
+                "element.length",
+                "element.value",
+                "sequence.layout",
+                "sequence.empty",
+                "lookup.subject",
+                "lookup.match",
+                "lookup.accept",
+                "lookup.absent",
+                "lookup.reject",
+                "lookup.first",
+                "lookup.last",
+                "lookup.any",
+                "representation.octets",
+                "representation.tag",
+                "representation.query",
+                "representation.selected"
+              ],
+              "reasons": [
+                "truncated",
+                "truncated.header",
+                "truncated.header.tag",
+                "truncated.header.length",
+                "truncated.value"
+              ],
+              "capabilities": []
+            },
+            {
+              "operation": "lookup",
+              "strictness": "strict",
+              "view": "last",
+              "clauses": [
+                "configuration.tag",
+                "configuration.length",
+                "element.layout",
+                "element.tag",
+                "element.length",
+                "element.value",
+                "sequence.layout",
+                "sequence.empty",
+                "lookup.subject",
+                "lookup.match",
+                "lookup.accept",
+                "lookup.absent",
+                "lookup.reject",
+                "lookup.first",
+                "lookup.last",
+                "lookup.any",
+                "representation.octets",
+                "representation.tag",
+                "representation.query",
+                "representation.selected"
+              ],
+              "reasons": [
+                "truncated",
+                "truncated.header",
+                "truncated.header.tag",
+                "truncated.header.length",
+                "truncated.value"
+              ],
+              "capabilities": []
+            },
+            {
+              "operation": "lookup",
+              "strictness": "strict",
+              "view": "any",
+              "clauses": [
+                "configuration.tag",
+                "configuration.length",
+                "element.layout",
+                "element.tag",
+                "element.length",
+                "element.value",
+                "sequence.layout",
+                "sequence.empty",
+                "lookup.subject",
+                "lookup.match",
+                "lookup.accept",
+                "lookup.absent",
+                "lookup.reject",
+                "lookup.first",
+                "lookup.last",
+                "lookup.any",
+                "representation.octets",
+                "representation.tag",
+                "representation.query",
+                "representation.selected"
+              ],
+              "reasons": [
+                "truncated",
+                "truncated.header",
+                "truncated.header.tag",
+                "truncated.header.length",
+                "truncated.value"
+              ],
+              "capabilities": []
+            },
+            {
+              "operation": "lookup",
+              "strictness": "strict",
+              "view": "all",
+              "clauses": [
+                "configuration.tag",
+                "configuration.length",
+                "element.layout",
+                "element.tag",
+                "element.length",
+                "element.value",
+                "sequence.layout",
+                "sequence.empty",
+                "valid-input.guarantee",
+                "valid-input.accept-all",
+                "lookup.subject",
+                "lookup.match",
+                "lookup.accept",
+                "lookup.absent",
+                "lookup.reject",
+                "lookup.all",
+                "representation.octets",
+                "representation.tag",
+                "representation.query",
+                "representation.selected-all"
+              ],
+              "reasons": [
+                "truncated",
+                "truncated.header",
+                "truncated.header.tag",
+                "truncated.header.length",
+                "truncated.value"
+              ],
+              "capabilities": []
+            },
+            {
+              "operation": "lookup",
+              "strictness": "valid-input",
+              "view": "first",
+              "clauses": [
+                "configuration.tag",
+                "configuration.length",
+                "element.layout",
+                "element.tag",
+                "element.length",
+                "element.value",
+                "sequence.layout",
+                "sequence.empty",
+                "valid-input.guarantee",
+                "valid-input.accept",
+                "lookup.subject",
+                "lookup.match",
+                "lookup.absent",
+                "lookup.first",
+                "lookup.last",
+                "lookup.any",
+                "representation.octets",
+                "representation.tag",
+                "representation.query",
+                "representation.selected"
+              ],
+              "reasons": [],
+              "capabilities": []
+            },
+            {
+              "operation": "lookup",
+              "strictness": "valid-input",
+              "view": "last",
+              "clauses": [
+                "configuration.tag",
+                "configuration.length",
+                "element.layout",
+                "element.tag",
+                "element.length",
+                "element.value",
+                "sequence.layout",
+                "sequence.empty",
+                "valid-input.guarantee",
+                "valid-input.accept",
+                "lookup.subject",
+                "lookup.match",
+                "lookup.absent",
+                "lookup.first",
+                "lookup.last",
+                "lookup.any",
+                "representation.octets",
+                "representation.tag",
+                "representation.query",
+                "representation.selected"
+              ],
+              "reasons": [],
+              "capabilities": []
+            },
+            {
+              "operation": "lookup",
+              "strictness": "valid-input",
+              "view": "any",
+              "clauses": [
+                "configuration.tag",
+                "configuration.length",
+                "element.layout",
+                "element.tag",
+                "element.length",
+                "element.value",
+                "sequence.layout",
+                "sequence.empty",
+                "valid-input.guarantee",
+                "valid-input.accept",
+                "lookup.subject",
+                "lookup.match",
+                "lookup.absent",
+                "lookup.first",
+                "lookup.last",
+                "lookup.any",
+                "representation.octets",
+                "representation.tag",
+                "representation.query",
+                "representation.selected"
+              ],
+              "reasons": [],
+              "capabilities": []
+            },
+            {
+              "operation": "lookup",
+              "strictness": "valid-input",
+              "view": "all",
+              "clauses": [
+                "configuration.tag",
+                "configuration.length",
+                "element.layout",
+                "element.tag",
+                "element.length",
+                "element.value",
+                "sequence.layout",
+                "sequence.empty",
+                "valid-input.guarantee",
+                "valid-input.accept-all",
+                "lookup.subject",
+                "lookup.match",
+                "lookup.accept",
+                "lookup.absent",
+                "lookup.reject",
+                "lookup.all",
+                "representation.octets",
+                "representation.tag",
+                "representation.query",
+                "representation.selected-all"
+              ],
+              "reasons": [
+                "truncated",
+                "truncated.header",
+                "truncated.header.tag",
+                "truncated.header.length",
+                "truncated.value"
+              ],
+              "capabilities": []
+            },
+            {
+              "operation": "encode",
+              "strictness": "strict",
+              "view": "sequence",
+              "clauses": [
+                "configuration.tag",
+                "configuration.length",
+                "element.layout",
+                "element.tag",
+                "element.length",
+                "element.value",
+                "sequence.layout",
+                "sequence.empty",
+                "encode.subject",
+                "encode.length",
+                "encode.accept",
+                "encode.octets",
+                "encode.order",
+                "encode.reject",
+                "representation.octets",
+                "representation.tag",
+                "representation.sequence",
+                "representation.overflow",
+                "representation.encoded"
+              ],
+              "reasons": [
+                "unrepresentable",
+                "unrepresentable.tag",
+                "unrepresentable.length"
+              ],
+              "capabilities": []
+            },
+            {
+              "operation": "encode",
+              "strictness": "valid-input",
+              "view": "sequence",
+              "clauses": [
+                "configuration.tag",
+                "configuration.length",
+                "element.layout",
+                "element.tag",
+                "element.length",
+                "element.value",
+                "sequence.layout",
+                "sequence.empty",
+                "encode.subject",
+                "encode.length",
+                "encode.octets",
+                "encode.order",
+                "valid-input.representable",
+                "valid-input.encode",
+                "representation.octets",
+                "representation.tag",
+                "representation.sequence",
+                "representation.encoded"
+              ],
+              "reasons": [],
+              "capabilities": []
+            },
+            {
+              "operation": "decode-encode",
+              "strictness": "strict",
+              "view": "sequence",
+              "clauses": [
+                "configuration.tag",
+                "configuration.length",
+                "element.layout",
+                "element.tag",
+                "element.length",
+                "element.value",
+                "sequence.layout",
+                "sequence.empty",
+                "round-trip.steps",
+                "decode-encode.subject",
+                "encode-decode.subject",
+                "decode-encode.result",
+                "encode-decode.result",
+                "round-trip.order",
+                "round-trip.intermediate",
+                "round-trip.failure",
+                "representation.octets",
+                "representation.tag",
+                "representation.sequence"
+              ],
+              "reasons": [
+                "round-trip",
+                "round-trip.first-step",
+                "round-trip.second-step"
+              ],
+              "capabilities": []
+            },
+            {
+              "operation": "encode-decode",
+              "strictness": "strict",
+              "view": "sequence",
+              "clauses": [
+                "configuration.tag",
+                "configuration.length",
+                "element.layout",
+                "element.tag",
+                "element.length",
+                "element.value",
+                "sequence.layout",
+                "sequence.empty",
+                "round-trip.steps",
+                "decode-encode.subject",
+                "encode-decode.subject",
+                "decode-encode.result",
+                "encode-decode.result",
+                "round-trip.order",
+                "round-trip.intermediate",
+                "round-trip.failure",
+                "representation.octets",
+                "representation.tag",
+                "representation.sequence"
+              ],
+              "reasons": [
+                "round-trip",
+                "round-trip.first-step",
+                "round-trip.second-step"
+              ],
+              "capabilities": []
+            }
+          ]
         }
-      ],
-      "clauses": [
-        "configuration.tag",
-        "configuration.length",
-        "element.layout",
-        "element.tag",
-        "element.length",
-        "element.value",
-        "sequence.layout",
-        "sequence.empty",
-        "decode.subject",
-        "decode.accept",
-        "decode.reject",
-        "representation.octets",
-        "representation.tag",
-        "representation.result"
-      ],
-      "reasons": [
-        "truncated",
-        "truncated.header",
-        "truncated.header.tag",
-        "truncated.header.length",
-        "truncated.value"
-      ],
-      "capabilities": []
-    },
-    {
-      "ref": "urn:opentlv:corpus:standard:fixed:2",
-      "title": "Fixed TLV, edition 2: keyed lookup",
-      "contract": "fixed/README.md",
-      "payload_schema": "urn:opentlv:corpus:schema:fixed:2",
-      "rules": [
-        "flat"
-      ],
-      "requests": [
-        {
-          "operation": "lookup",
-          "strictness": "strict",
-          "view": "first"
-        },
-        {
-          "operation": "lookup",
-          "strictness": "strict",
-          "view": "last"
-        },
-        {
-          "operation": "lookup",
-          "strictness": "strict",
-          "view": "any"
-        }
-      ],
-      "clauses": [
-        "configuration.tag",
-        "configuration.length",
-        "element.layout",
-        "element.tag",
-        "element.length",
-        "element.value",
-        "sequence.layout",
-        "sequence.empty",
-        "lookup.subject",
-        "lookup.match",
-        "lookup.accept",
-        "lookup.absent",
-        "lookup.reject",
-        "lookup.first",
-        "lookup.last",
-        "lookup.any",
-        "representation.octets",
-        "representation.tag",
-        "representation.query",
-        "representation.selected"
-      ],
-      "reasons": [
-        "truncated",
-        "truncated.header",
-        "truncated.header.tag",
-        "truncated.header.length",
-        "truncated.value"
-      ],
-      "capabilities": []
-    },
-    {
-      "ref": "urn:opentlv:corpus:standard:fixed:3",
-      "title": "Fixed TLV, edition 3: strict encoding",
-      "contract": "fixed/README.md",
-      "payload_schema": "urn:opentlv:corpus:schema:fixed:3",
-      "rules": [
-        "flat"
-      ],
-      "requests": [
-        {
-          "operation": "encode",
-          "strictness": "strict",
-          "view": "sequence"
-        }
-      ],
-      "clauses": [
-        "configuration.tag",
-        "configuration.length",
-        "element.layout",
-        "element.tag",
-        "element.length",
-        "element.value",
-        "sequence.layout",
-        "sequence.empty",
-        "encode.subject",
-        "encode.length",
-        "encode.accept",
-        "encode.octets",
-        "encode.order",
-        "encode.reject",
-        "representation.octets",
-        "representation.tag",
-        "representation.sequence",
-        "representation.overflow",
-        "representation.encoded"
-      ],
-      "reasons": [
-        "unrepresentable",
-        "unrepresentable.tag",
-        "unrepresentable.length"
-      ],
-      "capabilities": []
-    },
-    {
-      "ref": "urn:opentlv:corpus:standard:fixed:4",
-      "title": "Fixed TLV, edition 4: round trips",
-      "contract": "fixed/README.md",
-      "payload_schema": "urn:opentlv:corpus:schema:fixed:4",
-      "rules": [
-        "flat"
-      ],
-      "requests": [
-        {
-          "operation": "decode-encode",
-          "strictness": "strict",
-          "view": "sequence"
-        },
-        {
-          "operation": "encode-decode",
-          "strictness": "strict",
-          "view": "sequence"
-        }
-      ],
-      "clauses": [
-        "configuration.tag",
-        "configuration.length",
-        "element.layout",
-        "element.tag",
-        "element.length",
-        "element.value",
-        "sequence.layout",
-        "sequence.empty",
-        "round-trip.steps",
-        "decode-encode.subject",
-        "encode-decode.subject",
-        "decode-encode.result",
-        "encode-decode.result",
-        "round-trip.order",
-        "round-trip.intermediate",
-        "round-trip.failure",
-        "representation.octets",
-        "representation.tag",
-        "representation.sequence"
-      ],
-      "reasons": [
-        "round-trip",
-        "round-trip.first-step",
-        "round-trip.second-step"
-      ],
-      "capabilities": []
-    },
-    {
-      "ref": "urn:opentlv:corpus:standard:fixed:5",
-      "title": "Fixed TLV, edition 5: valid-input lookup",
-      "contract": "fixed/README.md",
-      "payload_schema": "urn:opentlv:corpus:schema:fixed:5",
-      "rules": [
-        "flat"
-      ],
-      "requests": [
-        {
-          "operation": "lookup",
-          "strictness": "valid-input",
-          "view": "first"
-        },
-        {
-          "operation": "lookup",
-          "strictness": "valid-input",
-          "view": "last"
-        },
-        {
-          "operation": "lookup",
-          "strictness": "valid-input",
-          "view": "any"
-        }
-      ],
-      "clauses": [
-        "configuration.tag",
-        "configuration.length",
-        "element.layout",
-        "element.tag",
-        "element.length",
-        "element.value",
-        "sequence.layout",
-        "sequence.empty",
-        "valid-input.guarantee",
-        "valid-input.accept",
-        "lookup.subject",
-        "lookup.match",
-        "lookup.absent",
-        "lookup.first",
-        "lookup.last",
-        "lookup.any",
-        "representation.octets",
-        "representation.tag",
-        "representation.query",
-        "representation.selected"
-      ],
-      "reasons": [],
-      "capabilities": []
-    },
-    {
-      "ref": "urn:opentlv:corpus:standard:fixed:6",
-      "title": "Fixed TLV, edition 6: all-occurrences lookup",
-      "contract": "fixed/README.md",
-      "payload_schema": "urn:opentlv:corpus:schema:fixed:6",
-      "rules": [
-        "flat"
-      ],
-      "requests": [
-        {
-          "operation": "lookup",
-          "strictness": "strict",
-          "view": "all"
-        },
-        {
-          "operation": "lookup",
-          "strictness": "valid-input",
-          "view": "all"
-        }
-      ],
-      "clauses": [
-        "configuration.tag",
-        "configuration.length",
-        "element.layout",
-        "element.tag",
-        "element.length",
-        "element.value",
-        "sequence.layout",
-        "sequence.empty",
-        "valid-input.guarantee",
-        "valid-input.accept-all",
-        "lookup.subject",
-        "lookup.match",
-        "lookup.accept",
-        "lookup.absent",
-        "lookup.reject",
-        "lookup.all",
-        "representation.octets",
-        "representation.tag",
-        "representation.query",
-        "representation.selected-all"
-      ],
-      "reasons": [
-        "truncated",
-        "truncated.header",
-        "truncated.header.tag",
-        "truncated.header.length",
-        "truncated.value"
-      ],
-      "capabilities": []
-    },
-    {
-      "ref": "urn:opentlv:corpus:standard:fixed:7",
-      "title": "Fixed TLV, edition 7: valid-input sequence decoding",
-      "contract": "fixed/README.md",
-      "payload_schema": "urn:opentlv:corpus:schema:fixed:7",
-      "rules": [
-        "flat"
-      ],
-      "requests": [
-        {
-          "operation": "decode",
-          "strictness": "valid-input",
-          "view": "sequence"
-        }
-      ],
-      "clauses": [
-        "configuration.tag",
-        "configuration.length",
-        "element.layout",
-        "element.tag",
-        "element.length",
-        "element.value",
-        "sequence.layout",
-        "sequence.empty",
-        "decode.subject",
-        "valid-input.guarantee",
-        "valid-input.decode",
-        "representation.octets",
-        "representation.tag",
-        "representation.result"
-      ],
-      "reasons": [],
-      "capabilities": []
-    },
-    {
-      "ref": "urn:opentlv:corpus:standard:fixed:8",
-      "title": "Fixed TLV, edition 8: valid-input sequence encoding",
-      "contract": "fixed/README.md",
-      "payload_schema": "urn:opentlv:corpus:schema:fixed:8",
-      "rules": [
-        "flat"
-      ],
-      "requests": [
-        {
-          "operation": "encode",
-          "strictness": "valid-input",
-          "view": "sequence"
-        }
-      ],
-      "clauses": [
-        "configuration.tag",
-        "configuration.length",
-        "element.layout",
-        "element.tag",
-        "element.length",
-        "element.value",
-        "sequence.layout",
-        "sequence.empty",
-        "encode.subject",
-        "encode.length",
-        "encode.octets",
-        "encode.order",
-        "valid-input.representable",
-        "valid-input.encode",
-        "representation.octets",
-        "representation.tag",
-        "representation.sequence",
-        "representation.encoded"
-      ],
-      "reasons": [],
-      "capabilities": []
+      ]
     }
   ],
   "namespaces": [
@@ -369,35 +459,7 @@
       "purpose": "Fixed TLV cases with the flat rule set",
       "standards": [
         {
-          "ref": "urn:opentlv:corpus:standard:fixed:1",
-          "rules": "flat"
-        },
-        {
-          "ref": "urn:opentlv:corpus:standard:fixed:2",
-          "rules": "flat"
-        },
-        {
-          "ref": "urn:opentlv:corpus:standard:fixed:3",
-          "rules": "flat"
-        },
-        {
-          "ref": "urn:opentlv:corpus:standard:fixed:4",
-          "rules": "flat"
-        },
-        {
-          "ref": "urn:opentlv:corpus:standard:fixed:5",
-          "rules": "flat"
-        },
-        {
-          "ref": "urn:opentlv:corpus:standard:fixed:6",
-          "rules": "flat"
-        },
-        {
-          "ref": "urn:opentlv:corpus:standard:fixed:7",
-          "rules": "flat"
-        },
-        {
-          "ref": "urn:opentlv:corpus:standard:fixed:8",
+          "ref": "urn:opentlv:corpus:standard:fixed",
           "rules": "flat"
         }
       ],
@@ -410,35 +472,7 @@
       "purpose": "Examples and fixtures. Never conformance data",
       "standards": [
         {
-          "ref": "urn:opentlv:corpus:standard:fixed:1",
-          "rules": "flat"
-        },
-        {
-          "ref": "urn:opentlv:corpus:standard:fixed:2",
-          "rules": "flat"
-        },
-        {
-          "ref": "urn:opentlv:corpus:standard:fixed:3",
-          "rules": "flat"
-        },
-        {
-          "ref": "urn:opentlv:corpus:standard:fixed:4",
-          "rules": "flat"
-        },
-        {
-          "ref": "urn:opentlv:corpus:standard:fixed:5",
-          "rules": "flat"
-        },
-        {
-          "ref": "urn:opentlv:corpus:standard:fixed:6",
-          "rules": "flat"
-        },
-        {
-          "ref": "urn:opentlv:corpus:standard:fixed:7",
-          "rules": "flat"
-        },
-        {
-          "ref": "urn:opentlv:corpus:standard:fixed:8",
+          "ref": "urn:opentlv:corpus:standard:fixed",
           "rules": "flat"
         }
       ],

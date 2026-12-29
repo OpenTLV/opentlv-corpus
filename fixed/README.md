@@ -21,60 +21,44 @@ Each rule has a stable clause ID, such as `element.tag`. Assertions cite
 these IDs in `clauses`. Everything in this document is normative except the
 [examples](#examples) and the parts marked informative.
 
-## Identity and editions
+## Identity and requests
 
 | Member | Value | Meaning |
 | --- | --- | --- |
-| `normative.standard.ref` | `urn:opentlv:corpus:standard:fixed:1` | Edition 1 of the Fixed TLV contract |
-| `normative.standard.rules` | `flat` | The only rule set of edition 1: a sequence of elements whose values are opaque octets |
+| `normative.standard.ref` | `urn:opentlv:corpus:standard:fixed` | The Fixed TLV format |
+| `normative.standard.rules` | `flat` | The only rule set: a sequence of elements whose values are opaque octets |
 
-The `ref` names the contract and its edition. An edition fixes the
-configuration members, the wire rules, the permitted requests, the accepted
-result, the rejection reasons, and the clause IDs. Within an edition, a
-clause ID keeps its meaning and is never reused for another rule.
+The format has no number. The meaning of a check is identified by the format, the
+rule set, and its request: the operation, strictness, and view. The registry lists
+14 requests, each with its own clauses, reasons, and capabilities:
 
-A change that alters the expected result of any input, the meaning of a
-clause, a configuration member, the result representation, or a reason code
-needs a new edition with a new `ref`. The earlier edition stays registered,
-and its cases keep referring to it. A clarification that changes none of
-these keeps the edition.
+| Requests | Normative contract | Former edition |
+| --- | --- | ---: |
+| `decode`, `strict`, `sequence` | This document | 1 |
+| `lookup`, `strict`, and `first`, `last`, or `any` | [Keyed lookup](keyed-lookup.md) | 2 |
+| `encode`, `strict`, `sequence` | [Strict encoding](strict-encoding.md) | 3 |
+| `decode-encode` and `encode-decode`, `strict`, `sequence` | [Round trips](round-trip.md) | 4 |
+| `lookup`, `valid-input`, and `first`, `last`, or `any` | [Valid-input lookup](valid-input-lookup.md) | 5 |
+| `lookup`, `strict` or `valid-input`, `all` | [All-occurrences lookup](all-occurrences-lookup.md) | 6 |
+| `decode`, `valid-input`, `sequence` | [Valid-input sequences](valid-input-sequence.md) | 7 |
+| `encode`, `valid-input`, `sequence` | [Valid-input sequences](valid-input-sequence.md) | 8 |
 
-Edition 1 is the approved implementation baseline (#9), as the
-[contract approval](../docs/contract-approval.md) records. Its registry
-entry never changes. Its payload schema,
-`urn:opentlv:corpus:schema:fixed:1`, can receive compatible corrections, as
-[schema compatibility](../docs/test-case-contract.md#schema-compatibility)
-defines; an incompatible change needs a new edition.
+Until the [transition](../docs/release-scoped-contract.md#transition), each group of
+requests was a numbered edition. The Fixed documents still use these numbers as
+short names: "edition 5" means the requests in that row. An edition is no longer an
+identity, and no case, schema, or registry entry has one. Where a document says that
+a request needed a new edition, a new request of the same format now does this.
 
-This document defines edition 1. The
-[keyed lookup contract](keyed-lookup.md) is the normative contract of edition
-2, which adds lookup by tag as a separate operation and changes nothing in
-edition 1.
+A registered request never changes its meaning: its input, its guarantee, the
+expected result of any input, its reasons, and the rules that its clauses name. A
+change of any of these needs a new request, rule set, or format, and the old request
+stays registered. A clarification that changes none of these is permitted. The
+[compatibility of a change](../docs/test-case-contract.md#compatibility-of-a-change)
+decides the version of the release that contains it.
 
-The [strict encoding contract](strict-encoding.md) is the normative contract
-of edition 3, which adds encoding of a complete sequence as a separate
-operation and changes nothing in editions 1 and 2.
-
-The [round-trip contract](round-trip.md) is the normative contract of edition
-4, which adds round trips in both directions as separate operations and
-changes nothing in editions 1 to 3.
-
-The [valid-input lookup contract](valid-input-lookup.md) is the normative
-contract of edition 5, which adds lookup by tag on input that is guaranteed to
-be complete as separate requests and changes nothing in editions 1 to 4.
-
-The [all-occurrences lookup contract](all-occurrences-lookup.md) is the
-normative contract of edition 6, which adds lookup of every occurrence of a tag
-as separate requests and changes nothing in editions 1 to 5.
-
-The [valid-input sequence contract](valid-input-sequence.md) is the normative
-contract of editions 7 and 8. Edition 7 adds decoding of a complete sequence on
-input that is guaranteed to be complete, and edition 8 adds encoding of a
-sequence in which every tag and value length is guaranteed to fit its field.
-They are separate requests and change nothing in editions 1 to 6.
-
-The registry names this document as the contract of all eight editions,
-because it is the entry point of the domain.
+This document defines the strict decode and the rules that all requests share. The
+registry names it as the contract of the format, because it is the entry point of the
+domain.
 
 ## Configuration
 
@@ -147,8 +131,8 @@ element with tag `00` and an empty value.
 
 ## Decode
 
-Edition 1 defines one request. Each assertion of a Fixed case uses exactly
-these values; no other request value is defined for this edition.
+This document defines one request. Each strict decode assertion uses exactly these
+values.
 
 | Member | Value |
 | --- | --- |
@@ -182,8 +166,8 @@ A rejection has no partial result: elements decoded before the incomplete
 one are not part of it. Each input therefore has exactly one expected
 result, and a Fixed decode assertion does not need `one_of` alternatives.
 
-`strict` means that the input is judged by exactly these rules. Edition 1
-defines no lenient decoding. In particular, a decode never skips octets,
+`strict` means that the input is judged by exactly these rules. No lenient
+decoding is defined. In particular, a decode never skips octets,
 never accepts an incomplete final element, and never returns the elements
 before an incomplete one as its result.
 
@@ -232,7 +216,7 @@ other members of a case and the form of assertion keys.
 {
   "normative": {
     "standard": {
-      "ref": "urn:opentlv:corpus:standard:fixed:1",
+      "ref": "urn:opentlv:corpus:standard:fixed",
       "rules": "flat"
     },
     "configuration": {
@@ -259,7 +243,7 @@ other members of a case and the form of assertion keys.
 
 ## Rejection reasons
 
-Edition 1 registers the reasons below. They describe where the input ends
+The strict decode registers the reasons below. They describe where the input ends
 and assume nothing about an implementation's API. An expected rejection
 always names a leaf reason. The ancestors exist so that an implementation
 that reports less detail, for example only that the input is truncated, can
@@ -285,7 +269,7 @@ never format rejections and never count as a pass:
 
 | Situation | Consumer result |
 | --- | --- |
-| The adapter does not support edition 1, a configuration (a width or byte order), or the request | Unsupported |
+| The adapter does not support the format, the request, or a configuration (a width or byte order) for this request | Unsupported |
 | The adapter lacks a capability that the assertion `requires` | Not applicable |
 | The input exceeds a limit of the implementation | Unsupported |
 | The implementation crashes, times out, or returns a malformed response | Error |
@@ -302,29 +286,21 @@ input is never an implementation limit; it is `truncated.value`.
 An adapter that supports only some widths or byte orders declares that
 support, and assertions with other configurations are unsupported for it.
 
-Edition 1 registers no capabilities, so Fixed decode assertions omit
+The strict decode registers no capabilities, so its assertions omit
 `requires`. An adapter executes every assertion whose configuration and
 request it supports, unless the input exceeds an implementation limit. Both
 exceptions are unsupported, as described above, never not applicable.
 Reporting rejection reasons is not a capability: an adapter that reports
 none still executes those assertions, and its reason match is unavailable.
 
-## Not part of edition 1
+## Not part of the strict decode
 
-Edition 1 defines none of the following. A case cannot request them, and
-an implementation's behavior for them is outside this contract.
+This document defines none of the following, and an implementation's behavior for
+them is outside of it.
 
-- Operations other than decode, such as encode or round trip, and views
-  other than `sequence`. The [keyed lookup contract](keyed-lookup.md) defines
-  lookup by tag for edition 2, and the
-  [strict encoding contract](strict-encoding.md) defines encode for edition 3.
-  The [round-trip contract](round-trip.md) defines round trips for edition 4.
-  The [valid-input lookup contract](valid-input-lookup.md) defines lookup on
-  guaranteed valid input for edition 5.
-  The [all-occurrences lookup contract](all-occurrences-lookup.md) defines
-  lookup of every occurrence for edition 6.
-  The [valid-input sequence contract](valid-input-sequence.md) defines decode on
-  guaranteed valid input for edition 7, and encode for edition 8.
+- Other operations, strictness values, and views. The contracts in
+  [identity and requests](#identity-and-requests) define the other registered
+  requests. A case cannot use any request that is not registered.
 - Interpretation of values, such as nested elements, constructed tags,
   typed values, or character strings. A value that resembles an element is
   still opaque octets.
@@ -357,13 +333,13 @@ for little-endian. Input octets are spaced by field for reading.
 
 ## Registry entries
 
-The shared registry records these identities for edition 1, in the
+The shared registry records these entries for the strict decode, in the
 [registry](../docs/test-case-contract.md#registry) format of the universal
 test case contract.
 
 | Kind | Entries |
 | --- | --- |
-| Normative contract edition | `urn:opentlv:corpus:standard:fixed:1` with the rule set `flat`, the request `decode`, `strict`, `sequence`, the clause IDs of this document, and the payload schema `urn:opentlv:corpus:schema:fixed:1` |
+| Format | `urn:opentlv:corpus:standard:fixed` with the rule set `flat`, the request `decode`, `strict`, `sequence`, the clause IDs of this document, and the payload schema `urn:opentlv:corpus:schema:fixed` |
 | Case ID namespace | `fixed.flat`, for conformance cases with the rule set `flat` |
 | Rejection reasons | `truncated`, `truncated.header`, `truncated.header.tag`, `truncated.header.length`, `truncated.value` |
 | Capabilities | None |

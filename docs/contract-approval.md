@@ -8,10 +8,17 @@ SPDX-License-Identifier: MIT
 This record describes the review that approved the initial Corpus data
 contract (#9). The approved contract is the implementation baseline for
 Probe and TestLab. It is not a byte-for-byte freeze of the schema files:
-they change under the [compatibility rules](test-case-contract.md#schema-compatibility).
+they change under compatibility rules.
 The review covered the results of #4 through #8 together, on `main` at
 `5b90b4821ecb656b72eab3cd38056c81b7ddd0b6`, whose `quality` run passed on
 2026-12-13. It found no approval blocker.
+
+**Status.** This is a historical record. The
+[release-scoped contract](release-scoped-contract.md) (#121) replaced the numbered
+identities, the editions, and the compatibility rules below, and the
+[versioning rules](test-case-contract.md#versioning) of the universal contract apply
+now. The identities and files below exist at the reviewed commit and in the releases
+up to `v0.2.0`.
 
 ## Approved baseline
 
@@ -25,7 +32,7 @@ The review covered the results of #4 through #8 together, on `main` at
 
 ## Compatibility decision
 
-[Versioning](test-case-contract.md#versioning) keeps these apart:
+The approved contract kept these apart:
 
 - **Releases.** A Corpus release is a signed Git release tag that covers
   the schema files, cases, registry, lifecycle logs, and documentation of

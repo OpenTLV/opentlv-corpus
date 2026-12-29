@@ -1,5 +1,5 @@
 {
-  "schema": "urn:opentlv:corpus:schema:lifecycle:1",
+  "schema": "urn:opentlv:corpus:schema:lifecycle",
   "collection": "example",
   "events": [
     {
@@ -35,6 +35,222 @@
         ],
         "date": "2026-12-12"
       }
+    },
+    {
+      "seq": 3,
+      "event": "revise",
+      "case": "example.case.000001",
+      "digest": "sha256:d9b1d4f77ae609c1ceea8e298c9ebc2818bb70b788bd15b83cfb82269d33febe",
+      "revised_digest": "sha256:b409eb4522ccd9bf53000b27fbec8bac1802c963555dba9f3a3b7ca830be0163",
+      "reason": "migration",
+      "detail": "Representation-only transition to the release-scoped contract from parent cdae3e72d27352200f5e15d0036792328e6eb1a9.",
+      "actor": "example-author",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "example-author"
+        ],
+        "date": "2026-12-29"
+      },
+      "reference": "https://github.com/OpenTLV/opentlv-corpus/issues/123"
+    },
+    {
+      "seq": 4,
+      "event": "revise",
+      "case": "example.case.000002",
+      "digest": "sha256:0ee7d06e6e6200492a9756e47f6d579c07c595036a3d5eb3f55a48f68960138b",
+      "revised_digest": "sha256:a91ec2827b83c82722269503debb5dbe3afe7e9d10e69cb9682a8da15ea6a6b5",
+      "reason": "migration",
+      "detail": "Representation-only transition to the release-scoped contract from parent cdae3e72d27352200f5e15d0036792328e6eb1a9.",
+      "actor": "example-author",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "example-author"
+        ],
+        "date": "2026-12-29"
+      },
+      "reference": "https://github.com/OpenTLV/opentlv-corpus/issues/123"
+    },
+    {
+      "seq": 5,
+      "event": "revise",
+      "case": "example.case.000003",
+      "digest": "sha256:18cb32c903251a2020432e4adecd12b8d856b8f7502fe78514b1ec678ef906fe",
+      "revised_digest": "sha256:38156e78f38fbfdc541acca650ca680ad3e242878f2de1977cccce5e9c5921d1",
+      "reason": "migration",
+      "detail": "Representation-only transition to the release-scoped contract from parent cdae3e72d27352200f5e15d0036792328e6eb1a9.",
+      "actor": "example-author",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "example-author"
+        ],
+        "date": "2026-12-29"
+      },
+      "reference": "https://github.com/OpenTLV/opentlv-corpus/issues/123"
+    },
+    {
+      "seq": 6,
+      "event": "revise",
+      "case": "example.case.000004",
+      "digest": "sha256:87d0a5486a777ee3f23b5f30af57fdbd5416be3e84bf8190fc433ec380d62b67",
+      "revised_digest": "sha256:981cfad253ae3ebdcdc6ea769820c537f5cd86109ba6bb2f11512bb5931a0c9d",
+      "reason": "migration",
+      "detail": "Representation-only transition to the release-scoped contract from parent cdae3e72d27352200f5e15d0036792328e6eb1a9.",
+      "actor": "example-author",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "example-author"
+        ],
+        "date": "2026-12-29"
+      },
+      "reference": "https://github.com/OpenTLV/opentlv-corpus/issues/123"
+    },
+    {
+      "seq": 7,
+      "event": "revise",
+      "case": "example.case.000005",
+      "digest": "sha256:69e30dc7905ec1d006ecc158106c521e376feca7e440a3ce19bdd2190c5efbe6",
+      "revised_digest": "sha256:2de756dc9bff02dd4b7dbe75730ba6bed576350e640a8614f3e3c91953c71958",
+      "reason": "migration",
+      "detail": "Representation-only transition to the release-scoped contract from parent cdae3e72d27352200f5e15d0036792328e6eb1a9.",
+      "actor": "example-author",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "example-author"
+        ],
+        "date": "2026-12-29"
+      },
+      "reference": "https://github.com/OpenTLV/opentlv-corpus/issues/123"
+    },
+    {
+      "seq": 8,
+      "event": "revise",
+      "case": "example.case.000006",
+      "digest": "sha256:e8f1ffaf1323fff5638ee3fc9bd863ad2e4c21743dabcf9f2f26ba8749f9f565",
+      "revised_digest": "sha256:e4a8e858094a70cba697afb3cdfd18042b06bef3e7a19ec805d2c061e0bd8028",
+      "reason": "migration",
+      "detail": "Representation-only transition to the release-scoped contract from parent cdae3e72d27352200f5e15d0036792328e6eb1a9.",
+      "actor": "example-author",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "example-author"
+        ],
+        "date": "2026-12-29"
+      },
+      "reference": "https://github.com/OpenTLV/opentlv-corpus/issues/123"
+    },
+    {
+      "seq": 9,
+      "event": "revise",
+      "case": "example.case.000007",
+      "digest": "sha256:3cdd22d3415856194fd376e4225109458cb11f6eb98c8adcf5a5b05ebc10e683",
+      "revised_digest": "sha256:df6da49e838608f4e9c47785d587422e6c707d5e1fbf668b56180b96f2c37f22",
+      "reason": "migration",
+      "detail": "Representation-only transition to the release-scoped contract from parent cdae3e72d27352200f5e15d0036792328e6eb1a9.",
+      "actor": "example-author",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "example-author"
+        ],
+        "date": "2026-12-29"
+      },
+      "reference": "https://github.com/OpenTLV/opentlv-corpus/issues/123"
+    },
+    {
+      "seq": 10,
+      "event": "revise",
+      "case": "example.case.000008",
+      "digest": "sha256:606a0547c4cb0d2b213a748a77fa9d09c95e31f697364e3923899a7654a53ee7",
+      "revised_digest": "sha256:233946d202d56ae973a81bc7b07eca0100a63def69463e427a05e0125cc95928",
+      "reason": "migration",
+      "detail": "Representation-only transition to the release-scoped contract from parent cdae3e72d27352200f5e15d0036792328e6eb1a9.",
+      "actor": "example-author",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "example-author"
+        ],
+        "date": "2026-12-29"
+      },
+      "reference": "https://github.com/OpenTLV/opentlv-corpus/issues/123"
+    },
+    {
+      "seq": 11,
+      "event": "revise",
+      "case": "example.case.000009",
+      "digest": "sha256:44ac2e84ff7690cb9e4aac75b6b11bb4967593a19c6789803b592f4862f4598f",
+      "revised_digest": "sha256:ffd61546125be694ef902d9517afec9dbe43d704aac09311c70ff25600f723e9",
+      "reason": "migration",
+      "detail": "Representation-only transition to the release-scoped contract from parent cdae3e72d27352200f5e15d0036792328e6eb1a9.",
+      "actor": "example-author",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "example-author"
+        ],
+        "date": "2026-12-29"
+      },
+      "reference": "https://github.com/OpenTLV/opentlv-corpus/issues/123"
+    },
+    {
+      "seq": 12,
+      "event": "revise",
+      "case": "example.case.000010",
+      "digest": "sha256:8b124c0e0a23cbe8667b5d9cc73d1515221728c1aeff4fab4cb82d3f0177690f",
+      "revised_digest": "sha256:4d1d250e340a697b6298b4e25c9cdb8c837173fd1c151ddb1e09ede531e47958",
+      "reason": "migration",
+      "detail": "Representation-only transition to the release-scoped contract from parent cdae3e72d27352200f5e15d0036792328e6eb1a9.",
+      "actor": "example-author",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "example-author"
+        ],
+        "date": "2026-12-29"
+      },
+      "reference": "https://github.com/OpenTLV/opentlv-corpus/issues/123"
+    },
+    {
+      "seq": 13,
+      "event": "revise",
+      "case": "example.case.000011",
+      "digest": "sha256:bf8e6f9259fe68a14ce940c7a391e01271a57e10a07cc7d1fddb66169325e755",
+      "revised_digest": "sha256:e76ab3755db52a4266edcbb2060c1e239d278117939756e0d23f28df7c282d65",
+      "reason": "migration",
+      "detail": "Representation-only transition to the release-scoped contract from parent cdae3e72d27352200f5e15d0036792328e6eb1a9.",
+      "actor": "example-author",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "example-author"
+        ],
+        "date": "2026-12-29"
+      },
+      "reference": "https://github.com/OpenTLV/opentlv-corpus/issues/123"
+    },
+    {
+      "seq": 14,
+      "event": "revise",
+      "case": "example.case.000012",
+      "digest": "sha256:0bdff73a3b232748c31b4ab53aade7a219ea71a7e6bf1a91939b6d33306b27e6",
+      "revised_digest": "sha256:e53b2d7a5610d67914d63fb7fcaed37660a4e4e75ceea976783f18d9a6905486",
+      "reason": "migration",
+      "detail": "Representation-only transition to the release-scoped contract from parent cdae3e72d27352200f5e15d0036792328e6eb1a9.",
+      "actor": "example-author",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "example-author"
+        ],
+        "date": "2026-12-29"
+      },
+      "reference": "https://github.com/OpenTLV/opentlv-corpus/issues/123"
     }
   ]
 }

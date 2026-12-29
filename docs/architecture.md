@@ -24,12 +24,12 @@ TestLab.
 | Term | Meaning |
 | --- | --- |
 | Domain | A family of TLV formats with one normative contract, for example Fixed TLV. Each domain has its own directory |
-| Normative contract | The versioned, implementation-neutral definition of a domain's format and operations, against which expectations are justified |
+| Normative contract | The implementation-neutral definition of a domain's format and operations, against which expectations are justified |
 | Test case | One JSON document with one normative subject (a standard reference, a format configuration, and an input) and one or more assertions about it |
 | Assertion | One request applied to the case's subject, with the normative clauses it exercises and the expected result |
 | Check | One assertion as a consumer executes it, identified by `<case-id>/<assertion-key>` |
 | Collection | The set of case files of one kind. The conformance collection is every case file in the domain directories; it has no wrapper document |
-| Registry | The shared, non-executable record of registered identities: normative format editions, ID namespaces and their allocation, rejection reasons, capabilities, and eligible licenses |
+| Registry | The shared, non-executable record of registered identities: formats and their requests, ID namespaces and their allocation, rejection reasons, capabilities, and eligible licenses |
 | Definition digest | The hash that identifies the exact definition of a case. The Corpus defines how it is computed; consumers recompute it independently to verify a case |
 | Lifecycle log | The append-only record of lifecycle events, such as deprecation, invalidation, reinstatement, and revision, bound to case definition digests |
 | Consumer | Any tool that selects, executes, or evaluates cases. Probe is the OpenTLV consumer; others are possible |
@@ -43,7 +43,7 @@ TestLab.
 | --- | --- | --- |
 | `<domain>/README.md` | The normative contract of the domain, for example `fixed/README.md` | Normative contract |
 | `<domain>/cases/<case-id>.json` | One conformance test case per file. The file name is the case ID | Conformance data |
-| `schemas/` | The common versioned case schema, the domain payload schemas, and the registry and lifecycle log schemas, each named `*.schema.json` | Contract |
+| `schemas/` | The common case schema, one payload schema for each format, and the registry and lifecycle log schemas, each named `<name>.schema.json` | Contract |
 | `registry.json` | The shared registry | Corpus metadata |
 | `lifecycle.json` | The append-only lifecycle log of conformance cases | Corpus metadata |
 | `examples/` | Complete illustrative cases in `cases/` and their own `lifecycle.json` | Documentation |
@@ -86,13 +86,13 @@ are reserved there.
 
 ## Test case envelope
 
-Every case in every domain uses the same versioned envelope. A domain
+Every case in every domain uses the same envelope. A domain
 specializes only the domain-specific parts of the normative payload; it does
 not get its own case format or collection envelope.
 
 | Member | Shape defined by | Content |
 | --- | --- | --- |
-| `schema` | Common contract | The versioned identity of the case schema the document conforms to |
+| `schema` | Common contract | The identity of the case schema the document conforms to |
 | `id` | Common contract | The stable, global case ID, of the form `family.rules.serial` |
 | `normative.standard` | Common contract (`ref`, `rules`); values come from the registry | The registered normative contract and rule set the case is judged against |
 | `normative.configuration` | Domain contract | The format configuration of the subject, such as field widths and byte orders |
@@ -145,7 +145,7 @@ names the information it uses, so that the boundary between the oracle and
 the implementation under test stays explicit.
 
 1. **Load.** Read the case files and the registry. A document with a schema
-   identity, normative contract, or edition that the consumer does not know
+   identity, format, or request that the consumer does not know
    is not executed.
 2. **Select.** Choose cases by normative content (standard, rules, request)
    and informative tags, and by lifecycle status projected from the
@@ -331,7 +331,7 @@ It can enter the Corpus in two ways:
 | [Valid-input decode coverage](valid-input-decode-coverage.md) | The edition 7 cases: pinned revision, targets, exclusions, limits, and reviews | Record (#106, #108) |
 | [Valid-input encode coverage](valid-input-encode-coverage.md) | The edition 8 cases: pinned revision, targets, exclusions, limits, and reviews | Record (#107, #108) |
 | [Universal test case contract](test-case-contract.md) | Member names, canonical representation, identity, digest, lifecycle, registry, compatibility, and versioning | Version 1 (#6), approved (#9) |
-| [Release-scoped contract](release-scoped-contract.md) | The replacement of numbered schemas and editions: identities, request identity, support for each request, digests, the transition of all cases, and release compatibility | Defined (#121), not in effect |
+| [Release-scoped contract](release-scoped-contract.md) | The replacement of numbered schemas and editions: identities, request identity, support for each request, digests, the transition of all cases, and release compatibility | Defined (#121), in effect (#122, #123) |
 | JSON Schemas (`schemas/`) | The machine-readable case, domain payload, registry, and lifecycle log schemas | Version 1 (#7), approved (#9) |
 | [Integrity checks](integrity.md) | Collection and history checks, with contributor tests under `tests/` | Version 1 (#8) |
 | [Expectation consistency](expectation-consistency.md) | Which expected results of different Fixed TLV checks are compared, how contradictions and gaps are reported, and what agreement does not show | Defined (#113), implemented (#114, #115), and enforced by a hook and CI (#116) |

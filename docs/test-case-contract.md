@@ -26,19 +26,15 @@ tools that read it, as defined in the architecture. Everything in this
 document is normative except the [examples](#examples) and the parts marked
 informative.
 
-Version 1 of this contract, with the case schema identity
-`urn:opentlv:corpus:schema:case:1`, is the approved implementation baseline
-(#9), as the [contract approval](contract-approval.md) records. It changes
-only under the [compatibility rules](#schema-compatibility). The JSON
-Schemas in `schemas/` encode it, as
+This contract describes the snapshot that contains it. A
+[Corpus release](#versioning) is the only unit of compatibility: schemas and
+formats have no numbers of their own. The JSON
+Schemas in `schemas/` encode the contract, as
 described in [what the schemas check](#what-the-schemas-check), and the
 [integrity checks](integrity.md) enforce the rules that a schema cannot
-express.
-
-The [release-scoped contract](release-scoped-contract.md) (#121) defines the
-model that will replace the numbered schema identities and editions. It is not in
-effect yet. Until its [transition](release-scoped-contract.md#transition), this
-contract applies unchanged.
+express. The [release-scoped contract](release-scoped-contract.md) (#121) gives
+the reasons for this model, examples for each request, and the
+[transition](release-scoped-contract.md#transition) from the numbered layout.
 
 ## Case document
 
@@ -47,7 +43,7 @@ exactly these four members, in this order:
 
 | Member | Content |
 | --- | --- |
-| `schema` | The case schema identity, `urn:opentlv:corpus:schema:case:1` |
+| `schema` | The case schema identity, `urn:opentlv:corpus:schema:case` |
 | `id` | The case ID, as defined in [identity](#identity) |
 | `normative` | The subject of the case and the assertions about it |
 | `informative` | Title, description, tags, related cases, oracle evidence, and provenance |
@@ -64,8 +60,8 @@ domain contract does not define makes the document invalid.
 
 | Member | Content |
 | --- | --- |
-| `standard.ref` | The registered normative contract edition, for example `urn:opentlv:corpus:standard:fixed:1` |
-| `standard.rules` | A rule set that the edition registers, for example `flat` |
+| `standard.ref` | The registered format, for example `urn:opentlv:corpus:standard:fixed` |
+| `standard.rules` | A rule set that the format registers, for example `flat` |
 | `configuration` | The format configuration, with the members the domain contract defines |
 | `input` | The input, with the members the domain contract defines |
 | `assertions` | One or more assertions about this subject |
@@ -73,9 +69,9 @@ domain contract does not define makes the document invalid.
 A case has exactly one subject: one standard reference, one configuration,
 and one input. A different configuration or input is a different case.
 
-`standard.ref` has the form `urn:opentlv:corpus:standard:<domain>:<edition>`,
-where `<domain>` is the domain name, a lowercase word, and `<edition>` a
-positive integer without leading zeros. A rule set name, such as `flat`, has
+`standard.ref` has the form `urn:opentlv:corpus:standard:<format>`, where
+`<format>` is the format name, a lowercase word that is also the name of its
+domain directory. It never has a number. A rule set name, such as `flat`, has
 the grammar of the `rules` part of a case ID.
 
 ### Assertions
@@ -87,7 +83,7 @@ this order:
 | --- | --- | --- |
 | `key` | Yes | The assertion key, unique within the case |
 | `request` | Yes | `operation`, `strictness`, and `view`: what the implementation is asked to do |
-| `clauses` | Yes | The clause IDs of the edition that the assertion exercises |
+| `clauses` | Yes | The clause IDs, registered for the request, that the assertion exercises |
 | `requires` | No | The registered capabilities the implementation must declare for the assertion to apply |
 | `expect` | Yes | The expected result, as defined in [expectations](#expectations) |
 
@@ -100,30 +96,23 @@ this order:
   check IDs are globally unique.
 - **Request.** Each of `operation`, `strictness`, and `view` is a string
   with the grammar of an assertion key. The combination must be one that the
-  edition registers. The Fixed edition 1 registers only `decode`, `strict`,
-  `sequence`, edition 2 only `lookup`, `strict` with the view `first`,
-  `last`, or `any`, edition 3 only `encode`, `strict`, `sequence`,
-  edition 4 only `decode-encode` or `encode-decode` with `strict`,
-  `sequence`, edition 5 only `lookup`, `valid-input` with the view
-  `first`, `last`, or `any`, edition 6 only `lookup` with `strict` or
-  `valid-input` and the view `all`, edition 7 only `decode`,
-  `valid-input`, `sequence`, and edition 8 only `encode`, `valid-input`,
-  `sequence`. See [operations](#operations).
+  format registers for the rule set. See [operations](#operations).
+- **One operation.** All assertions of a case have the same `operation`,
+  because it decides the form of the input. They can differ in `strictness` and
+  `view`. If one request guarantees a property of the input, the input has it,
+  whatever the other requests permit.
 - **Clauses.** `clauses` is a nonempty array of distinct clause IDs that the
-  referenced edition defines, such as `element.tag`. They name the rules
+  format registers for the request, such as `element.tag`. They name the rules
   that justify the expectation. Their order carries no meaning. A clause ID
   has the grammar of a [reason ID](#registry).
 - **Requires.** `requires` is a nonempty array of distinct capability IDs
-  that the edition registers. When the assertion needs no capability, the
+  that the format registers for the request. When the assertion needs no capability, the
   member is omitted; an empty array is not permitted. Its order carries no
-  meaning. The Fixed editions register no capabilities, so Fixed
-  assertions omit it.
+  meaning. Fixed registers no capabilities, so Fixed assertions omit it.
 - **No redundant assertions.** No two assertions of a case have the same
   `request` and the same set of `requires`. Such assertions would be the
-  same check twice. A case of Fixed edition 1, 3, 7, or 8 therefore has exactly one
-  assertion, and an edition 2 or 5 case at most three, one for each view. A case
-  of edition 4 also has exactly one, because its input belongs to one
-  direction. An edition 6 case has at most two, one for each strictness.
+  same check twice. A Fixed case therefore has at most one assertion for each
+  registered request of its operation.
 - **Stable keys.** Once a case is merged, each of its keys names the same
   assertion for as long as the case exists. Changing or removing an
   assertion is a normative change, governed by the
@@ -139,44 +128,47 @@ assertions are never reordered.
 
 ### Operations
 
-The request alone says which operation a check exercises. An edition registers
-each permitted combination of `operation`, `strictness`, and `view`, and
-defines the members of `input` and of the accepted result that go with it:
+The meaning of a check is identified by its descriptor: the format, the rule
+set, and the `operation`, `strictness`, and `view` of its request. A format
+registers each permitted request, and defines the members of `input` and of the
+accepted result that go with it:
 
-| Edition | Request | Input | Accepted result |
-| --- | --- | --- | --- |
-| Fixed edition 1 | `decode`, `strict`, `sequence` | `octets` | `elements`: every element in input order |
-| Fixed edition 2 | `lookup`, `strict`, and `first`, `last`, or `any` | `octets` and the queried `tag` | `selected`: the selected value, or nothing when the tag is absent |
-| Fixed edition 3 | `encode`, `strict`, `sequence` | `elements`: the whole sequence in order | `octets`: the whole encoded sequence |
-| Fixed edition 4 | `decode-encode`, `strict`, `sequence` | `octets` | `octets`: what the encode step produced from the decoded sequence |
-| Fixed edition 4 | `encode-decode`, `strict`, `sequence` | `elements`: the whole sequence in order | `elements`: what the decode step produced from the encoded octets |
-| Fixed edition 5 | `lookup`, `valid-input`, and `first`, `last`, or `any` | `octets`, guaranteed to be a complete sequence, and the queried `tag` | `selected`, as in edition 2 |
-| Fixed edition 6 | `lookup`, `strict`, `all` | `octets` and the queried `tag` | `selected`: the value of every occurrence in wire order, or nothing when the tag is absent |
-| Fixed edition 6 | `lookup`, `valid-input`, `all` | `octets`, guaranteed to be a complete sequence, and the queried `tag` | `selected`, as for `strict` |
-| Fixed edition 7 | `decode`, `valid-input`, `sequence` | `octets`, guaranteed to be a complete sequence | `elements`, as in edition 1 |
-| Fixed edition 8 | `encode`, `valid-input`, `sequence` | `elements`, in which every tag and value length is guaranteed to fit its field | `octets`, as in edition 3 |
+| Fixed request | Input | Accepted result |
+| --- | --- | --- |
+| `decode`, `strict`, `sequence` | `octets` | `elements`: every element in input order |
+| `decode`, `valid-input`, `sequence` | `octets`, guaranteed to be a complete sequence | `elements`, as for `strict` |
+| `lookup`, `strict`, and `first`, `last`, or `any` | `octets` and the queried `tag` | `selected`: the selected value, or nothing when the tag is absent |
+| `lookup`, `strict`, `all` | `octets` and the queried `tag` | `selected`: the value of every occurrence in wire order, or nothing when the tag is absent |
+| `lookup`, `valid-input`, and `first`, `last`, `any`, or `all` | `octets`, guaranteed to be a complete sequence, and the queried `tag` | `selected`, as for `strict` |
+| `encode`, `strict`, `sequence` | `elements`: the whole sequence in order | `octets`: the whole encoded sequence |
+| `encode`, `valid-input`, `sequence` | `elements`, in which every tag and value length is guaranteed to fit its field | `octets`, as for `strict` |
+| `decode-encode`, `strict`, `sequence` | `octets` | `octets`: what the encode step produced from the decoded sequence |
+| `encode-decode`, `strict`, `sequence` | `elements`: the whole sequence in order | `elements`: what the decode step produced from the encoded octets |
 
+- **One permanent meaning.** The input, guarantee, result, and outcome of a
+  registered descriptor never change, and its clause and reason IDs keep their
+  meaning. No release gives a descriptor another meaning. New semantics need a
+  new operation, strictness, view, rule set, or format, and the old descriptor
+  stays registered.
 - **No substitution.** A lookup is never a decode with a filter, and a result
-  for one request is never a result for another. Decode, lookup, encode, and
-  the round trips belong to different editions with different payload schemas,
-  so no case can mix them, and a decode result is invalid as a lookup or
-  encode expectation. The two round-trip directions share an edition, whose
-  payload schema ties each request to the form of its input and result. The
-  `strict` and the `valid-input` lookup have the same form of result, but are
-  different requests, and neither replaces the other. The same holds for the
-  `strict` and the `valid-input` request of a decode or an encode, which belong
-  to different editions, and for the view `all` and the views that select one occurrence.
+  for one request is never a result for another. The payload schema ties each
+  request to the form of its input and result, so a decode result is invalid as
+  a lookup or encode expectation. The `strict` and the `valid-input` request of
+  an operation have the same form of result, but are different requests, and
+  neither replaces the other. The same holds for the view `all` and the views
+  that select one occurrence, and for the two round-trip directions.
 - **Operands.** An argument of an operation that is part of its subject, such
   as the queried tag, is a member of `input`, which the domain defines.
   `request` has the same three members for every domain.
-- **Declared support.** A registered request is also the unit of support: an
-  implementation supports a check only if its adapter declares the edition,
-  the rule set, the request, and the configuration. An implementation that
-  offers only one kind of lookup declares only that view, and the checks of
-  the other views and of `decode` are unsupported. They are neither failed
-  nor omitted.
-- **Capabilities.** An edition registers a capability only for a property
-  that the request does not state. `requires` then makes a check not
+- **Declared support.** A descriptor is also the unit of support. An adapter
+  declares each request that it supports, together with the configurations that
+  it supports for exactly this request, so a reader can support more widths than
+  a writer. Nothing is inferred from another request; see
+  [independent support](release-scoped-contract.md#independent-support). A check
+  whose request or configuration is not declared is unsupported. It is neither
+  failed nor omitted.
+- **Capabilities.** A format registers a capability for a request only for a
+  property that the request does not state. `requires` then makes a check not
   applicable when the capability is missing. The lookup views need none,
   because the request names them.
 
@@ -198,10 +190,10 @@ A result is an object whose `outcome` is `accept` or `reject`:
   encode `{"outcome": "accept", "octets": "..."}`. A Fixed round trip has the
   form of its second step.
 - **Reject.** A rejected result has exactly `outcome` and `reason`. The
-  reason is a leaf reason of the referenced edition: it is in the edition's
-  `reasons`, and no other reason in that list has it as its parent. A
-  reason registered for another edition never changes whether it is a leaf
-  for this one. A rejection carries no partial result.
+  reason is a leaf reason of its request: it is in the `reasons` that the
+  registry lists for the request, and no other reason in that list has it as its
+  parent. A reason registered for another request never changes whether it is a
+  leaf for this one. A rejection carries no partial result.
 
 `one_of` is an array of at least two pairwise distinct results. It is
 permitted only when the domain contract states that more than one result is
@@ -213,11 +205,10 @@ correct for the request, and `basis` names how the contract states it:
 | `implementation-defined` | The cited clauses leave the choice among the listed results to the implementation |
 
 The cited `clauses` must contain the clauses that permit the alternatives,
-and `informative.oracle.rationale` must explain them. Fixed editions 1, 3, 4,
-6, 7, and 8 define exactly one result for each input, so every Fixed decode, encode,
-round-trip, or all-occurrences lookup assertion uses `result`. In editions 2 and 5, only a lookup with the view `any` uses `one_of`,
-with `permitted-alternatives`, when the occurrences of the queried tag have
-different values.
+and `informative.oracle.rationale` must explain them. In Fixed, only a lookup
+with the view `any` uses `one_of`, with `permitted-alternatives`, when the
+occurrences of the queried tag have different values. Every other Fixed request
+has exactly one result for each input, so its assertions use `result`.
 
 The verdict depends on the outcome; the
 [consumer contract](architecture.md#consumer-contract) defines the steps
@@ -355,75 +346,35 @@ weaken these.
 The Fixed TLV contract (#5) selects the member names and representations of
 its domain-specific members. This contract adopts them unchanged:
 
-| Member | Fixed edition 1 representation |
+| Member | Representation |
 | --- | --- |
 | `normative.configuration` | `tag` and `length`, each with `width` (integer 1 through 8) and `byte_order` (`big-endian` or `little-endian`) |
-| `normative.input` | `octets`: the whole input as an octet string |
-| Accepted result | `outcome` `accept` and `elements`: an array of `{"tag": ..., "value": ...}` in input order |
+| `octets` | The whole input, or the whole encoded sequence, as an octet string |
+| `elements` | The whole sequence in order: an array of `{"tag": ..., "value": ...}` without lengths |
 | `tag` | Lowercase hexadecimal, most significant octet first, two digits per octet of the configured width, independent of the tag byte order |
 | `value` | An octet string. No decoded length is stated |
-| Rejected result | `outcome` `reject` and a registered `reason`, such as `truncated.value` |
+| `selected` | An array of the selected values as octet strings, or an empty array when the queried tag is absent. Only the view `all` can select more than one value: every occurrence in wire order, with repeated and empty values |
 
-Fixed edition 2 uses the same representation of `normative.configuration`,
-octet strings, tags, and rejected results. Its
-[keyed lookup contract](../fixed/keyed-lookup.md) defines these members
-differently:
+The operation decides which of them a case has:
 
-| Member | Fixed edition 2 representation |
-| --- | --- |
-| `normative.input` | `octets`, as in edition 1, and `tag`: the queried tag in the form of `tag` above |
-| Accepted result | `outcome` `accept` and `selected`: an array with the selected value as an octet string, or an empty array when the queried tag is absent |
+| Operation | `normative.input` | Accepted result, beside `outcome` `accept` | Expected rejection |
+| --- | --- | --- | --- |
+| `decode` | `octets` | `elements` | `strict` only: `truncated.header.tag`, `truncated.header.length`, or `truncated.value` |
+| `lookup` | `octets`, and `tag`: the queried tag | `selected` | As for `decode` |
+| `encode` | `elements` | `octets` | `strict` only: `unrepresentable.tag` or `unrepresentable.length` |
+| `decode-encode` | `octets` | `octets` | Never. An observed rejection has the reason `round-trip.first-step` or `round-trip.second-step` |
+| `encode-decode` | `elements` | `elements` | The same |
 
-Fixed edition 3 uses the same representation of `normative.configuration` and
-octet strings. Its [strict encoding contract](../fixed/strict-encoding.md)
-defines these members differently:
+- **Guaranteed input.** A `valid-input` decode or lookup has a complete sequence
+  as its `octets`. In a `valid-input` encode, every tag and value length fits its
+  field. A rejection is never expected, and the registry lists no reasons for
+  these requests.
+- **Tags that do not fit.** Only the input of a `strict` encode can have a tag
+  that the configured field cannot hold. It is written in the fewest whole octets
+  that hold it, which are more than the tag width.
 
-| Member | Fixed edition 3 representation |
-| --- | --- |
-| `normative.input` | `elements`: the whole sequence, in the form of `elements` above, without lengths or wire octets |
-| `tag` | As in edition 1 when the configured field can hold the tag; otherwise the fewest whole octets that hold it, which are more than the tag width |
-| Accepted result | `outcome` `accept` and `octets`: the whole encoded sequence as an octet string |
-| Rejected result | `outcome` `reject` and the reason `unrepresentable.tag` or `unrepresentable.length` |
-
-Fixed edition 4 uses the same representation of `normative.configuration`,
-octet strings, tags, and elements as edition 1. Its
-[round-trip contract](../fixed/round-trip.md) defines these members for each
-direction:
-
-| Member | `decode-encode` | `encode-decode` |
-| --- | --- | --- |
-| `normative.input` | `octets`: the whole input as an octet string | `elements`: the whole sequence, in the form of `elements` above |
-| Accepted result | `outcome` `accept` and `octets` | `outcome` `accept` and `elements` |
-| Rejected result | Never expected. An observed rejection has the reason `round-trip.first-step` or `round-trip.second-step` | The same |
-
-Fixed edition 5 uses the same representation of `normative.configuration`,
-`normative.input`, and the accepted result as edition 2. Its
-[valid-input lookup contract](../fixed/valid-input-lookup.md) guarantees that
-`octets` is a complete sequence, so a rejection is never expected, and the
-edition registers no reasons.
-
-Fixed edition 6 uses the same representation of `normative.configuration` and
-`normative.input` as edition 2. Its
-[all-occurrences lookup contract](../fixed/all-occurrences-lookup.md) defines
-these members differently:
-
-| Member | `strict` | `valid-input` |
-| --- | --- | --- |
-| `normative.input.octets` | The whole input, complete or not | The whole input, guaranteed to be a complete sequence |
-| Accepted result | `outcome` `accept` and `selected`: an array with the value of every occurrence of the queried tag, in wire order and with repeated and empty values, or an empty array when the tag is absent | The same |
-| Rejected result | As in edition 1 | Never expected |
-
-Fixed edition 7 uses the same representation of `normative.configuration`,
-`normative.input`, and the accepted result as edition 1. Its
-[valid-input sequence contract](../fixed/valid-input-sequence.md#decode)
-guarantees that `octets` is a complete sequence, so a rejection is never
-expected, and the edition registers no reasons.
-
-Fixed edition 8 uses the same representation of `normative.configuration`,
-`normative.input`, and the accepted result as edition 3. The same contract
-[guarantees](../fixed/valid-input-sequence.md#encode) that every tag and value
-length fits its field. Every tag therefore has two digits for each octet of the
-tag width, a rejection is never expected, and the edition registers no reasons.
+The [Fixed TLV contracts](../fixed/README.md#identity-and-requests) define the
+meaning of each request.
 
 ## Consumer behavior
 
@@ -433,7 +384,7 @@ domain-specific logic, and none of them yields a pass:
 
 | Situation | Consumer result |
 | --- | --- |
-| The `schema` identity is not one the consumer supports | Every check of the case is unsupported; the case is not executed |
+| The snapshot has numbered identities, other schema files than this contract defines, or a schema or document with another identity | The whole snapshot is rejected before a case is selected, as in [old and mixed snapshots](release-scoped-contract.md#old-and-mixed-snapshots). No case is executed or converted |
 | The document is invalid against its schema, the registry, or the collection rules | Every check of the case is unsupported and reported as a Corpus defect; the case is not executed |
 | `standard.ref` or `standard.rules` is not registered, or the adapter does not support it | Unsupported |
 | The adapter does not support the configuration or the request | Unsupported |
@@ -441,10 +392,10 @@ domain-specific logic, and none of them yields a pass:
 | The adapter reports that the input exceeds an implementation limit, or that it cannot perform the request | Unsupported |
 | The implementation crashes, times out, or returns a malformed response | Error |
 
-- **Strict reading.** A consumer validates each document against the case
-  schema that its `schema` identity names, the payload schema that the
-  registry records for its edition, and the registry before it uses any
-  member. It never guesses the meaning of an unknown identity,
+- **Strict reading.** A consumer validates each document only with the schemas
+  of the same snapshot: a case against the case schema and the payload schema
+  that the registry records for its format, and against the registry, before it
+  uses any member. It never guesses the meaning of an unknown identity,
   member, or value, and it never executes a case it cannot fully validate.
 - **Informative content.** A consumer may display `informative` content or
   use its tags for selection, but never for applicability, execution, or
@@ -533,50 +484,38 @@ A case's domain directory is the directory of the normative contract that
 the registry records for its `standard.ref`. A case in one collection never
 refers to a case in another, through `related` or a lifecycle replacement.
 
-Every schema has a versioned identity of the form
-`urn:opentlv:corpus:schema:<name>:<version>`, where `<name>` is a lowercase
-word and `<version>` a positive integer without leading zeros. The schema is
-the file `schemas/<name>-<version>.schema.json`, and its `$id` is the
-identity:
+Every schema has an identity of the form `urn:opentlv:corpus:schema:<name>`,
+where `<name>` is a lowercase word. The schema is the file
+`schemas/<name>.schema.json`, and its `$id` is the identity. Neither has a
+number. `schemas/` contains exactly these files:
 
 | Identity | File | Validates |
 | --- | --- | --- |
-| `urn:opentlv:corpus:schema:case:1` | `schemas/case-1.schema.json` | The common envelope and members of every case, with no reference to any domain |
-| `urn:opentlv:corpus:schema:fixed:1` | `schemas/fixed-1.schema.json` | The domain members of Fixed edition 1 cases: configuration, input, requests, and results |
-| `urn:opentlv:corpus:schema:fixed:2` | `schemas/fixed-2.schema.json` | The domain members of Fixed edition 2 cases: configuration, input with the queried tag, requests, and results |
-| `urn:opentlv:corpus:schema:fixed:3` | `schemas/fixed-3.schema.json` | The domain members of Fixed edition 3 cases: configuration, input sequence, request, and results |
-| `urn:opentlv:corpus:schema:fixed:4` | `schemas/fixed-4.schema.json` | The domain members of Fixed edition 4 cases: configuration, and the input, request, and result of each direction |
-| `urn:opentlv:corpus:schema:fixed:5` | `schemas/fixed-5.schema.json` | The domain members of Fixed edition 5 cases: configuration, input with the queried tag, requests, and results |
-| `urn:opentlv:corpus:schema:fixed:6` | `schemas/fixed-6.schema.json` | The domain members of Fixed edition 6 cases: configuration, input with the queried tag, requests, and results |
-| `urn:opentlv:corpus:schema:fixed:7` | `schemas/fixed-7.schema.json` | The domain members of Fixed edition 7 cases: configuration, input, request, and results |
-| `urn:opentlv:corpus:schema:fixed:8` | `schemas/fixed-8.schema.json` | The domain members of Fixed edition 8 cases: configuration, input sequence, request, and results |
-| `urn:opentlv:corpus:schema:registry:1` | `schemas/registry-1.schema.json` | `registry.json` |
-| `urn:opentlv:corpus:schema:lifecycle:1` | `schemas/lifecycle-1.schema.json` | `lifecycle.json` and `examples/lifecycle.json` |
+| `urn:opentlv:corpus:schema:case` | `schemas/case.schema.json` | The common envelope and members of every case, with no reference to any format |
+| `urn:opentlv:corpus:schema:registry` | `schemas/registry.schema.json` | `registry.json` |
+| `urn:opentlv:corpus:schema:lifecycle` | `schemas/lifecycle.schema.json` | `lifecycle.json` and `examples/lifecycle.json` |
+| `urn:opentlv:corpus:schema:<format>`, one for each registered format | `schemas/<format>.schema.json`, such as `schemas/fixed.schema.json` | The members of a case that the format defines: configuration, input, requests, and results |
 
 A case is validated against two schemas:
 
-- **Case schema.** The schema that `schema` names validates the envelope
+- **Case schema.** It validates the envelope
   and the common members. It requires `configuration` and `input` to be
   objects and an accepted result to have `outcome`, and leaves their
-  domain members to the payload schema. It names no domain or edition.
+  format-specific members to the payload schema. It names no format.
 - **Payload schema.** The schema that the registry records as the
   `payload_schema` of the case's `standard.ref` validates `configuration`,
   `input`, each `request`, and each expected result, and closes them: it
   permits no member that the domain contract does not define.
 
-A case is valid only if it is valid against both. Adding a domain or an
-edition therefore adds a payload schema and a registry entry. It changes
-neither the case schema nor the documents it accepts, so it needs no new
-case schema version. A compatible correction of a payload schema keeps its
-identity. The identity carries the edition number, so an incompatible
-change needs a new edition, as the domain contract defines.
+A case is valid only if it is valid against both. A new format adds a payload
+schema and a registry entry. A new operation of a format extends its contract,
+its payload schema, and its registry entry, and adds no file. Neither changes
+the case schema. The names `case`, `registry`, and `lifecycle` are never format
+names.
 
-A domain's payload schema has the domain's name and edition number, so
-`urn:opentlv:corpus:standard:fixed:1` uses `fixed-1.schema.json`. The names
-`case`, `registry`, and `lifecycle` are therefore never domain names.
-Consumers resolve schema identities to these files in the same Corpus
-release and never fetch a schema over the network. The URNs are names, not
-locations.
+The same identity in two snapshots does not mean that both have the same layout.
+Consumers resolve schema identities to the files of the same snapshot and never
+fetch a schema over the network. The URNs are names, not locations.
 
 ### What the schemas check
 
@@ -592,21 +531,14 @@ the URL is not validated.
 | Schema | Checks |
 | --- | --- |
 | Case | The four top-level members, the normative subject, and `informative`; the grammars of IDs, keys, clause, reason, and capability IDs, tags, contributor identities, dates, HTTPS URLs, SPDX identifiers, and titles; that `expect` has either `result`, or `one_of` with at least two distinct results and `basis`; that a rejected result has exactly `outcome` and a `reason`, and an accepted result no `reason`; that `vector` is present exactly for `published-vector`, and `source` exactly for `imported` and `migrated` |
-| Fixed edition 1 payload | `standard` of Fixed edition 1 with the rule set `flat`; the closed configuration with widths 1 through 8 and both byte orders; canonical lowercase octet strings; the single request `decode`, `strict`, `sequence`; one assertion, without `requires` and without `one_of`; the closed accepted result, with each tag exactly two digits per octet of the configured tag width; and a rejected result with a leaf reason of edition 1 |
-| Fixed edition 2 payload | `standard` of Fixed edition 2 with the rule set `flat`; the configuration and octet strings as in edition 1; the queried tag, exactly two digits per octet of the configured tag width; only `lookup`, `strict` with `first`, `last`, or `any`; at most three assertions, without `requires`; the closed accepted result with at most one selected value; a rejected result with a leaf reason; and `one_of` only for `any`, with the basis `permitted-alternatives` and only results that select a value |
-| Fixed edition 3 payload | `standard` of Fixed edition 3 with the rule set `flat`; the configuration and octet strings as in edition 1; the closed input sequence, with each tag either exactly two digits per octet of the configured tag width, or longer without a leading `00` octet; the single request `encode`, `strict`, `sequence`; one assertion, without `requires` and without `one_of`; the closed accepted result with `octets`; and a rejected result with a leaf reason of edition 3 |
-| Fixed edition 4 payload | `standard` of Fixed edition 4 with the rule set `flat`; the configuration and octet strings as in edition 1; one assertion, without `requires` and without `one_of`; the closed input with either `octets`, which permits only `decode-encode` with a result of `octets`, or `elements`, which permits only `encode-decode` with a result of `elements`; in the input and the result, each tag exactly two digits per octet of the configured tag width, and each value short enough for a length field of one or two octets; and no expected rejection |
-| Fixed edition 5 payload | `standard` of Fixed edition 5 with the rule set `flat`; the configuration, octet strings, queried tag, number of assertions, accepted result, and `one_of` as in edition 2; only `lookup`, `valid-input` with `first`, `last`, or `any`; and no expected rejection. It cannot decide whether the input is a complete sequence, which the [integrity check](integrity.md#collection-rules) does |
-| Fixed edition 6 payload | `standard` of Fixed edition 6 with the rule set `flat`; the configuration, octet strings, and queried tag as in edition 2; only `lookup`, `strict` or `valid-input`, `all`; at most two assertions, without `requires` and without `one_of`; the closed accepted result with any number of selected values; and a rejected result with a leaf reason, only for `strict`. It cannot decide whether the input of a `valid-input` request is a complete sequence, which the integrity check does |
-| Fixed edition 7 payload | `standard` of Fixed edition 7 with the rule set `flat`; the configuration, octet strings, and elements as in edition 1; the single request `decode`, `valid-input`, `sequence`; one assertion, without `requires` and without `one_of`; the closed accepted result; and no expected rejection. It cannot decide whether the input is a complete sequence, which the integrity check does |
-| Fixed edition 8 payload | `standard` of Fixed edition 8 with the rule set `flat`; the configuration and octet strings as in edition 1; the closed input sequence, with each tag exactly two digits per octet of the configured tag width, and each value short enough for a length field of one or two octets; the single request `encode`, `valid-input`, `sequence`; one assertion, without `requires` and without `one_of`; the closed accepted result with `octets`; and no expected rejection. The integrity check decides at every width whether each tag and value length fits |
-| Registry | Every member and entry of the [registry](#registry); payload schema identities, which never use the names `case`, `registry`, or `lifecycle`; contract paths of the form `<domain>/README.md`; namespace IDs; highest serials from 0 through 999999 |
+| Fixed payload | `standard` of Fixed with the rule set `flat`; the closed configuration with widths 1 through 8 and both byte orders; canonical lowercase octet strings; only the 14 registered requests, one operation for all assertions, each request at most once, and no `requires`; the closed input of the operation; the closed accepted result of each request, with at most one selected value except for the view `all`; a rejected result with a leaf reason, only for a `strict` decode, lookup, or encode; `one_of` only for the view `any`, with the basis `permitted-alternatives` and only results that select a value; each tag exactly two digits per octet of the configured tag width, or, in the input of a `strict` encode, longer without a leading `00` octet; and, for a `valid-input` encode and an `encode-decode`, each value short enough for a length field of one or two octets. It cannot decide whether `octets` are a complete sequence, or whether a value fits a wider length field. The [integrity check](integrity.md#collection-rules) decides both for the `valid-input` requests |
+| Registry | Every member and entry of the [registry](#registry); payload schema identities, which never use the names `case`, `registry`, or `lifecycle`; contract paths of the form `<format>/README.md`; the rule sets of each format, and the clauses, reasons, and capabilities of each request; namespace IDs; highest serials from 0 through 999999 |
 | Lifecycle | The members of the log and of each event; the reasons that each event permits, and when a `replacement` is required or not permitted; `revised_digest` exactly for `revise`; `removed_keys` only for a `correction`; `stable` only in the conformance log, with a release of 1.0.0 or higher without a pre-release |
 
 The payload schema applies to the whole case document, so that it can relate
 the configuration to the expected results, and leaves every member that the
-case schema defines to it. Each Fixed payload schema checks the standard
-itself, so it never accepts a case of another edition.
+case schema defines to it. It checks the standard itself, so it never accepts a
+case of another format.
 
 A schema cannot express a rule that compares documents, revisions, or
 array elements, or that depends on the lexical form of the JSON text. Those
@@ -668,10 +600,10 @@ lifecycle log. The case file itself never records a state.
 | `deprecate` | `active` | `deprecated` | Sets the replacement when the reason requires one |
 | `invalidate` | `active` or `deprecated` | `invalid` | Sets the replacement to the one given, or clears it |
 | `reinstate` | `deprecated` | `active` | Clears the replacement |
-| `revise` | `active` or `deprecated` | Unchanged | Records a new definition digest |
+| `revise` | `active` or `deprecated`; with the reason `migration` also `invalid` | Unchanged | Records a new definition digest |
 
-An invalid case is never reinstated or revised. Its correction is a new
-case.
+An invalid case is never reinstated or corrected. Its correction is a new
+case. Only a [migration](#migrations) can change its representation.
 
 ### Lifecycle log
 
@@ -679,7 +611,7 @@ A lifecycle log is a JSON document with these members:
 
 | Member | Content |
 | --- | --- |
-| `schema` | `urn:opentlv:corpus:schema:lifecycle:1` |
+| `schema` | `urn:opentlv:corpus:schema:lifecycle` |
 | `collection` | `conformance` in `lifecycle.json`, or `example` in `examples/lifecycle.json` |
 | `stable` | Only in the conformance log, and only from the [phase boundary](#phase-boundary) on |
 | `events` | The events, in order. Possibly empty |
@@ -711,7 +643,7 @@ Each event has these members, in this order:
 | `invalidate` | `unjustified`: the evidence does not establish an expectation | Not permitted |
 | `reinstate` | `reconsidered`: the deprecation no longer applies | Not permitted |
 | `revise` | `correction`: a reviewed correction of the same subject, only before the phase boundary | Not permitted |
-| `revise` | `migration`: a representation-only change to a new schema version, in any phase | Not permitted |
+| `revise` | `migration`: a representation-only change, in any phase | Not permitted |
 
 Event rules:
 
@@ -814,101 +746,88 @@ After the phase boundary:
 
 ### Migrations
 
-A representation-only migration moves a case to a new case schema version
-without changing its meaning: the same standard, configuration, input,
-requests, clauses, capabilities, and expectations, in the new
-representation. It is permitted in every phase, for active and deprecated
-cases, and is recorded with a `revise` event with the reason `migration`,
-the digests before and after, and its review. A migration always changes
-`schema`; a change that keeps `schema` is not a migration. Invalid cases are
-never migrated.
+A migration changes only the representation of a case and never its meaning. It
+is permitted in every phase and for every state, and meets all of these
+conditions:
+
+1. The change modifies `schemas/case.schema.json` or the payload schema of the
+   format, and the old representation is no longer valid.
+2. One documented transformation produces every new definition from the old one.
+3. The case keeps its ID, its standard, and the meaning of its configuration and
+   input. Its assertions keep their keys, order, requests, clauses, capabilities,
+   and the meaning of the expected results.
+4. Each case has its own `revise` event with the reason `migration`, the digests
+   before and after, and its review.
+5. The release that contains it is a [breaking release](#releases).
+
+An invalid case stays invalid, and only its representation changes. The history
+check verifies what it can compare: the modified schema, the IDs, keys, order,
+requests, clauses, and capabilities, and the digests of the events. Review
+decides whether the meaning stayed the same.
+
+The [transition](release-scoped-contract.md#transition) from the numbered layout
+is a migration of every case. It was made from one parent commit, and its events
+are the mapping from the old to the new digests.
 
 ## Versioning
 
-These identities and versions are independent of each other:
+A Corpus release is the only unit of compatibility:
 
-| Identity or version | Identifies | Changes when |
+| Identity or version | Identifies | Compatibility |
 | --- | --- | --- |
-| Corpus release | An immutable snapshot of the whole repository: schema files, cases, registry, lifecycle logs, and documentation | A release is published |
-| Schema identity | The format and meaning of one kind of document, such as `urn:opentlv:corpus:schema:case:1`, not a file revision | An incompatible change, as defined in [schema compatibility](#schema-compatibility) |
-| Domain edition | A normative contract, such as `urn:opentlv:corpus:standard:fixed:1` | Its normative semantics change, as in [Fixed TLV editions](../fixed/README.md#identity-and-editions) |
+| Signed release tag `v<version>` | An immutable snapshot of the whole repository: schema files, cases, registry, lifecycle logs, and documentation | The version states it, as defined in [releases](#releases) |
+| Full commit SHA | The exact content of a development snapshot | None. Another commit can differ in any way |
+| Schema identity and format reference | A kind of document or a format within one snapshot | None |
+| Descriptor of a check | What is asked, as defined in [operations](#operations) | Its meaning is permanent |
 | Case and check identity, definition digest | One subject and its assertions, and its exact definition | As [identity](#identity), the [digest](#definition-digest), and the [revision rules](#revision-and-phases) define |
 | Consumer and protocol versions | Probe, its adapter protocol, and other consumers | Defined by those projects, not by the Corpus |
 
-None of them implies another. A new schema identity or edition needs no
-particular release version, a release need not change any schema, and the
-[phase boundary](#phase-boundary) changes neither schemas nor editions.
+No Corpus document contains the version or commit of its snapshot. The consumer
+gets the pin from its user, records it in its reports, and states which releases
+or commits it supports. It never derives support from an identity or from a
+successful validation.
 
 ### Releases
 
 A Corpus release is the signed Git release tag of a commit on `main`. The
 tag covers everything in that commit, and it is never moved, deleted, or
-rewritten. Release versions follow Semantic Versioning, with the 0.x policy
-that the release process defines. The release process, its tag enforcement,
-and its publication are defined separately.
+rewritten. Semantic Versioning applies to the whole release:
 
-### Schema compatibility
-
-A schema identity names a data format and its meaning, not the bytes of a
-file. A change to a schema file keeps the identity when it is compatible,
-judged against the contract, the documents that were valid before, and
-consumer behavior:
-
-- **Contract.** It changes no rule of the contract, or it makes the schema
-  enforce a rule that the contract already states.
-- **Earlier documents.** Every document that the contract permits and that
-  the earlier file accepted is still accepted, with the same meaning. Every
-  case, registry, and log in the collection stays valid.
-- **Consumers.** Every existing consumer that supports the identity keeps
-  working: it accepts every document that the new file accepts, and reaches
-  the same applicability, execution, and verdict for every document that
-  both files accept. Being optional does not make a member compatible.
-  Every object is closed, so a strict consumer rejects a member it does not
-  know.
-
-Every other change to which documents are valid or what they mean needs a
-new schema identity, with a new file. A change to the normative semantics of
-a domain needs a new domain edition, which brings its own payload schema.
-
-| Change | Classification | Consequence |
+| Change | 0.x | From 1.0.0 |
 | --- | --- | --- |
-| Formatting, or a clarified `title` or `description` of a schema | Compatible | Same identity; no digest or case ID changes |
-| Rejecting documents that the contract already forbids, such as an ID that ends in an LF | Compatible, if every document in the collection stays valid | Same identity |
-| Accepting documents that the contract permits but the file wrongly rejected | Compatible, if existing consumers accept them, as the contract requires | Same identity |
-| A new member, even an optional `informative` one | Compatible only if every existing consumer accepts it. Strict consumers reject unknown members of closed objects, so it is normally incompatible | Normally a new schema identity |
-| A new required member, a renamed member, a new value format, or a new meaning of an existing value | Incompatible | New schema identity; cases move to it by [migration](#migrations) |
-| A different expected result, rule, request, or reason of a domain | Incompatible | New domain edition |
-| A new edition, namespace, reason, capability, or license | No schema change | Registry addition |
+| Breaking | Minor, with a **Breaking Changes** section in `CHANGELOG.md` | Major, with a **Breaking Changes** section |
+| Compatible addition | Minor | Minor |
+| Compatible fix | Patch | Patch |
 
-- **Digests.** The definition digest covers the `schema` identity, not the
-  schema file. A compatible change to a schema file therefore changes no
-  digest and no case ID. A case that moves to a new schema identity gets a
-  new digest, recorded as a `migration`.
-- **Retention.** A schema version that a case, the registry, or a log in
-  the collection uses, or that a published release uses, stays in
-  `schemas/`. An identity is never reused for another format or meaning.
-- **Review.** No check decides compatibility. A pull request that changes a
-  schema file classifies the change and justifies the classification, and
-  its changelog entry names the schema identity. The schema hooks and the
-  collection rules validate every document against the changed file, and
-  the history rules keep protecting cases, the registry, and the logs.
-- **Baseline.** Version 1 is the approved implementation baseline for Probe
-  and TestLab (#9). Until the first release, integration evidence can refine
-  it in place. Each refinement is classified by these rules; no tool
-  increments a version automatically.
-- **Supported identities.** A consumer supports an explicit set of schema
-  identities and treats every other identity as unsupported.
-- **Registry additions are additive.** New editions, namespaces, reasons,
-  capabilities, and licenses are validated against the registry, not
-  enumerated in the case schema, so adding them needs no new case schema
-  version. A new edition brings its own payload schema, selected through
-  the registry.
-- **New semantics are explicit.** A new kind of request, result, or member
-  needs a new domain edition or a new case schema version. It never changes
-  the meaning of a published definition.
-- **Releases do not decide compatibility.** Whether a consumer can use a
-  case depends on its schema identity and edition, not on the release
-  version.
+A release takes the highest level of its changes. The release process, its tag
+enforcement, and its publication are [defined separately](releasing.md).
+
+### Compatibility of a change
+
+| Change | Level |
+| --- | --- |
+| Another layout, a renamed or removed member, or a new required member | Breaking |
+| A new optional member of a closed object, which a strict consumer rejects | Breaking |
+| A [migration](#migrations) of cases | Breaking |
+| A new format, rule set, request, reason, capability, or license in the registry | Addition |
+| New cases, or a deprecation | Addition |
+| A `correction` of a case in 0.x | Fix |
+| An invalidation, with or without a replacement case | Fix |
+| A schema that now rejects what the contract already forbids, or accepts what it already permits | Fix |
+| Clarified documentation, titles, or descriptions | Fix |
+| Another meaning of a descriptor, clause, or reason | Never permitted |
+| A deleted case, a reused ID, or a changed event | Never permitted |
+
+- **Review.** No check decides the level. The pull request states and justifies
+  it. The schema hooks and the collection rules validate every document against
+  the changed files, and the history rules protect cases, the registry, and the
+  logs.
+- **Digests.** The definition digest covers neither the schema files nor the
+  release. If only the release changes, every case keeps its digest.
+- **No old schemas.** `schemas/` holds only the current files. Earlier ones stay
+  available at their tags and commits.
+- **Changed results.** A fix can change the results of an implementation, so the
+  changelog lists the ID of every corrected or invalidated case.
 
 ## Registry
 
@@ -918,8 +837,8 @@ campaigns, runner settings, or adapter configuration.
 
 | Member | Entries |
 | --- | --- |
-| `schema` | `urn:opentlv:corpus:schema:registry:1` |
-| `standards` | Each edition: `ref`, `title`, `contract` (the repository path of its normative contract), `payload_schema` (the identity of its payload schema), `rules`, `requests`, `clauses`, `reasons`, and `capabilities` |
+| `schema` | `urn:opentlv:corpus:schema:registry` |
+| `standards` | Each format: `ref`, `title`, `contract` (the repository path of its normative contract), `payload_schema` (the identity of its payload schema), and `rules`. Each entry of `rules` is a rule set with its `id` and its `requests`. Each request has `operation`, `strictness`, `view`, and its own `clauses`, `reasons`, and `capabilities` |
 | `namespaces` | Each namespace: `id`, `collection`, `purpose`, `standards` (the permitted `ref` and `rules` pairs), `highest_serial`, and `status` (`open` or `closed`) |
 | `reasons` | Each rejection reason: `id`, `parent` (omitted for a root), and `description` |
 | `capabilities` | Each capability: `id` and `description` |
@@ -927,28 +846,25 @@ campaigns, runner settings, or adapter configuration.
 
 - **Reasons.** A reason ID is one or more dot-separated segments with the
   grammar of an assertion key. A reason with a parent has the parent's ID
-  followed by one more segment, and the parent is registered. An edition's
-  `reasons` include every ancestor of the reasons it lists.
+  followed by one more segment, and the parent is registered. The `reasons` of a
+  request include every ancestor of the reasons it lists.
 - **Capabilities.** A capability ID has the grammar of an assertion key.
-  An edition lists the capabilities its assertions may require.
+  A request lists the capabilities its assertions may require.
 - **Licenses.** A license is eligible only if it permits redistribution and
   is compatible with the repository license, as described in
   [licensing metadata](licensing.md#third-party-material).
-- **Edition entries.** `requests` lists the permitted request combinations
-  and `clauses` the clause IDs, so that both can be validated without
-  reading the contract text. An edition's `payload_schema`, `rules`,
-  `requests`, `clauses`, `reasons`, and `capabilities` are fixed by the
-  edition and never change once it is registered. A later edition can
-  register a child of an existing reason, for example
-  `truncated.value.payload`, without affecting the earlier edition, whose
-  leaves stay leaves. A new reason or capability for an existing edition
-  needs a new edition.
+- **Lists of a request.** An assertion cites only clauses, expects only leaf
+  reasons, and requires only capabilities of its own request, so that all of them
+  can be validated without reading the contract text. The lists of a registered
+  request never change. Another request can register a child of an existing
+  reason, for example `truncated.value.payload`, and the leaves of this request
+  stay leaves.
 - **Permanence.** No entry is ever removed. An entry's identity and meaning
-  never change: its ID, `parent`, `contract`, an edition's fixed lists
-  above, a namespace's `collection` and `purpose`, and the meaning of a
+  never change: its ID, `parent`, `contract`, `payload_schema`, the lists of a
+  request, a namespace's `collection` and `purpose`, and the meaning of a
   reason or capability. Titles and descriptions may be clarified without
-  changing the meaning. Lists that can grow, such as a namespace's
-  `standards`, only grow.
+  changing the meaning. Formats, rule sets, requests, and a namespace's
+  `standards` can be added and are never removed.
 
 ## Integrity rules
 
@@ -960,10 +876,12 @@ enforce them; they never become runtime or runner code.
 
 Collection rules, for each snapshot:
 
-- Every case validates against the case schema that its `schema` identity
-  names and the payload schema that the registry records for its
-  `standard.ref`. The registry and each lifecycle log validate against the
-  schemas their `schema` identities name.
+- The snapshot has only the identities and schema files of this contract. A
+  numbered identity, a missing or additional schema file, or a wrong `$id`
+  rejects the whole snapshot.
+- Every case validates against the case schema and the payload schema that the
+  registry records for its `standard.ref`. The registry and each lifecycle log
+  validate against their schemas.
 - Each case file meets step 1 of the [definition digest](#definition-digest).
   Its members follow the order of this contract, and its `tags` and
   `related` are in ascending order, as are the `removed_keys` of each event.
@@ -973,9 +891,10 @@ Collection rules, for each snapshot:
 - Case IDs are unique; each case's namespace is registered for its
   collection and permits its `standard`; its serial is at most the
   namespace's highest allocated serial.
-- `standard`, requests, clauses, capabilities, and reasons are registered
-  for the referenced edition; expected reasons are leaves among that
-  edition's `reasons`.
+- The format, rule set, and requests are registered; clauses and capabilities
+  are registered for the request that names them; expected reasons are leaves
+  among the `reasons` of that request.
+- The input has every property that a request of the case guarantees.
 - Assertion keys are unique within each case, and no two assertions have the
   same request and `requires`.
 - No case has an assertion key that a `revise` event of that case lists in
@@ -989,9 +908,9 @@ Collection rules, for each snapshot:
   its REUSE metadata.
 - The registry's reasons form a hierarchy as defined above. Standard refs,
   namespace IDs, reason IDs, capability IDs, and licenses are each unique
-  in the registry. An edition's `payload_schema` has the domain name and
-  edition number of its `ref`, and its `contract` is in that domain's
-  directory.
+  in the registry, as are the rule sets of a format and the requests of a rule
+  set. The `payload_schema` of a format has its name, and its `contract` is in
+  the directory of that name.
 - Each lifecycle log has contiguous `seq` values from 1, permitted
   transitions, bound digests, valid replacements, and a projection whose
   current digests equal the case files' digests.
@@ -1004,8 +923,8 @@ with its trusted base, such as the pull request base:
 - No case file is removed, and no ID changes its subject.
 - Every changed digest has a `revise` event appended in the same change,
   bound to the old and new digests. `correction` is permitted only before
-  the phase boundary; `migration` changes `schema` and removes no
-  assertion.
+  the phase boundary; `migration` needs a changed schema and meets the
+  [conditions](#migrations) that can be compared.
 - The `removed_keys` of each new `revise` event are exactly the keys of the
   base definition that the proposed definition no longer has.
 - Existing events are unchanged, new events follow the last `seq`, and
@@ -1017,10 +936,9 @@ with its trusted base, such as the pull request base:
 - New case IDs use exactly the next serials, and each namespace's
   `highest_serial` grows by the number of new cases. A closed namespace
   never changes.
-- No registry entry is removed or repurposed, and no edition's
-  `payload_schema`, `rules`, `requests`, `clauses`, `reasons`, or
-  `capabilities` change.
-- Invalid cases do not change.
+- No registry entry is removed or repurposed. This includes every rule set and
+  request of a format, and the lists of a request.
+- Invalid cases do not change, except by a migration.
 
 Example cases can be removed or rewritten. Their lifecycle log must still
 satisfy the collection rules against the files in `examples/cases/`.
@@ -1051,10 +969,10 @@ the length field two octets in big-endian order.
 
 ```json
 {
-  "schema": "urn:opentlv:corpus:schema:case:1",
+  "schema": "urn:opentlv:corpus:schema:case",
   "id": "example.case.000001",
   "normative": {
-    "standard": { "ref": "urn:opentlv:corpus:standard:fixed:1", "rules": "flat" },
+    "standard": { "ref": "urn:opentlv:corpus:standard:fixed", "rules": "flat" },
     "configuration": {
       "tag": { "width": 2, "byte_order": "little-endian" },
       "length": { "width": 2, "byte_order": "big-endian" }
@@ -1103,10 +1021,10 @@ it.
 
 ```json
 {
-  "schema": "urn:opentlv:corpus:schema:case:1",
+  "schema": "urn:opentlv:corpus:schema:case",
   "id": "example.case.000002",
   "normative": {
-    "standard": { "ref": "urn:opentlv:corpus:standard:fixed:1", "rules": "flat" },
+    "standard": { "ref": "urn:opentlv:corpus:standard:fixed", "rules": "flat" },
     "configuration": {
       "tag": { "width": 8, "byte_order": "little-endian" },
       "length": { "width": 1, "byte_order": "big-endian" }
@@ -1128,10 +1046,10 @@ it.
 
 ```json
 {
-  "schema": "urn:opentlv:corpus:schema:case:1",
+  "schema": "urn:opentlv:corpus:schema:case",
   "id": "example.case.000003",
   "normative": {
-    "standard": { "ref": "urn:opentlv:corpus:standard:fixed:1", "rules": "flat" },
+    "standard": { "ref": "urn:opentlv:corpus:standard:fixed", "rules": "flat" },
     "configuration": {
       "tag": { "width": 1, "byte_order": "big-endian" },
       "length": { "width": 8, "byte_order": "big-endian" }
@@ -1151,9 +1069,9 @@ it.
 
 ### Several assertions and alternatives
 
-Fixed edition 1 permits one request and no alternatives, so this fragment
-is hypothetical: it is not valid against any registered edition. It shows
-only how the common members combine when an edition defines a second view,
+A Fixed decode permits no alternatives and only the view `sequence`, so this
+fragment is hypothetical: it is not valid against any registered format. It shows
+only how the common members combine when a format defines a second view,
 `first`, a capability, `view-first`, and an implementation-defined choice
 between two results.
 
@@ -1198,59 +1116,66 @@ The canonical form of the [complete case](#complete-case) under step 3 of
 the [digest](#definition-digest) is this single line:
 
 ```text
-{"id":"example.case.000001","normative":{"assertions":[{"clauses":["sequence.layout","element.tag","element.length","element.value","representation.tag"],"expect":{"result":{"elements":[{"tag":"0000","value":""},{"tag":"1234","value":"aa"},{"tag":"1234","value":"bbcc"}],"outcome":"accept"}},"key":"decode","request":{"operation":"decode","strictness":"strict","view":"sequence"}}],"configuration":{"length":{"byte_order":"big-endian","width":2},"tag":{"byte_order":"little-endian","width":2}},"input":{"octets":"0000000034120001aa34120002bbcc"},"standard":{"ref":"urn:opentlv:corpus:standard:fixed:1","rules":"flat"}},"schema":"urn:opentlv:corpus:schema:case:1"}
+{"id":"example.case.000001","normative":{"assertions":[{"clauses":["sequence.layout","element.tag","element.length","element.value","representation.tag"],"expect":{"result":{"elements":[{"tag":"0000","value":""},{"tag":"1234","value":"aa"},{"tag":"1234","value":"bbcc"}],"outcome":"accept"}},"key":"decode","request":{"operation":"decode","strictness":"strict","view":"sequence"}}],"configuration":{"length":{"byte_order":"big-endian","width":2},"tag":{"byte_order":"little-endian","width":2}},"input":{"octets":"0000000034120001aa34120002bbcc"},"standard":{"ref":"urn:opentlv:corpus:standard:fixed","rules":"flat"}},"schema":"urn:opentlv:corpus:schema:case"}
 ```
 
 | Document | Change from the complete case | Definition digest |
 | --- | --- | --- |
-| Complete case | None | `sha256:d9b1d4f77ae609c1ceea8e298c9ebc2818bb70b788bd15b83cfb82269d33febe` |
-| Informative edit | Another title and an added tag | `sha256:d9b1d4f77ae609c1ceea8e298c9ebc2818bb70b788bd15b83cfb82269d33febe` |
-| Reformatted | Top-level members in reverse order, no whitespace | `sha256:d9b1d4f77ae609c1ceea8e298c9ebc2818bb70b788bd15b83cfb82269d33febe` |
-| Clause removed | `representation.tag` removed from `clauses` | `sha256:3709db8a51e8ef7ebcc3a14be0bfb4845fe77ce71efcfb54b3dd63c2ed177f2d` |
-| Subject changed | The last input octet and the last expected value octet changed from `cc` to `cd` | `sha256:e2b7955c2fc270d74d2657d4541657ad37228cfb0b76532d39ad35a355d8d4e9` |
-| `example.case.000002` | Not applicable | `sha256:0ee7d06e6e6200492a9756e47f6d579c07c595036a3d5eb3f55a48f68960138b` |
-| `example.case.000003` | Not applicable | `sha256:18cb32c903251a2020432e4adecd12b8d856b8f7502fe78514b1ec678ef906fe` |
-| `example.case.000004` | Not applicable | `sha256:87d0a5486a777ee3f23b5f30af57fdbd5416be3e84bf8190fc433ec380d62b67` |
-| `example.case.000005` | Not applicable | `sha256:69e30dc7905ec1d006ecc158106c521e376feca7e440a3ce19bdd2190c5efbe6` |
-| `example.case.000006` | Not applicable | `sha256:e8f1ffaf1323fff5638ee3fc9bd863ad2e4c21743dabcf9f2f26ba8749f9f565` |
-| `example.case.000007` | Not applicable | `sha256:3cdd22d3415856194fd376e4225109458cb11f6eb98c8adcf5a5b05ebc10e683` |
-| `example.case.000008` | Not applicable | `sha256:606a0547c4cb0d2b213a748a77fa9d09c95e31f697364e3923899a7654a53ee7` |
-| `example.case.000009` | Not applicable | `sha256:44ac2e84ff7690cb9e4aac75b6b11bb4967593a19c6789803b592f4862f4598f` |
-| `example.case.000010` | Not applicable | `sha256:8b124c0e0a23cbe8667b5d9cc73d1515221728c1aeff4fab4cb82d3f0177690f` |
-| `example.case.000011` | Not applicable | `sha256:bf8e6f9259fe68a14ce940c7a391e01271a57e10a07cc7d1fddb66169325e755` |
-| `example.case.000012` | Not applicable | `sha256:0bdff73a3b232748c31b4ab53aade7a219ea71a7e6bf1a91939b6d33306b27e6` |
+| Complete case | None | `sha256:b409eb4522ccd9bf53000b27fbec8bac1802c963555dba9f3a3b7ca830be0163` |
+| Informative edit | Another title and an added tag | `sha256:b409eb4522ccd9bf53000b27fbec8bac1802c963555dba9f3a3b7ca830be0163` |
+| Reformatted | Top-level members in reverse order, no whitespace | `sha256:b409eb4522ccd9bf53000b27fbec8bac1802c963555dba9f3a3b7ca830be0163` |
+| Clause removed | `representation.tag` removed from `clauses` | `sha256:608d7806040c07a4a9a94a3f1b9670b3fc49514e36f3e87e3212c75edb18bc45` |
+| Subject changed | The last input octet and the last expected value octet changed from `cc` to `cd` | `sha256:e0536763368586c89e4a0a245b0f5e9d949607ab3ddfb3f80e1da33471d23aee` |
+| `example.case.000002` | Not applicable | `sha256:a91ec2827b83c82722269503debb5dbe3afe7e9d10e69cb9682a8da15ea6a6b5` |
+| `example.case.000003` | Not applicable | `sha256:38156e78f38fbfdc541acca650ca680ad3e242878f2de1977cccce5e9c5921d1` |
+| `example.case.000004` | Not applicable | `sha256:981cfad253ae3ebdcdc6ea769820c537f5cd86109ba6bb2f11512bb5931a0c9d` |
+| `example.case.000005` | Not applicable | `sha256:2de756dc9bff02dd4b7dbe75730ba6bed576350e640a8614f3e3c91953c71958` |
+| `example.case.000006` | Not applicable | `sha256:e4a8e858094a70cba697afb3cdfd18042b06bef3e7a19ec805d2c061e0bd8028` |
+| `example.case.000007` | Not applicable | `sha256:df6da49e838608f4e9c47785d587422e6c707d5e1fbf668b56180b96f2c37f22` |
+| `example.case.000008` | Not applicable | `sha256:233946d202d56ae973a81bc7b07eca0100a63def69463e427a05e0125cc95928` |
+| `example.case.000009` | Not applicable | `sha256:ffd61546125be694ef902d9517afec9dbe43d704aac09311c70ff25600f723e9` |
+| `example.case.000010` | Not applicable | `sha256:4d1d250e340a697b6298b4e25c9cdb8c837173fd1c151ddb1e09ede531e47958` |
+| `example.case.000011` | Not applicable | `sha256:e76ab3755db52a4266edcbb2060c1e239d278117939756e0d23f28df7c282d65` |
+| `example.case.000012` | Not applicable | `sha256:e53b2d7a5610d67914d63fb7fcaed37660a4e4e75ceea976783f18d9a6905486` |
 
 A document with a duplicate member name, a number such as `1.0`, `NaN`, or
 9007199254740992 (2^53) has no digest: step 1 rejects it.
 
 ### Registry
 
-`registry.json` started with these entries. The example namespace's highest
-allocated serial counts the three examples above. Later changes only added to
-it: Fixed editions 2 to 8, their permissions in both namespaces, the
-`unrepresentable` reasons of edition 3, the `round-trip` reasons of edition 4,
-and new serials.
+This excerpt of `registry.json` shows one of the 14 registered requests of Fixed.
+The omitted requests, reasons, and serials have the same form.
 
 ```json
 {
-  "schema": "urn:opentlv:corpus:schema:registry:1",
+  "schema": "urn:opentlv:corpus:schema:registry",
   "standards": [
     {
-      "ref": "urn:opentlv:corpus:standard:fixed:1",
-      "title": "Fixed TLV, edition 1",
+      "ref": "urn:opentlv:corpus:standard:fixed",
+      "title": "Fixed TLV",
       "contract": "fixed/README.md",
-      "payload_schema": "urn:opentlv:corpus:schema:fixed:1",
-      "rules": ["flat"],
-      "requests": [{ "operation": "decode", "strictness": "strict", "view": "sequence" }],
-      "clauses": [
-        "configuration.tag", "configuration.length",
-        "element.layout", "element.tag", "element.length", "element.value",
-        "sequence.layout", "sequence.empty",
-        "decode.subject", "decode.accept", "decode.reject",
-        "representation.octets", "representation.tag", "representation.result"
-      ],
-      "reasons": ["truncated", "truncated.header", "truncated.header.tag", "truncated.header.length", "truncated.value"],
-      "capabilities": []
+      "payload_schema": "urn:opentlv:corpus:schema:fixed",
+      "rules": [
+        {
+          "id": "flat",
+          "requests": [
+            {
+              "operation": "decode",
+              "strictness": "strict",
+              "view": "sequence",
+              "clauses": [
+                "configuration.tag", "configuration.length",
+                "element.layout", "element.tag", "element.length", "element.value",
+                "sequence.layout", "sequence.empty",
+                "decode.subject", "decode.accept", "decode.reject",
+                "representation.octets", "representation.tag", "representation.result"
+              ],
+              "reasons": ["truncated", "truncated.header", "truncated.header.tag", "truncated.header.length", "truncated.value"],
+              "capabilities": []
+            }
+          ]
+        }
+      ]
     }
   ],
   "namespaces": [
@@ -1258,16 +1183,16 @@ and new serials.
       "id": "fixed.flat",
       "collection": "conformance",
       "purpose": "Fixed TLV cases with the flat rule set",
-      "standards": [{ "ref": "urn:opentlv:corpus:standard:fixed:1", "rules": "flat" }],
-      "highest_serial": 0,
+      "standards": [{ "ref": "urn:opentlv:corpus:standard:fixed", "rules": "flat" }],
+      "highest_serial": 1173,
       "status": "open"
     },
     {
       "id": "example.case",
       "collection": "example",
       "purpose": "Examples and fixtures. Never conformance data",
-      "standards": [{ "ref": "urn:opentlv:corpus:standard:fixed:1", "rules": "flat" }],
-      "highest_serial": 3,
+      "standards": [{ "ref": "urn:opentlv:corpus:standard:fixed", "rules": "flat" }],
+      "highest_serial": 12,
       "status": "open"
     }
   ],
@@ -1286,12 +1211,14 @@ and new serials.
 ### Lifecycle log
 
 This example log records a correction of the complete case, from an earlier
-definition without `representation.tag` in its clauses (the "clause
-removed" digest above), and the retirement of `example.case.000003`.
+definition without `representation.tag` in its clauses, the retirement of
+`example.case.000003`, and the [migration](#migrations) of the complete case. The
+log in `examples/lifecycle.json` has such a migration for each of the 12 example
+cases.
 
 ```json
 {
-  "schema": "urn:opentlv:corpus:schema:lifecycle:1",
+  "schema": "urn:opentlv:corpus:schema:lifecycle",
   "collection": "example",
   "events": [
     {
@@ -1315,31 +1242,43 @@ removed" digest above), and the retirement of `example.case.000003`.
       "detail": "Kept only to show a deprecated case.",
       "actor": "example-author",
       "review": { "status": "self-reviewed", "reviewers": ["example-author"], "date": "2026-12-12" }
+    },
+    {
+      "seq": 3,
+      "event": "revise",
+      "case": "example.case.000001",
+      "digest": "sha256:d9b1d4f77ae609c1ceea8e298c9ebc2818bb70b788bd15b83cfb82269d33febe",
+      "revised_digest": "sha256:b409eb4522ccd9bf53000b27fbec8bac1802c963555dba9f3a3b7ca830be0163",
+      "reason": "migration",
+      "detail": "Representation-only transition to the release-scoped contract from parent cdae3e72d27352200f5e15d0036792328e6eb1a9.",
+      "actor": "example-author",
+      "review": { "status": "self-reviewed", "reviewers": ["example-author"], "date": "2026-12-29" },
+      "reference": "https://github.com/OpenTLV/opentlv-corpus/issues/123"
     }
   ]
 }
 ```
 
-The projection of this log:
+The projection of `examples/lifecycle.json`:
 
 | Case | State | Current digest | Earlier digests |
 | --- | --- | --- | --- |
-| `example.case.000001` | `active` | `sha256:d9b1d4f7...` | `sha256:3709db8a...`, superseded by a correction |
-| `example.case.000002` | `active` | `sha256:0ee7d06e...` | None |
-| `example.case.000003` | `deprecated` | `sha256:18cb32c9...` | None |
-| `example.case.000004` | `active` | `sha256:87d0a548...` | None |
-| `example.case.000005` | `active` | `sha256:69e30dc7...` | None |
-| `example.case.000006` | `active` | `sha256:e8f1ffaf...` | None |
-| `example.case.000007` | `active` | `sha256:3cdd22d3...` | None |
-| `example.case.000008` | `active` | `sha256:606a0547...` | None |
-| `example.case.000009` | `active` | `sha256:44ac2e84...` | None |
-| `example.case.000010` | `active` | `sha256:8b124c0e...` | None |
-| `example.case.000011` | `active` | `sha256:bf8e6f92...` | None |
-| `example.case.000012` | `active` | `sha256:0bdff73a...` | None |
+| `example.case.000001` | `active` | `sha256:b409eb45...` | `sha256:d9b1d4f7...`, equivalent; `sha256:3709db8a...`, superseded by a correction |
+| `example.case.000002` | `active` | `sha256:a91ec282...` | `sha256:0ee7d06e...`, equivalent |
+| `example.case.000003` | `deprecated` | `sha256:38156e78...` | `sha256:18cb32c9...`, equivalent |
+| `example.case.000004` | `active` | `sha256:981cfad2...` | `sha256:87d0a548...`, equivalent |
+| `example.case.000005` | `active` | `sha256:2de756dc...` | `sha256:69e30dc7...`, equivalent |
+| `example.case.000006` | `active` | `sha256:e4a8e858...` | `sha256:e8f1ffaf...`, equivalent |
+| `example.case.000007` | `active` | `sha256:df6da49e...` | `sha256:3cdd22d3...`, equivalent |
+| `example.case.000008` | `active` | `sha256:233946d2...` | `sha256:606a0547...`, equivalent |
+| `example.case.000009` | `active` | `sha256:ffd61546...` | `sha256:44ac2e84...`, equivalent |
+| `example.case.000010` | `active` | `sha256:4d1d250e...` | `sha256:8b124c0e...`, equivalent |
+| `example.case.000011` | `active` | `sha256:e76ab375...` | `sha256:bf8e6f92...`, equivalent |
+| `example.case.000012` | `active` | `sha256:e53b2d7a...` | `sha256:0bdff73a...`, equivalent |
 
 A report of `example.case.000001/decode` at `sha256:3709db8a...` is
-annotated as superseded by a correction; a report at `sha256:d9b1d4f7...`
-is current.
+annotated as superseded by a correction. A report at `sha256:d9b1d4f7...` is
+equivalent to the current definition, and one at `sha256:b409eb45...` is current.
 
 ## Decisions
 
@@ -1347,19 +1286,19 @@ These decisions were open in #6 and are selected by this contract:
 
 | Decision | Selected | Not selected, and why |
 | --- | --- | --- |
-| Redundant assertions | No two assertions with the same request and `requires`; one assertion per Fixed edition 1 case | Repeated identical checks, which would count the same behavior twice |
+| Redundant assertions | No two assertions with the same request and `requires`; at most one assertion for each request of a Fixed case | Repeated identical checks, which would count the same behavior twice |
 | Contributor identity | GitHub account logins | Names or email addresses, which cannot be compared reliably for review independence and expose personal data |
-| Schema version form | One integer per identity; a compatible correction or extension keeps the identity, and every incompatible change gets a new one (#9) | Minor versions for additive members, which strict producers and closed objects cannot express safely |
-| Schema compatibility | Reviewed for each change against the contract, earlier documents, and consumer behavior (#9) | A byte-for-byte freeze of schema files, which turns editorial and compatible validation fixes into new identities and migrations; an automated compatibility check, which cannot judge meaning |
-| Registered values | Validated against the registry, not enumerated in schemas | Enumerations in schemas, which would need a new schema version for every new reason, capability, or edition |
-| Edition entries | The registry lists each edition's requests and clause IDs, and an edition's lists never change | Clause IDs only in the contract text, which checks cannot read; a global leaf test, which a new child reason would break for earlier cases |
-| Payload schema selection | Through the registry's `payload_schema`; the case schema names no domain | A case schema that references each domain, which would need a new case schema version for every domain or edition |
+| Unit of compatibility | The Corpus release, with Semantic Versioning (#121) | Numbers for each schema and format, which made consumers track several versions and needed a new schema file for each operation |
+| Schema files | One current file for each kind of document and format, `schemas/<name>.schema.json`, with the identity as `$id` (#121) | Old schemas kept beside the current ones; network-resolvable URLs, which would make consumers depend on a host |
+| Compatibility of a change | Reviewed for each change against the contract, earlier documents, and consumer behavior | An automated check, which cannot judge meaning |
+| Registered values | Validated against the registry, not enumerated in the case schema | Enumerations in the case schema, which would need a change for every new reason, capability, or request |
+| Lists for each request | The registry lists the clauses, reasons, and capabilities of each request, and they never change (#121) | One list for each format, which would accept a decode that expects `unrepresentable.tag`; a global leaf test, which a new child reason would break for earlier cases |
+| Payload schema selection | Through the registry's `payload_schema`; the case schema names no format | A case schema that references each format |
 | Removed assertion keys | Listed in `removed_keys` of the `revise` event | Git history alone, which a comparison with the pull request base cannot see |
 | Invalid documents | Unsupported and reported as a Corpus defect | Error, which the architecture reserves for failed execution |
-| `revise` reasons | `correction` (0.x only) and `migration` (schema change only) | One `revise` reason, which could not tell an equivalent definition from a corrected one in historical results |
+| `revise` reasons | `correction` (0.x only) and `migration` (change of representation only) | One `revise` reason, which could not tell an equivalent definition from a corrected one in historical results |
 | Phase boundary | `stable` in the conformance log, with the release and the last 0.x `seq`, added in a change without events | A date or a tag alone, which do not say which events precede the boundary |
-| Namespaces | `fixed.flat` for Fixed conformance cases and `example.case` for examples | A namespace per edition, which would put taxonomy into IDs |
-| Schema files | `schemas/<name>-<version>.schema.json` with the identity as `$id` | Network-resolvable URLs, which would make consumers depend on a host |
+| Namespaces | `fixed.flat` for Fixed conformance cases and `example.case` for examples | A namespace for each request, which would put taxonomy into IDs |
 | Examples and history | The example log satisfies the collection rules only | History rules for examples, which the architecture allows to be rewritten |
 
 ## Limitations
@@ -1372,25 +1311,18 @@ These decisions were open in #6 and are selected by this contract:
   correction keeps the subject and purpose of its case or whether the
   evidence establishes an expectation. Review decides both; see the
   [limitations of the checks](integrity.md#limitations).
-- The release process defines the release version policy.
-- Only the strict decode of Fixed edition 1, the strict
-  [keyed lookup](../fixed/keyed-lookup.md) of Fixed edition 2, the
-  [strict encoding](../fixed/strict-encoding.md) of Fixed edition 3, the
-  [round trips](../fixed/round-trip.md) of Fixed edition 4, the
-  [lookup on guaranteed valid input](../fixed/valid-input-lookup.md) of Fixed
-  edition 5, the
-  [lookup of all occurrences](../fixed/all-occurrences-lookup.md) of Fixed
-  edition 6, and the
-  [decode and encode on guaranteed valid input](../fixed/valid-input-sequence.md)
-  of Fixed editions 7 and 8 exist. Typed values and lenient operations are not
+- Only the 14 requests of the [Fixed TLV contracts](../fixed/README.md) exist.
+  Typed values and lenient operations are not
   defined, and no case can request them.
+- One migration event for each case makes the conformance log large. It is about
+  0.8 MB, and the repository limits a file to 1 MiB, so another migration of all
+  cases needs a decision about the log first.
 - No schema or check compares the expectations of one case with each other or
   with its input, for example that every lookup view rejects an incomplete
   input, that an encode expects a rejection exactly when a field cannot
   hold its integer, or that a round trip expects its input. Review of the
-  oracle decides that. For the `valid-input` requests of editions 5, 6, and
-  7, a check verifies that the input is complete, and for edition 8 that every
-  tag and length fits, but not that the selected values, the elements, or the
-  octets are correct.
+  oracle decides that. For the `valid-input` requests, a check verifies that the
+  input is complete, or that every tag and length fits, but not that the selected
+  values, the elements, or the octets are correct.
 
 [RFC 8785]: https://www.rfc-editor.org/rfc/rfc8785

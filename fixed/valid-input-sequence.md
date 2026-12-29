@@ -28,9 +28,9 @@ Fixed TLV standard, the decode in #106 and the encode in #107:
 
 | Registry entry | Decode | Encode |
 | --- | --- | --- |
-| `normative.standard.ref` | `urn:opentlv:corpus:standard:fixed:7` | `urn:opentlv:corpus:standard:fixed:8` |
+| `normative.standard.ref` | `urn:opentlv:corpus:standard:fixed` | `urn:opentlv:corpus:standard:fixed` |
 | `normative.standard.rules` | `flat` | `flat` |
-| Payload schema | `urn:opentlv:corpus:schema:fixed:7` | `urn:opentlv:corpus:schema:fixed:8` |
+| Payload schema | `urn:opentlv:corpus:schema:fixed` | `urn:opentlv:corpus:schema:fixed` |
 | Requests | `decode`, `valid-input`, `sequence` | `encode`, `valid-input`, `sequence` |
 | Reasons and capabilities | None | None |
 

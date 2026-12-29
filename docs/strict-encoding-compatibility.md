@@ -26,7 +26,7 @@ The common envelope expresses encoding without a change:
 | Which implementations a check applies to | The registered request, which an adapter declares |
 
 The changes are additions, as
-[schema compatibility](test-case-contract.md#schema-compatibility) defines:
+[schema compatibility](test-case-contract.md#compatibility-of-a-change) defines:
 
 | Item | Change |
 | --- | --- |

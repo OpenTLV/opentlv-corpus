@@ -66,7 +66,7 @@ class ConsistencyError(ValueError):
 
 
 class Request(NamedTuple):
-    """A request descriptor. It names no edition and no schema."""
+    """A request descriptor. It identifies the meaning of a check."""
 
     format: str
     rules: str
@@ -449,7 +449,6 @@ def read_checks(documents):
     for document in documents:
         normative = document["normative"]
         standard = normative["standard"]
-        # Only this statement depends on how a case names its format.
         match = integrity.STANDARD_REF.fullmatch(standard["ref"])
         if match is None:
             raise ConsistencyError(f"{document['id']}: unknown standard {standard['ref']!r}")
