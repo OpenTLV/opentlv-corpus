@@ -111,19 +111,15 @@ implementation.
 
 Use a release tag or a full commit SHA, never a moving branch. A Corpus release is the
 only unit of compatibility: schemas and formats have no version numbers of their own.
-These snapshots were checked with the Probe version next to them:
-
-| Corpus | Probe | Requests |
-| --- | --- | --- |
-| [`v0.2.0`][release], the latest release | `v0.1.0` | Strict decode of Fixed TLV |
-| Commit [`14f10bf`][snapshot] | Commit [`45acf36`][probe-pin] | All requests on this page |
+Each consumer states which snapshots it can read. For Probe, see its
+[upgrade guide](https://github.com/OpenTLV/opentlv-probe/blob/main/docs/release-scoped-upgrade.md).
 
 ```sh
 git clone https://github.com/OpenTLV/opentlv-corpus.git
 git -C opentlv-corpus checkout --detach 14f10bf13398fb57ebf9b89c64d29a5c6ab43601
 ```
 
-The two snapshots have different file layouts. The change is breaking for every
+`v0.2.0` and this commit have different file layouts. The change is breaking for every
 consumer: follow the [migration guide](docs/migration-0.3.0.md), or keep your pins.
 
 ### Run with Probe
@@ -254,4 +250,3 @@ carries SPDX copyright and license metadata, as described in
 [security policy]: https://github.com/OpenTLV/opentlv-corpus/security/policy
 [release]: https://github.com/OpenTLV/opentlv-corpus/tree/v0.2.0
 [snapshot]: https://github.com/OpenTLV/opentlv-corpus/tree/14f10bf13398fb57ebf9b89c64d29a5c6ab43601
-[probe-pin]: https://github.com/OpenTLV/opentlv-probe/tree/45acf36b596d3ef0c4b5e8357dbc1f8d72c0750f
