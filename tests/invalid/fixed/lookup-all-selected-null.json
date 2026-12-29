@@ -1,0 +1,96 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case",
+  "id": "example.case.900600",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:fixed",
+      "rules": "flat"
+    },
+    "configuration": {
+      "tag": {
+        "width": 1,
+        "byte_order": "big-endian"
+      },
+      "length": {
+        "width": 1,
+        "byte_order": "big-endian"
+      }
+    },
+    "input": {
+      "octets": "1001cd2001ee1001ab20001000",
+      "tag": "10"
+    },
+    "assertions": [
+      {
+        "key": "lookup-all-strict",
+        "request": {
+          "operation": "lookup",
+          "strictness": "strict",
+          "view": "all"
+        },
+        "clauses": [
+          "lookup.accept",
+          "lookup.match",
+          "lookup.all",
+          "representation.selected-all"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "selected": null
+          }
+        }
+      },
+      {
+        "key": "lookup-all-valid-input",
+        "request": {
+          "operation": "lookup",
+          "strictness": "valid-input",
+          "view": "all"
+        },
+        "clauses": [
+          "valid-input.accept-all",
+          "lookup.match",
+          "lookup.all",
+          "representation.selected-all"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "selected": [
+              "cd",
+              "ab",
+              ""
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Interleaved tags with values that are not sorted",
+    "tags": [
+      "all-occurrences",
+      "keyed-lookup",
+      "valid-input"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "The input is the complete elements 10 01 cd, 20 01 ee, 10 01 ab, 20 00, and 10 00. The occurrences of tag 0x10 have the values cd, ab, and an empty value, in this order.",
+      "review": {
+        "status": "peer-reviewed",
+        "reviewers": [
+          "example-reviewer"
+        ],
+        "date": "2026-12-28"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "example-author"
+      ],
+      "license": "MIT"
+    }
+  }
+}

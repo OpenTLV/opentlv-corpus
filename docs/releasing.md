@@ -21,7 +21,7 @@ whole tree of the commit:
 
 | Path | Role in the release |
 | --- | --- |
-| `schemas/` | The versioned schemas that the released documents use |
+| `schemas/` | The schemas of the released documents |
 | `<domain>/`, such as `fixed/` | The normative domain contracts and the conformance cases |
 | `registry.json` and `lifecycle.json` | The shared registry and the conformance lifecycle log |
 | `docs/` | The universal test case contract, the architecture, and the integrity rules |
@@ -48,9 +48,9 @@ tag v<version>
 
 The release version is the full [SemVer 2.0.0] version of the first dated
 `CHANGELOG.md` section, without the `v`. The Release body is that section,
-prepared by the organization changelog CLI. Release versions are
-independent of schema identities, domain editions, and case identities,
-as [versioning](test-case-contract.md#versioning) describes.
+prepared by the organization changelog CLI. The release version is the only
+statement about compatibility, as
+[versioning](test-case-contract.md#versioning) describes.
 
 ## Release workflow
 

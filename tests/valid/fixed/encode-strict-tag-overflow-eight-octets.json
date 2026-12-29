@@ -1,0 +1,72 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case",
+  "id": "example.case.900308",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:fixed",
+      "rules": "flat"
+    },
+    "configuration": {
+      "tag": {
+        "width": 8,
+        "byte_order": "little-endian"
+      },
+      "length": {
+        "width": 1,
+        "byte_order": "big-endian"
+      }
+    },
+    "input": {
+      "elements": [
+        {
+          "tag": "010000000000000000",
+          "value": ""
+        }
+      ]
+    },
+    "assertions": [
+      {
+        "key": "encode",
+        "request": {
+          "operation": "encode",
+          "strictness": "strict",
+          "view": "sequence"
+        },
+        "clauses": [
+          "representation.overflow",
+          "encode.reject"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "reject",
+            "reason": "unrepresentable.tag"
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Smallest tag that an eight-octet field cannot hold",
+    "tags": [
+      "strict-encoding"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "The tag 2^64 needs nine octets.",
+      "review": {
+        "status": "peer-reviewed",
+        "reviewers": [
+          "example-reviewer"
+        ],
+        "date": "2026-12-28"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "example-author"
+      ],
+      "license": "MIT"
+    }
+  }
+}

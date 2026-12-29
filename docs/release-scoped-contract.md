@@ -9,12 +9,10 @@ This document defines how the Corpus stops numbering its schemas and formats. A
 Corpus release becomes the only unit of compatibility, each kind of document and
 each format has one current schema, and a check is identified by what it asks.
 
-**Status.** Defined (#121), not in effect yet. The
-[universal test case contract](test-case-contract.md) and the numbered schemas
-apply until one change moves the schemas, the tools, and all data together (#122,
-#123). That change is called the *transition* below. It moves these rules into the
-universal contract. Until then, no new numbered schema or edition is added. A new
-format, such as BER (#40), starts with the model defined here.
+**Status.** Defined (#121) and in effect (#122, #123). One change moved the schemas,
+the tools, and all data together. That change is called the *transition* below. The
+[universal test case contract](test-case-contract.md) contains the resulting rules.
+This document keeps the reasons, the examples, and the definition of the transition.
 
 The model has no aliases, no second loader, and no other version counter. A
 snapshot has either the old layout or the new one.
@@ -559,8 +557,8 @@ The transition replaces these parts of the
 | Versioning and schema compatibility, including the retention of schemas | [Releases and compatibility](#releases-and-compatibility) |
 | Registry: edition entries | [Registry](#registry) |
 
-The part about editions in the [Fixed TLV contract](../fixed/README.md#identity-and-editions)
-is replaced by [request identity](#request-identity). Its rules and clauses stay.
+[Identity and requests](../fixed/README.md#identity-and-requests) replaced the part about
+editions in the Fixed TLV contract. Its rules and clauses stayed.
 
 ## Limits
 

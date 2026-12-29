@@ -72,7 +72,7 @@ the [baseline](#baseline):
   contradiction with its relation, both checks, code, and location, and the command
   has to fail. Together, the variants alter every request, and cover every
   relation and every code.
-- **Negative controls.** Other titles, tags, related cases, and edition numbers
+- **Negative controls.** Other titles, tags, and related cases
   change nothing. Another spelling of the configuration gives fewer pairs and no
   contradiction.
 - **Order.** The report stays the same if the cases are read in another order.
@@ -120,16 +120,13 @@ A check is classified by its *request descriptor* alone:
 | Rule set | `normative.standard.rules` | `flat` |
 | Operation, strictness, view | `request` of the assertion | `lookup`, `strict`, `any` |
 
-The number of an edition and the ID of a schema are not part of the descriptor.
-Today, each Fixed descriptor is registered by exactly one edition. With one
-current schema for each format (#102), only the way to read the format changes.
-The descriptors, relations, and identifiers below stay the same.
+The digest of a case and the identity of its schema are not part of the descriptor.
+The [transition](release-scoped-contract.md#transition) to one current schema for each
+format therefore changed no descriptor, relation, or identifier. It kept every case
+and expected result, so all counts of the [baseline](#baseline) stay the same.
 
 In the script, one statement of `read_checks` reads the format from
-`normative.standard`. In its tests, only the synthetic cases name editions. The
-migration in #102 has to change these two places, and to record the
-[baseline](#baseline) for the migrated snapshot. If it keeps every case and
-expected result, the counts stay the same.
+`normative.standard`.
 
 A descriptor has one meaning. A request with another meaning needs another
 descriptor before its expectations can be compared.
@@ -582,7 +579,7 @@ This section is informative.
 
 | Decision | Selected | Not selected, and why |
 | --- | --- | --- |
-| How checks are classified | Format, rule set, operation, strictness, and view | The edition or schema number, which would need a second model after #102 |
+| How checks are classified | Format, rule set, operation, strictness, and view | The schema identity or an edition number, which do not say what a check asks |
 | How counterparts are found | The exact configuration and input | `related` links, serials, or digests, which are optional, depend on allocation, or also cover other content |
 | Configuration spelling at the width 1 | Different subjects | Treating both byte orders as equal, which would hide that a spelling has no counterpart |
 | Number of differences in a relation | The operation or the strictness | Every combination, which would add 8 `decode-lookup` relations and report one wrong expectation several more times |

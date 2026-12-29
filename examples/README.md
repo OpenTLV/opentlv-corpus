@@ -24,7 +24,9 @@ strict and on valid input.
 `example.case.000011` requests the
 [valid-input decode](../fixed/valid-input-sequence.md) of edition 7, and
 `example.case.000012` the encode of the same sequence, of edition 8. The
-[example lifecycle log](lifecycle.json) shows a revision and a deprecation.
+[example lifecycle log](lifecycle.json) shows a correction, a deprecation, and the
+migration of every example case. The edition numbers are
+[former names](../fixed/README.md#identity-and-requests) for groups of requests.
 
 The registry counts these cases in the namespace's highest allocated
 serial. The example collection follows the document and collection rules.

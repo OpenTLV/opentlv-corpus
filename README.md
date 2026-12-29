@@ -73,8 +73,10 @@ pinned revision, targets, limits, and reviews. The valid-input encode cases of e
 there too, and
 [valid-input encode coverage](docs/valid-input-encode-coverage.md) records their
 pinned revision, targets, limits, and reviews.
-The [release-scoped contract](docs/release-scoped-contract.md) defines the planned
-replacement of numbered schemas and editions, which is not in effect yet.
+Schemas and formats have no numbers. A Corpus release is the only unit of
+compatibility, and the [release-scoped contract](docs/release-scoped-contract.md)
+explains this model. The edition numbers above are
+[former names](fixed/README.md#identity-and-requests) for groups of requests.
 [Expectation consistency](docs/expectation-consistency.md) defines when the
 expected results of different checks are compared and how contradictions and gaps
 are reported, and `scripts/consistency.py` checks this for decode, lookup, encode,
@@ -90,7 +92,7 @@ Markdown, and licensing metadata, with the same checks in continuous integration
 | --- | --- |
 | `fixed/` | The Fixed TLV domain: its normative contract in `README.md`, and one conformance test case per file in `cases/` |
 | `<domain>/` | Reserved for one directory per further TLV domain, with the same layout as `fixed/` |
-| `schemas/` | The versioned case, payload, registry, and lifecycle JSON Schemas, named `<name>-<version>.schema.json`. Each one is checked against the meta-schema it declares |
+| `schemas/` | The case, registry, and lifecycle JSON Schemas, and one payload schema for each format, named `<name>.schema.json`. Each one is checked against the meta-schema it declares |
 | `registry.json` | The shared registry of normative formats, ID namespaces, rejection reasons, capabilities, and licenses |
 | `lifecycle.json` | The append-only lifecycle log of conformance cases |
 | [examples/](examples/README.md) | Complete illustrative cases in `examples/cases/` and their lifecycle log |

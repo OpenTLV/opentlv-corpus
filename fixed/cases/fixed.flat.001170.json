@@ -1,9 +1,9 @@
 {
-  "schema": "urn:opentlv:corpus:schema:case:1",
+  "schema": "urn:opentlv:corpus:schema:case",
   "id": "fixed.flat.001170",
   "normative": {
     "standard": {
-      "ref": "urn:opentlv:corpus:standard:fixed:8",
+      "ref": "urn:opentlv:corpus:standard:fixed",
       "rules": "flat"
     },
     "configuration": {

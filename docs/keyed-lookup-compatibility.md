@@ -26,7 +26,7 @@ The common envelope expresses lookup without a change:
 | Which implementations a check applies to | The registered requests, which an adapter declares one by one |
 
 The changes are additions, as
-[schema compatibility](test-case-contract.md#schema-compatibility) defines:
+[schema compatibility](test-case-contract.md#compatibility-of-a-change) defines:
 
 | Item | Change |
 | --- | --- |

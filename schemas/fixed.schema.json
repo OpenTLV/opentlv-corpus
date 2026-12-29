@@ -1,0 +1,2320 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:opentlv:corpus:schema:fixed",
+  "title": "Fixed TLV payload",
+  "description": "The members of a case that the format urn:opentlv:corpus:standard:fixed defines, as in the Fixed TLV contracts (fixed/README.md). It validates and closes the configuration, the input, each request, and each expected result. All assertions of a case have the same operation, which decides the form of the input, and no request occurs twice. It cannot decide whether octets are a complete sequence, or whether a value fits a length field wider than two octets. scripts/integrity.py checks both for the valid-input requests. It applies to the whole case document and leaves every other member to the case schema.",
+  "type": "object",
+  "required": [
+    "normative"
+  ],
+  "properties": {
+    "normative": {
+      "type": "object",
+      "required": [
+        "standard",
+        "configuration",
+        "input",
+        "assertions"
+      ],
+      "properties": {
+        "standard": {
+          "type": "object",
+          "required": [
+            "ref",
+            "rules"
+          ],
+          "properties": {
+            "ref": {
+              "const": "urn:opentlv:corpus:standard:fixed"
+            },
+            "rules": {
+              "const": "flat"
+            }
+          }
+        },
+        "configuration": {
+          "type": "object",
+          "required": [
+            "tag",
+            "length"
+          ],
+          "properties": {
+            "tag": {
+              "$ref": "#/$defs/field"
+            },
+            "length": {
+              "$ref": "#/$defs/field"
+            }
+          },
+          "additionalProperties": false
+        },
+        "input": {
+          "type": "object"
+        },
+        "assertions": {
+          "$ref": "#/$defs/distinct_requests",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/assertion"
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "assertions": {
+                "contains": {
+                  "properties": {
+                    "request": {
+                      "properties": {
+                        "operation": {
+                          "const": "decode"
+                        }
+                      },
+                      "required": [
+                        "operation"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "request"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "assertions"
+            ]
+          },
+          "then": {
+            "properties": {
+              "input": {
+                "type": "object",
+                "required": [
+                  "octets"
+                ],
+                "properties": {
+                  "octets": {
+                    "$ref": "#/$defs/octets"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "assertions": {
+                "items": {
+                  "properties": {
+                    "request": {
+                      "properties": {
+                        "operation": {
+                          "const": "decode"
+                        }
+                      },
+                      "required": [
+                        "operation"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "request"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "assertions": {
+                "contains": {
+                  "properties": {
+                    "request": {
+                      "properties": {
+                        "operation": {
+                          "const": "lookup"
+                        }
+                      },
+                      "required": [
+                        "operation"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "request"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "assertions"
+            ]
+          },
+          "then": {
+            "properties": {
+              "input": {
+                "type": "object",
+                "required": [
+                  "octets",
+                  "tag"
+                ],
+                "properties": {
+                  "octets": {
+                    "$ref": "#/$defs/octets"
+                  },
+                  "tag": {
+                    "$ref": "#/$defs/no_lf",
+                    "description": "The queried tag. Lowercase hexadecimal, most significant octet first, with two digits per octet of the configured tag width.",
+                    "type": "string",
+                    "pattern": "^([0-9a-f]{2}){1,8}$"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "assertions": {
+                "items": {
+                  "properties": {
+                    "request": {
+                      "properties": {
+                        "operation": {
+                          "const": "lookup"
+                        }
+                      },
+                      "required": [
+                        "operation"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "request"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "assertions": {
+                "contains": {
+                  "properties": {
+                    "request": {
+                      "properties": {
+                        "operation": {
+                          "const": "encode"
+                        }
+                      },
+                      "required": [
+                        "operation"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "request"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "assertions"
+            ]
+          },
+          "then": {
+            "properties": {
+              "input": {
+                "type": "object",
+                "required": [
+                  "elements"
+                ],
+                "properties": {
+                  "elements": {
+                    "$ref": "#/$defs/elements"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "assertions": {
+                "items": {
+                  "properties": {
+                    "request": {
+                      "properties": {
+                        "operation": {
+                          "const": "encode"
+                        }
+                      },
+                      "required": [
+                        "operation"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "request"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "assertions": {
+                "contains": {
+                  "properties": {
+                    "request": {
+                      "properties": {
+                        "operation": {
+                          "const": "decode-encode"
+                        }
+                      },
+                      "required": [
+                        "operation"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "request"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "assertions"
+            ]
+          },
+          "then": {
+            "properties": {
+              "input": {
+                "type": "object",
+                "required": [
+                  "octets"
+                ],
+                "properties": {
+                  "octets": {
+                    "$ref": "#/$defs/octets"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "assertions": {
+                "items": {
+                  "properties": {
+                    "request": {
+                      "properties": {
+                        "operation": {
+                          "const": "decode-encode"
+                        }
+                      },
+                      "required": [
+                        "operation"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "request"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "assertions": {
+                "contains": {
+                  "properties": {
+                    "request": {
+                      "properties": {
+                        "operation": {
+                          "const": "encode-decode"
+                        }
+                      },
+                      "required": [
+                        "operation"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "request"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "assertions"
+            ]
+          },
+          "then": {
+            "properties": {
+              "input": {
+                "type": "object",
+                "required": [
+                  "elements"
+                ],
+                "properties": {
+                  "elements": {
+                    "$ref": "#/$defs/elements"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "assertions": {
+                "items": {
+                  "properties": {
+                    "request": {
+                      "properties": {
+                        "operation": {
+                          "const": "encode-decode"
+                        }
+                      },
+                      "required": [
+                        "operation"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "request"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "configuration": {
+                "properties": {
+                  "tag": {
+                    "properties": {
+                      "width": {
+                        "const": 1
+                      }
+                    },
+                    "required": [
+                      "width"
+                    ]
+                  }
+                },
+                "required": [
+                  "tag"
+                ]
+              }
+            },
+            "required": [
+              "configuration"
+            ]
+          },
+          "then": {
+            "properties": {
+              "input": {
+                "properties": {
+                  "tag": {
+                    "$ref": "#/$defs/tag_1"
+                  },
+                  "elements": {
+                    "items": {
+                      "properties": {
+                        "tag": {
+                          "$ref": "#/$defs/encode_tag_1"
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "assertions": {
+                "items": {
+                  "properties": {
+                    "expect": {
+                      "properties": {
+                        "result": {
+                          "properties": {
+                            "elements": {
+                              "items": {
+                                "properties": {
+                                  "tag": {
+                                    "$ref": "#/$defs/tag_1"
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "if": {
+              "$ref": "#/$defs/elements_fit"
+            },
+            "then": {
+              "properties": {
+                "input": {
+                  "properties": {
+                    "elements": {
+                      "items": {
+                        "properties": {
+                          "tag": {
+                            "$ref": "#/$defs/tag_1"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "configuration": {
+                "properties": {
+                  "tag": {
+                    "properties": {
+                      "width": {
+                        "const": 2
+                      }
+                    },
+                    "required": [
+                      "width"
+                    ]
+                  }
+                },
+                "required": [
+                  "tag"
+                ]
+              }
+            },
+            "required": [
+              "configuration"
+            ]
+          },
+          "then": {
+            "properties": {
+              "input": {
+                "properties": {
+                  "tag": {
+                    "$ref": "#/$defs/tag_2"
+                  },
+                  "elements": {
+                    "items": {
+                      "properties": {
+                        "tag": {
+                          "$ref": "#/$defs/encode_tag_2"
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "assertions": {
+                "items": {
+                  "properties": {
+                    "expect": {
+                      "properties": {
+                        "result": {
+                          "properties": {
+                            "elements": {
+                              "items": {
+                                "properties": {
+                                  "tag": {
+                                    "$ref": "#/$defs/tag_2"
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "if": {
+              "$ref": "#/$defs/elements_fit"
+            },
+            "then": {
+              "properties": {
+                "input": {
+                  "properties": {
+                    "elements": {
+                      "items": {
+                        "properties": {
+                          "tag": {
+                            "$ref": "#/$defs/tag_2"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "configuration": {
+                "properties": {
+                  "tag": {
+                    "properties": {
+                      "width": {
+                        "const": 3
+                      }
+                    },
+                    "required": [
+                      "width"
+                    ]
+                  }
+                },
+                "required": [
+                  "tag"
+                ]
+              }
+            },
+            "required": [
+              "configuration"
+            ]
+          },
+          "then": {
+            "properties": {
+              "input": {
+                "properties": {
+                  "tag": {
+                    "$ref": "#/$defs/tag_3"
+                  },
+                  "elements": {
+                    "items": {
+                      "properties": {
+                        "tag": {
+                          "$ref": "#/$defs/encode_tag_3"
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "assertions": {
+                "items": {
+                  "properties": {
+                    "expect": {
+                      "properties": {
+                        "result": {
+                          "properties": {
+                            "elements": {
+                              "items": {
+                                "properties": {
+                                  "tag": {
+                                    "$ref": "#/$defs/tag_3"
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "if": {
+              "$ref": "#/$defs/elements_fit"
+            },
+            "then": {
+              "properties": {
+                "input": {
+                  "properties": {
+                    "elements": {
+                      "items": {
+                        "properties": {
+                          "tag": {
+                            "$ref": "#/$defs/tag_3"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "configuration": {
+                "properties": {
+                  "tag": {
+                    "properties": {
+                      "width": {
+                        "const": 4
+                      }
+                    },
+                    "required": [
+                      "width"
+                    ]
+                  }
+                },
+                "required": [
+                  "tag"
+                ]
+              }
+            },
+            "required": [
+              "configuration"
+            ]
+          },
+          "then": {
+            "properties": {
+              "input": {
+                "properties": {
+                  "tag": {
+                    "$ref": "#/$defs/tag_4"
+                  },
+                  "elements": {
+                    "items": {
+                      "properties": {
+                        "tag": {
+                          "$ref": "#/$defs/encode_tag_4"
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "assertions": {
+                "items": {
+                  "properties": {
+                    "expect": {
+                      "properties": {
+                        "result": {
+                          "properties": {
+                            "elements": {
+                              "items": {
+                                "properties": {
+                                  "tag": {
+                                    "$ref": "#/$defs/tag_4"
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "if": {
+              "$ref": "#/$defs/elements_fit"
+            },
+            "then": {
+              "properties": {
+                "input": {
+                  "properties": {
+                    "elements": {
+                      "items": {
+                        "properties": {
+                          "tag": {
+                            "$ref": "#/$defs/tag_4"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "configuration": {
+                "properties": {
+                  "tag": {
+                    "properties": {
+                      "width": {
+                        "const": 5
+                      }
+                    },
+                    "required": [
+                      "width"
+                    ]
+                  }
+                },
+                "required": [
+                  "tag"
+                ]
+              }
+            },
+            "required": [
+              "configuration"
+            ]
+          },
+          "then": {
+            "properties": {
+              "input": {
+                "properties": {
+                  "tag": {
+                    "$ref": "#/$defs/tag_5"
+                  },
+                  "elements": {
+                    "items": {
+                      "properties": {
+                        "tag": {
+                          "$ref": "#/$defs/encode_tag_5"
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "assertions": {
+                "items": {
+                  "properties": {
+                    "expect": {
+                      "properties": {
+                        "result": {
+                          "properties": {
+                            "elements": {
+                              "items": {
+                                "properties": {
+                                  "tag": {
+                                    "$ref": "#/$defs/tag_5"
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "if": {
+              "$ref": "#/$defs/elements_fit"
+            },
+            "then": {
+              "properties": {
+                "input": {
+                  "properties": {
+                    "elements": {
+                      "items": {
+                        "properties": {
+                          "tag": {
+                            "$ref": "#/$defs/tag_5"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "configuration": {
+                "properties": {
+                  "tag": {
+                    "properties": {
+                      "width": {
+                        "const": 6
+                      }
+                    },
+                    "required": [
+                      "width"
+                    ]
+                  }
+                },
+                "required": [
+                  "tag"
+                ]
+              }
+            },
+            "required": [
+              "configuration"
+            ]
+          },
+          "then": {
+            "properties": {
+              "input": {
+                "properties": {
+                  "tag": {
+                    "$ref": "#/$defs/tag_6"
+                  },
+                  "elements": {
+                    "items": {
+                      "properties": {
+                        "tag": {
+                          "$ref": "#/$defs/encode_tag_6"
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "assertions": {
+                "items": {
+                  "properties": {
+                    "expect": {
+                      "properties": {
+                        "result": {
+                          "properties": {
+                            "elements": {
+                              "items": {
+                                "properties": {
+                                  "tag": {
+                                    "$ref": "#/$defs/tag_6"
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "if": {
+              "$ref": "#/$defs/elements_fit"
+            },
+            "then": {
+              "properties": {
+                "input": {
+                  "properties": {
+                    "elements": {
+                      "items": {
+                        "properties": {
+                          "tag": {
+                            "$ref": "#/$defs/tag_6"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "configuration": {
+                "properties": {
+                  "tag": {
+                    "properties": {
+                      "width": {
+                        "const": 7
+                      }
+                    },
+                    "required": [
+                      "width"
+                    ]
+                  }
+                },
+                "required": [
+                  "tag"
+                ]
+              }
+            },
+            "required": [
+              "configuration"
+            ]
+          },
+          "then": {
+            "properties": {
+              "input": {
+                "properties": {
+                  "tag": {
+                    "$ref": "#/$defs/tag_7"
+                  },
+                  "elements": {
+                    "items": {
+                      "properties": {
+                        "tag": {
+                          "$ref": "#/$defs/encode_tag_7"
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "assertions": {
+                "items": {
+                  "properties": {
+                    "expect": {
+                      "properties": {
+                        "result": {
+                          "properties": {
+                            "elements": {
+                              "items": {
+                                "properties": {
+                                  "tag": {
+                                    "$ref": "#/$defs/tag_7"
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "if": {
+              "$ref": "#/$defs/elements_fit"
+            },
+            "then": {
+              "properties": {
+                "input": {
+                  "properties": {
+                    "elements": {
+                      "items": {
+                        "properties": {
+                          "tag": {
+                            "$ref": "#/$defs/tag_7"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "configuration": {
+                "properties": {
+                  "tag": {
+                    "properties": {
+                      "width": {
+                        "const": 8
+                      }
+                    },
+                    "required": [
+                      "width"
+                    ]
+                  }
+                },
+                "required": [
+                  "tag"
+                ]
+              }
+            },
+            "required": [
+              "configuration"
+            ]
+          },
+          "then": {
+            "properties": {
+              "input": {
+                "properties": {
+                  "tag": {
+                    "$ref": "#/$defs/tag_8"
+                  },
+                  "elements": {
+                    "items": {
+                      "properties": {
+                        "tag": {
+                          "$ref": "#/$defs/encode_tag_8"
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "assertions": {
+                "items": {
+                  "properties": {
+                    "expect": {
+                      "properties": {
+                        "result": {
+                          "properties": {
+                            "elements": {
+                              "items": {
+                                "properties": {
+                                  "tag": {
+                                    "$ref": "#/$defs/tag_8"
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "if": {
+              "$ref": "#/$defs/elements_fit"
+            },
+            "then": {
+              "properties": {
+                "input": {
+                  "properties": {
+                    "elements": {
+                      "items": {
+                        "properties": {
+                          "tag": {
+                            "$ref": "#/$defs/tag_8"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "allOf": [
+              {
+                "$ref": "#/$defs/elements_fit"
+              },
+              {
+                "properties": {
+                  "configuration": {
+                    "properties": {
+                      "length": {
+                        "properties": {
+                          "width": {
+                            "const": 1
+                          }
+                        },
+                        "required": [
+                          "width"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "length"
+                    ]
+                  }
+                },
+                "required": [
+                  "configuration"
+                ]
+              }
+            ]
+          },
+          "then": {
+            "properties": {
+              "input": {
+                "properties": {
+                  "elements": {
+                    "$ref": "#/$defs/values_1"
+                  }
+                }
+              },
+              "assertions": {
+                "items": {
+                  "properties": {
+                    "expect": {
+                      "properties": {
+                        "result": {
+                          "properties": {
+                            "elements": {
+                              "$ref": "#/$defs/values_1"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "allOf": [
+              {
+                "$ref": "#/$defs/elements_fit"
+              },
+              {
+                "properties": {
+                  "configuration": {
+                    "properties": {
+                      "length": {
+                        "properties": {
+                          "width": {
+                            "const": 2
+                          }
+                        },
+                        "required": [
+                          "width"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "length"
+                    ]
+                  }
+                },
+                "required": [
+                  "configuration"
+                ]
+              }
+            ]
+          },
+          "then": {
+            "properties": {
+              "input": {
+                "properties": {
+                  "elements": {
+                    "$ref": "#/$defs/values_2"
+                  }
+                }
+              },
+              "assertions": {
+                "items": {
+                  "properties": {
+                    "expect": {
+                      "properties": {
+                        "result": {
+                          "properties": {
+                            "elements": {
+                              "$ref": "#/$defs/values_2"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  "$defs": {
+    "accept_elements": {
+      "type": "object",
+      "required": [
+        "outcome",
+        "elements"
+      ],
+      "properties": {
+        "outcome": {
+          "const": "accept"
+        },
+        "elements": {
+          "$ref": "#/$defs/elements"
+        }
+      },
+      "additionalProperties": false
+    },
+    "accept_octets": {
+      "type": "object",
+      "required": [
+        "outcome",
+        "octets"
+      ],
+      "properties": {
+        "outcome": {
+          "const": "accept"
+        },
+        "octets": {
+          "$ref": "#/$defs/octets"
+        }
+      },
+      "additionalProperties": false
+    },
+    "accept_selected": {
+      "type": "object",
+      "required": [
+        "outcome",
+        "selected"
+      ],
+      "properties": {
+        "outcome": {
+          "const": "accept"
+        },
+        "selected": {
+          "description": "The value of the selected occurrence, or no item when the queried tag is absent.",
+          "type": "array",
+          "maxItems": 1,
+          "items": {
+            "$ref": "#/$defs/octets"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "accept_selected_all": {
+      "type": "object",
+      "required": [
+        "outcome",
+        "selected"
+      ],
+      "properties": {
+        "outcome": {
+          "const": "accept"
+        },
+        "selected": {
+          "description": "The value of every occurrence of the queried tag in wire order, with repeated and empty values, or no item when the tag is absent.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/octets"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "alternatives": {
+      "description": "The distinct values that the view any can select. Absence and rejection are never alternatives.",
+      "type": "object",
+      "required": [
+        "one_of",
+        "basis"
+      ],
+      "properties": {
+        "one_of": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "$ref": "#/$defs/selection"
+          }
+        },
+        "basis": {
+          "const": "permitted-alternatives"
+        }
+      },
+      "additionalProperties": false
+    },
+    "assertion": {
+      "description": "The request decides the form of the expected result, and whether a rejection or alternatives are permitted. A valid-input request and a round trip never expect a rejection.",
+      "type": "object",
+      "required": [
+        "request",
+        "expect"
+      ],
+      "properties": {
+        "request": {
+          "$ref": "#/$defs/request"
+        },
+        "requires": false
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "request": {
+                "$ref": "#/$defs/decode_strict"
+              }
+            },
+            "required": [
+              "request"
+            ]
+          },
+          "then": {
+            "properties": {
+              "expect": {
+                "type": "object",
+                "required": [
+                  "result"
+                ],
+                "properties": {
+                  "result": {
+                    "type": "object",
+                    "if": {
+                      "properties": {
+                        "outcome": {
+                          "const": "reject"
+                        }
+                      },
+                      "required": [
+                        "outcome"
+                      ]
+                    },
+                    "then": {
+                      "$ref": "#/$defs/reject_truncated"
+                    },
+                    "else": {
+                      "$ref": "#/$defs/accept_elements"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "request": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/decode_valid_input"
+                  },
+                  {
+                    "$ref": "#/$defs/encode_decode_strict"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "request"
+            ]
+          },
+          "then": {
+            "properties": {
+              "expect": {
+                "type": "object",
+                "required": [
+                  "result"
+                ],
+                "properties": {
+                  "result": {
+                    "$ref": "#/$defs/accept_elements"
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "request": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/lookup_strict_first"
+                  },
+                  {
+                    "$ref": "#/$defs/lookup_strict_last"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "request"
+            ]
+          },
+          "then": {
+            "properties": {
+              "expect": {
+                "type": "object",
+                "required": [
+                  "result"
+                ],
+                "properties": {
+                  "result": {
+                    "type": "object",
+                    "if": {
+                      "properties": {
+                        "outcome": {
+                          "const": "reject"
+                        }
+                      },
+                      "required": [
+                        "outcome"
+                      ]
+                    },
+                    "then": {
+                      "$ref": "#/$defs/reject_truncated"
+                    },
+                    "else": {
+                      "$ref": "#/$defs/accept_selected"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "request": {
+                "$ref": "#/$defs/lookup_strict_any"
+              }
+            },
+            "required": [
+              "request"
+            ]
+          },
+          "then": {
+            "properties": {
+              "expect": {
+                "type": "object",
+                "if": {
+                  "required": [
+                    "one_of"
+                  ]
+                },
+                "then": {
+                  "$ref": "#/$defs/alternatives"
+                },
+                "else": {
+                  "type": "object",
+                  "required": [
+                    "result"
+                  ],
+                  "properties": {
+                    "result": {
+                      "type": "object",
+                      "if": {
+                        "properties": {
+                          "outcome": {
+                            "const": "reject"
+                          }
+                        },
+                        "required": [
+                          "outcome"
+                        ]
+                      },
+                      "then": {
+                        "$ref": "#/$defs/reject_truncated"
+                      },
+                      "else": {
+                        "$ref": "#/$defs/accept_selected"
+                      }
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "request": {
+                "$ref": "#/$defs/lookup_strict_all"
+              }
+            },
+            "required": [
+              "request"
+            ]
+          },
+          "then": {
+            "properties": {
+              "expect": {
+                "type": "object",
+                "required": [
+                  "result"
+                ],
+                "properties": {
+                  "result": {
+                    "type": "object",
+                    "if": {
+                      "properties": {
+                        "outcome": {
+                          "const": "reject"
+                        }
+                      },
+                      "required": [
+                        "outcome"
+                      ]
+                    },
+                    "then": {
+                      "$ref": "#/$defs/reject_truncated"
+                    },
+                    "else": {
+                      "$ref": "#/$defs/accept_selected_all"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "request": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/lookup_valid_input_first"
+                  },
+                  {
+                    "$ref": "#/$defs/lookup_valid_input_last"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "request"
+            ]
+          },
+          "then": {
+            "properties": {
+              "expect": {
+                "type": "object",
+                "required": [
+                  "result"
+                ],
+                "properties": {
+                  "result": {
+                    "$ref": "#/$defs/accept_selected"
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "request": {
+                "$ref": "#/$defs/lookup_valid_input_any"
+              }
+            },
+            "required": [
+              "request"
+            ]
+          },
+          "then": {
+            "properties": {
+              "expect": {
+                "type": "object",
+                "if": {
+                  "required": [
+                    "one_of"
+                  ]
+                },
+                "then": {
+                  "$ref": "#/$defs/alternatives"
+                },
+                "else": {
+                  "type": "object",
+                  "required": [
+                    "result"
+                  ],
+                  "properties": {
+                    "result": {
+                      "$ref": "#/$defs/accept_selected"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "request": {
+                "$ref": "#/$defs/lookup_valid_input_all"
+              }
+            },
+            "required": [
+              "request"
+            ]
+          },
+          "then": {
+            "properties": {
+              "expect": {
+                "type": "object",
+                "required": [
+                  "result"
+                ],
+                "properties": {
+                  "result": {
+                    "$ref": "#/$defs/accept_selected_all"
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "request": {
+                "$ref": "#/$defs/encode_strict"
+              }
+            },
+            "required": [
+              "request"
+            ]
+          },
+          "then": {
+            "properties": {
+              "expect": {
+                "type": "object",
+                "required": [
+                  "result"
+                ],
+                "properties": {
+                  "result": {
+                    "type": "object",
+                    "if": {
+                      "properties": {
+                        "outcome": {
+                          "const": "reject"
+                        }
+                      },
+                      "required": [
+                        "outcome"
+                      ]
+                    },
+                    "then": {
+                      "$ref": "#/$defs/reject_unrepresentable"
+                    },
+                    "else": {
+                      "$ref": "#/$defs/accept_octets"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "request": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/encode_valid_input"
+                  },
+                  {
+                    "$ref": "#/$defs/decode_encode_strict"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "request"
+            ]
+          },
+          "then": {
+            "properties": {
+              "expect": {
+                "type": "object",
+                "required": [
+                  "result"
+                ],
+                "properties": {
+                  "result": {
+                    "$ref": "#/$defs/accept_octets"
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    "decode_encode_strict": {
+      "const": {
+        "operation": "decode-encode",
+        "strictness": "strict",
+        "view": "sequence"
+      }
+    },
+    "decode_strict": {
+      "const": {
+        "operation": "decode",
+        "strictness": "strict",
+        "view": "sequence"
+      }
+    },
+    "decode_valid_input": {
+      "const": {
+        "operation": "decode",
+        "strictness": "valid-input",
+        "view": "sequence"
+      }
+    },
+    "distinct_requests": {
+      "description": "Fixed registers no capabilities, so a case has at most one assertion for each request.",
+      "allOf": [
+        {
+          "contains": {
+            "properties": {
+              "request": {
+                "$ref": "#/$defs/decode_strict"
+              }
+            },
+            "required": [
+              "request"
+            ]
+          },
+          "minContains": 0,
+          "maxContains": 1
+        },
+        {
+          "contains": {
+            "properties": {
+              "request": {
+                "$ref": "#/$defs/decode_valid_input"
+              }
+            },
+            "required": [
+              "request"
+            ]
+          },
+          "minContains": 0,
+          "maxContains": 1
+        },
+        {
+          "contains": {
+            "properties": {
+              "request": {
+                "$ref": "#/$defs/lookup_strict_first"
+              }
+            },
+            "required": [
+              "request"
+            ]
+          },
+          "minContains": 0,
+          "maxContains": 1
+        },
+        {
+          "contains": {
+            "properties": {
+              "request": {
+                "$ref": "#/$defs/lookup_strict_last"
+              }
+            },
+            "required": [
+              "request"
+            ]
+          },
+          "minContains": 0,
+          "maxContains": 1
+        },
+        {
+          "contains": {
+            "properties": {
+              "request": {
+                "$ref": "#/$defs/lookup_strict_any"
+              }
+            },
+            "required": [
+              "request"
+            ]
+          },
+          "minContains": 0,
+          "maxContains": 1
+        },
+        {
+          "contains": {
+            "properties": {
+              "request": {
+                "$ref": "#/$defs/lookup_strict_all"
+              }
+            },
+            "required": [
+              "request"
+            ]
+          },
+          "minContains": 0,
+          "maxContains": 1
+        },
+        {
+          "contains": {
+            "properties": {
+              "request": {
+                "$ref": "#/$defs/lookup_valid_input_first"
+              }
+            },
+            "required": [
+              "request"
+            ]
+          },
+          "minContains": 0,
+          "maxContains": 1
+        },
+        {
+          "contains": {
+            "properties": {
+              "request": {
+                "$ref": "#/$defs/lookup_valid_input_last"
+              }
+            },
+            "required": [
+              "request"
+            ]
+          },
+          "minContains": 0,
+          "maxContains": 1
+        },
+        {
+          "contains": {
+            "properties": {
+              "request": {
+                "$ref": "#/$defs/lookup_valid_input_any"
+              }
+            },
+            "required": [
+              "request"
+            ]
+          },
+          "minContains": 0,
+          "maxContains": 1
+        },
+        {
+          "contains": {
+            "properties": {
+              "request": {
+                "$ref": "#/$defs/lookup_valid_input_all"
+              }
+            },
+            "required": [
+              "request"
+            ]
+          },
+          "minContains": 0,
+          "maxContains": 1
+        },
+        {
+          "contains": {
+            "properties": {
+              "request": {
+                "$ref": "#/$defs/encode_strict"
+              }
+            },
+            "required": [
+              "request"
+            ]
+          },
+          "minContains": 0,
+          "maxContains": 1
+        },
+        {
+          "contains": {
+            "properties": {
+              "request": {
+                "$ref": "#/$defs/encode_valid_input"
+              }
+            },
+            "required": [
+              "request"
+            ]
+          },
+          "minContains": 0,
+          "maxContains": 1
+        },
+        {
+          "contains": {
+            "properties": {
+              "request": {
+                "$ref": "#/$defs/decode_encode_strict"
+              }
+            },
+            "required": [
+              "request"
+            ]
+          },
+          "minContains": 0,
+          "maxContains": 1
+        },
+        {
+          "contains": {
+            "properties": {
+              "request": {
+                "$ref": "#/$defs/encode_decode_strict"
+              }
+            },
+            "required": [
+              "request"
+            ]
+          },
+          "minContains": 0,
+          "maxContains": 1
+        }
+      ]
+    },
+    "element": {
+      "description": "An element never states a length, which is derived from the value.",
+      "type": "object",
+      "required": [
+        "tag",
+        "value"
+      ],
+      "properties": {
+        "tag": {
+          "$ref": "#/$defs/tag"
+        },
+        "value": {
+          "$ref": "#/$defs/octets"
+        }
+      },
+      "additionalProperties": false
+    },
+    "elements": {
+      "description": "The whole logical sequence, in sequence order.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/element"
+      }
+    },
+    "elements_fit": {
+      "description": "Whether a request of the case guarantees that every tag and value length of the input elements fits its field.",
+      "properties": {
+        "assertions": {
+          "contains": {
+            "properties": {
+              "request": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/encode_valid_input"
+                  },
+                  {
+                    "$ref": "#/$defs/encode_decode_strict"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "request"
+            ]
+          }
+        }
+      },
+      "required": [
+        "assertions"
+      ]
+    },
+    "encode_decode_strict": {
+      "const": {
+        "operation": "encode-decode",
+        "strictness": "strict",
+        "view": "sequence"
+      }
+    },
+    "encode_strict": {
+      "const": {
+        "operation": "encode",
+        "strictness": "strict",
+        "view": "sequence"
+      }
+    },
+    "encode_tag_1": {
+      "description": "A tag of the configured width, or a tag that the field cannot hold in the fewest whole octets.",
+      "pattern": "^([0-9a-f]{2}|(0[1-9a-f]|[1-9a-f][0-9a-f])([0-9a-f]{2}){1,})$"
+    },
+    "encode_tag_2": {
+      "description": "A tag of the configured width, or a tag that the field cannot hold in the fewest whole octets.",
+      "pattern": "^([0-9a-f]{4}|(0[1-9a-f]|[1-9a-f][0-9a-f])([0-9a-f]{2}){2,})$"
+    },
+    "encode_tag_3": {
+      "description": "A tag of the configured width, or a tag that the field cannot hold in the fewest whole octets.",
+      "pattern": "^([0-9a-f]{6}|(0[1-9a-f]|[1-9a-f][0-9a-f])([0-9a-f]{2}){3,})$"
+    },
+    "encode_tag_4": {
+      "description": "A tag of the configured width, or a tag that the field cannot hold in the fewest whole octets.",
+      "pattern": "^([0-9a-f]{8}|(0[1-9a-f]|[1-9a-f][0-9a-f])([0-9a-f]{2}){4,})$"
+    },
+    "encode_tag_5": {
+      "description": "A tag of the configured width, or a tag that the field cannot hold in the fewest whole octets.",
+      "pattern": "^([0-9a-f]{10}|(0[1-9a-f]|[1-9a-f][0-9a-f])([0-9a-f]{2}){5,})$"
+    },
+    "encode_tag_6": {
+      "description": "A tag of the configured width, or a tag that the field cannot hold in the fewest whole octets.",
+      "pattern": "^([0-9a-f]{12}|(0[1-9a-f]|[1-9a-f][0-9a-f])([0-9a-f]{2}){6,})$"
+    },
+    "encode_tag_7": {
+      "description": "A tag of the configured width, or a tag that the field cannot hold in the fewest whole octets.",
+      "pattern": "^([0-9a-f]{14}|(0[1-9a-f]|[1-9a-f][0-9a-f])([0-9a-f]{2}){7,})$"
+    },
+    "encode_tag_8": {
+      "description": "A tag of the configured width, or a tag that the field cannot hold in the fewest whole octets.",
+      "pattern": "^([0-9a-f]{16}|(0[1-9a-f]|[1-9a-f][0-9a-f])([0-9a-f]{2}){8,})$"
+    },
+    "encode_valid_input": {
+      "const": {
+        "operation": "encode",
+        "strictness": "valid-input",
+        "view": "sequence"
+      }
+    },
+    "field": {
+      "type": "object",
+      "required": [
+        "width",
+        "byte_order"
+      ],
+      "properties": {
+        "width": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 8
+        },
+        "byte_order": {
+          "enum": [
+            "big-endian",
+            "little-endian"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "lookup_strict_all": {
+      "const": {
+        "operation": "lookup",
+        "strictness": "strict",
+        "view": "all"
+      }
+    },
+    "lookup_strict_any": {
+      "const": {
+        "operation": "lookup",
+        "strictness": "strict",
+        "view": "any"
+      }
+    },
+    "lookup_strict_first": {
+      "const": {
+        "operation": "lookup",
+        "strictness": "strict",
+        "view": "first"
+      }
+    },
+    "lookup_strict_last": {
+      "const": {
+        "operation": "lookup",
+        "strictness": "strict",
+        "view": "last"
+      }
+    },
+    "lookup_valid_input_all": {
+      "const": {
+        "operation": "lookup",
+        "strictness": "valid-input",
+        "view": "all"
+      }
+    },
+    "lookup_valid_input_any": {
+      "const": {
+        "operation": "lookup",
+        "strictness": "valid-input",
+        "view": "any"
+      }
+    },
+    "lookup_valid_input_first": {
+      "const": {
+        "operation": "lookup",
+        "strictness": "valid-input",
+        "view": "first"
+      }
+    },
+    "lookup_valid_input_last": {
+      "const": {
+        "operation": "lookup",
+        "strictness": "valid-input",
+        "view": "last"
+      }
+    },
+    "no_lf": {
+      "description": "A string without LF. Every pattern that ends in $ also refers to this, because some validators let $ match before a final LF.",
+      "not": {
+        "type": "string",
+        "pattern": "\\n"
+      }
+    },
+    "octets": {
+      "$ref": "#/$defs/no_lf",
+      "description": "An octet string: lowercase hexadecimal with two digits per octet, in wire order.",
+      "type": "string",
+      "pattern": "^([0-9a-f]{2})*$"
+    },
+    "reject_truncated": {
+      "description": "The leaf reasons for an input that ends inside an element.",
+      "type": "object",
+      "required": [
+        "outcome",
+        "reason"
+      ],
+      "properties": {
+        "outcome": {
+          "const": "reject"
+        },
+        "reason": {
+          "enum": [
+            "truncated.header.tag",
+            "truncated.header.length",
+            "truncated.value"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "reject_unrepresentable": {
+      "description": "The leaf reasons for a sequence that the configured fields cannot hold.",
+      "type": "object",
+      "required": [
+        "outcome",
+        "reason"
+      ],
+      "properties": {
+        "outcome": {
+          "const": "reject"
+        },
+        "reason": {
+          "enum": [
+            "unrepresentable.tag",
+            "unrepresentable.length"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "request": {
+      "description": "The registered requests. Every other combination of operation, strictness, and view is rejected.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/decode_strict"
+        },
+        {
+          "$ref": "#/$defs/decode_valid_input"
+        },
+        {
+          "$ref": "#/$defs/lookup_strict_first"
+        },
+        {
+          "$ref": "#/$defs/lookup_strict_last"
+        },
+        {
+          "$ref": "#/$defs/lookup_strict_any"
+        },
+        {
+          "$ref": "#/$defs/lookup_strict_all"
+        },
+        {
+          "$ref": "#/$defs/lookup_valid_input_first"
+        },
+        {
+          "$ref": "#/$defs/lookup_valid_input_last"
+        },
+        {
+          "$ref": "#/$defs/lookup_valid_input_any"
+        },
+        {
+          "$ref": "#/$defs/lookup_valid_input_all"
+        },
+        {
+          "$ref": "#/$defs/encode_strict"
+        },
+        {
+          "$ref": "#/$defs/encode_valid_input"
+        },
+        {
+          "$ref": "#/$defs/decode_encode_strict"
+        },
+        {
+          "$ref": "#/$defs/encode_decode_strict"
+        }
+      ]
+    },
+    "selection": {
+      "description": "An acceptance that selects an occurrence.",
+      "type": "object",
+      "required": [
+        "outcome",
+        "selected"
+      ],
+      "properties": {
+        "outcome": {
+          "const": "accept"
+        },
+        "selected": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 1,
+          "items": {
+            "$ref": "#/$defs/octets"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "tag": {
+      "$ref": "#/$defs/no_lf",
+      "description": "Lowercase hexadecimal, most significant octet first, with two digits per octet of the configured tag width.",
+      "type": "string",
+      "pattern": "^([0-9a-f]{2})+$"
+    },
+    "tag_1": {
+      "pattern": "^[0-9a-f]{2}$"
+    },
+    "tag_2": {
+      "pattern": "^[0-9a-f]{4}$"
+    },
+    "tag_3": {
+      "pattern": "^[0-9a-f]{6}$"
+    },
+    "tag_4": {
+      "pattern": "^[0-9a-f]{8}$"
+    },
+    "tag_5": {
+      "pattern": "^[0-9a-f]{10}$"
+    },
+    "tag_6": {
+      "pattern": "^[0-9a-f]{12}$"
+    },
+    "tag_7": {
+      "pattern": "^[0-9a-f]{14}$"
+    },
+    "tag_8": {
+      "pattern": "^[0-9a-f]{16}$"
+    },
+    "values_1": {
+      "description": "Values of at most 255 octets, the greatest length that one octet can state.",
+      "items": {
+        "properties": {
+          "value": {
+            "maxLength": 510
+          }
+        }
+      }
+    },
+    "values_2": {
+      "description": "Values of at most 65535 octets, the greatest length that two octets can state.",
+      "items": {
+        "properties": {
+          "value": {
+            "maxLength": 131070
+          }
+        }
+      }
+    }
+  }
+}

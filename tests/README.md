@@ -19,13 +19,11 @@ the domain directories.
 | `valid/<schema>/` | Documents that the schema `schemas/<schema>.schema.json` accepts | That schema; see below |
 | `invalid/<schema>/` | Documents that the schema `schemas/<schema>.schema.json` rejects | That schema; see below |
 | `invalid/<schema>.schema.json` | A schema that accepts exactly the documents that `schemas/<schema>.schema.json` rejects | Draft 2020-12 meta-schema |
-| `payload.schema.json` | A schema that applies to each case the payload schema of its edition | Draft 2020-12 meta-schema |
 | `test_integrity.py` | Tests of `scripts/integrity.py`, run by the `integrity-tests` hook | None; see [tests](../docs/integrity.md#tests) |
 | `test_consistency.py` | Tests of `scripts/consistency.py`, run by the same hook, with a synthetic collection in which one expected result at a time is altered | None; see [tests](../docs/expectation-consistency.md#tests) |
 
-`<schema>` is the file name of a schema without `.schema.json`, such as
-`case-1`, `fixed-1`, `fixed-2`, `fixed-3`, `fixed-4`, `fixed-5`,
-`fixed-6`, `fixed-7`, or `fixed-8`.
+`<schema>` is the file name of a schema without `.schema.json`: `case`, `fixed`,
+`registry`, or `lifecycle`.
 
 ### Schema fixtures
 
@@ -38,77 +36,58 @@ examples.
 
 | Directory | Every document is |
 | --- | --- |
-| `valid/case-1/` | Valid against the case schema. Its edition is hypothetical, so no payload schema accepts it: it shows that the envelope names no domain |
-| `valid/fixed-1/` | Valid against the case schema and the Fixed edition 1 payload schema |
-| `valid/fixed-2/` | Valid against the case schema and the Fixed edition 2 payload schema |
-| `valid/fixed-3/` | Valid against the case schema and the Fixed edition 3 payload schema |
-| `valid/fixed-4/` | Valid against the case schema and the Fixed edition 4 payload schema |
-| `valid/fixed-5/` | Valid against the case schema and the Fixed edition 5 payload schema, with a complete input |
-| `valid/fixed-6/` | Valid against the case schema and the Fixed edition 6 payload schema, with a complete input in every fixture that has a `valid-input` request |
-| `valid/fixed-7/` | Valid against the case schema and the Fixed edition 7 payload schema, with a complete input |
-| `valid/fixed-8/` | Valid against the case schema and the Fixed edition 8 payload schema, with tags and value lengths that fit their fields |
-| `valid/registry-1/`, `valid/lifecycle-1/` | Valid against the registry or lifecycle schema |
-| `invalid/case-1/` | Invalid against the case schema |
-| `invalid/fixed-1/` | Valid against the case schema and invalid against the Fixed edition 1 payload schema, so the payload schema alone rejects it |
-| `invalid/fixed-2/` | Valid against the case schema and invalid against the Fixed edition 2 payload schema |
-| `invalid/fixed-3/` | Valid against the case schema and invalid against the Fixed edition 3 payload schema |
-| `invalid/fixed-4/` | Valid against the case schema and invalid against the Fixed edition 4 payload schema |
-| `invalid/fixed-5/` | Valid against the case schema and invalid against the Fixed edition 5 payload schema |
-| `invalid/fixed-6/` | Valid against the case schema and invalid against the Fixed edition 6 payload schema |
-| `invalid/fixed-7/` | Valid against the case schema and invalid against the Fixed edition 7 payload schema |
-| `invalid/fixed-8/` | Valid against the case schema and invalid against the Fixed edition 8 payload schema |
-| `invalid/registry-1/`, `invalid/lifecycle-1/` | Invalid against the registry or lifecycle schema |
+| `valid/case/` | Valid against the case schema. Its format is hypothetical, so no payload schema accepts it: it shows that the envelope names no format |
+| `valid/fixed/` | Valid against the case schema and the Fixed payload schema. The input has every property that a request of the fixture guarantees |
+| `valid/registry/`, `valid/lifecycle/` | Valid against the registry or lifecycle schema. The registry fixture has additions that a later release could make |
+| `invalid/case/` | Invalid against the case schema |
+| `invalid/fixed/` | Valid against the case schema and invalid against the Fixed payload schema, so the payload schema alone rejects it |
+| `invalid/registry/`, `invalid/lifecycle/` | Invalid against the registry or lifecycle schema |
+
+The name of a Fixed fixture starts with the requests that it is about:
+
+| Prefix | Requests |
+| --- | --- |
+| `decode-strict-`, `decode-valid-input-` | `decode` with this strictness |
+| `lookup-strict-`, `lookup-valid-input-` | `lookup` with this strictness and the view `first`, `last`, or `any` |
+| `lookup-all-` | `lookup` with the view `all` and one or both strictness values |
+| `encode-strict-`, `encode-valid-input-` | `encode` with this strictness |
+| `round-trip-` | `decode-encode` or `encode-decode` |
+| `*-both-strictnesses` | Both strictness values of an operation in one case |
 
 Each invalid fixture is a valid document with one defect, and its file name
 names the defect, for example `width-nine.json`.
 
-An invalid document is not a rejected input. The edition 3 fixtures show the
-difference for a one-octet tag field: `valid/fixed-3/tag-overflow.json` holds
-the tag `0100`, which is a valid case with an expected rejection, and
-`invalid/fixed-3/tag-wider-than-width.json` holds `0001`, which is not the
+An invalid document is not a rejected input. For a one-octet tag field,
+`valid/fixed/encode-strict-tag-overflow.json` holds the tag `0100`, which is a valid
+case with an expected rejection, and
+`invalid/fixed/encode-strict-tag-wider-than-width.json` holds `0001`, which is not the
 form of any tag, so no consumer executes it. The
 [strict encoding contract](../fixed/strict-encoding.md#invalid-documents-rejections-and-other-results)
 defines the boundary.
 
-Edition 4 has no expected rejection, so `invalid/fixed-4/tag-overflow.json`
-holds the same tag `0100` as an invalid document. The names that start with a
-direction, such as `encode-decode-result-octets.json`, mark a member of the
-other direction, or of both.
+Some differences between requests need several fixtures:
 
-Edition 5 has no expected rejection either. Its payload schema accepts an
-incomplete input, because a schema cannot decide where an element ends, so
-`invalid/fixed-5/` has no such fixture. The integrity check reports it as
-`case.incomplete-input`, and `test_integrity.py` tests that with incomplete
-inputs in which a complete occurrence of the queried tag comes first.
-
-Edition 6 has both kinds of request. The fixtures `valid/fixed-6/strict-*.json`
-hold incomplete inputs with an expected rejection, which only the `strict`
-request permits, and `invalid/fixed-6/valid-input-reject.json` expects one for
-the `valid-input` request. An incomplete input with a `valid-input` request
-passes the payload schema and is tested in `test_integrity.py`, as for edition
-5. No fixture shows a wrong selection, such as a dropped or reordered value,
-because a schema cannot decide which values are correct.
-
-Edition 7 has the elements of edition 1 and no expected rejection.
-`invalid/fixed-7/strictness-strict.json` and
-`invalid/fixed-1/strictness-valid-input.json` show that neither edition accepts
-the request of the other. An incomplete input passes the payload schema, as for
-edition 5, and `test_integrity.py` tests it with complete elements before the
-incomplete one.
-
-Edition 8 has the input and accepted result of edition 3 and no expected
-rejection. An element that does not fit is an invalid document:
-`invalid/fixed-8/tag-overflow.json` holds the tag `0100`, and
-`invalid/fixed-8/value-overflow.json` a value of 256 octets, both for one-octet
-fields. The names that end in `last-element` have it after elements that fit.
-`valid/fixed-8/length-boundary.json` is the counterpart with 255 octets, and
-`valid/fixed-8/length-256-in-two-octets.json` has 256 octets with a wider length
-field. The payload schema decides this for every tag width and for one or two
-length octets. `test_integrity.py` tests `case.unrepresentable-input`, also with
-wider fields.
-`invalid/fixed-8/strictness-strict.json` and
-`invalid/fixed-3/strictness-valid-input.json` show that neither edition accepts
-the request of the other.
+- **No expected rejection.** Only a `strict` decode, lookup, or encode can expect one.
+  `invalid/fixed/round-trip-tag-overflow.json` and
+  `invalid/fixed/encode-valid-input-tag-overflow.json` hold the same tag `0100` as
+  invalid documents, because their requests need elements that fit.
+- **Guaranteed input.** The payload schema accepts an incomplete input with a
+  `valid-input` request, because a schema cannot decide where an element ends. No
+  fixture has one. The integrity check reports it as `case.incomplete-input`, and
+  `test_integrity.py` tests this with complete elements before the incomplete one.
+  The payload schema decides whether an element fits for every tag width and for one
+  or two length octets, and `test_integrity.py` tests `case.unrepresentable-input` also
+  with wider fields.
+- **Several requests in one case.** `valid/fixed/*-both-strictnesses.json` show that a
+  case can have both strictness values. The strictest guarantee applies to the input:
+  `invalid/fixed/encode-both-strictnesses-tag-overflow.json` has a tag that only the
+  `strict` request permits. `invalid/fixed/mixed-operations.json` and
+  `invalid/fixed/lookup-same-request-twice.json` show what a case cannot combine.
+- **Numbered identities.** `schema-numbered.json`, `standard-ref-numbered.json`, and
+  `payload-schema-numbered.json` show that the schemas accept no number in an
+  identity. The integrity check rejects the whole snapshot.
+- **Expected values.** No fixture shows a wrong selection, such as a dropped or
+  reordered value, because a schema cannot decide which values are correct.
 
 ## Checks
 
@@ -119,10 +98,10 @@ repository root.
 
 | Hook | Validates | Against |
 | --- | --- | --- |
-| `case-schema` | `<domain>/cases/`, `examples/cases/`, `tests/valid/case-1/`, `tests/valid/fixed-1/`, `tests/valid/fixed-2/`, `tests/valid/fixed-3/`, `tests/valid/fixed-4/`, `tests/valid/fixed-5/`, `tests/valid/fixed-6/`, `tests/valid/fixed-7/`, `tests/valid/fixed-8/`, `tests/invalid/fixed-1/`, `tests/invalid/fixed-2/`, `tests/invalid/fixed-3/`, `tests/invalid/fixed-4/`, `tests/invalid/fixed-5/`, `tests/invalid/fixed-6/`, `tests/invalid/fixed-7/`, `tests/invalid/fixed-8/` | `schemas/case-1.schema.json` |
-| `fixed-payload-schema` | `<domain>/cases/`, `examples/cases/`, `tests/valid/fixed-1/`, `tests/valid/fixed-2/`, `tests/valid/fixed-3/`, `tests/valid/fixed-4/`, `tests/valid/fixed-5/`, `tests/valid/fixed-6/`, `tests/valid/fixed-7/`, `tests/valid/fixed-8/` | The payload schema of the case's edition, through `tests/payload.schema.json` |
-| `registry-schema` | `registry.json`, `tests/valid/registry-1/` | `schemas/registry-1.schema.json` |
-| `lifecycle-schema` | `lifecycle.json`, `examples/lifecycle.json`, `tests/valid/lifecycle-1/` | `schemas/lifecycle-1.schema.json` |
+| `case-schema` | `<domain>/cases/`, `examples/cases/`, `tests/valid/case/`, `tests/valid/fixed/`, `tests/invalid/fixed/` | `schemas/case.schema.json` |
+| `fixed-payload-schema` | `fixed/cases/`, `examples/cases/`, `tests/valid/fixed/` | `schemas/fixed.schema.json` |
+| `registry-schema` | `registry.json`, `tests/valid/registry/` | `schemas/registry.schema.json` |
+| `lifecycle-schema` | `lifecycle.json`, `examples/lifecycle.json`, `tests/valid/lifecycle/` | `schemas/lifecycle.schema.json` |
 | `*-invalid-fixtures` | `tests/invalid/<schema>/` | `tests/invalid/<schema>.schema.json` |
 
 An `*-invalid-fixtures` hook validates each invalid fixture against a schema
@@ -132,14 +111,10 @@ patterns as Python regular expressions, which accept more than the default
 ECMA-262 ones; for example, `$` also matches before a final LF. A fixture
 that these hooks reject is therefore rejected by both kinds of validator.
 
-`fixed-payload-schema` selects its files by path, because cases of several
-editions share a directory. `tests/payload.schema.json` then applies the
-payload schema of the edition that `normative.standard.ref` names, and
-rejects a case of any edition that it does not list. It is a contributor
-schema: consumers select the payload schema through the registry. A test
-compares its editions with the registry. The `integrity` hook requires that the registry's
-`payload_schema` of every edition is one that a hook validates, so a case of
-a new edition fails until its payload schema has a hook; see
+`fixed-payload-schema` selects its files by path, because each format has its own
+domain directory. The `integrity` hook requires that a hook validates the payload
+schema of every registered format, so a case of a new format fails until its payload
+schema has a hook; see
 [maintaining the check](../docs/integrity.md#maintaining-the-check).
 
 ## Adding a fixture

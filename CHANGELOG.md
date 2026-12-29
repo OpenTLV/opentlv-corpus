@@ -12,6 +12,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Breaking Changes
+
+- Replaced the numbered schemas and Fixed TLV editions with one current schema for each kind of document and format, as `docs/release-scoped-contract.md` defines: `schemas/` holds only `case`, `fixed`, `registry` and `lifecycle`, `<name>.schema.json`, identities such as `urn:opentlv:corpus:standard:fixed` have no number, and the registry lists clauses, reasons and capabilities for each of the 14 Fixed requests. All 1,173 cases and 12 example cases have a new digest and one `migration` event with the old and the new one; their inputs, expected results, clauses and states are unchanged. There are no aliases: `scripts/integrity.py` rejects a snapshot with the old or a mixed layout as a whole, and consumers that select schemas or editions by number have to adopt the new identities before they move their pin. The last snapshots with the old layout are the release `v0.2.0` and the commit `cdae3e72d27352200f5e15d0036792328e6eb1a9`. (#122, #123)
+
 ### Added
 
 - Defined the contract that will replace numbered schemas and Fixed TLV editions in `docs/release-scoped-contract.md`: one current schema for each kind of document and format, checks identified by format, rule set, operation, strictness and view, clauses and reasons registered for each request, support declared separately for each request with its configurations, unchanged digest computation, a reversible transition that records the old and the new digest of every case, rejection of old and mixed snapshots, and Semantic Versioning for the whole release. The document has a valid and an invalid example for each of the 14 Fixed requests. The contract is not in effect yet, and cases, schemas, the registry and digests are unchanged. (#121)

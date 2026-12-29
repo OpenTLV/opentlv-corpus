@@ -23,25 +23,8 @@ from scripts import consistency, integrity
 
 
 ROOT = Path(__file__).resolve().parents[1]
-STANDARD = "urn:opentlv:corpus:standard:fixed:{}"
+STANDARD = "urn:opentlv:corpus:standard:fixed"
 VIEWS = ("first", "last", "any", "all")
-# The edition that registers each request used here.
-EDITIONS = {
-    ("decode", "strict", "sequence"): 1,
-    ("lookup", "strict", "first"): 2,
-    ("lookup", "strict", "last"): 2,
-    ("lookup", "strict", "any"): 2,
-    ("lookup", "strict", "all"): 6,
-    ("lookup", "valid-input", "first"): 5,
-    ("lookup", "valid-input", "last"): 5,
-    ("lookup", "valid-input", "any"): 5,
-    ("lookup", "valid-input", "all"): 6,
-    ("encode", "strict", "sequence"): 3,
-    ("decode-encode", "strict", "sequence"): 4,
-    ("encode-decode", "strict", "sequence"): 4,
-    ("decode", "valid-input", "sequence"): 7,
-    ("encode", "valid-input", "sequence"): 8,
-}
 
 BIG = {"tag": {"width": 1, "byte_order": "big-endian"},
        "length": {"width": 1, "byte_order": "big-endian"}}
@@ -88,7 +71,7 @@ def case(serial, request, configuration, members, *results, key="check"):
         "schema": integrity.CASE_SCHEMA,
         "id": f"test.flat.{serial:06}",
         "normative": {
-            "standard": {"ref": STANDARD.format(EDITIONS.get(request, 1)), "rules": "flat"},
+            "standard": {"ref": STANDARD, "rules": "flat"},
             "configuration": copy.deepcopy(configuration),
             "input": dict(members),
             "assertions": [{
@@ -930,10 +913,11 @@ class MatchingTests(unittest.TestCase):
                          [("value", "elements[0].value"), ("octets", "octets[2]")])
         self.assertEqual(compared(comparison), {"inverse.strict": 2})
 
-    def test_edition_is_irrelevant(self):
+    def test_numbered_format_is_not_compared(self):
         second = lookup(2, "first", EMPTY[0], "20", selected("cd"))
-        second["normative"]["standard"]["ref"] = STANDARD.format(99)
-        self.assertEqual(findings(compare(decode(1, *EMPTY), second)), [("value", "selected[0]")])
+        second["normative"]["standard"]["ref"] = STANDARD + ":2"
+        with self.assertRaisesRegex(consistency.ConsistencyError, "unknown standard"):
+            compare(decode(1, *EMPTY), second)
 
     def test_unclassified_checks_are_visible(self):
         required = decode(1, *EMPTY)
@@ -942,7 +926,7 @@ class MatchingTests(unittest.TestCase):
         rules = decode(3, *EMPTY)
         rules["normative"]["standard"]["rules"] = "other"
         other = decode(4, *EMPTY)
-        other["normative"]["standard"]["ref"] = "urn:opentlv:corpus:standard:sample:1"
+        other["normative"]["standard"]["ref"] = "urn:opentlv:corpus:standard:sample"
         documents = [rules, unknown, required, other]
         checks, unclassified, others = consistency.read_checks(documents)
         self.assertEqual((checks, others), ([], 1))
@@ -1091,8 +1075,7 @@ class CommandTests(unittest.TestCase):
         self.registry = json.loads((ROOT / "registry.json").read_bytes())
         self.registry["namespaces"].append({
             "id": "test.flat", "collection": "conformance", "purpose": "Synthetic cases",
-            "standards": [{"ref": STANDARD.format(edition), "rules": "flat"}
-                          for edition in range(1, 9)],
+            "standards": [{"ref": STANDARD, "rules": "flat"}],
             "highest_serial": 20, "status": "open"})
         for source in (*ROOT.glob("schemas/*.json"), *ROOT.glob("fixed/*.md")):
             self.write(source.relative_to(ROOT).as_posix(), source.read_bytes())
@@ -1225,6 +1208,14 @@ class CommandTests(unittest.TestCase):
         status, output, errors = self.run_command()
         self.assertEqual((status, output), (2, ""))
         self.assertIn("run the schema hooks", errors)
+
+    def test_numbered_snapshot_reports_no_counts(self):
+        document = decode(1, *EMPTY)
+        document["schema"] += ":1"
+        self.write_cases(document, lookup(2, "all", EMPTY[0], "10", selected("")))
+        status, output, errors = self.run_command()
+        self.assertEqual((status, output), (2, ""))
+        self.assertIn("snapshot.numbered-identity", errors)
 
     def test_missing_repository_is_an_error(self):
         with tempfile.TemporaryDirectory() as directory:

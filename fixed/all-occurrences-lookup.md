@@ -23,9 +23,9 @@ informative.
 
 | Member | Value |
 | --- | --- |
-| `normative.standard.ref` | `urn:opentlv:corpus:standard:fixed:6` |
+| `normative.standard.ref` | `urn:opentlv:corpus:standard:fixed` |
 | `normative.standard.rules` | `flat`, with the same meaning as in edition 1 |
-| Payload schema | `urn:opentlv:corpus:schema:fixed:6` |
+| Payload schema | `urn:opentlv:corpus:schema:fixed` |
 
 This document also calls it the all-occurrences lookup edition. It is defined
 here (#96) and registered (#97). Its requests, clauses, reasons, and
@@ -422,7 +422,7 @@ input, with both requests. The example case `example.case.000010` in
 ```json
 {
   "normative": {
-    "standard": { "ref": "urn:opentlv:corpus:standard:fixed:6", "rules": "flat" },
+    "standard": { "ref": "urn:opentlv:corpus:standard:fixed", "rules": "flat" },
     "configuration": {
       "tag": { "width": 1, "byte_order": "big-endian" },
       "length": { "width": 1, "byte_order": "big-endian" }

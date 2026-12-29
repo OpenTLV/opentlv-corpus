@@ -20,9 +20,9 @@ informative.
 
 | Member | Value |
 | --- | --- |
-| `normative.standard.ref` | `urn:opentlv:corpus:standard:fixed:2` |
+| `normative.standard.ref` | `urn:opentlv:corpus:standard:fixed` |
 | `normative.standard.rules` | `flat`, with the same meaning as in edition 1 |
-| Payload schema | `urn:opentlv:corpus:schema:fixed:2` |
+| Payload schema | `urn:opentlv:corpus:schema:fixed` |
 
 The requests, clauses, and capabilities of a registered edition
 [never change](../docs/test-case-contract.md#registry), so lookup cannot be
@@ -274,7 +274,7 @@ subject with all three views.
 ```json
 {
   "normative": {
-    "standard": { "ref": "urn:opentlv:corpus:standard:fixed:2", "rules": "flat" },
+    "standard": { "ref": "urn:opentlv:corpus:standard:fixed", "rules": "flat" },
     "configuration": {
       "tag": { "width": 1, "byte_order": "big-endian" },
       "length": { "width": 1, "byte_order": "big-endian" }
