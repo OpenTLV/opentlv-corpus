@@ -10,10 +10,11 @@ checks and a ready pull request. It applies only to OpenTLV/opentlv-corpus.
 The shared [contribution guidelines] define branch names, commit messages,
 pull requests, labels, and changelog entries for every OpenTLV repository.
 
-The repository holds JSON data and JSON Schema documents, and two
+The repository holds JSON data and JSON Schema documents, two
 contributor checks, [`scripts/integrity.py`](integrity.md) and
-[`scripts/consistency.py`](expectation-consistency.md#command), with their tests.
-Python is needed only to run the pinned contributor tools and these checks,
+[`scripts/consistency.py`](expectation-consistency.md#command), and the release
+tool [`scripts/release_assets.py`](releasing.md#release-assets), with their tests.
+Python is needed only to run the pinned contributor tools and these scripts,
 which use only the Python standard library. None of them is a dependency of
 the corpus or of any consumer.
 
@@ -148,7 +149,7 @@ results in the pull request, separately from the CI results.
 | `case-schema-invalid-fixtures`, `fixed-payload-schema-invalid-fixtures`, `ber-payload-schema-invalid-fixtures`, `registry-schema-invalid-fixtures`, `lifecycle-schema-invalid-fixtures` | `tests/invalid/<schema>/` | Rejects an invalid fixture that the schema accepts, with patterns evaluated as Python regular expressions. See the [fixtures](../tests/README.md#checks) |
 | `integrity` | Whole repository | Rejects a working tree that breaks a [collection rule](integrity.md#collection-rules), such as a duplicate ID, an unregistered reference, a wrong member order, or a lifecycle log whose projection does not match the case files |
 | `consistency` | Whole repository | Rejects expected results of cases that [contradict each other](expectation-consistency.md#contradictions), and names both checks. An expected result without a counterpart passes. It also fails if a collection rule does |
-| `integrity-tests` | Whole repository | Fails when a test in `tests/test_integrity.py` or `tests/test_consistency.py` fails |
+| `integrity-tests` | Whole repository | Fails when a test in `tests/test_integrity.py`, `tests/test_consistency.py`, or `tests/test_release_assets.py` fails |
 | `check-toml` | TOML | Rejects invalid TOML |
 | `yamllint` | YAML | Rejects syntax errors and style warnings |
 | `pymarkdown` | Markdown | Rejects Markdown style violations |

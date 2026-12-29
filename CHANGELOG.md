@@ -12,12 +12,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-29
+
 ### Breaking Changes
 
 - Replaced the numbered schemas and Fixed TLV editions with one current schema for each kind of document and format, as `docs/release-scoped-contract.md` defines: `schemas/` holds only `case`, `fixed`, `registry` and `lifecycle`, `<name>.schema.json`, identities such as `urn:opentlv:corpus:standard:fixed` have no number, and the registry lists clauses, reasons and capabilities for each of the 14 Fixed requests. All 1,173 cases and 12 example cases have a new digest and one `migration` event with the old and the new one; their inputs, expected results, clauses and states are unchanged. There are no aliases: `scripts/integrity.py` rejects a snapshot with the old or a mixed layout as a whole, and consumers that select schemas or editions by number have to adopt the new identities before they move their pin. The last snapshots with the old layout are the release `v0.2.0` and the commit `cdae3e72d27352200f5e15d0036792328e6eb1a9`. Consumers follow `docs/migration-0.3.0.md` or keep their pins. (#122, #123, #124)
 
 ### Added
 
+- Added two release assets, `opentlv-corpus-<version>.tar.gz` with every file of the tagged commit, and `SHA256SUMS`, for users who work offline or without Git. The signed tag stays the identity of a release. `scripts/release_assets.py` builds the archive from the Git objects with a fixed layout, and compares it with the commit; the uncompressed archive is reproducible byte for byte, the compressed one can depend on the zlib version. The Release workflow verifies both assets before it signs the tag, attaches them to a draft, reads them back, and only then publishes the Release. `docs/releasing.md` defines the layout, the verification and the offline use. Cases, schemas, the registry and digests are unchanged. (#143)
 - Added `docs/ber-coverage-audit.md`, the coverage audit of all ten BER-TLV requests: 796 cases with 861 checks, of which 536 expect an acceptance and 325 a rejection, all 107 targets mapped to their cases, tables of tag number and length boundaries and of cited clauses for each request, the 435 checks without a counterpart in the consistency check, and the exclusions. A new calculation confirmed all expected results, and requests recorded from Probe contain no expected result. The audit reports no verdict: no pinned conformance run of BER-TLV exists yet, and it lists what such a run has to record. No case, schema, or digest changed.
 - Added the strict lookups of BER-TLV: the requests `lookup`, `strict`, `first` and `lookup`, `strict`, `all`, with the contract `ber/lookup.md` and 65 conformance cases, `ber.framing.000732` to `ber.framing.000796`, each with a check for both requests. The query is the complete identifier octets, so bit 6 counts and no tag number has to be converted. Only the outermost elements are searched: an identifier that only descendants have is absent, and a selected constructed element is returned with all its children. A lookup accepts and rejects the same input as the structural decode, with the same reasons, whatever the query: `05 00` `30 03 04 02 aa` is rejected with `nesting` for the query `05`. The schema rejects invalid and reserved queries, flat selected elements, and several elements for `first`. `scripts/consistency.py` compares both lookups with the structural decode in two relations, with 60 pairs and no contradiction, and never derives an expected result from octets. `docs/ber-lookup-coverage.md` records the targets, limits, review and observations of one implementation. Each request is supported separately, and all existing requests, cases and digests are unchanged. (#139)
 - Decided which BER-TLV lookup and `valid-input` requests belong to the conformance scope in `docs/ber-lookup-valid-input-assessment.md`: `lookup`, `strict`, with the views `first` and `all` is planned, with at least 59 cases, a query of complete identifier octets, a search of the outermost elements only, and the input domain of the structural decode; the other lookups and the `valid-input` decodes and flat encode are deferred until an implementation can be observed; the `valid-input` nested encode and round trips are excluded, because they would repeat the strict requests. The guarantee of a `valid-input` request is a precondition of its operation and view, since `30 03 04 02 aa` is valid for the flat and not for the structural decode. No request, schema, or case is added.
@@ -65,6 +68,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Updated `docs/migration-0.3.0.md` for the release: `v0.3.0` as the new pin, the counts of all 24 requests, what Probe and TestLab have verified, and that no conformance run of BER-TLV exists yet. (#143)
 - Reorganized `README.md` around a real case: it walks through `fixed.flat.000002`, gives short paths to browse, pin, run and contribute cases, names the release or commit of each coverage count, and separates conformance cases from examples and schema fixtures. The repository layout is now only in `docs/architecture.md`, and `docs/migration-0.3.0.md` names the Probe commit that reads the new layout. No data, schema, contract or tool changed. (#140)
 
 ## [0.2.0] - 2026-12-21
@@ -106,7 +110,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Added pinned contributor tools and pre-commit checks for JSON, JSON Schema, YAML, Markdown and REUSE metadata, with the same checks in CI. (#1)
 - Documented the repository scope and layout, development, licensing and governance. (#1)
 
-[Unreleased]: https://github.com/OpenTLV/opentlv-corpus/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/OpenTLV/opentlv-corpus/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/OpenTLV/opentlv-corpus/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/OpenTLV/opentlv-corpus/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/OpenTLV/opentlv-corpus/compare/v0.1.0-rc.1...v0.1.0
 [0.1.0-rc.1]: https://github.com/OpenTLV/opentlv-corpus/releases/tag/v0.1.0-rc.1

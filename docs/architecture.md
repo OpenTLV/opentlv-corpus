@@ -48,7 +48,7 @@ TestLab.
 | `lifecycle.json` | The append-only lifecycle log of conformance cases | Corpus metadata |
 | `examples/` | Complete illustrative cases in `cases/` and their own `lifecycle.json` | Documentation |
 | `tests/` | Positive and negative schema fixtures in `valid/` and `invalid/` | Contributor tests |
-| `scripts/` | The [integrity](integrity.md) and [consistency](expectation-consistency.md) checks | Contributor tools |
+| `scripts/` | The [integrity](integrity.md) and [consistency](expectation-consistency.md) checks, and the [release asset](releasing.md#release-assets) tool | Contributor tools |
 | `docs/` | Contributor and maintainer documentation, including this document | Documentation |
 
 Decisions:
@@ -280,6 +280,10 @@ becomes runtime, runner, or adapter code. The
 compares the expected results of different checks, as
 [expectation consistency](expectation-consistency.md) defines, and never runs an
 implementation. It runs as a pre-commit hook and in CI.
+
+`scripts/release_assets.py` copies the files of a release into the
+[offline archive](releasing.md#release-assets) and checks them. It interprets no
+Corpus document.
 
 A schema validates one snapshot. It cannot prove semantic correctness,
 identity preservation, or continuity between revisions, so passing the
