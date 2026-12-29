@@ -7,14 +7,32 @@ SPDX-License-Identifier: MIT
 
 This document describes the conformance cases for
 [Fixed TLV edition 6](../fixed/all-occurrences-lookup.md), keyed lookup of
-every occurrence of a tag (#98): what they cover, what they leave out and why,
-and how they were reviewed. The edition has two independent requests, `strict`
+every occurrence of a tag (#98, #99): what they cover, what they leave out and
+why, and how they were reviewed. The edition has two independent requests, `strict`
 and `valid-input`, and this document counts them separately. The
 [strict](keyed-lookup-coverage.md) and
 [valid-input](valid-input-lookup-coverage.md) cases that select one occurrence
 belong to other editions.
 
 ## Dataset
+
+The [pinned corpus revision] is `6493aa136b7a8fc8794c792c51f184fbcc74f8f9`,
+the merge of #103. It fixes both the cases and the contract that they test:
+
+| Member | Value at the pin |
+| --- | --- |
+| Normative edition | `urn:opentlv:corpus:standard:fixed:6`, rule set `flat` |
+| Contract | [`fixed/all-occurrences-lookup.md`][pinned contract] |
+| Payload schema | `urn:opentlv:corpus:schema:fixed:6` |
+| All-occurrences lookup cases | 144 active cases with 144 `strict` and 95 `valid-input` checks |
+| All conformance cases | 924 active cases with 1347 checks: 410 decode, 288 strict and 204 valid-input lookup of one occurrence, 82 encode, 124 round-trip, and the 239 of this edition |
+| Highest serial of `fixed.flat` | 924 |
+
+[Quality] and [Workflow analyzers] passed on GitHub at this revision. A
+statement about results names this edition, the request, and the Corpus revision
+that was run.
+[All-occurrences lookup compatibility](all-occurrences-lookup-compatibility.md)
+describes how consumers run the cases and report the results.
 
 Cases `fixed.flat.000781` to `fixed.flat.000924` are the edition 6 cases. All
 serials below belong to `fixed.flat`. Each case has one configuration, input,
@@ -171,6 +189,9 @@ For both requests:
   the others.
 - **Larger inputs.** A lookup that returns at most 257 occurrences, or cuts
   values after 258 octets, passes.
+- **More than four occurrences.** Only case 825, with the layout 1 / 1, has more
+  than four occurrences of the queried tag. A lookup that returns at most four
+  fails this one check for each request, and passes in every other layout.
 - **Some conditions in other layouts.** Only 1 / 1 and the three fixed layouts
   have an absent tag beside a repeated one with empty values, and only 1 / 1
   has a single empty value. An implementation with another fixed layout has at
@@ -263,3 +284,41 @@ The errors that the table does not list were:
   values, the empty input, or every input.
 
 These lookups are not an oracle and are not part of the repository.
+
+### Second review
+
+The pinned dataset was reviewed again in #99. The scripts were written anew
+from the contract, without the code of the first review, and are not part of
+the repository.
+
+| Area | Result |
+| --- | --- |
+| Expectations | The results of all 239 checks, 144 `strict` and 95 `valid-input`, were derived again and are equal |
+| Guarantee | A new decoder read the 95 inputs with a `valid-input` check to their end and found each one complete |
+| Rejections | The 49 other inputs end inside an element, each at the place that the expected reason names. None has a `valid-input` check or a partial result. The counts by position and by earlier occurrences were confirmed |
+| Case form | Every case has the two input members, the requests that its input permits, and no `requires` or `one_of`. All 144 subjects are distinct, and `informative.related` names exactly the counterparts and the cases with the same octets |
+| Coverage | The counts of absent, single, and repeated tags, the 16 results that read the same in reverse, the 24 and 26 configurations, and all 15 tag and 15 length interpretations were computed again |
+| Clauses | The cases cite all 20 clauses, 18 for `strict` and 17 for `valid-input`, and each rationale names exactly the cited ones. The element offsets that the rationales state agree with the new decoder |
+| Incomplete prefixes | The counts of 5,347 prefixes, 4,430 incomplete ones, and 3,011 after a complete occurrence were confirmed |
+| Fault detection | All 40 new lookups with one deliberate error fail at least one `strict` check, and 33 fail at least one `valid-input` check. The other seven accept some or all incomplete inputs, which that request never contains |
+| Identities and digests | The 924 serials are contiguous and equal the registry high-water mark. The 924 definition digests, computed separately, are distinct |
+| History | From the pin of the [valid-input cases](valid-input-lookup-coverage.md#dataset) to this pin, the history check has no findings. The 780 earlier cases and their schemas are unchanged, and the lifecycle log has no events |
+
+The new errors include exchanging the first two values, grouping equal values,
+stopping at an empty or repeated value, dropping only adjacent repeats,
+returning at most four values, answering an absent tag with the nearest one, and
+taking an incomplete rest for the end only after a match, only for another tag,
+or only for one kind of end.
+
+The review found no wrong expectation and no missing target. It added one
+limit, more than four occurrences, to
+[what the cases cannot show](#what-the-cases-cannot-show).
+
+The oracle records keep the status `self-reviewed`. The second review
+recalculated the expectations, but it is not an approval by another person.
+Both reviews checked the definitions. They are not execution evidence.
+
+[pinned corpus revision]: https://github.com/OpenTLV/opentlv-corpus/tree/6493aa136b7a8fc8794c792c51f184fbcc74f8f9
+[pinned contract]: https://github.com/OpenTLV/opentlv-corpus/blob/6493aa136b7a8fc8794c792c51f184fbcc74f8f9/fixed/all-occurrences-lookup.md
+[Quality]: https://github.com/OpenTLV/opentlv-corpus/actions/runs/52481258447
+[Workflow analyzers]: https://github.com/OpenTLV/opentlv-corpus/actions/runs/52481258522
