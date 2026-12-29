@@ -1,0 +1,79 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case",
+  "id": "ber.framing.000181",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:ber",
+      "rules": "framing"
+    },
+    "configuration": {},
+    "input": {
+      "octets": "3008a0800000a1800000"
+    },
+    "assertions": [
+      {
+        "key": "decode-tree",
+        "request": {
+          "operation": "decode",
+          "strictness": "strict",
+          "view": "tree"
+        },
+        "clauses": [
+          "end-of-contents.match",
+          "structure.children",
+          "tree.accept"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "elements": [
+              {
+                "identifier": "30",
+                "length_form": "definite",
+                "elements": [
+                  {
+                    "identifier": "a0",
+                    "length_form": "indefinite",
+                    "elements": []
+                  },
+                  {
+                    "identifier": "a1",
+                    "length_form": "indefinite",
+                    "elements": []
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Two indefinite siblings in a definite parent",
+    "tags": [
+      "constructed",
+      "indefinite-length",
+      "multiple-children",
+      "nested"
+    ],
+    "oracle": {
+      "kind": "specification",
+      "rationale": "Each pair of zero octets ends the element that is open before it: the first one a0, and the second one a1 (end-of-contents.match). The two children fill the eight content octets of 30 (structure.children). The input ends there, and the decode accepts it (tree.accept).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-29"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

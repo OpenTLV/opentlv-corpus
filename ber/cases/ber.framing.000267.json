@@ -1,0 +1,64 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case",
+  "id": "ber.framing.000267",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:ber",
+      "rules": "framing"
+    },
+    "configuration": {},
+    "input": {
+      "octets": "308030800401aa0000"
+    },
+    "assertions": [
+      {
+        "key": "decode-tree",
+        "request": {
+          "operation": "decode",
+          "strictness": "strict",
+          "view": "tree"
+        },
+        "clauses": [
+          "end-of-contents.octets",
+          "end-of-contents.match",
+          "tree.reject"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "reject",
+            "reason": "truncated.end-of-contents"
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Two open elements and one pair of zero octets",
+    "tags": [
+      "indefinite-length",
+      "nested",
+      "truncated-end-of-contents"
+    ],
+    "related": [
+      "ber.framing.000140"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "An element with the indefinite form needs its own end-of-contents octets (end-of-contents.octets). The pair of zero octets ends the inner element 30 (end-of-contents.match), and the input ends at the child boundary of the outer one. No element with the definite form is open, so the limit is the end of the input. The decode rejects the input with truncated.end-of-contents (tree.reject).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-29"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

@@ -1,0 +1,81 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case",
+  "id": "ber.framing.000152",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:ber",
+      "rules": "framing"
+    },
+    "configuration": {},
+    "input": {
+      "octets": "0401aa0201bb0401cc"
+    },
+    "assertions": [
+      {
+        "key": "decode-tree",
+        "request": {
+          "operation": "decode",
+          "strictness": "strict",
+          "view": "tree"
+        },
+        "clauses": [
+          "element.extent",
+          "sequence.layout",
+          "structure.children",
+          "tree.accept"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "elements": [
+              {
+                "identifier": "04",
+                "length_form": "definite",
+                "contents": "aa"
+              },
+              {
+                "identifier": "02",
+                "length_form": "definite",
+                "contents": "bb"
+              },
+              {
+                "identifier": "04",
+                "length_form": "definite",
+                "contents": "cc"
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Three adjacent primitive elements",
+    "tags": [
+      "multiple-elements",
+      "primitive",
+      "repeated-identifier"
+    ],
+    "related": [
+      "ber.framing.000003"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "Each element is primitive and has one content octet, so its extent has three octets (element.extent), and the next one starts directly after it (sequence.layout). Primitive contents have no children (structure.children). The decode lists all three in input order, also the second 04 (tree.accept).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-29"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

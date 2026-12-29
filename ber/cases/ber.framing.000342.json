@@ -1,0 +1,63 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case",
+  "id": "ber.framing.000342",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:ber",
+      "rules": "framing"
+    },
+    "configuration": {},
+    "input": {
+      "octets": "3004a0030401aa"
+    },
+    "assertions": [
+      {
+        "key": "decode-tree",
+        "request": {
+          "operation": "decode",
+          "strictness": "strict",
+          "view": "tree"
+        },
+        "clauses": [
+          "element.contents",
+          "structure.boundary",
+          "tree.reject"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "reject",
+            "reason": "nesting"
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Constructed child is longer than its parent",
+    "tags": [
+      "constructed",
+      "crosses-parent",
+      "nested",
+      "octets-after-parent",
+      "truncated-contents"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "The length 03 of a0 states three content octets (element.contents), but only two are left in 30. This is found before the contents of a0 are read. A descendant has no octet after the end of its definite parent (structure.boundary). The decode rejects the input with nesting (tree.reject).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-29"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

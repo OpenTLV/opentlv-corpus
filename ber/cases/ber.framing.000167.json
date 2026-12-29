@@ -1,0 +1,80 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case",
+  "id": "ber.framing.000167",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:ber",
+      "rules": "framing"
+    },
+    "configuration": {},
+    "input": {
+      "octets": "3080a1030401aa0000"
+    },
+    "assertions": [
+      {
+        "key": "decode-tree",
+        "request": {
+          "operation": "decode",
+          "strictness": "strict",
+          "view": "tree"
+        },
+        "clauses": [
+          "structure.children",
+          "end-of-contents.match",
+          "tree.accept"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "elements": [
+              {
+                "identifier": "30",
+                "length_form": "indefinite",
+                "elements": [
+                  {
+                    "identifier": "a1",
+                    "length_form": "definite",
+                    "elements": [
+                      {
+                        "identifier": "04",
+                        "length_form": "definite",
+                        "contents": "aa"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Nested elements: definite in indefinite",
+    "tags": [
+      "constructed",
+      "indefinite-length",
+      "mixed-forms",
+      "nested"
+    ],
+    "oracle": {
+      "kind": "specification",
+      "rationale": "The child a1 has three content octets, which are the child 04 01 aa (structure.children). The octets 00 00 after them are at a child boundary of 30, which has the indefinite form, and end it (end-of-contents.match). The input ends there, and the decode accepts it (tree.accept).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-29"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

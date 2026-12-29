@@ -1,0 +1,62 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case",
+  "id": "ber.framing.000269",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:ber",
+      "rules": "framing"
+    },
+    "configuration": {},
+    "input": {
+      "octets": "1f1e00"
+    },
+    "assertions": [
+      {
+        "key": "decode-tree",
+        "request": {
+          "operation": "decode",
+          "strictness": "strict",
+          "view": "tree"
+        },
+        "clauses": [
+          "identifier.low",
+          "tree.reject"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "reject",
+            "reason": "malformed.tag.non-minimal"
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Tag number 30 in the high form: outermost, first",
+    "tags": [
+      "high-tag-number",
+      "non-minimal-tag"
+    ],
+    "related": [
+      "ber.framing.000080"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "The identifier 1f 1e is the high form of the number 30, which belongs in one octet (identifier.low). The decode rejects the input with malformed.tag.non-minimal (tree.reject).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-29"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

@@ -1,0 +1,76 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case",
+  "id": "ber.framing.000197",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:ber",
+      "rules": "framing"
+    },
+    "configuration": {},
+    "input": {
+      "octets": "30808004000000000000"
+    },
+    "assertions": [
+      {
+        "key": "decode-tree",
+        "request": {
+          "operation": "decode",
+          "strictness": "strict",
+          "view": "tree"
+        },
+        "clauses": [
+          "length.indefinite",
+          "identifier.low",
+          "element.contents",
+          "end-of-contents.match",
+          "tree.accept"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "elements": [
+              {
+                "identifier": "30",
+                "length_form": "indefinite",
+                "elements": [
+                  {
+                    "identifier": "80",
+                    "length_form": "definite",
+                    "contents": "00000000"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Identifier 80 after the length octet 80",
+    "tags": [
+      "indefinite-length",
+      "opaque-contents",
+      "tag-number-zero",
+      "zero-octets"
+    ],
+    "oracle": {
+      "kind": "specification",
+      "rationale": "The first octet 80 is the length octet of 30 (length.indefinite). The second one is at a child boundary and is the identifier of a primitive context-specific child with the tag number 0 (identifier.low). Its four zero octets are opaque (element.contents). The next two end the element 30 (end-of-contents.match). The input ends there, and the decode accepts it (tree.accept).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-29"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

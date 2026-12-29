@@ -1,0 +1,63 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case",
+  "id": "ber.framing.000312",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:ber",
+      "rules": "framing"
+    },
+    "configuration": {},
+    "input": {
+      "octets": "3004a0800001"
+    },
+    "assertions": [
+      {
+        "key": "decode-tree",
+        "request": {
+          "operation": "decode",
+          "strictness": "strict",
+          "view": "tree"
+        },
+        "clauses": [
+          "structure.children",
+          "end-of-contents.match",
+          "end-of-contents.octets",
+          "tree.reject"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "reject",
+            "reason": "malformed.end-of-contents"
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Octets 00 01 in an indefinite child of a definite element",
+    "tags": [
+      "constructed",
+      "indefinite-length",
+      "malformed-end-of-contents",
+      "nested"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "The contents of 30 are read as children (structure.children). At the child boundary of a0, directly after its length octet, the octet 00 starts end-of-contents octets (end-of-contents.match). The second octet has to be 00 too (end-of-contents.octets), but it is 01, and it is still inside 30. The decode rejects the input with malformed.end-of-contents (tree.reject).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-29"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

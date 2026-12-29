@@ -1,0 +1,61 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case",
+  "id": "ber.framing.000372",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:ber",
+      "rules": "framing"
+    },
+    "configuration": {},
+    "input": {
+      "octets": "300204ff"
+    },
+    "assertions": [
+      {
+        "key": "decode-tree",
+        "request": {
+          "operation": "decode",
+          "strictness": "strict",
+          "view": "tree"
+        },
+        "clauses": [
+          "length.reserved",
+          "tree.read",
+          "tree.reject"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "reject",
+            "reason": "malformed.length.reserved"
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Reserved length octet as the last content octet",
+    "tags": [
+      "constructed",
+      "defect-order",
+      "reserved-length"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "The first length octet of the child 04 is ff, which is not permitted (length.reserved). No other octet is left in 30, but the octet that is present is read first (tree.read). The decode rejects the input with malformed.length.reserved (tree.reject).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-29"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

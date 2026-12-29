@@ -1,6 +1,6 @@
 {
   "schema": "urn:opentlv:corpus:schema:case",
-  "id": "example.case.900810",
+  "id": "example.case.900914",
   "normative": {
     "standard": {
       "ref": "urn:opentlv:corpus:standard:ber",
@@ -8,7 +8,7 @@
     },
     "configuration": {},
     "input": {
-      "octets": "0401aa0401bb0400"
+      "octets": "30030402aa"
     },
     "assertions": [
       {
@@ -16,44 +16,49 @@
         "request": {
           "operation": "decode",
           "strictness": "strict",
-          "view": "tree"
+          "view": "sequence"
         },
         "clauses": [
-          "sequence.layout",
-          "length.short",
-          "representation.result"
+          "element.contents"
         ],
         "expect": {
           "result": {
             "outcome": "accept",
             "elements": [
               {
-                "identifier": "04",
+                "identifier": "30",
                 "length_form": "definite",
-                "contents": "aa"
-              },
-              {
-                "identifier": "04",
-                "length_form": "definite",
-                "contents": "bb"
-              },
-              {
-                "identifier": "04",
-                "length_form": "definite",
-                "contents": ""
+                "contents": "0402aa"
               }
             ]
+          }
+        }
+      },
+      {
+        "key": "decode-tree",
+        "request": {
+          "operation": "decode",
+          "strictness": "strict",
+          "view": "tree"
+        },
+        "clauses": [
+          "structure.boundary"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "reject",
+            "reason": "nesting"
           }
         }
       }
     ]
   },
   "informative": {
-    "title": "Three adjacent roots with the same identifier",
+    "title": "Both views of one input",
     "tags": [],
     "oracle": {
-      "kind": "specification",
-      "rationale": "The short lengths 1, 1, and 0 place the next identifier directly after the contents (length.short, sequence.layout). Repeated identifiers and the empty contents are kept in input order (representation.result).",
+      "kind": "operation-contract",
+      "rationale": "The outer element is complete, so the flat view accepts it (element.contents). Its child exceeds it, so the tree view rejects it (structure.boundary).",
       "review": {
         "status": "self-reviewed",
         "reviewers": [

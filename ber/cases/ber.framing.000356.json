@@ -1,0 +1,63 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case",
+  "id": "ber.framing.000356",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:ber",
+      "rules": "framing"
+    },
+    "configuration": {},
+    "input": {
+      "octets": "3003a08000"
+    },
+    "assertions": [
+      {
+        "key": "decode-tree",
+        "request": {
+          "operation": "decode",
+          "strictness": "strict",
+          "view": "tree"
+        },
+        "clauses": [
+          "end-of-contents.octets",
+          "structure.boundary",
+          "tree.reject"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "reject",
+            "reason": "nesting"
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Half of the end-of-contents octets in the parent at the end of the input",
+    "tags": [
+      "constructed",
+      "crosses-parent",
+      "indefinite-length",
+      "missing-end-of-contents",
+      "nested"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "An element with the indefinite form needs its own end-of-contents octets (end-of-contents.octets). The octet 00 starts those of the child a0, but it is the last content octet of 30, and the input ends. A descendant's end-of-contents octets have to be inside its definite parent (structure.boundary). The decode rejects the input with nesting (tree.reject).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-29"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

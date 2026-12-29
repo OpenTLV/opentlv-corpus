@@ -1,0 +1,63 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case",
+  "id": "ber.framing.000272",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:ber",
+      "rules": "framing"
+    },
+    "configuration": {},
+    "input": {
+      "octets": "1f80"
+    },
+    "assertions": [
+      {
+        "key": "decode-tree",
+        "request": {
+          "operation": "decode",
+          "strictness": "strict",
+          "view": "tree"
+        },
+        "clauses": [
+          "identifier.high",
+          "tree.reject"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "reject",
+            "reason": "malformed.tag.non-minimal"
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Zero digit first in an incomplete tag number",
+    "tags": [
+      "defect-order",
+      "high-tag-number",
+      "non-minimal-tag"
+    ],
+    "related": [
+      "ber.framing.000089"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "The first digit of the tag number is 80, which is zero (identifier.high). The number is also incomplete, but the first digit is read before the input ends. The decode rejects the input with malformed.tag.non-minimal (tree.reject).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-29"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

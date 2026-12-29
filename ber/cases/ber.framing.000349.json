@@ -1,0 +1,65 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case",
+  "id": "ber.framing.000349",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:ber",
+      "rules": "framing"
+    },
+    "configuration": {},
+    "input": {
+      "octets": "300b0489010000000000000000"
+    },
+    "assertions": [
+      {
+        "key": "decode-tree",
+        "request": {
+          "operation": "decode",
+          "strictness": "strict",
+          "view": "tree"
+        },
+        "clauses": [
+          "length.long",
+          "element.contents",
+          "structure.boundary",
+          "tree.reject"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "reject",
+            "reason": "nesting"
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Child with length 2^64",
+    "description": "No content octet follows. A decoder that drops the high octets of the length, or adds the length to an offset with overflow, can accept the input.",
+    "tags": [
+      "constructed",
+      "crosses-parent",
+      "large-length",
+      "long-length",
+      "truncated-contents"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "The count octets after 89 state the length 2^64 of the child (length.long). It has exactly as many content octets (element.contents), but none is left in 30. The length is compared as an exact integer, whatever its size. A descendant has no octet after the end of its definite parent (structure.boundary). The decode rejects the input with nesting (tree.reject).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-29"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

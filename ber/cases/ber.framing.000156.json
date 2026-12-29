@@ -1,0 +1,80 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case",
+  "id": "ber.framing.000156",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:ber",
+      "rules": "framing"
+    },
+    "configuration": {},
+    "input": {
+      "octets": "30800000318005000000"
+    },
+    "assertions": [
+      {
+        "key": "decode-tree",
+        "request": {
+          "operation": "decode",
+          "strictness": "strict",
+          "view": "tree"
+        },
+        "clauses": [
+          "end-of-contents.match",
+          "element.extent",
+          "tree.accept"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "elements": [
+              {
+                "identifier": "30",
+                "length_form": "indefinite",
+                "elements": []
+              },
+              {
+                "identifier": "31",
+                "length_form": "indefinite",
+                "elements": [
+                  {
+                    "identifier": "05",
+                    "length_form": "definite",
+                    "contents": ""
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Two adjacent indefinite outermost elements",
+    "tags": [
+      "indefinite-length",
+      "multiple-elements"
+    ],
+    "related": [
+      "ber.framing.000067"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "The first pair of zero octets directly after 30 80 ends the element 30, which has no children, and the second pair ends the element 31 after its child 05 00 (end-of-contents.match). The extent of the first element includes its pair, so 31 is not a child of 30 (element.extent). The input ends there, and the decode accepts it (tree.accept).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-29"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

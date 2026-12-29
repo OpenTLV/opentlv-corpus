@@ -1,0 +1,88 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case",
+  "id": "ber.framing.000188",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:ber",
+      "rules": "framing"
+    },
+    "configuration": {},
+    "input": {
+      "octets": "3080a002a10000000500"
+    },
+    "assertions": [
+      {
+        "key": "decode-tree",
+        "request": {
+          "operation": "decode",
+          "strictness": "strict",
+          "view": "tree"
+        },
+        "clauses": [
+          "structure.boundary",
+          "end-of-contents.match",
+          "sequence.layout",
+          "tree.accept"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "elements": [
+              {
+                "identifier": "30",
+                "length_form": "indefinite",
+                "elements": [
+                  {
+                    "identifier": "a0",
+                    "length_form": "definite",
+                    "elements": [
+                      {
+                        "identifier": "a1",
+                        "length_form": "definite",
+                        "elements": []
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "identifier": "05",
+                "length_form": "definite",
+                "contents": ""
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "End-of-contents octets directly after two definite contents",
+    "tags": [
+      "constructed",
+      "indefinite-length",
+      "mixed-forms",
+      "multiple-elements",
+      "nested",
+      "zero-octets"
+    ],
+    "oracle": {
+      "kind": "specification",
+      "rationale": "The element a1 has no contents and ends together with its parent a0 (structure.boundary). The next octets, 00 00, are at a child boundary of 30, which has the indefinite form, and end it (end-of-contents.match). The element 05 00 follows as an outermost one (sequence.layout). The input ends there, and the decode accepts it (tree.accept).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-29"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

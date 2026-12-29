@@ -1,0 +1,63 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case",
+  "id": "ber.framing.000297",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:ber",
+      "rules": "framing"
+    },
+    "configuration": {},
+    "input": {
+      "octets": "3080a0031f1e000000"
+    },
+    "assertions": [
+      {
+        "key": "decode-tree",
+        "request": {
+          "operation": "decode",
+          "strictness": "strict",
+          "view": "tree"
+        },
+        "clauses": [
+          "structure.children",
+          "identifier.low",
+          "tree.reject"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "reject",
+            "reason": "malformed.tag.non-minimal"
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "High form of tag number 30 at depth 2",
+    "tags": [
+      "constructed",
+      "high-tag-number",
+      "indefinite-length",
+      "nested",
+      "non-minimal-tag"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "The contents of a0 are read as children, also inside the indefinite element 30 (structure.children). The identifier 1f 1e is the high form of the number 30, which belongs in one octet (identifier.low). The input would be complete without this defect. The decode rejects the input with malformed.tag.non-minimal (tree.reject).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-29"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

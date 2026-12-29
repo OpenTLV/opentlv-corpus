@@ -1,0 +1,81 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case",
+  "id": "ber.framing.000249",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:ber",
+      "rules": "framing"
+    },
+    "configuration": {},
+    "input": {
+      "octets": "308400000008a082000404820000"
+    },
+    "assertions": [
+      {
+        "key": "decode-tree",
+        "request": {
+          "operation": "decode",
+          "strictness": "strict",
+          "view": "tree"
+        },
+        "clauses": [
+          "length.long",
+          "structure.boundary",
+          "representation.length-form",
+          "tree.accept"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "elements": [
+              {
+                "identifier": "30",
+                "length_form": "definite",
+                "elements": [
+                  {
+                    "identifier": "a0",
+                    "length_form": "definite",
+                    "elements": [
+                      {
+                        "identifier": "04",
+                        "length_form": "definite",
+                        "contents": ""
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Longer lengths than necessary at three levels",
+    "tags": [
+      "constructed",
+      "long-length",
+      "nested",
+      "padded-length"
+    ],
+    "oracle": {
+      "kind": "specification",
+      "rationale": "The count octets of 30 are 00 00 00 08, those of a0 are 00 04, and those of 04 are 00 00, which are 8, 4, and 0. All three forms are longer than necessary and valid (length.long). The extent of a0 is its identifier, three length octets, and four content octets, so it fills the contents of 30 (structure.boundary). The result does not state how a length was written (representation.length-form). The input ends there, and the decode accepts it (tree.accept).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-29"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

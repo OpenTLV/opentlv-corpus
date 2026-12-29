@@ -3,8 +3,8 @@
 
 """Compare the expected results of different Corpus checks.
 
-Several Fixed TLV requests describe the same data from different sides, such as
-a decode and an encode of the same elements, but their expected results are
+Several requests of a format describe the same data from different sides, such
+as a decode and an encode of the same elements, but their expected results are
 written separately. This contributor check reports expectations that contradict
 each other, and subjects without a counterpart. Agreement does not show that an expectation is
 correct. docs/expectation-consistency.md defines the relations, the counts,
@@ -54,6 +54,9 @@ CODES = (
     "consistency.count",
     "consistency.tag",
     "consistency.value",
+    "consistency.identifier",
+    "consistency.length-form",
+    "consistency.contents",
     "consistency.octets",
     "consistency.alternative-missing",
     "consistency.alternative-extra",
@@ -75,7 +78,9 @@ class Request(NamedTuple):
     view: str
 
     def __str__(self):
-        return f"{self.operation} {self.strictness} {self.view}"
+        # Without a format, the request is one of Fixed TLV.
+        prefix = "" if self.format == "fixed" else f"{self.format} "
+        return f"{prefix}{self.operation} {self.strictness} {self.view}"
 
 
 @dataclass(frozen=True)
@@ -153,8 +158,8 @@ class Contradiction(NamedTuple):
 class Relation:
     """Two requests, the keys that link their checks, and their comparison.
 
-    Two checks are a pair if they have a key in common. The comparison is
-    called only if both checks accept.
+    Two checks are a pair if they have a key in common. The judge compares the
+    outcomes and reasons, and calls the comparison only if both checks accept.
     """
 
     name: str
@@ -164,6 +169,8 @@ class Relation:
     compare: Callable
     # Whether a check that rejects cannot have a counterpart, for each side.
     needs_accepted: tuple = (False, False)
+    # None stands for compare_expectations.
+    judge: Callable | None = None
 
 
 @dataclass
@@ -245,7 +252,10 @@ def subject_keys(check):
 # Comparison of two expectations
 
 def compare_expectations(compare, first, second):
-    """Compare the outcomes, then the reasons or, with compare, the results."""
+    """Compare the outcomes, then the reasons or, with compare, the results.
+
+    Used where both checks have to accept or reject, with the same reason.
+    """
     if first.rejects != second.rejects:
         return [Difference("consistency.outcome", "outcome", 0,
                            outcome_text(first.result), outcome_text(second.result))]
@@ -273,11 +283,44 @@ def compare_results(first, second):
     """Compare the expectations of the same operation and view."""
     if first.request.view == "any":
         return compare_alternatives(selections(first), selections(second))
+    if first.request.format == "ber":
+        return compare_ber_elements(first.elements, second.elements)
     for member, compare in (("selected", compare_selected), ("elements", compare_elements),
                             ("octets", compare_octets)):
         if member in first.result:
             return compare(first.result[member], second.result[member])
     raise ConsistencyError(f"{first.id}: unknown result")
+
+
+def compare_views(compare, flat, tree):
+    """Compare a flat decode with a structural decode of the same octets.
+
+    The structural decode reads everything that the flat one reads, and also the
+    contents of definite constructed elements. It can therefore reject an input
+    that the flat one accepts, or find an earlier defect. That defect is inside
+    a definite element, so its reason is never a truncated input.
+    """
+    if not tree.rejects:
+        return (compare(flat, tree) if not flat.rejects
+                else compare_expectations(compare, flat, tree))
+    if not flat.rejects and not any(constructed(element) for element in flat.elements):
+        return compare_expectations(compare, flat, tree)
+    reason = tree.result["reason"]
+    if (reason.split(".")[0] == "truncated"
+            and (not flat.rejects or flat.result["reason"] != reason)):
+        return [Difference("consistency.reason", "reason", 0,
+                           outcome_text(flat.result), outcome_text(tree.result))]
+    return []
+
+
+def compare_flat_with_tree(flat, tree):
+    """Compare the outermost elements. The contents of a constructed one are not decoded."""
+    def compare_contents(first, second):
+        if "contents" in second:
+            return first["contents"] == second["contents"]
+        return bool(first["contents"]) == bool(second["elements"])
+
+    return compare_ber_elements(flat.elements, tree.elements, compare_contents)
 
 
 def compare_inverse(decode, encode):
@@ -375,6 +418,48 @@ def compare_elements(first, second):
                        *(json.dumps(side[index][member]) for side in (first, second)))]
 
 
+def constructed(element):
+    """Bit 6 of the first identifier octet."""
+    return bool(int(element["identifier"][:2], 16) & 0x20)
+
+
+def compare_ber_elements(first, second, compare_contents=None, path=""):
+    """The first difference in wire order, also between nested elements.
+
+    With compare_contents, the function decides whether the contents of two
+    elements agree, and nested elements are not compared.
+    """
+    headers = [[(element["identifier"], element["length_form"]) for element in side]
+               for side in (first, second)]
+    index = first_difference(*headers)
+    if len(first) != len(second):
+        texts = (position_text([" ".join(header) for header in side], index, "elements")
+                 for side in headers)
+        return [Difference("consistency.count", f"{path}elements[{index}]", index, *texts)]
+    for index, (left, right) in enumerate(zip(first, second)):
+        location = f"{path}elements[{index}]"
+        for member in ("identifier", "length_form"):
+            if left[member] != right[member]:
+                name = member.replace("_", "-")
+                return [Difference(f"consistency.{name}", f"{location}.{member}", index,
+                                   json.dumps(left[member]), json.dumps(right[member]))]
+        if compare_contents is None and "elements" in left and "elements" in right:
+            nested = compare_ber_elements(left["elements"], right["elements"], None,
+                                          f"{location}.")
+            if nested:
+                return nested
+        elif not (left == right if compare_contents is None else compare_contents(left, right)):
+            return [Difference("consistency.contents", f"{location}.contents", index,
+                               contents_text(left), contents_text(right))]
+    return []
+
+
+def contents_text(element):
+    if "contents" in element:
+        return json.dumps(element["contents"])
+    return f"{len(element['elements'])} nested elements"
+
+
 def compare_octets(first, second):
     first, second = ([side[start:start + 2] for start in range(0, len(side), 2)]
                      for side in (first, second))
@@ -396,13 +481,24 @@ def fixed(operation, strictness, view="sequence"):
     return Request("fixed", "flat", operation, strictness, view)
 
 
+def ber(operation, strictness, view):
+    return Request("ber", "framing", operation, strictness, view)
+
+
+FLAT_DECODE = ber("decode", "strict", "sequence")
+TREE_DECODE = ber("decode", "strict", "tree")
+
 REQUESTS = (
     *(fixed("decode", strictness) for strictness in STRICTNESS),
     *(fixed("encode", strictness) for strictness in STRICTNESS),
     *(fixed("lookup", strictness, view) for strictness in STRICTNESS for view in LOOKUP_VIEWS),
     fixed("decode-encode", "strict"),
     fixed("encode-decode", "strict"),
+    FLAT_DECODE,
+    TREE_DECODE,
 )
+# The formats of these requests. Checks of other formats are only counted.
+FORMATS = {request.format for request in REQUESTS}
 
 STRICT_DECODE, VALID_DECODE = (fixed("decode", strictness) for strictness in STRICTNESS)
 STRICT_ENCODE, VALID_ENCODE = (fixed("encode", strictness) for strictness in STRICTNESS)
@@ -432,6 +528,8 @@ RELATIONS = (
              elements_keys, compare_elements_end, (True, False)),
     Relation("round-trip.encode-decode.decode", STRICT_DECODE, ENCODE_DECODE,
              elements_keys, compare_elements_end, (True, False)),
+    Relation("view.decode.strict", FLAT_DECODE, TREE_DECODE,
+             octets_keys, compare_flat_with_tree, judge=compare_views),
 )
 # This relation compares the checks of each request with each other.
 REPEATED_SUBJECT = "repeated-subject"
@@ -442,8 +540,8 @@ REPEATED_SUBJECT = "repeated-subject"
 def read_checks(documents):
     """Read the checks of active case documents.
 
-    Returns the Fixed checks that a relation can classify, the IDs of the
-    other Fixed checks, and the number of checks of other formats.
+    Returns the checks that a relation can classify, the IDs of the other
+    checks of the same formats, and the number of checks of other formats.
     """
     checks, unclassified, other_formats = [], [], 0
     for document in documents:
@@ -454,7 +552,7 @@ def read_checks(documents):
             raise ConsistencyError(f"{document['id']}: unknown standard {standard['ref']!r}")
         for assertion in normative["assertions"]:
             check_id = f"{document['id']}/{assertion['key']}"
-            if match[1] != "fixed":
+            if match[1] not in FORMATS:
                 other_formats += 1
                 continue
             asked = assertion["request"]
@@ -483,13 +581,13 @@ def by_subject(checks):
     return subjects
 
 
-def compare_pair(outcome, compare, first, second):
+def compare_pair(outcome, compare, first, second, judge=compare_expectations):
     """Compare a pair, and count it in the outcome."""
-    differences = compare_expectations(compare, first, second)
+    differences = judge(compare, first, second)
     outcome.pairs += 1
     if differences:
         outcome.contradicting += 1
-    elif first.rejects:
+    elif first.rejects and second.rejects:
         outcome.rejections += 1
     differences.sort(key=lambda item: (CODES.index(item.code), item.index))
     outcome.contradictions += [Contradiction(outcome.name, first.id, second.id, item)
@@ -514,7 +612,8 @@ def compare_relation(relation, checks):
         found = {second.id: second for key in relation.keys(first)
                  for second in counterparts.get(key, ())}
         for _, second in sorted(found.items()):
-            compare_pair(outcome, relation.compare, first, second)
+            compare_pair(outcome, relation.compare, first, second,
+                         relation.judge or compare_expectations)
             matched[0].add(first.subject)
             matched[1].add(second.subject)
     for request, members, seen, needs_accepted in zip(requests, sides, matched,

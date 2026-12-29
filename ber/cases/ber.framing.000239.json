@@ -1,0 +1,74 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case",
+  "id": "ber.framing.000239",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:ber",
+      "rules": "framing"
+    },
+    "configuration": {},
+    "input": {
+      "octets": "300c0489000000000000000001aa"
+    },
+    "assertions": [
+      {
+        "key": "decode-tree",
+        "request": {
+          "operation": "decode",
+          "strictness": "strict",
+          "view": "tree"
+        },
+        "clauses": [
+          "length.long",
+          "structure.boundary",
+          "representation.length-form",
+          "tree.accept"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "elements": [
+              {
+                "identifier": "30",
+                "length_form": "definite",
+                "elements": [
+                  {
+                    "identifier": "04",
+                    "length_form": "definite",
+                    "contents": "aa"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Child with length 1 in nine count octets",
+    "tags": [
+      "constructed",
+      "long-length",
+      "padded-length"
+    ],
+    "oracle": {
+      "kind": "specification",
+      "rationale": "The first length octet 89 of the child announces nine count octets, eight of them 00 and the last one 01, which are 1. A longer form than necessary is valid (length.long). The 12 content octets of 30 are exactly this child (structure.boundary). Its form is definite (representation.length-form). The input ends there, and the decode accepts it (tree.accept).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-29"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

@@ -1,0 +1,63 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case",
+  "id": "ber.framing.000252",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:ber",
+      "rules": "framing"
+    },
+    "configuration": {},
+    "input": {
+      "octets": "30809f81"
+    },
+    "assertions": [
+      {
+        "key": "decode-tree",
+        "request": {
+          "operation": "decode",
+          "strictness": "strict",
+          "view": "tree"
+        },
+        "clauses": [
+          "identifier.high",
+          "tree.reject"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "reject",
+            "reason": "truncated.header.tag"
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Incomplete tag number: child of an indefinite element",
+    "tags": [
+      "high-tag-number",
+      "indefinite-length",
+      "truncated-identifier"
+    ],
+    "related": [
+      "ber.framing.000073"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "The element 30 has the indefinite form and is open, and its child starts directly after the length octet. The identifier 9f 81 has bit 8 set in its last octet, so another digit has to follow (identifier.high), but the input ends. No element with the definite form is open, so the limit is the end of the input. The decode rejects the input with truncated.header.tag (tree.reject).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-29"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

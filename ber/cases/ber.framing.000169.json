@@ -1,0 +1,84 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case",
+  "id": "ber.framing.000169",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:ber",
+      "rules": "framing"
+    },
+    "configuration": {},
+    "input": {
+      "octets": "3007a10562030401aa"
+    },
+    "assertions": [
+      {
+        "key": "decode-tree",
+        "request": {
+          "operation": "decode",
+          "strictness": "strict",
+          "view": "tree"
+        },
+        "clauses": [
+          "structure.children",
+          "structure.boundary",
+          "tree.accept"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "elements": [
+              {
+                "identifier": "30",
+                "length_form": "definite",
+                "elements": [
+                  {
+                    "identifier": "a1",
+                    "length_form": "definite",
+                    "elements": [
+                      {
+                        "identifier": "62",
+                        "length_form": "definite",
+                        "elements": [
+                          {
+                            "identifier": "04",
+                            "length_form": "definite",
+                            "contents": "aa"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Nested elements: definite in definite in definite",
+    "tags": [
+      "constructed",
+      "nested"
+    ],
+    "oracle": {
+      "kind": "specification",
+      "rationale": "Each constructed element has one child, and the innermost one is 04 01 aa (structure.children). The lengths 07, 05, and 03 each cover the rest of the input, so all three contents end at the same octet (structure.boundary). The input ends there, and the decode accepts it (tree.accept).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-29"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

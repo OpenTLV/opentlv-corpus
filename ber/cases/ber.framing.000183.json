@@ -1,0 +1,97 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case",
+  "id": "ber.framing.000183",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:ber",
+      "rules": "framing"
+    },
+    "configuration": {},
+    "input": {
+      "octets": "30800401aaa00205000402bbcca18000000000"
+    },
+    "assertions": [
+      {
+        "key": "decode-tree",
+        "request": {
+          "operation": "decode",
+          "strictness": "strict",
+          "view": "tree"
+        },
+        "clauses": [
+          "structure.children",
+          "end-of-contents.match",
+          "tree.accept"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "elements": [
+              {
+                "identifier": "30",
+                "length_form": "indefinite",
+                "elements": [
+                  {
+                    "identifier": "04",
+                    "length_form": "definite",
+                    "contents": "aa"
+                  },
+                  {
+                    "identifier": "a0",
+                    "length_form": "definite",
+                    "elements": [
+                      {
+                        "identifier": "05",
+                        "length_form": "definite",
+                        "contents": ""
+                      }
+                    ]
+                  },
+                  {
+                    "identifier": "04",
+                    "length_form": "definite",
+                    "contents": "bbcc"
+                  },
+                  {
+                    "identifier": "a1",
+                    "length_form": "indefinite",
+                    "elements": []
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Primitive and constructed siblings of both forms",
+    "tags": [
+      "constructed",
+      "indefinite-length",
+      "mixed-forms",
+      "multiple-children",
+      "nested",
+      "repeated-identifier"
+    ],
+    "oracle": {
+      "kind": "specification",
+      "rationale": "The contents of 30 are four children: 04 01 aa, a0 with the child 05 00, 04 02 bb cc, and a1 without children (structure.children). The first pair of zero octets at a child boundary ends a1, and the second one 30 (end-of-contents.match). The input ends there, and the decode accepts it (tree.accept).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-29"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

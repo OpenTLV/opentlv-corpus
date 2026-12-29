@@ -507,6 +507,58 @@
                 "malformed.end-of-contents"
               ],
               "capabilities": []
+            },
+            {
+              "operation": "decode",
+              "strictness": "strict",
+              "view": "tree",
+              "clauses": [
+                "identifier.class",
+                "identifier.form",
+                "identifier.low",
+                "identifier.high",
+                "identifier.reserved",
+                "length.short",
+                "length.long",
+                "length.reserved",
+                "length.indefinite",
+                "end-of-contents.octets",
+                "end-of-contents.match",
+                "element.layout",
+                "element.contents",
+                "element.extent",
+                "sequence.layout",
+                "sequence.empty",
+                "structure.children",
+                "structure.boundary",
+                "structure.no-end-of-contents",
+                "tree.subject",
+                "tree.read",
+                "tree.accept",
+                "tree.reject",
+                "representation.octets",
+                "representation.identifier",
+                "representation.length-form",
+                "representation.tree"
+              ],
+              "reasons": [
+                "truncated",
+                "truncated.header",
+                "truncated.header.tag",
+                "truncated.header.length",
+                "truncated.value",
+                "truncated.end-of-contents",
+                "malformed",
+                "malformed.tag",
+                "malformed.tag.non-minimal",
+                "malformed.tag.reserved",
+                "malformed.length",
+                "malformed.length.reserved",
+                "malformed.length.indefinite-primitive",
+                "malformed.end-of-contents",
+                "nesting"
+              ],
+              "capabilities": []
             }
           ]
         }
@@ -550,7 +602,7 @@
           "rules": "framing"
         }
       ],
-      "highest_serial": 150,
+      "highest_serial": 376,
       "status": "open"
     }
   ],
@@ -650,6 +702,10 @@
       "id": "malformed.end-of-contents",
       "parent": "malformed",
       "description": "The first end-of-contents octet is not followed by the second one"
+    },
+    {
+      "id": "nesting",
+      "description": "An element does not end inside the contents of a definite element that contains it"
     }
   ],
   "capabilities": [],

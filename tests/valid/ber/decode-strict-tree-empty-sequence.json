@@ -1,0 +1,56 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case",
+  "id": "example.case.900901",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:ber",
+      "rules": "framing"
+    },
+    "configuration": {},
+    "input": {
+      "octets": ""
+    },
+    "assertions": [
+      {
+        "key": "decode-tree",
+        "request": {
+          "operation": "decode",
+          "strictness": "strict",
+          "view": "tree"
+        },
+        "clauses": [
+          "sequence.empty",
+          "representation.tree"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "elements": []
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "No outermost element",
+    "tags": [],
+    "oracle": {
+      "kind": "specification",
+      "rationale": "The empty input is the empty sequence (sequence.empty). The result has no elements (representation.tree).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "example-author"
+        ],
+        "date": "2026-12-29"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "example-author"
+      ],
+      "license": "MIT"
+    }
+  }
+}

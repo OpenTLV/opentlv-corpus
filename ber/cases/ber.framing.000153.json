@@ -1,0 +1,82 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case",
+  "id": "ber.framing.000153",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:ber",
+      "rules": "framing"
+    },
+    "configuration": {},
+    "input": {
+      "octets": "30030401aaa0000500"
+    },
+    "assertions": [
+      {
+        "key": "decode-tree",
+        "request": {
+          "operation": "decode",
+          "strictness": "strict",
+          "view": "tree"
+        },
+        "clauses": [
+          "structure.children",
+          "sequence.layout",
+          "tree.accept"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "elements": [
+              {
+                "identifier": "30",
+                "length_form": "definite",
+                "elements": [
+                  {
+                    "identifier": "04",
+                    "length_form": "definite",
+                    "contents": "aa"
+                  }
+                ]
+              },
+              {
+                "identifier": "a0",
+                "length_form": "definite",
+                "elements": []
+              },
+              {
+                "identifier": "05",
+                "length_form": "definite",
+                "contents": ""
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Definite constructed element before two other elements",
+    "tags": [
+      "constructed",
+      "multiple-elements"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "The element 30 has three content octets, which are the child 04 01 aa (structure.children). The element a0 starts directly after them and has no contents, and 05 00 follows (sequence.layout). Only the first element has a child. The decode lists the three outermost elements in input order (tree.accept).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-29"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

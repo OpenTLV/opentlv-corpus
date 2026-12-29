@@ -29,10 +29,15 @@ consumer: follow the [migration guide](docs/migration-0.3.0.md), or keep your pi
 ## BER-TLV
 
 The [BER-TLV contract](ber/README.md) defines the framing of BER encodings after ITU-T X.690:
-identifier octets, definite and indefinite lengths, and end-of-contents octets. It registers
-the strict decode of a flat sequence. The reviewed cases are in `ber/cases/`, and
-[sequence decode coverage](docs/ber-sequence-coverage.md) records their targets, limits, and
-review. The [request and coverage matrix](docs/ber-coverage-matrix.md) lists the planned
+identifier octets, definite and indefinite lengths, and end-of-contents octets. The
+reviewed cases of both requests are in `ber/cases/`:
+
+| Request | Contract | Record |
+| --- | --- | --- |
+| Strict decode of a flat sequence | [BER-TLV](ber/README.md#decode) | [Coverage](docs/ber-sequence-coverage.md) |
+| Strict decode of the nested structure | [Structural decode](ber/structural-decode.md) | [Coverage](docs/ber-structural-coverage.md) |
+
+The [request and coverage matrix](docs/ber-coverage-matrix.md) lists the planned
 requests and the boundaries that the cases have to cover.
 
 ## Fixed TLV

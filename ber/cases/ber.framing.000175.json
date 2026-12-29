@@ -1,0 +1,87 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case",
+  "id": "ber.framing.000175",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:ber",
+      "rules": "framing"
+    },
+    "configuration": {},
+    "input": {
+      "octets": "3080a18062030401aa00000000"
+    },
+    "assertions": [
+      {
+        "key": "decode-tree",
+        "request": {
+          "operation": "decode",
+          "strictness": "strict",
+          "view": "tree"
+        },
+        "clauses": [
+          "structure.children",
+          "structure.boundary",
+          "end-of-contents.match",
+          "tree.accept"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "elements": [
+              {
+                "identifier": "30",
+                "length_form": "indefinite",
+                "elements": [
+                  {
+                    "identifier": "a1",
+                    "length_form": "indefinite",
+                    "elements": [
+                      {
+                        "identifier": "62",
+                        "length_form": "definite",
+                        "elements": [
+                          {
+                            "identifier": "04",
+                            "length_form": "definite",
+                            "contents": "aa"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Nested elements: definite in indefinite in indefinite",
+    "tags": [
+      "constructed",
+      "indefinite-length",
+      "mixed-forms",
+      "nested"
+    ],
+    "oracle": {
+      "kind": "specification",
+      "rationale": "Each constructed element has one child, and the innermost one is 04 01 aa (structure.children). The three content octets of 62 end after aa (structure.boundary). The first pair of zero octets then ends the element a1, and the second pair the element 30 (end-of-contents.match). The input ends there, and the decode accepts it (tree.accept).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-29"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

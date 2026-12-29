@@ -5,7 +5,7 @@ SPDX-License-Identifier: MIT
 
 # Expectation consistency
 
-Several Fixed TLV requests describe the same data from different sides. A decode
+Several requests of a format describe the same data from different sides. A decode
 lists the elements of some octets, a lookup selects from the same elements, and
 an encode produces the same octets. Their expected results are written
 separately, so two of them can contradict each other.
@@ -13,11 +13,12 @@ separately, so two of them can contradict each other.
 This document defines when two expectations are compared, what is compared, and
 how the outcome is reported. It specifies a contributor check of this
 repository. It is not part of the
-[Fixed TLV contract](../fixed/README.md), changes no expected result, and
-requires nothing of consumers, Probe, or adapters.
+[Fixed TLV](../fixed/README.md) or [BER-TLV contract](../ber/README.md), changes no
+expected result, and requires nothing of consumers, Probe, or adapters.
 
 The relations are defined here (#113), and `scripts/consistency.py` implements all
-of them (#114, #115). A pre-commit hook and CI run it (#116), as
+of them (#114, #115). The relation of the two BER-TLV decodes was added in #130. A
+pre-commit hook and CI run it (#116), as
 [described below](#hook-and-ci).
 
 ## Command
@@ -65,9 +66,9 @@ results were written by hand. The `integrity-tests` hook runs them. They never r
 the conformance cases, so they also cover relations that have few pairs or none in
 the [baseline](#baseline):
 
-- **Positive control.** A collection of 20 cases has a pair in every relation,
+- **Positive control.** A collection of 27 cases has a pair in every relation,
   including `repeated-subject`, and no contradiction.
-- **One altered expectation at a time.** 23 variants of this collection each change
+- **One altered expectation at a time.** 35 variants of this collection each change
   the expected result of one case. For each variant, the test states every
   contradiction with its relation, both checks, code, and location, and the command
   has to fail. Together, the variants alter every request, and cover every
@@ -116,8 +117,8 @@ A check is classified by its *request descriptor* alone:
 
 | Part | Source | Example |
 | --- | --- | --- |
-| Format | The format that `normative.standard` names | `fixed` |
-| Rule set | `normative.standard.rules` | `flat` |
+| Format | The format that `normative.standard` names: `fixed` or `ber` | `fixed` |
+| Rule set | `normative.standard.rules`: `flat` or `framing` | `flat` |
 | Operation, strictness, view | `request` of the assertion | `lookup`, `strict`, `any` |
 
 The digest of a case and the identity of its schema are not part of the descriptor.
@@ -155,7 +156,8 @@ A check has one *subject*, which consists of these members of its case:
 
 A *relation* names two requests, the key that links their checks, and the
 compared fields. Every pair of checks with the same key is compared. A relation
-changes either the operation or the strictness, never both.
+changes either the operation, the strictness, or, for the two BER-TLV decodes, the view,
+and never the format. A report names the format of a request only for BER-TLV.
 
 The order of the two sides is fixed, and a report always names the first side
 first. It does not mean that the first side is right.
@@ -169,9 +171,10 @@ first. It does not mean that the first side is right.
 | `round-trip.decode-encode.encode` | `encode`, `strict`, `sequence` | `decode-encode`, `strict`, `sequence` |
 | `round-trip.encode-decode.encode` | `encode`, `strict`, `sequence` | `encode-decode`, `strict`, `sequence` |
 | `round-trip.encode-decode.decode` | `decode`, `strict`, `sequence` | `encode-decode`, `strict`, `sequence` |
+| `view.decode.strict` | BER-TLV `decode`, `strict`, `sequence` | BER-TLV `decode`, `strict`, `tree` |
 | `repeated-subject` | Any request | The same request |
 
-These placeholders give 20 relations between different requests:
+All rows except the last two are relations of Fixed TLV. The placeholders give 21 relations between different requests:
 
 | Relation | Values | Number |
 | --- | --- | ---: |
@@ -179,6 +182,7 @@ These placeholders give 20 relations between different requests:
 | `strictness` | `decode.sequence`, `encode.sequence`, and `lookup` with `first`, `last`, `any`, and `all` | 6 |
 | `inverse` | `strict` and `valid-input` | 2 |
 | `round-trip` | The four rows above | 4 |
+| `view` | `decode.strict` of BER-TLV | 1 |
 
 The names are stable. A relation keeps its name and meaning, and a name is never
 used for another relation.
@@ -197,6 +201,7 @@ accepted expected result. *Input* means the member of `input`.
 | `round-trip.decode-encode.encode` | Encode expected `octets` = round-trip input `octets` | The expected `octets` of both |
 | `round-trip.encode-decode.encode` | Input `elements` of both | The outcome, and the encode input `elements` with the round-trip expected `elements` |
 | `round-trip.encode-decode.decode` | Decode expected `elements` = round-trip input `elements` | The expected `elements` of both |
+| `view.decode.strict` | Input `octets` of both | [Below](#flat-and-structural-decodes) |
 | `repeated-subject` | The whole input | The outcome, the reason, and the whole accepted result |
 
 The rows without a comparison of the outcome need no such comparison: their key
@@ -245,7 +250,8 @@ octets, a strict decode and a strict lookup of every tag and view have to agree:
 - **Same reason.** Both state the same leaf reason. An ancestor or another leaf
   is a contradiction, although it would not change the verdict of a consumer.
 
-No other relation can have a rejection on both sides, except `repeated-subject`.
+Only `view.decode.strict`, with [its own rules](#flat-and-structural-decodes), and
+`repeated-subject` can also have a rejection on both sides.
 
 ### Strict and valid-input
 
@@ -294,6 +300,27 @@ operations, so its endpoints are compared with these only:
   standalone checks exist.
 - **Directions are separate.** The two directions share no key, so they are never
   compared with each other. Agreement for one is not reported for the other.
+
+### Flat and structural decodes
+
+A BER-TLV decode with the view `sequence` does not examine the contents of definite elements,
+and one with the view `tree` does. Their expectations can therefore differ without a
+contradiction. The relation compares only what
+[both contracts determine](../ber/structural-decode.md#relation-to-the-sequence-view):
+
+| Flat | Structural | Comparison |
+| --- | --- | --- |
+| Accept | Accept | The number of outermost elements, and for each one the `identifier`, the `length_form`, and, for a primitive element, the `contents`. A constructed element has empty `contents` exactly if it has no children |
+| Accept, only primitive elements | Reject | Contradiction in the outcome |
+| Accept, with a constructed element | Reject | The reason is not a leaf of `truncated`, because the input is complete for the flat view |
+| Reject | Accept | Contradiction in the outcome |
+| Reject | Reject | The reasons can differ. A structural reason below `truncated` has to be the flat reason, because any earlier defect is inside a definite element |
+
+- **The children are not checked.** Comparing them with the flat `contents` would need a
+  decoder, which this check never is. A wrong child, or a wrong reason `nesting` or
+  `malformed`, is not found here.
+- **An agreeing pair can have two outcomes.** A flat acceptance with a structural rejection is
+  not counted under the agreeing rejections.
 
 ### Repeated subjects
 
@@ -361,7 +388,7 @@ of pairs can be higher than the number of matched subjects.
 - **Zero is visible.** A relation without pairs is always listed as
   `not-compared`. It is never omitted, and never counted or worded as an
   agreement.
-- **Unknown requests are visible.** An active Fixed check whose request is in no
+- **Unknown requests are visible.** An active check of Fixed or BER-TLV whose request is in no
   relation, or that has `requires`, is counted as unclassified. A capability can
   change what a check means, and no relation defines this.
 - **The wording is limited.** A summary names the numbers of pairs,
@@ -389,7 +416,8 @@ marked as derived, because the decode case does not contain it in that form.
 ### Codes and locations
 
 Indexes start at 0. The outcome is compared first. The results are compared only
-if both sides accept, and the reasons only if both reject:
+if both sides accept, and the reasons only if both reject. The one exception is
+`view.decode.strict`, which can also report a wrong reason beside a flat acceptance:
 
 | Code | Condition | Location |
 | --- | --- | --- |
@@ -399,6 +427,9 @@ if both sides accept, and the reasons only if both reject:
 | `consistency.count` | The lists have different lengths, and `consistency.presence` does not apply | `selected[i]` or `elements[i]` |
 | `consistency.tag` | The lists have equal lengths, and the tags at the first difference differ | `elements[i].tag` |
 | `consistency.value` | The lists have equal lengths, and only the values at the first difference differ | `selected[i]` or `elements[i].value` |
+| `consistency.identifier` | BER-TLV: the lists have equal lengths, and the identifiers of an element differ | `elements[i].identifier` |
+| `consistency.length-form` | BER-TLV: the identifiers are equal, and the forms of the length differ | `elements[i].length_form` |
+| `consistency.contents` | BER-TLV: identifier and form are equal, and the contents differ, or only one side states that they are empty | `elements[i].contents` |
 | `consistency.octets` | The octet strings differ | `octets[i]` |
 | `consistency.alternative-missing` | Only the first side has this alternative of `any` | `alternatives[i]` of the first side |
 | `consistency.alternative-extra` | Only the second side has this alternative of `any` | `alternatives[i]` of the second side |
@@ -412,6 +443,8 @@ if both sides accept, and the reasons only if both reject:
   each of them is reported, and a pair can have both.
 - **Elements with the same index.** The fields are compared in wire order, so a
   different tag is reported before a different value.
+- **Nested elements.** For two structural decodes of the same input, the location has the
+  whole path, such as `elements[0].elements[1].identifier`.
 
 The codes are stable: a code keeps its meaning and is never used for another
 difference. The wording of a message can change.
@@ -423,7 +456,8 @@ which files are read, the platform, or the order of the assertions in a case:
 
 1. Relations are listed in the order of the [table](#relations), with `strict`
    before `valid-input`, the operations in the order `decode`, `encode`, `lookup`,
-   and the views in the order `first`, `last`, `any`, `all`.
+   and the views in the order `first`, `last`, `any`, `all`. `view.decode.strict` follows
+   the relations of Fixed TLV.
 2. Contradictions are sorted by relation, first check ID, second check ID, code in
    the order of the table above, and index as a number.
 3. Check IDs are sorted by their octets in ASCII. For `repeated-subject`, the
@@ -477,7 +511,10 @@ The altered side is marked with an asterisk. The other side is correct:
 
 This section is informative. It records the result for the 1173 cases at commit
 `0b2e3b52ab770c81babcd000133346f328a9f6da`, all of them active, with 1596 checks.
-None is unclassified. To reproduce it, check out this commit and run the
+None is unclassified. The commit has no BER-TLV case and precedes the relation
+`view.decode.strict`, whose first counts are in
+[structural decode coverage](ber-structural-coverage.md#consistency-with-the-sequence-decode).
+To reproduce the baseline, check out this commit and run the
 [command](#command). The numbers describe this snapshot only. No check compares
 them with the current collection, whose counts are in the CI log. A pull request
 that adds or changes many cases should record them again, with the new commit.

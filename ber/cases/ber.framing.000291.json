@@ -1,0 +1,64 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case",
+  "id": "ber.framing.000291",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:ber",
+      "rules": "framing"
+    },
+    "configuration": {},
+    "input": {
+      "octets": "3080308000010000"
+    },
+    "assertions": [
+      {
+        "key": "decode-tree",
+        "request": {
+          "operation": "decode",
+          "strictness": "strict",
+          "view": "tree"
+        },
+        "clauses": [
+          "end-of-contents.match",
+          "end-of-contents.octets",
+          "tree.reject"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "reject",
+            "reason": "malformed.end-of-contents"
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Octets 00 01 in a nested indefinite element",
+    "tags": [
+      "indefinite-length",
+      "malformed-end-of-contents",
+      "nested"
+    ],
+    "related": [
+      "ber.framing.000146"
+    ],
+    "oracle": {
+      "kind": "operation-contract",
+      "rationale": "At the child boundary of the inner element 30, the octet 00 starts end-of-contents octets and never a child (end-of-contents.match). The second octet has to be 00 too (end-of-contents.octets), but it is 01. The decode rejects the input with malformed.end-of-contents (tree.reject).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-29"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}

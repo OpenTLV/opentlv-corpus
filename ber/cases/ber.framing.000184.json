@@ -1,0 +1,84 @@
+{
+  "schema": "urn:opentlv:corpus:schema:case",
+  "id": "ber.framing.000184",
+  "normative": {
+    "standard": {
+      "ref": "urn:opentlv:corpus:standard:ber",
+      "rules": "framing"
+    },
+    "configuration": {},
+    "input": {
+      "octets": "3080a080a1800000000005000000"
+    },
+    "assertions": [
+      {
+        "key": "decode-tree",
+        "request": {
+          "operation": "decode",
+          "strictness": "strict",
+          "view": "tree"
+        },
+        "clauses": [
+          "end-of-contents.match",
+          "structure.children",
+          "tree.accept"
+        ],
+        "expect": {
+          "result": {
+            "outcome": "accept",
+            "elements": [
+              {
+                "identifier": "30",
+                "length_form": "indefinite",
+                "elements": [
+                  {
+                    "identifier": "a0",
+                    "length_form": "indefinite",
+                    "elements": [
+                      {
+                        "identifier": "a1",
+                        "length_form": "indefinite",
+                        "elements": []
+                      }
+                    ]
+                  },
+                  {
+                    "identifier": "05",
+                    "length_form": "definite",
+                    "contents": ""
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "informative": {
+    "title": "Sibling after two elements that end directly one after another",
+    "tags": [
+      "indefinite-length",
+      "multiple-children",
+      "nested"
+    ],
+    "oracle": {
+      "kind": "specification",
+      "rationale": "The first pair of zero octets ends a1, and the second pair a0 (end-of-contents.match). The element 05 00 then starts at a child boundary of 30, so it is the second child of 30 and not a child of a0 (structure.children). The last pair ends 30. The input ends there, and the decode accepts it (tree.accept).",
+      "review": {
+        "status": "self-reviewed",
+        "reviewers": [
+          "marekcingel"
+        ],
+        "date": "2026-12-29"
+      }
+    },
+    "provenance": {
+      "origin": "authored",
+      "authors": [
+        "marekcingel"
+      ],
+      "license": "MIT"
+    }
+  }
+}
