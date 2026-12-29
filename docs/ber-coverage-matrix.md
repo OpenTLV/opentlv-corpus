@@ -22,6 +22,8 @@ adapters until its issue registers it, and that issue can change the plan.
 - the two encodes and the four round trips with their cases (#131), recorded in
   [encoding and round-trip coverage](ber-writing-coverage.md).
 
+Two lookups are planned (#132), and every other lookup and `valid-input` request is deferred or excluded.
+
 Merging the pull request that registers a request approves its targets. A later change to them
 needs its own reviewed pull request that states the reason.
 
@@ -37,8 +39,13 @@ All requests use the format `ber` with the rule set `framing` and the empty conf
 | `encode`, `strict`, `tree` | Registered with its cases (#131) | `elements`, nested | None | `octets` | Never: every such input can be encoded |
 | `decode-encode`, `strict`, `sequence` and `tree` | Registered with its cases (#131) | `octets` | None; the case has to have an input that both steps accept | `octets` | Never |
 | `encode-decode`, `strict`, `sequence` and `tree` | Registered with its cases (#131) | `elements`, flat or nested | None; the case has to have an input that both steps accept | `elements` | Never |
-| `lookup` with any strictness and view | Undecided (#132) | Not defined | Not defined | Not defined | Not defined |
-| Any operation with `valid-input` | Undecided (#132) | Not defined | Not defined | Not defined | Not defined |
+| `lookup`, `strict`, `first` and `all` | Planned, not registered (#132) | `octets` and the queried `identifier` | None | `selected`: outermost elements, nested | The same as for `decode`, `strict`, `tree` |
+| `lookup`, `strict`, `last` and `any`; `lookup`, `valid-input` with any view | Deferred (#132) | | | | |
+| `decode`, `valid-input`, `sequence` and `tree`; `encode`, `valid-input`, `sequence` | Deferred (#132) | | | | |
+| `encode`, `valid-input`, `tree`; both round trips with `valid-input` | Excluded (#132) | | | | |
+
+The [lookup and valid-input assessment](ber-lookup-valid-input-assessment.md) gives the reason for each
+decision, the planned meaning of the two lookups, and [their targets](ber-lookup-valid-input-assessment.md#required-coverage).
 
 An adapter declares each request separately. A declared `sequence` decode never implies the
 `tree` decode, an encode, or a round trip. A check whose request is not declared is
@@ -280,6 +287,7 @@ of 32. C5, C9, and C10 have the same sizes for the structural decode. A report l
 | Every combination of a tag boundary with a length boundary | The fields are independent. Each boundary is tested alone |
 | Every combination of the two forms deeper than 3 | The rules for an element depend only on its own form and the innermost definite ancestor. C5 has every combination at depths 2 and 3 |
 | Trailing data and lenient decoding | Not defined by the contract |
+| Lookup and `valid-input` requests that are not planned | The [assessment](ber-lookup-valid-input-assessment.md#decision) states the reason for each one |
 
 ## Reference review
 
